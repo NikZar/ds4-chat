@@ -1,0 +1,140 @@
+import DS4ChatCore
+import SwiftUI
+
+struct MessageView: View {
+    let message: Message
+    let live: Bool
+    let regenerate: (() -> Void)?
+
+    var body: some View {
+        if message.role == .user { user } else { assistant }
+    }
+
+    private var user: some View {
+        VStack(alignment: .trailing, spacing: 6) {
+            ForEach(message.attachments) { a in
+                if a.kind == .image, let d = a.data, let i = NSImage(data: d) {
+                    Image(nsImage: i).resizable().scaledToFit().frame(maxWidth: 260, maxHeight: 200)
+                        .clipShape(.rect(cornerRadius: 8)).accessibilityLabel(a.name)
+                } else {
+                    Label(a.name, systemImage: "doc.text").font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            if !message.text.isEmpty {
+                Text(message.text).textSelection(.enabled)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(.tint.opacity(0.15), in: .rect(cornerRadius: 12))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.leading, 60)
+    }
+
+    private var assistant: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !message.reasoning.isEmpty {
+                DisclosureGroup("Ragionamento") {
+                    Text(message.reasoning).textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
+                }
+                .font(.callout).foregroundStyle(.secondary)
+            }
+            MarkdownView(text: message.text)
+            if message.interrupted { note("Risposta interrotta") }
+            if message.truncated { note("Risposta troncata: lo spazio per questa risposta è finito") }
+            if let e = message.error { Label(e, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            if !live { footer }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func note(_ s: String) -> some View { Text(s).font(.callout).italic().foregroundStyle(.secondary) }
+
+    private var footer: some View {
+        HStack(spacing: 12) {
+            if !message.text.isEmpty {
+                Button("Copia", systemImage: "doc.on.doc") { copy(message.text) }
+            }
+            if let regenerate { Button("Rigenera", systemImage: "arrow.clockwise", action: regenerate) }
+            if let s = message.stats {
+                Text("\(s.tokensPerSecond.formatted(.number.precision(.fractionLength(0)))) token/s · partita dopo \(s.firstTokenSeconds.formatted(.number.precision(.fractionLength(1)))) s")
+                    .help("\(s.cachedTokens) token su \(s.promptTokens) già pronti nella cache")
+            }
+        }
+        .buttonStyle(.plain).labelStyle(.iconOnly)
+        .font(.caption).foregroundStyle(.secondary)
+    }
+}
+
+@MainActor func copy(_ s: String) {
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(s, forType: .string)
+}
+
+struct MarkdownView: View {
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            ForEach(Array(MarkdownBlock.parse(text).enumerated()), id: \.offset) { _, b in
+                block(b)
+            }
+        }
+        .textSelection(.enabled)
+    }
+
+    @ViewBuilder private func block(_ b: MarkdownBlock) -> some View {
+        switch b {
+        case .paragraph(let s): inline(s)
+        case .heading(let n, let s): inline(s).font(n == 1 ? .title2 : n == 2 ? .title3 : .headline).bold()
+        case .item(let marker, let indent, let s):
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                Text(marker).foregroundStyle(.secondary)
+                inline(s)
+            }
+            .padding(.leading, CGFloat(indent) * 18)
+        case .quote(let s):
+            inline(s).foregroundStyle(.secondary).padding(.leading, 12)
+                .overlay(alignment: .leading) { Rectangle().fill(.separator).frame(width: 2) }
+        case .code(let language, let s): CodeView(language: language, code: s)
+        case .table(let rows):
+            Grid(alignment: .topLeading, horizontalSpacing: 18, verticalSpacing: 6) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
+                    GridRow {
+                        ForEach(Array(row.enumerated()), id: \.offset) { _, c in
+                            inline(c).bold(i == 0).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    if i == 0 { Divider() }
+                }
+            }
+        case .rule: Divider()
+        }
+    }
+
+    private func inline(_ s: String) -> Text {
+        let o = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return Text((try? AttributedString(markdown: s, options: o)) ?? AttributedString(s))
+    }
+}
+
+private struct CodeView: View {
+    let language: String
+    let code: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(language.isEmpty ? "codice" : language)
+                Spacer()
+                Button("Copia") { copy(code) }.buttonStyle(.plain)
+            }
+            .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 10).padding(.top, 7)
+            ScrollView(.horizontal) {
+                Text(code).font(.system(.callout, design: .monospaced)).padding(10)
+            }
+        }
+        .background(.background.secondary, in: .rect(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+    }
+}

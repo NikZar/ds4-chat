@@ -1,0 +1,159 @@
+import AppKit
+import DS4ChatCore
+import Observation
+import UniformTypeIdentifiers
+
+@MainActor @Observable
+final class AppModel {
+    let engine: ChatEngine
+    var selection: UUID?
+    var draft = ""
+    var attachments: [Attachment] = []
+
+    var folder: String { didSet { defaults.set(folder, forKey: "folder") } }
+    var context: Int { didSet { defaults.set(context, forKey: "context") } }
+    var mtp: Bool { didSet { defaults.set(mtp, forKey: "mtp") } }
+    var effort: Effort { didSet { defaults.set(effort.rawValue, forKey: "effort") } }
+
+    @ObservationIgnored private let defaults = UserDefaults.standard
+    @ObservationIgnored private let support = URL.applicationSupportDirectory.appending(path: "DS4 Chat")
+
+    init() {
+        defaults.register(defaults: ["context": 32_768, "mtp": true])
+        folder = defaults.string(forKey: "folder") ?? Self.findFolder() ?? ""
+        context = defaults.integer(forKey: "context")
+        mtp = defaults.bool(forKey: "mtp")
+        effort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
+        do {
+            engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")))
+        } catch {
+            fatalError("Cannot create the conversations folder: \(error)")
+        }
+        newChat()
+    }
+
+    /// Look for a ds4 checkout next to any folder that contains the app.
+    private static func findFolder() -> String? {
+        var u = Bundle.main.bundleURL
+        while u.path != "/" {
+            u.deleteLastPathComponent()
+            let f = u.appending(path: "ds4")
+            if FileManager.default.isExecutableFile(atPath: f.appending(path: "ds4-server").path) { return f.path }
+        }
+        return nil
+    }
+
+    // MARK: Model
+
+    func start() {
+        guard !folder.isEmpty else { chooseFolder(); return }
+        engine.server.start(ServerConfig(folder: URL(filePath: folder), context: context, mtp: mtp,
+                                         cache: support.appending(path: "Cache")))
+    }
+
+    func restart() {
+        engine.stop()
+        Task { await engine.server.stop(); start() }
+    }
+
+    func unload() {
+        engine.stop()
+        Task { await engine.server.stop() }
+    }
+
+    func chooseFolder() {
+        let p = NSOpenPanel()
+        p.canChooseDirectories = true
+        p.canChooseFiles = false
+        p.message = "Scegli la cartella che contiene ds4-server"
+        guard p.runModal() == .OK, let u = p.url else { return }
+        folder = u.path
+        restart()
+    }
+
+    // MARK: Chats
+
+    var current: Conversation? { engine.conversation(selection) }
+
+    /// Reuse an empty chat instead of piling them up.
+    func newChat() {
+        if let c = engine.conversations.first(where: \.messages.isEmpty),
+           !engine.queue.contains(where: { $0.conversation == c.id }) {
+            engine.delete(c.id)
+        }
+        selection = engine.newConversation(effort: effort)
+    }
+
+    func delete(_ id: UUID) {
+        engine.delete(id)
+        if selection == id { newChat() }
+    }
+
+    func setEffort(_ e: Effort) {
+        effort = e
+        if let selection { engine.setEffort(e, for: selection) }
+    }
+
+    func send() {
+        guard let selection else { return }
+        engine.send(draft, attachments: attachments, to: selection)
+        draft = ""
+        attachments = []
+    }
+
+    func editQueued(_ id: UUID) {
+        guard let q = engine.unqueue(id) else { return }
+        draft = [q.text, draft].filter { !$0.isEmpty }.joined(separator: "\n")
+        attachments = q.attachments + attachments
+    }
+
+    // MARK: Attachments
+
+    func chooseFiles() {
+        let p = NSOpenPanel()
+        p.allowsMultipleSelection = true
+        if p.runModal() == .OK { attach(p.urls) }
+    }
+
+    func attach(_ urls: [URL]) {
+        for u in urls {
+            do { attachments.append(try load(u)) }
+            catch { engine.alert = "\(u.lastPathComponent): \(error.localizedDescription)" }
+        }
+    }
+
+    private func load(_ u: URL) throws -> Attachment {
+        let name = u.lastPathComponent
+        if UTType(filenameExtension: u.pathExtension)?.conforms(to: .image) == true {
+            guard let i = NSImage(contentsOf: u), let a = Self.encode(i, name: name)
+            else { throw ChatError("immagine non leggibile") }
+            return a
+        }
+        // ds4-agent also bounds what a single read can add to the context.
+        let limit = min(128 * 1024, context * 3 / 2)
+        let size = try u.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+        guard size <= limit else {
+            throw ChatError("il file è di \(size / 1024) KB, con questo contesto il massimo è \(limit / 1024) KB")
+        }
+        guard let s = String(data: try Data(contentsOf: u), encoding: .utf8), !s.contains("\0")
+        else { throw ChatError("non è un file di testo UTF-8 né un'immagine") }
+        return Attachment(name: name, text: s)
+    }
+
+    /// The encoder reads 28 pixel squares: 1120 pixels cost at most 1600 tokens.
+    private static func encode(_ image: NSImage, name: String) -> Attachment? {
+        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        let scale = min(1, 1120 / Double(max(cg.width, cg.height)))
+        let w = max(1, Int(Double(cg.width) * scale)), h = max(1, Int(Double(cg.height) * scale))
+        guard let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        c.setFillColor(.white)
+        c.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        c.interpolationQuality = .high
+        c.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let out = c.makeImage(),
+              let data = NSBitmapImageRep(cgImage: out).representation(using: .png, properties: [:]) else { return nil }
+        return Attachment(name: name, image: data, mime: "image/png", tokens: (w / 28 + 1) * (h / 28 + 1))
+    }
+}
