@@ -1,0 +1,233 @@
+import DS4ChatCore
+import SwiftUI
+
+struct ContentView: View {
+    @Environment(AppModel.self) private var model
+    @State private var deleting: UUID?
+
+    var body: some View {
+        @Bindable var model = model
+        @Bindable var engine = model.engine
+        NavigationSplitView {
+            List(selection: $model.selection) {
+                ForEach(engine.conversations.sorted { $0.updatedAt > $1.updatedAt }) { c in
+                    HStack {
+                        Text(c.title.isEmpty ? "Nuova chat" : c.title).lineLimit(1)
+                        Spacer()
+                        if engine.activeConversation == c.id { ProgressView().controlSize(.mini) }
+                    }
+                    .tag(c.id)
+                    .contextMenu {
+                        if !c.messages.isEmpty { Button("Elimina…", role: .destructive) { deleting = c.id } }
+                    }
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 180, ideal: 230)
+        } detail: {
+            VStack(spacing: 0) {
+                Transcript()
+                Composer()
+            }
+            .navigationTitle(model.current.map { $0.title.isEmpty ? "Nuova chat" : $0.title } ?? "DS4 Chat")
+            .toolbar {
+                ToolbarItem { ContextGauge() }
+                ToolbarItem {
+                    Button("Nuova chat", systemImage: "square.and.pencil") { model.newChat() }
+                }
+            }
+            .dropDestination(for: URL.self) { urls, _ in model.attach(urls); return true }
+        }
+        .confirmationDialog("Eliminare questa chat? Non si può annullare.",
+                            isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } }) {
+            Button("Elimina", role: .destructive) { if let deleting { model.delete(deleting) } }
+        }
+        .alert("DS4 Chat", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
+            Button("OK") {}
+        } message: { Text(engine.alert ?? "") }
+    }
+}
+
+private struct Transcript: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let engine = model.engine
+        if let c = model.current, !c.messages.isEmpty {
+            let live = engine.activeConversation == c.id
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 18) {
+                    ForEach(Array(c.messages.enumerated()), id: \.element.id) { i, m in
+                        if let k = c.compaction, k.tailStart == i { CompactionMark(summary: k.summary) }
+                        let last = i == c.messages.count - 1
+                        MessageView(message: m, live: live && last,
+                                    regenerate: last && engine.activity == .idle ? { engine.regenerate(c.id) } : nil)
+                    }
+                    if let k = c.compaction, k.tailStart == c.messages.count { CompactionMark(summary: k.summary) }
+                    if live { ActivityLine() }
+                }
+                .padding(20)
+                .frame(maxWidth: 800)
+                .frame(maxWidth: .infinity)
+            }
+            .defaultScrollAnchor(.bottom)
+            .id(c.id)
+        } else {
+            ContentUnavailableView("Di cosa parliamo?", systemImage: "bubble.left.and.text.bubble.right",
+                                   description: Text("Tutto resta su questo Mac. Puoi trascinare qui testi e immagini."))
+        }
+    }
+}
+
+private struct ActivityLine: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let text: String? = switch model.engine.activity {
+        case .idle, .answering: nil
+        case .reading:
+            model.engine.server.prefill.map { "Leggo il contesto… \(Int($0 * 100))%" } ?? "Leggo il contesto…"
+        case .thinking: "Sto ragionando…"
+        case .compacting: "Riassumo la conversazione per liberare spazio…"
+        }
+        if let text {
+            HStack(spacing: 8) { ProgressView().controlSize(.small); Text(text).foregroundStyle(.secondary) }
+        }
+    }
+}
+
+private struct CompactionMark: View {
+    let summary: String
+    var body: some View {
+        DisclosureGroup("I messaggi precedenti sono stati riassunti per il modello") {
+            Text(summary).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
+        }
+        .font(.callout).foregroundStyle(.secondary)
+    }
+}
+
+private struct ContextGauge: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let ctx = model.engine.contextSize
+        if let c = model.current, ctx > 0, c.contextUsed > 0 {
+            let f = min(Double(c.contextUsed) / Double(ctx), 1)
+            Menu("Contesto \(Int(f * 100))%") {
+                Text("\(c.contextUsed) token su \(ctx)")
+                Button("Compatta adesso") { model.engine.compactNow(c.id) }
+                    .disabled(model.engine.activity != .idle)
+            }
+            .help("Prima che lo spazio finisca, la conversazione viene riassunta da sola")
+        }
+    }
+}
+
+private struct Composer: View {
+    @Environment(AppModel.self) private var model
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        @Bindable var model = model
+        let engine = model.engine
+        let busyHere = engine.activeConversation != nil && engine.activeConversation == model.selection
+        VStack(alignment: .leading, spacing: 8) {
+            ServerBanner()
+            ForEach(engine.queue.filter { $0.conversation == model.selection }) { q in
+                HStack {
+                    Label(q.text.isEmpty ? "Allegato" : q.text, systemImage: "clock").lineLimit(1)
+                    Spacer()
+                    Button("Modifica") { model.editQueued(q.id) }.buttonStyle(.link)
+                }
+                .font(.callout).foregroundStyle(.secondary)
+            }
+            if !model.attachments.isEmpty {
+                ScrollView(.horizontal) {
+                    HStack {
+                        ForEach(model.attachments) { a in
+                            HStack(spacing: 4) {
+                                Image(systemName: a.kind == .image ? "photo" : "doc.text")
+                                Text(a.name).lineLimit(1)
+                                Button("Rimuovi \(a.name)", systemImage: "xmark") {
+                                    model.attachments.removeAll { $0.id == a.id }
+                                }
+                                .labelStyle(.iconOnly).buttonStyle(.plain)
+                            }
+                            .font(.callout)
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(.quaternary, in: .rect(cornerRadius: 6))
+                        }
+                    }
+                }
+                .scrollIndicators(.never)
+            }
+            HStack(alignment: .bottom, spacing: 10) {
+                Button("Allega file", systemImage: "paperclip") { model.chooseFiles() }
+                    .labelStyle(.iconOnly).buttonStyle(.plain).padding(.bottom, 5)
+                    .help("Allega testi o immagini")
+                TextField(busyHere ? "Scrivi intanto: lo invio appena finisce" : "Scrivi un messaggio",
+                          text: $model.draft, axis: .vertical)
+                    .textFieldStyle(.plain).lineLimit(1...10).font(.body)
+                    .focused($focused)
+                    .onSubmit { model.send(); focused = true }
+                    .padding(.vertical, 5)
+                    .help("Invio per spedire, Opzione-Invio per andare a capo")
+                if model.current?.messages.isEmpty == true {
+                    Picker("Ragionamento", selection: Binding { model.current?.effort ?? .low } set: { model.setEffort($0) }) {
+                        ForEach(Effort.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }
+                    .labelsHidden().fixedSize()
+                    .help("Quanto ragiona prima di rispondere. Resta fisso per tutta la chat.")
+                }
+                if busyHere {
+                    Button("Interrompi", systemImage: "stop.fill") { engine.stop() }
+                        .labelStyle(.iconOnly).help("Interrompi (⌘.)")
+                }
+                Button("Invia", systemImage: "arrow.up") { model.send() }
+                    .labelStyle(.iconOnly).buttonStyle(.borderedProminent)
+                    .disabled(model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.attachments.isEmpty)
+            }
+            .padding(10)
+            .background(.background.secondary, in: .rect(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.separator))
+        }
+        .frame(maxWidth: 800)
+        .padding(.horizontal, 20).padding(.vertical, 12)
+        .onAppear { focused = true }
+        .onChange(of: model.selection) { focused = true }
+    }
+}
+
+private struct ServerBanner: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        switch model.engine.server.state {
+        case .ready: EmptyView()
+        case .starting:
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Carico il modello in memoria. Puoi già scrivere.").foregroundStyle(.secondary)
+            }
+        case .stopping: Text("Chiudo il modello…").foregroundStyle(.secondary)
+        case .stopped:
+            HStack { Text("Il modello non è in memoria."); Button("Avvia") { model.start() } }
+        case .failed(let why):
+            HStack(alignment: .firstTextBaseline) {
+                Label(why, systemImage: "exclamationmark.triangle").textSelection(.enabled)
+                Spacer()
+                Button("Riprova") { model.start() }
+                Button("Cartella…") { model.chooseFolder() }
+            }
+        }
+    }
+}
+
+extension Effort {
+    var label: String {
+        switch self {
+        case .low: "Rapido"
+        case .high: "Approfondito"
+        case .max: "Massimo"
+        }
+    }
+}

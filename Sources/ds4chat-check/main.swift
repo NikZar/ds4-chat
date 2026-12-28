@@ -1,0 +1,115 @@
+// Exercises the real server and model without the UI.
+// Usage: ds4chat-check /path/to/ds4
+import DS4ChatCore
+import Foundation
+
+@MainActor func run() async throws -> Int32 {
+    guard CommandLine.arguments.count == 2 else { print("usage: ds4chat-check DS4_FOLDER"); return 2 }
+    let tmp = FileManager.default.temporaryDirectory.appending(path: "ds4chat-check-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: tmp) }
+    let config = ServerConfig(folder: URL(filePath: CommandLine.arguments[1]), context: 4096, mtp: true,
+                              cache: tmp.appending(path: "kv"), cacheMB: 1024)
+    let store = try ConversationStore(folder: tmp.appending(path: "chats"))
+    var failed = 0
+    func check(_ name: String, _ ok: Bool, _ detail: String = "") {
+        print("\(ok ? "ok  " : "FAIL") \(name) \(detail)")
+        if !ok { failed += 1 }
+    }
+    func wait(_ seconds: Double, _ f: () -> Bool) async -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        while !f() {
+            if Date() > end { return false }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        return true
+    }
+    func ready(_ e: ChatEngine) async -> Bool {
+        await wait(90) { if case .ready = e.server.state { true } else { false } }
+    }
+
+    var e = ChatEngine(store: store)
+    let id = e.newConversation(effort: .low)
+    func last() -> Message { e.conversation(id)!.messages.last! }
+    func idle(_ s: Double = 90) async -> Bool { await wait(s) { e.activity == .idle && e.queue.isEmpty } }
+
+    e.server.start(config)
+    e.send("Il mio progetto si chiama Aurora. Rispondi solo: ricevuto.", to: id)
+    check("message waits for the model", e.queue.count == 1)
+    check("server ready", await ready(e), "\(e.server.state)")
+    check("first turn", await idle() && !last().text.isEmpty && last().error == nil, last().text)
+    check("reasoning kept apart", !last().reasoning.isEmpty && !last().text.contains("THINK]"))
+
+    e.send("Come si chiama", to: id)
+    e.send("il mio progetto?", to: id)
+    _ = await idle()
+    let s = last().stats
+    check("second turn uses the live cache", (s?.cachedTokens ?? 0) > (s?.promptTokens ?? 0) * 3 / 4,
+          "\(s?.cachedTokens ?? 0)/\(s?.promptTokens ?? 0), \(String(format: "%.2f", s?.firstTokenSeconds ?? 0)) s")
+    check("remembers", last().text.contains("Aurora"), last().text)
+
+    e.send("Scrivi un racconto di 800 parole su un faro.", to: id)
+    check("thinking starts", await wait(20) { e.activity == .thinking && last().reasoning.count > 40 })
+    e.stop()
+    check("stop is immediate", await wait(2) { e.activity == .idle } && last().interrupted)
+    try await Task.sleep(for: .seconds(1.5))
+    let quiet = e.server.log.count
+    try await Task.sleep(for: .seconds(2.5))
+    check("server stops generating", e.server.log.count == quiet, e.server.log.last ?? "")
+
+    e.send("Lascia stare il racconto. Il budget è 1200 euro: ripeti solo la cifra.", to: id)
+    check("continues after stop", await idle() && last().text.contains("1200") || last().text.contains("1.200"), last().text)
+
+    e.compactNow(id)
+    _ = await idle()
+    let c = e.conversation(id)!.compaction
+    check("compaction", c != nil && e.alert == nil, e.alert ?? c?.summary ?? "")
+    e.send("Come si chiama il progetto e qual è il budget?", to: id)
+    _ = await idle()
+    check("facts survive compaction", last().text.contains("Aurora") && last().text.contains("200"), last().text)
+
+    let long = String(repeating: "Il faro illumina la costa e il guardiano annota il vento. ", count: 170)
+    e.send("Leggi e rispondi solo ok.\n" + long, to: id)
+    _ = await idle()
+    check("oversized message is refused clearly", last().error != nil, last().error ?? last().text)
+
+    e.send("Leggi e rispondi solo ok.\n" + String(long.prefix(3000)), to: id)
+    check("longer message", await idle() && last().error == nil, last().text)
+
+    // Same start at high effort, then ordinary messages until it compacts.
+    let auto = e.newConversation(effort: .high)
+    e.send("Il mio progetto si chiama Aurora e il budget è 1200 euro. Rispondi solo ok.", to: auto)
+    for i in 0..<6 where e.conversation(auto)?.compaction == nil && e.alert == nil {
+        e.send("Appunto \(i), rispondi solo ok. " + String(long.prefix(1500)), to: auto)
+        _ = await idle()
+    }
+    let sum = e.conversation(auto)?.compaction
+    check("automatic compaction", sum != nil && e.alert == nil, e.alert ?? "\(sum?.summary.prefix(160) ?? "")")
+    e.send("Nome del progetto e budget?", to: auto)
+    _ = await idle()
+    let a = e.conversation(auto)!.messages.last!
+    check("facts survive it", a.text.contains("Aurora") && a.text.contains("200"), a.text)
+
+    e.send("Scrivi un racconto di 800 parole su un faro.", to: id)
+    _ = await wait(20) { e.activity == .thinking }
+    await e.shutdown()
+    check("quit while answering is saved as interrupted",
+          try store.load().conversations.first { $0.id == id }?.messages.last?.interrupted == true)
+    check("clean shutdown", e.server.state == .stopped)
+    e = ChatEngine(store: store)
+    check("conversation restored", e.conversation(id)?.compaction == c)
+    e.server.start(config)
+    _ = await ready(e)
+    e.send("Ripeti il nome del progetto.", to: id)
+    _ = await idle()
+    check("resumes after restart", last().text.contains("Aurora") && (last().stats?.promptTokens ?? 9999) < 2000 && (last().stats?.cachedTokens ?? 0) > 500,
+          "\(last().stats?.cachedTokens ?? 0)/\(last().stats?.promptTokens ?? 0) cached. \(last().text)")
+
+    let other = ServerController()
+    other.start(config)
+    check("second instance is explained", await wait(20) { if case .failed = other.state { true } else { false } }, "\(other.state)")
+    await e.shutdown()
+    return failed == 0 ? 0 : 1
+}
+
+setvbuf(stdout, nil, _IOLBF, 0)
+exit(try await run())
