@@ -66,9 +66,9 @@ public final class ChatEngine {
         do {
             let (all, bad) = try store.load()
             conversations = all
-            if !bad.isEmpty { alert = String(localized: "Conversazioni illeggibili, lasciate sul disco: \(bad.joined(separator: ", "))") }
+            if !bad.isEmpty { alert = String(localized: "Conversations that cannot be read, left on the disk: \(bad.joined(separator: ", "))") }
         } catch {
-            alert = String(localized: "Non riesco a leggere le conversazioni: \(error.localizedDescription)")
+            alert = String(localized: "The conversations cannot be read: \(error.localizedDescription)")
         }
         server.onReady = { [weak self] in self?.pump() }
     }
@@ -132,7 +132,7 @@ public final class ChatEngine {
 
     private func store(_ id: UUID) {
         guard let c = conversation(id), !c.messages.isEmpty else { return }
-        do { try store.save(c) } catch { alert = String(localized: "Salvataggio non riuscito: \(error.localizedDescription)") }
+        do { try store.save(c) } catch { alert = String(localized: "Saving failed: \(error.localizedDescription)") }
     }
 
     // MARK: Queue
@@ -217,7 +217,7 @@ public final class ChatEngine {
         }
         save(id)
         if size > ctx - Tokens.estimate(c.systemPrompt) - Compactor.reserve(ctx) - 256 {
-            fail(id, String(localized: "Il messaggio è troppo lungo per un contesto di \(ctx) token."))
+            fail(id, String(localized: "The message is too long for a context of \(ctx) tokens."))
             return
         }
         if c.contextUsed > 0, Compactor.shouldCompact(used: c.contextUsed + size, ctx: ctx) {
@@ -226,7 +226,7 @@ public final class ChatEngine {
             if Task.isCancelled { fail(id, nil); return }
             c = conversation(id) ?? c
             if c.contextUsed + size > ctx - 256 {
-                fail(id, String(localized: "Il messaggio non entra nel contesto, nemmeno dopo la compattazione."))
+                fail(id, String(localized: "The message does not fit in the context, not even after compaction."))
                 return
             }
         }
@@ -244,7 +244,7 @@ public final class ChatEngine {
                 await compact(id, end: c.messages.count)
                 if Task.isCancelled { fail(id, nil); return }
                 if (conversation(id)?.contextUsed ?? 0) > contextSize - 256 {
-                    fail(id, String(localized: "Il risultato non entra nel contesto, nemmeno dopo la compattazione."))
+                    fail(id, String(localized: "The result does not fit in the context, not even after compaction."))
                     return
                 }
             }
@@ -330,8 +330,8 @@ public final class ChatEngine {
                 request.problem = why
             }
             if request.commands >= commandsPerRequest {
-                p.warning = String(localized: "Ha già eseguito \(request.commands) comandi per questa richiesta. Se dici sì, può continuare.")
-            } else if let why = request.problem { p.warning = String(localized: "\(why). Non potrai tornare indietro.") }
+                p.warning = String(localized: "It has already run \(request.commands) commands for this request. If you say yes, it can go on.")
+            } else if let why = request.problem { p.warning = String(localized: "\(why). You will not be able to go back.") }
             let decided: Decision
             if p.warning == nil, !confirmsEverything(project) {
                 proposal = p
@@ -379,12 +379,12 @@ public final class ChatEngine {
                     skip = true
                 }
                 if !r.stopConfirmed {
-                    alert = String(localized: "Non ho la conferma che il comando si sia fermato: potrebbe essere ancora in corso nel workshop, mai sul Mac.")
+                    alert = String(localized: "There is no confirmation that the command stopped: it may still be running in the workshop, never on the Mac.")
                 }
             }
         }
         if Task.isCancelled { fail(id, nil); return false }
-        if let problem { fail(id, String(localized: "\(problem). Il comando non è stato eseguito.")); return false }
+        if let problem { fail(id, String(localized: "\(problem). The command was not run.")); return false }
         return true
     }
 
@@ -440,7 +440,7 @@ public final class ChatEngine {
                     }
                     self.store(c.id)
                 }
-                self.alert = String(localized: "I file del progetto sono tornati com'erano. Trovi la versione di prima nella scheda «Versioni» del progetto.")
+                self.alert = String(localized: "The project files are back as they were. You will find the previous version in the project's “Versions” tab.")
             } catch { self.alert = error.localizedDescription }
         }
     }
@@ -463,7 +463,7 @@ public final class ChatEngine {
     /// Returns the commands the model asks for, if any.
     private func reply(_ id: UUID) async -> [ToolCall] {
         guard let first = conversation(id) else { return [] }
-        guard let client = server.client else { fail(id, String(localized: "Il modello non è più in memoria.")); return [] }
+        guard let client = server.client else { fail(id, String(localized: "The model is no longer in memory.")); return [] }
         let tool = first.project != nil
         let ctx = contextSize
         // Command results are already counted.
@@ -588,7 +588,7 @@ public final class ChatEngine {
         let room = ctx - c.contextUsed - Tokens.estimate(Compactor.prompt) - 64
         let limit = min(room, Compactor.summaryBudget(ctx) + Compactor.thinkingTokens)
         do {
-            guard limit >= 256 else { throw ChatError("non c'è più spazio per il riassunto") }
+            guard limit >= 256 else { throw ChatError("there is no room left for the summary") }
             var summary = "", finish = ""
             for try await e in client.stream(c.wireMessages(upTo: end) + [ask], effort: c.effort, maxTokens: limit,
                                            tool: c.project != nil) {
@@ -597,7 +597,7 @@ public final class ChatEngine {
             }
             try Task.checkCancellation()
             summary = summary.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard finish == "stop", !summary.isEmpty else { throw ChatError("riassunto incompleto") }
+            guard finish == "stop", !summary.isEmpty else { throw ChatError("incomplete summary") }
             let start = Compactor.tailStart(Array(c.messages[..<end]), from: c.compaction?.tailStart ?? 0, ctx: ctx)
             update(id) {
                 $0.compaction = Compaction(summary: summary, tailStart: start)
@@ -606,7 +606,7 @@ public final class ChatEngine {
             }
             save(id)
         } catch {
-            if !Task.isCancelled { alert = String(localized: "Compattazione non riuscita: \(error.localizedDescription)") }
+            if !Task.isCancelled { alert = String(localized: "Compaction failed: \(error.localizedDescription)") }
         }
         activity = .reading
     }

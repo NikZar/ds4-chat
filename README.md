@@ -1,346 +1,355 @@
 # DS4 Chat
 
-Una chat nativa per macOS che usa `ds4-server` in locale. Nessuna dipendenza esterna.
+A native macOS chat that uses `ds4-server` locally. The app has no package dependencies; what it
+works with is listed in [CREDITS.md](CREDITS.md).
 
 ```sh
 ./build.sh
 open "build/DS4 Chat.app"
 ```
 
-L'app cerca `ds4-server` in una cartella `ds4` accanto al progetto; altrimenti
-la si sceglie nelle impostazioni. Avvia il server su una porta locale libera e
-lo chiude quando esce, anche dopo un crash. Può girare un solo ds4 alla volta.
+The app looks for `ds4-server` in a `ds4` folder next to the project; otherwise you choose it in the
+settings. It starts the server on a free local port and closes it when it quits, even after a crash.
+Only one ds4 can run at a time.
 
-## Le tecniche di ds4-agent
+## The techniques of ds4-agent
 
-| Tecnica | Qui |
+| Technique | Here |
 | --- | --- |
-| Riuso del contesto | La cronologia cresce solo in coda. Nelle chat semplici il ragionamento non viene rimandato: `ds4-server` riconosce il testo visibile e continua dallo stato in memoria |
-| Sessioni | Un file per chat, più la cache KV su disco del server (massimo 4 GiB) |
-| Compattazione | Riassunto e ultimi scambi interi, come nell'agente. Scatta un po' prima dell'85% (al 74% con 32K) perché via HTTP il ragionamento del riassunto non ha un limite separato e va tenuto spazio anche per quello. Parte dopo la risposta, mentre l'utente legge |
-| Spazio per la risposta | Ogni risposta lascia libero quanto serve per un riassunto |
-| Coda dei messaggi | Si può scrivere mentre il modello lavora; i messaggi in attesa partono insieme |
-| Data e ora | Una volta sola, all'inizio della chat |
-| Avanzamento della lettura | Preso dal log del server, perché le API non lo espongono |
-| Uscita dai cicli | Stesso controllo, ma sul testo e non sui token. L'agente chiude il ragionamento e prosegue; via HTTP non si può, quindi la richiesta riparte con una nota (al massimo due volte) |
+| Context reuse | The history only grows at the end. In plain chats the reasoning is not sent back: `ds4-server` recognizes the visible text and continues from the state in memory |
+| Sessions | One file per chat, plus the server's KV cache on disk (4 GiB at most) |
+| Compaction | A summary and the latest exchanges in full, as in the agent. It starts a little before 85% (at 74% with 32K) because over HTTP the reasoning of the summary has no separate limit, so room is needed for that too. It runs after the reply, while the user reads |
+| Room for the reply | Every reply leaves enough free for a summary |
+| Message queue | You can write while the model works; waiting messages leave together |
+| Date and time | Only once, at the start of the chat |
+| Reading progress | Taken from the server's log, because the API does not expose it |
+| Leaving loops | The same check, but on the text instead of the tokens. The agent closes the reasoning and goes on; over HTTP that is not possible, so the request starts again with a note (twice at most) |
 
-Non servono qui: grammatica degli strumenti, richiamo
-delle istruzioni ogni 50.000 token (il contesto massimo qui è 65.536 e la
-compattazione le rimette in testa), suggerimenti di programmazione.
+Not needed here: a tool grammar, repeating the instructions every 50,000 tokens (the largest context
+here is 65,536 and compaction puts them back at the top), programming tips.
 
-Il livello di ragionamento si sceglie prima del primo messaggio: sta in testa al
-prompt e cambiarlo dopo costringerebbe a rileggere tutto. Manca "nessuno" perché
-Nano ragiona comunque e il server mette il ragionamento nella risposta.
+The reasoning level is chosen before the first message: it sits at the top of the prompt, and changing
+it later would mean reading everything again. There is no "none" because Nano reasons anyway and the
+server puts the reasoning in the reply.
 
-## Dati
+## Data
 
-Tutto sta in `~/Library/Application Support/DS4 Chat`, leggibile solo dall'utente
-ma non cifrato. `Cache` contiene testo delle chat e si può cancellare ad app
-chiusa. Eliminare una chat non svuota la cache.
+Everything is in `~/Library/Application Support/DS4 Chat`, readable only by the user but not encrypted.
+`Cache` contains text of the chats and can be deleted while the app is closed. Deleting a chat does not
+empty the cache.
 
-## Lingue
+## Languages
 
-L'app parla inglese, spagnolo, francese, italiano e tedesco. Segue la lingua del Mac; se non è
-tra queste usa l'inglese. Nelle impostazioni, «Aspetto», «Lingua», se ne può scegliere un'altra: vale
-dalla riapertura. Date, ore e numeri seguono sempre la regione del Mac.
+The app speaks English, Spanish, French, Italian and German. It follows the language of the Mac, and
+uses English if that is not among these. In the settings, "Appearance", "Language", you can choose
+another one: it applies the next time the app opens. Dates, times and numbers always follow the region
+of the Mac.
 
-I testi stanno in `traduzioni/Localizable.xcstrings`, il formato standard di Apple: si apre con Xcode.
-**Per aggiungere una lingua** basta aggiungerla lì (in Xcode, «+» in basso) e in `InfoPlist.xcstrings`,
-poi `./build.sh`: compare da sola anche nelle impostazioni e nella dettatura.
+The texts are in `translations/Localizable.xcstrings`, Apple's standard format: it opens with Xcode.
+**To add a language**, just add it there (in Xcode, "+" at the bottom) and in `InfoPlist.xcstrings`,
+then run `./build.sh`: it appears by itself in the settings and in the dictation too.
 
-Nel codice i testi si scrivono in italiano, come sempre: `Text("…")`, oppure `String(localized: "…")` dove serve
-una stringa. `./build.sh` (che richiede Xcode) aggiunge al catalogo quelli nuovi e segna quelli non più usati;
-`swift test` fallisce finché manca una traduzione, un plurale o un valore da inserire.
-Non si traducono le chat, i comandi con il loro risultato e le istruzioni per il modello.
+In the code, texts are written in English: `Text("…")`, or `String(localized: "…")` where a string is
+needed. `./build.sh` (which needs Xcode) adds the new ones to the catalog and marks those no longer
+used; `swift test` fails while a translation, a plural or a value to fill in is missing.
+Chats, commands with their results and the instructions for the model are not translated.
 
-## L'icona
+## The icon
 
-![Gli stati dell'icona, in chiaro e in scuro](icona/stati.png)
+![The states of the icon, light and dark](icon/states.png)
 
-Da sinistra: spento, carica, pronto, inferenza, comando, ha finito, ha finito mentre il
-modello lavora su un'altra chat, aspetta te. **Il fuoco racconta il motore, il monolite parla
-all'utente.** I colori del fuoco seguono la temperatura di una nana bianca, al contrario.
-Nell'app, «Aiuto», «Cosa dice l'icona» spiega gli stati e l'astrofisica.
+From left to right: off, loading, ready, inference, command, finished, finished while the model works
+on another chat, waiting for you. **The fire tells about the engine, the monolith speaks to the
+user.** The colors of the fire follow the temperature of a white dwarf, in reverse.
+In the app, "Help", "What the Icon Says" explains the states and the astrophysics.
 
-Nel Dock l'icona si muove solo quando serve: da ferma non consuma nulla. Con «Riduci
-movimento» cambiano solo i colori. Il server non dice a che punto è il caricamento, quindi il
-fuoco si ferma all'arancione finché il modello non è pronto.
+In the Dock the icon moves only when needed: when still, it uses nothing. With "Reduce motion" only
+the colors change. The server does not say how far loading has gone, so the fire stops at orange until
+the model is ready.
 
-Disegno e regole stanno in `IconArt.swift` e `IconState.swift`. Dopo una modifica,
-`swift run ds4chat-check - icona` ridisegna i file in `icona`; per quella mostrata ad app chiusa serve anche
-`iconutil -c icns icona/AppIcon.iconset -o icona/AppIcon.icns`.
+Drawing and rules are in `IconArt.swift` and `IconState.swift`. After a change,
+`swift run ds4chat-check - icon` draws the files in `icon` again; the one shown while the app is closed
+also needs `iconutil -c icns icon/AppIcon.iconset -o icon/AppIcon.icns`.
 
-## Architettura
+## Architecture
 
-L'idea: l'agente lavora libero dentro una scatola chiusa, e ogni cosa che entra o
-esce passa da un punto che controlla l'utente.
+The idea: the agent works freely inside a closed box, and everything that goes in or out passes
+through a point that the user controls.
 
-### Dove sta ogni cosa
+### Where everything is
 
 ```mermaid
 flowchart TB
     subgraph mac["Mac"]
-        utente(["Tu"])
+        user(["You"])
         app["DS4 Chat"]
-        modello["ds4-server: il modello"]
-        file["I tuoi file"]
+        model["ds4-server: the model"]
+        files["Your files"]
     end
-    subgraph vm["Macchina virtuale lab4"]
-        guardiano["Guardiano dei siti"]
-        subgraph a["Workshop del progetto A"]
-            ca["Comandi e /project"]
+    subgraph vm["Virtual machine lab4"]
+        guardian["Site guardian"]
+        subgraph a["Workshop of project A"]
+            ca["Commands and /project"]
         end
-        subgraph b["Workshop del progetto B"]
-            cb["Comandi e /project"]
+        subgraph b["Workshop of project B"]
+            cb["Commands and /project"]
         end
     end
     internet(("Internet"))
-    utente <-->|"messaggi e conferme"| app
-    app <-->|"testo"| modello
-    file <-->|"solo copie, avviate da te"| app
-    app -->|"comandi e copie"| ca
-    app -->|"comandi e copie"| cb
-    ca --> guardiano
-    cb --> guardiano
-    guardiano -->|"solo siti consentiti"| internet
+    user <-->|"messages and confirmations"| app
+    app <-->|"text"| model
+    files <-->|"only copies, started by you"| app
+    app -->|"commands and copies"| ca
+    app -->|"commands and copies"| cb
+    ca --> guardian
+    cb --> guardian
+    guardian -->|"only allowed sites"| internet
 ```
 
-Il modello non esegue niente: propone testo. I workshop non vedono il Mac né si
-vedono tra loro. Il guardiano sta nella VM ma fuori dai workshop, così l'agente
-non può modificarlo.
+The model runs nothing: it proposes text. The workshops see neither the Mac nor each other. The
+guardian is in the VM but outside the workshops, so the agent cannot change it.
 
-### Un comando, dalla proposta al risultato
+### A command, from proposal to result
 
 ```mermaid
 sequenceDiagram
-    participant M as Modello
+    participant M as Model
     participant A as DS4 Chat
-    participant U as Tu
+    participant U as You
     participant W as Workshop
-    participant G as Guardiano
-    M->>A: propone un comando
-    A->>W: copia i file, se è il primo della richiesta
-    opt Conferma ogni comando
-        A->>U: mostra il testo esatto
-        U->>A: Esegui
+    participant G as Guardian
+    M->>A: proposes a command
+    A->>W: copies the files, if it is the first of the request
+    opt Confirm every command
+        A->>U: shows the exact text
+        U->>A: Run
     end
-    A->>W: avvia il comando
-    W->>G: chiede un sito nuovo
-    G->>A: posso?
-    A->>U: mostra sito e tipo di accesso
-    U->>A: una volta, sempre o no
-    A->>G: risposta
-    G-->>W: pagina, oppure blocco
-    W-->>A: risultato
-    A-->>M: risultato, trattato come dato
+    A->>W: starts the command
+    W->>G: asks for a new site
+    G->>A: may I?
+    A->>U: shows the site and the kind of access
+    U->>A: once, always or no
+    A->>G: answer
+    G-->>W: page, or block
+    W-->>A: result
+    A-->>M: result, treated as data
 ```
 
-### Come decide il guardiano
+### How the guardian decides
 
 ```mermaid
 flowchart TD
-    r["Richiesta dal workshop"] --> p{"Sito pubblico, web normale?"}
-    p -->|"no"| blocco["Bloccata"]
-    p -->|"sì"| t{"Legge o invia?"}
-    t -->|"legge: GET, HEAD"| l{"Sito consentito?"}
-    t -->|"invia: tutto il resto"| i{"Invio consentito per il sito?"}
-    l -->|"sì"| ok["Passa"]
-    i -->|"sì"| ok
-    l -->|"no"| d{"L'app chiede a te"}
+    r["Request from the workshop"] --> p{"Public site, ordinary web?"}
+    p -->|"no"| block["Blocked"]
+    p -->|"yes"| t{"Does it read or send?"}
+    t -->|"reads: GET, HEAD"| l{"Site allowed?"}
+    t -->|"sends: everything else"| i{"Sending allowed for the site?"}
+    l -->|"yes"| ok["Passes"]
+    i -->|"yes"| ok
+    l -->|"no"| d{"The app asks you"}
     i -->|"no"| d
-    d -->|"sì"| ok
-    d -->|"no, o nessuna risposta"| blocco
+    d -->|"yes"| ok
+    d -->|"no, or no answer"| block
 ```
 
-All'inizio un progetto può solo leggere dai siti dei pacchetti di Ubuntu, Python e
-JavaScript. La scheda «Siti» del progetto mostra e cambia l'elenco. «Una volta» vale fino alla fine del
-comando, che può fare al massimo 5 domande. Mentre l'app aspetta la risposta, il limite di 2 minuti è fermo.
+At first a project can only read from the package sites of Ubuntu, Python and JavaScript. The "Sites"
+tab of the project shows and changes the list. "Allow once" lasts until the end of the command, which can ask
+5 questions at most. While the app waits for the answer, the 2 minute limit stands still.
 
-| Tentativo di aggirarlo | Cosa succede |
+| Attempt to get around it | What happens |
 | --- | --- |
-| File hosts falso, indirizzo IP scritto a mano | Il nome del sito lo cerca il guardiano, fuori dal workshop, e verifica il certificato del sito |
-| Un altro server DNS, anche via HTTPS | Dal workshop non esce DNS; quello via HTTPS è un sito come gli altri |
-| Un sito consentito che punta al Mac o alla rete locale | Il guardiano non può collegarsi a indirizzi privati |
-| Collegarsi senza passare dal guardiano | Le regole di rete della VM scartano tutto il resto |
-| POST camuffato da GET, dati nella richiesta, websocket | Rifiutati senza il permesso di invio |
-| Usare i permessi di un altro progetto | Ogni progetto ha una sua password verso il guardiano |
+| Fake hosts file, IP address written by hand | The guardian looks up the name of the site, outside the workshop, and verifies the site's certificate |
+| Another DNS server, even over HTTPS | No DNS leaves the workshop; DNS over HTTPS is a site like any other |
+| An allowed site that points to the Mac or the local network | The guardian cannot connect to private addresses |
+| Connecting without going through the guardian | The network rules of the VM drop everything else |
+| POST disguised as GET, data in the request, websocket | Refused without permission to send |
+| Using the permissions of another project | Each project has its own password for the guardian |
 
-Per distinguere lettura e invio il guardiano apre le connessioni cifrate dei
-workshop, con un certificato installato solo lì: mai sul Mac. I programmi che non
-lo accettano, o che non usano l'intermediario, restano senza rete.
+To tell reading from sending, the guardian opens the encrypted connections of the workshops, with a
+certificate installed only there: never on the Mac. Programs that do not accept it, or that do not use
+the proxy, have no network.
 
-**Cosa non può fermare.** Anche una lettura può portare fuori dati, scritti
-nell'indirizzo della pagina. Il guardiano limita a 4 KB indirizzo e intestazioni di
-ogni lettura, ma non il numero di letture: un sito consentito va considerato
-un'uscita possibile. Se il guardiano o la VM avessero una falla, la scatola non
-sarebbe più chiusa.
+**What it cannot stop.** Even a read can carry data out, written in the address of the page. The
+guardian limits address and headers of each read to 4 KB, but not the number of reads: an allowed site
+must be considered a possible way out. If the guardian or the VM had a flaw, the box would no longer
+be closed.
 
-### Dove sono i dati
+### Where the data is
 
-| Dato | Dove | L'agente lo vede? |
+| Data | Where | Can the agent see it? |
 | --- | --- | --- |
-| Chat | Mac, `~/Library/Application Support/DS4 Chat` | Solo la chat in corso |
-| File del progetto | VM, `~/progetti/NOME` | Sì, solo del suo progetto |
-| Siti consentiti | VM, `/var/lib/ds4-proxy/progetti.json` | No |
-| Copie dei file | VM, `~/copie/NOME` | No |
-| Repository, con la copia di Git | Mac, `Repositories` nella cartella dei dati | Solo il codice |
-| Chiavi | Portachiavi del Mac | No, solo un segnaposto |
-| Scelte del progetto | Mac, preferenze dell'app | No |
-| Registro degli accessi al web | VM, `/var/lib/ds4-proxy/registro/NOME.jsonl`, al massimo circa 10 MB a progetto | No |
+| Chats | Mac, `~/Library/Application Support/DS4 Chat` | Only the current chat |
+| Project files | VM, `~/projects/NAME` | Yes, only of its own project |
+| Allowed sites | VM, `/var/lib/ds4-proxy/projects.json` | No |
+| Copies of the files | VM, `~/copies/NAME` | No |
+| Repository, with Git's copy | Mac, `Repositories` in the data folder | Only the code |
+| Keys | The Mac's Keychain | No, only a placeholder |
+| Project choices | Mac, app preferences | No |
+| Log of web accesses | VM, `/var/lib/ds4-proxy/log/NAME.jsonl`, about 10 MB per project at most | No |
 
-Il registro contiene ora, sito, indirizzo della pagina ed esito, anche delle
-richieste bloccate.
+The log contains time, site, page address and outcome, of blocked requests too.
 
-### Quando chiede
+A VM prepared by version 0.1 had Italian names. `workshop/migrate.sh` carries everything over the first
+time a project is used. There, `~/projects` is a link to the old folder, because a workshop belongs to
+the path where it was created.
 
-Ogni progetto ha la sua scelta, salvata sul Mac:
+### When it asks
 
-| Scelta | L'app chiede |
+Each project has its own choice, saved on the Mac:
+
+| Choice | The app asks |
 | --- | --- |
-| **Conferma ai confini** (di norma) | Per un sito nuovo o un invio. I comandi girano da soli |
-| **Conferma ogni comando** | Anche prima di ogni comando |
+| **Confirm at the boundaries** (default) | For a new site or for sending. Commands run on their own |
+| **Confirm every command** | Before every command too |
 
-Anche ai confini chiede conferma se non riesce a copiare i file, e ogni 25 comandi
-della stessa richiesta (o 10, o 50). Una richiesta può fare al massimo 10 domande sui siti: dopo,
-la risposta è no.
+At the boundaries it also asks when it cannot copy the files, and every 25 commands of the same request
+(or 10, or 50). A request can ask 10 questions about sites at most: after that, the answer is no.
 
-Nelle impostazioni (⌘,) scegli come partono i progetti nuovi: le conferme e se possono
-leggere da subito i siti dei pacchetti. I progetti che hai già non cambiano. Se togli i siti
-dei pacchetti, in un progetto nuovo nessun comando parte finché il guardiano non li ha chiusi.
+In the settings (⌘,) you choose how new projects start: the confirmations, and whether they can read
+the package sites right away. Projects you already have do not change. If you take the package sites
+away, no command runs in a new project until the guardian has closed them.
 
-### Tornare indietro
+### Going back
 
-Prima del primo comando di ogni richiesta l'app copia i file del progetto fuori dal
-workshop, in `~/copie/NOME` nella VM. «Torna a prima di questa richiesta», sotto il
-messaggio, li riporta com'erano; «Versioni» elenca le copie. Anche il ripristino si può
-annullare. Restano le ultime 20 copie, al massimo 4 GB; un progetto oltre 1 GB non
-viene copiato. I programmi installati nel sistema del workshop non tornano indietro.
+Before the first command of each request the app copies the project's files out of the workshop, into
+`~/copies/NAME` in the VM. "Go back to before this request", under the message, puts them back as they
+were; "Versions" lists the copies. Restoring can be undone too. The latest 20 copies are kept, 4 GB at
+most; a project over 1 GB is not copied. Programs installed in the workshop's system do not go back.
 
-### Un repository
+### A repository
 
 ```mermaid
 flowchart LR
-    gh["GitHub"] -->|"clone con il tuo accesso"| copia["Copia sul Mac, mai toccata dall'agente"]
-    copia -->|"solo il codice"| ws["Workshop"]
-    ws -->|"modifiche, controllate da Git"| copia
-    copia --> tu(["Tu leggi e decidi"])
-    tu -->|"Invia"| ramo["Ramo ds4/NOME su GitHub"]
+    gh["GitHub"] -->|"clone with your access"| copy["Copy on the Mac, never touched by the agent"]
+    copy -->|"only the code"| ws["Workshop"]
+    ws -->|"changes, checked by Git"| copy
+    copy --> you(["You read and decide"])
+    you -->|"Send"| branch["Branch ds4/NAME on GitHub"]
 ```
 
-Nel workshop non entrano né l'accesso né l'indirizzo. Si invia esattamente ciò che è
-stato letto, come un solo commit con il tuo nome, mai sul ramo principale. Se sul ramo
-`ds4/NOME` c'è lavoro di altri, l'invio viene rifiutato; se è stato cancellato, per
-esempio dopo una pull request, viene ricreato. L'app segnala i file che possono
-far eseguire comandi altrove, come `.github/workflows`. Mancano: aggiornare il progetto
-con le novità del repository, sottomoduli e Git LFS.
+Neither the access nor the address enters the workshop. Exactly what was read is sent, as a single
+commit with your name, never to the main branch. If the branch `ds4/NAME` holds work by others, sending
+is refused; if it was deleted, for example after a pull request, it is made again. The app points out
+files that can make commands run elsewhere, such as `.github/workflows`. Missing: updating the project
+with news from the repository, submodules and Git LFS.
 
-### Le chiavi
+### Keys
 
-Una chiave vale per un progetto e un sito. Il valore sta nel Portachiavi del Mac. Ogni
-comando trova in una variabile d'ambiente un segnaposto sempre diverso; il guardiano lo
-sostituisce con la chiave solo in un'intestazione di autenticazione, solo via HTTPS e
-solo verso quel sito, e la dimentica alla fine del comando. Se il sito ripete la chiave
-nella risposta, il guardiano la copre; una risposta compressa, dove non potrebbe
-riconoscerla, viene bloccata.
+A key is for one project and one site. The value is in the Mac's Keychain. Every command finds an
+always different placeholder in an environment variable; the guardian replaces it with the key only in
+an authentication header, only over HTTPS and only towards that site, and forgets it at the end of the
+command. If the site repeats the key in its answer, the guardian covers it; a compressed answer, where
+it could not recognize the key, is blocked.
 
-Limiti: l'agente può usare la chiave per tutto ciò che permette, e un sito che la
-restituisse trasformata la rivelerebbe. Non funziona per chiavi scritte nell'indirizzo,
-password di database e firme calcolate dal programma, come quelle di AWS.
+Limits: the agent can use the key for everything the key allows, and a site that returned it in another
+form would reveal it. It does not work for keys written in the address, database passwords and
+signatures computed by the program, such as those of AWS.
 
-### Attività
+### Activity
 
-Il pannello a destra (⌥⌘A) riassume cosa ha fatto l'agente, in questa chat o in tutto il
-progetto. Un clic su un comando mostra i dettagli e i siti che ha raggiunto o tentato.
+The panel on the right (⌥⌘A) sums up what the agent did, in this chat or in the whole project. Click a
+command to see its details and the sites it reached or tried.
 
-| Sezione | Da dove vengono i dati |
+| Section | Where the data comes from |
 | --- | --- |
-| Comandi | Dalle chat: eliminando una chat spariscono |
-| Rete | Dal registro del guardiano, che l'agente non può modificare |
-| File cambiati | Dal confronto, fatto nella VM, tra il progetto e la copia presa prima della richiesta |
+| Commands | From the chats: deleting a chat removes them |
+| Network | From the guardian's log, which the agent cannot change |
+| Changed files | From the comparison, made in the VM, between the project and the copy taken before the request |
 
-I file si aggiornano alla fine di ogni richiesta. Comprendono anche ciò che cambi tu nel
-frattempo; non dicono quali file l'agente ha solo letto. Pacchetti installati e cache sono
-contati, non elencati. Se torni a una versione precedente, i cambiamenti annullati spariscono.
+Files are updated at the end of each request. They also include what you change in the meantime; they do
+not say which files the agent only read. Installed packages and caches are counted, not listed. If you
+go back to an earlier version, the undone changes disappear.
 
-### I file
+### The files
 
-| File | Compito |
+| File | Task |
 | --- | --- |
-| `Sources/DS4ChatCore/ChatEngine.swift` | Turni, conferme, domande sui siti |
-| `Sources/DS4ChatCore/Workshop.swift` | Esegue e ferma i comandi nel workshop |
-| `Sources/DS4ChatCore/ProjectFiles.swift` | Copie tra Mac e progetto |
-| `Sources/DS4ChatCore/Sites.swift` | Parla con il guardiano |
-| `Sources/DS4ChatCore/Snapshots.swift`, `workshop/copie.py` | Copie e ripristino |
-| `Sources/DS4ChatCore/Repository.swift` | Clone, modifiche e invio |
-| `Sources/DS4ChatCore/Keys.swift` | Chiavi e Portachiavi |
-| `Sources/DS4ChatCore/Monitor.swift`, `Sources/DS4ChatCore/FileChanges.swift` | Attività: comandi, rete, file. Versione dell'ambiente |
-| `Sources/DS4ChatCore/IconState.swift`, `Sources/DS4ChatCore/IconArt.swift`, `Sources/DS4Chat/DockIcon.swift` | L'icona: regole, disegno e Dock. Ispirata al logo di ds4, licenza MIT |
-| `Sources/DS4Chat/IconGuide.swift` | La pagina che spiega l'icona |
-| `Sources/DS4Chat/JellyIcons.swift`, `licenses/Jelly.txt` | Icone [Jelly](https://madeofjelly.com) di Minwook Shin, licenza MIT |
-| `traduzioni/*.xcstrings`, `Sources/DS4Chat/AppLanguage.swift` | Testi nelle varie lingue e scelta della lingua |
-| `Sources/DS4ChatCore/ScriptText.swift` | Traduce le frasi che arrivano dagli script della VM |
-| `Sources/DS4ChatCore/Voice.swift`, `Sources/DS4Chat/Dictation.swift` | Dettatura |
-| `workshop/prepara-*.sh` | Preparano VM, regole di rete e workshop |
-| `workshop/guardiano.py` | Il guardiano, un'aggiunta a mitmproxy |
-| `workshop/prova-rete.py` | I tentativi di aggirarlo, da dentro un workshop |
+| `Sources/DS4ChatCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
+| `Sources/DS4ChatCore/Workshop.swift` | Runs and stops commands in the workshop |
+| `Sources/DS4ChatCore/ProjectFiles.swift` | Copies between Mac and project |
+| `Sources/DS4ChatCore/Sites.swift` | Talks to the guardian |
+| `Sources/DS4ChatCore/Snapshots.swift`, `workshop/copies.py` | Copies and restoring |
+| `Sources/DS4ChatCore/Repository.swift` | Clone, changes and sending |
+| `Sources/DS4ChatCore/Keys.swift` | Keys and Keychain |
+| `Sources/DS4ChatCore/Monitor.swift`, `Sources/DS4ChatCore/FileChanges.swift` | Activity: commands, network, files. Version of the environment |
+| `Sources/DS4ChatCore/IconState.swift`, `Sources/DS4ChatCore/IconArt.swift`, `Sources/DS4Chat/DockIcon.swift` | The icon: rules, drawing and Dock. Inspired by the logo of ds4 |
+| `Sources/DS4Chat/IconGuide.swift` | The page that explains the icon |
+| `Sources/DS4Chat/JellyIcons.swift` | [Jelly](https://madeofjelly.com) icons |
+| `translations/*.xcstrings`, `Sources/DS4Chat/AppLanguage.swift` | Texts in the various languages and choice of the language |
+| `Sources/DS4ChatCore/ScriptText.swift` | Translates the sentences that come from the VM's scripts |
+| `Sources/DS4ChatCore/Voice.swift`, `Sources/DS4Chat/Dictation.swift` | Dictation |
+| `Sources/DS4Chat/About.swift`, `VERSION`, `CREDITS.md`, `licenses/` | Version and credits |
+| `workshop/prepare-*.sh` | Prepare VM, network rules and workshop |
+| `workshop/migrate.sh` | Updates a VM prepared by version 0.1 |
+| `workshop/check.sh` | Verifies the environment before every command |
+| `workshop/guardian.py` | The guardian, a mitmproxy addon |
+| `workshop/test-network.py` | The attempts to get around it, from inside a workshop |
 
-## Progetti isolati
+## Isolated projects
 
-Una chat nuova può essere «Solo chat» o lavorare in un progetto. In un progetto
-il modello ha un solo strumento: proporre un comando Bash. L'app mostra sempre il
-comando esatto e lo esegue solo nel workshop, mai sul Mac.
+A new chat can be "Chat only" or work in a project. In a project the model has a single tool: proposing
+a Bash command. The app always shows the exact command and runs it only in the workshop, never on the
+Mac.
 
-Il microfono (⇧⌘D) scrive nel messaggio quello che dici; l'invio resta tuo. La
-trascrizione usa il modello vocale di macOS (dalla versione 26), che gira sul Mac: l'audio
-non viene salvato e non esce. La prima volta l'app chiede di scaricare la lingua. Con un
-clic destro sul microfono scegli la lingua: all'inizio è quella dell'app.
+The microphone (⇧⌘D) writes what you say into the message; sending stays yours. The transcription uses
+the speech model of macOS (from version 26), which runs on the Mac: the audio is not saved and does not
+leave. The first time, the app asks to download the language. Right-click the microphone to choose the
+language: at first it is the app's.
 
-Un doppio clic sulla parte alta allarga la finestra a tutto lo schermo utile, il successivo
-la riporta com'era.
+A double click on the top makes the window fill the usable screen, the next one puts it back as it was.
 
-I progetti preferiti stanno in alto nella barra laterale (⌘1…⌘9): un clic apre
-l'ultima chat e mostra solo quelle del progetto. «Tutte le chat» (⌘0) torna all'elenco.
-In basso ci sono «Nuova chat» e le impostazioni, con il tema chiaro o scuro.
-Sotto il messaggio, il nome del progetto apre file, siti, versioni, repository e chiavi.
+Favorite projects are at the top of the sidebar (⌘1…⌘9): a click opens the latest chat and shows only
+those of the project. "All chats" (⌘0) goes back to the list. At the bottom are "New chat" and the
+settings, with the light or dark theme. Under the message, the name of the project opens files, sites,
+versions, repository and keys.
 
-C'è una sola macchina virtuale Lima (`lab4`), condivisa da tutta l'app. Dentro,
-ogni progetto ha un suo Canonical Workshop, che vede soltanto la cartella
-`~/progetti/NOME` della VM, montata come `/project`. Un progetto nuovo viene preparato
-subito; per gli altri c'è «Prepara l'ambiente», che accende quello che manca. Se
-manca proprio la VM, l'app chiede conferma prima di scaricarla e crearla (circa
-4 GB di disco). Serve Lima (`brew install lima`). Un
-comando non accende mai niente: se l'ambiente è spento, l'app si ferma e lo dice.
-Quando un aggiornamento dell'app cambia l'ambiente, un progetto già pronto si aggiorna da solo.
+There is a single Lima virtual machine (`lab4`), shared by the whole app. Inside, each project has its
+own Canonical Workshop, which sees only the folder `~/projects/NAME` of the VM, mounted as `/project`.
+A new project is prepared right away; for the others there is "Prepare the environment", which starts
+what is missing. If the VM itself is missing, the app asks before downloading and creating it (about
+4 GB of disk). Lima is needed (`brew install lima`). A command never starts anything: if the
+environment is off, the app stops and says so. When an update of the app changes the environment, a
+project that was ready updates itself.
 
-| Scelta | Perché |
+| Choice | Why |
 | --- | --- |
-| Comando su stdin | Diventa testo di shell solo dentro il workshop |
-| Unità systemd per ogni comando | «Ferma» e il limite di 2 minuti chiudono anche i processi in sottofondo. Interrompere `limactl` non basterebbe |
-| Regole di rete nella VM | Dal workshop si raggiunge solo il guardiano dei siti: né Internet, né DNS, né il Mac, la rete locale, la VM o gli altri progetti. L'agente è root nel workshop, quindi le regole stanno fuori. Senza regole non si esegue nulla |
-| Risultato di 9 KB al massimo | Restano l'inizio e la fine, così il contesto non si riempie |
-| Ragionamento rimandato al modello | Solo nei progetti: con uno strumento `ds4-server` riusa la cache soltanto così |
+| Command on stdin | It becomes shell text only inside the workshop |
+| A systemd unit for each command | "Stop" and the 2 minute limit close background processes too. Interrupting `limactl` would not be enough |
+| Network rules in the VM | From the workshop only the site guardian can be reached: not the Internet, DNS, the Mac, the local network, the VM or other projects. The agent is root in the workshop, so the rules are outside. Without rules nothing runs |
+| Result of 9 KB at most | The start and the end remain, so the context does not fill up |
+| Reasoning sent back to the model | Only in projects: with a tool, `ds4-server` reuses the cache only this way |
 
-La scheda «File» copia file e cartelle tra Mac e progetto, al massimo 1 GB per
-volta. Sono copie: nessuna cartella del Mac è condivisa con la VM, e solo tu puoi
-avviarle. In arrivo dal progetto passano solo file e cartelle normali, segnati
-come scaricati da Internet; i collegamenti restano fuori e sul Mac non si
-sostituisce nulla. Se un nome esiste già nel progetto, l'app chiede prima.
+The "Files" tab copies files and folders between Mac and project, 1 GB at a time at most. They are
+copies: no folder of the Mac is shared with the VM, and only you can start them. Only ordinary files
+and folders come out of the project, marked as downloaded from the Internet; links stay out, and nothing
+on the Mac is replaced. If a name already exists in the project, the app asks first.
 
-Limiti: l'agente può diventare root nel
-workshop e avviare servizi a parte, che «Ferma» non chiude: per quelli serve
-`workshop stop agent` nella VM. Può anche modificare `.workshop` e `.git`:
-nella VM non lanciare `workshop refresh` o `git` su un progetto esistente senza
-averli guardati. La VM resta accesa quando l'app si chiude: `limactl stop lab4`.
+Limits: the agent can become root in the workshop and start separate services, which "Stop" does not
+close: for those you need `workshop stop agent` in the VM. It can also change `.workshop` and `.git`: in
+the VM, do not run `workshop refresh` or `git` on an existing project without looking at them first. The
+VM stays on when the app closes: `limactl stop lab4`.
 
-Gli stessi passaggi da terminale: `workshop/prepara-ambiente.sh lab4 NOME`.
+The same steps from the terminal: `workshop/prepare-environment.sh lab4 NAME`.
 
-## Prove
+## Tests
 
 ```sh
 swift test
-swift run ds4chat-check ../ds4   # con il modello vero, circa un minuto
-swift run ds4chat-check ../ds4 prova   # comandi veri nel progetto di prova, approvati da soli
-swift run ds4chat-check - prova        # solo il workshop, senza modello
-swift run ds4chat-check - voce         # dettatura, da una voce sintetica di macOS (it_IT per l'italiano)
-swift run ds4chat-check - git          # repository, con un finto GitHub su disco; svuota il progetto prova-git
+swift run ds4chat-check ../ds4         # with the real model, about a minute
+swift run ds4chat-check ../ds4 test    # real commands in the project "test", approved automatically
+swift run ds4chat-check - test         # only the workshop, without a model
+swift run ds4chat-check - voice        # dictation, from a synthetic macOS voice (it_IT for Italian)
+swift run ds4chat-check - git          # repositories, with a fake GitHub on disk; empties the project test-git
 ```
+
+The project `test` must have been prepared first, from the app or with `prepare-environment.sh`.
+
+## Versions and credits
+
+The version is in `VERSION`; `./build.sh` writes it into the app, and "About DS4 Chat" shows it with the
+credits. What changes in each version is in [CHANGELOG.md](CHANGELOG.md). For a new version: move the
+entries out of "Unreleased", update `VERSION`, and tag the commit `vX.Y.Z`. `swift test` fails if the two
+do not match.
+
+Projects, authors and licenses are in [CREDITS.md](CREDITS.md); the texts of the licenses of what the app
+contains are in `licenses/`.

@@ -19,26 +19,26 @@ struct ActivityPanel: View {
                 ProjectIcon(project: project, size: 16)
                 Text(verbatim: project).font(.headline).lineLimit(1).allowsHitTesting(false)
                 Spacer(minLength: 4)
-                BarButton(title: "File, siti, versioni, repository e chiavi", icon: .tools) { showing = .files }
-                BarButton(title: "Nascondi Attività", icon: .close) { model.showsActivity = false }
+                BarButton(title: "Files, sites, versions, repository and keys", icon: .tools) { showing = .files }
+                BarButton(title: "Hide Activity", icon: .close) { model.showsActivity = false }
             }
             .frame(height: WindowLayout.bar - 2 * WindowLayout.gap).padding(.leading, 16).padding(.trailing, 10)
             .titleArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Picker("Mostra", selection: $whole) { Text("Questa chat").tag(false); Text("Tutto il progetto").tag(true) }
+                    Picker("Show", selection: $whole) { Text("This chat").tag(false); Text("Whole project").tag(true) }
                         .pickerStyle(.segmented).labelsHidden()
                     if let problem { Label(problem, jelly: .warning).font(.callout).foregroundStyle(.secondary) }
-                    PanelSection(title: "Comandi", jelly: .terminal, summary: commands(s), alarming: s.failed > 0, key: "commands",
-                                 items: s.entries, empty: "Nessun comando") { ActivityRow(entry: $0) }
+                    PanelSection(title: "Commands", jelly: .terminal, summary: commands(s), alarming: s.failed > 0, key: "commands",
+                                 items: s.entries, empty: "No commands") { ActivityRow(entry: $0) }
                     Divider()
-                    PanelSection(title: "Rete", jelly: .globe, summary: network(s), alarming: s.blocked > 0, key: "network",
-                                 items: s.hosts, empty: "Nessun accesso") { HostRow(host: $0) }
+                    PanelSection(title: "Network", jelly: .globe, summary: network(s), alarming: s.blocked > 0, key: "network",
+                                 items: s.hosts, empty: "No access") { HostRow(host: $0) }
                     Divider()
-                    PanelSection(title: "File cambiati", jelly: .files, summary: files(s), key: "files",
-                                 items: s.files.cambi, empty: "Nessun file cambiato") { FileRow(file: $0) }
-                    if s.files.altri > 0 {
-                        Text("Più \(s.files.altri) tra pacchetti installati, cache e simili").font(.caption).foregroundStyle(.secondary)
+                    PanelSection(title: "Changed files", jelly: .files, summary: files(s), key: "files",
+                                 items: s.files.listed, empty: "No changed files") { FileRow(file: $0) }
+                    if s.files.others > 0 {
+                        Text("Plus \(s.files.others) in installed packages, caches and the like").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 16)
@@ -49,7 +49,7 @@ struct ActivityPanel: View {
             web = []
             while !Task.isCancelled {
                 do { web = try await model.workshop.accesses(in: project); problem = nil }
-                catch { problem = String(localized: "Accessi al web non disponibili ora") }
+                catch { problem = String(localized: "Web access is not available right now") }
                 try? await Task.sleep(for: .seconds(model.engine.activity == .running ? 2 : 10))
             }
         }
@@ -58,18 +58,18 @@ struct ActivityPanel: View {
     private func commands(_ s: ActivitySummary) -> String {
         guard s.commands > 0 else { return "" }
         let time = s.seconds < 1 ? nil : s.seconds < 90 ? String(localized: "\(Int(s.seconds)) s") : String(localized: "\(Int(s.seconds / 60)) min")
-        return [s.commands.formatted(), s.failed > 0 ? String(localized: "\(s.failed) non riusciti") : nil, time].compactMap(\.self).joined(separator: " · ")
+        return [s.commands.formatted(), s.failed > 0 ? String(localized: "\(s.failed) failed") : nil, time].compactMap(\.self).joined(separator: " · ")
     }
 
     private func network(_ s: ActivitySummary) -> String {
         guard !s.hosts.isEmpty else { return "" }
         let sends = s.hosts.reduce(0) { $0 + $1.sends }
-        return [String(localized: "\(s.hosts.count) siti"), sends > 0 ? String(localized: "\(sends) invii") : nil, s.blocked > 0 ? String(localized: "\(s.blocked) bloccati") : nil]
+        return [String(localized: "\(s.hosts.count) sites"), sends > 0 ? String(localized: "\(sends) sends") : nil, s.blocked > 0 ? String(localized: "\(s.blocked) blocked") : nil]
             .compactMap(\.self).joined(separator: " · ")
     }
 
     private func files(_ s: ActivitySummary) -> String {
-        func n(_ k: FileChange.Kind) -> Int { s.files.cambi.count { $0.tipo == k } }
+        func n(_ k: FileChange.Kind) -> Int { s.files.listed.count { $0.kind == k } }
         return [("+", n(.added)), ("~", n(.changed)), ("−", n(.removed))].filter { $0.1 > 0 }.map { "\($0.0)\($0.1)" }.joined(separator: "  ")
     }
 }
@@ -94,7 +94,7 @@ private struct PanelSection<Item: Identifiable, Row: View>: View {
     }
 
     private var shown: [Item] { all ? items : Array(items.prefix(5)) }
-    private var more: String { all ? String(localized: "Mostra meno") : String(localized: "Mostra tutti (\(items.count))") }
+    private var more: String { all ? String(localized: "Show less") : String(localized: "Show all (\(items.count))") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -109,7 +109,7 @@ private struct PanelSection<Item: Identifiable, Row: View>: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain).onHover { over in if over { plays += 1 } }
-            .accessibilityValue(isOpen ? "Aperto" : "Chiuso")
+            .accessibilityValue(isOpen ? "Open" : "Closed")
             if isOpen {
                 if items.isEmpty { Text(empty).font(.callout).foregroundStyle(.tertiary).padding(.leading, 26) }
                 LazyVStack(alignment: .leading, spacing: 10) { ForEach(shown) { item in row(item) } }.padding(.leading, 26)
@@ -130,8 +130,8 @@ private struct HostRow: View {
             Image(jelly: host.blocked > 0 ? .block : host.sends > 0 ? .upload : .download, size: 14)
             Text(verbatim: Workshop.visible(host.host)).font(.callout).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 6)
-            Text([host.reads > 0 ? String(localized: "\(host.reads) letture") : nil, host.sends > 0 ? String(localized: "\(host.sends) invii") : nil,
-                  host.blocked > 0 ? String(localized: "\(host.blocked) bloccati") : nil].compactMap(\.self).joined(separator: " · "))
+            Text([host.reads > 0 ? String(localized: "\(host.reads) reads") : nil, host.sends > 0 ? String(localized: "\(host.sends) sends") : nil,
+                  host.blocked > 0 ? String(localized: "\(host.blocked) blocked") : nil].compactMap(\.self).joined(separator: " · "))
                 .font(.caption.monospacedDigit()).foregroundStyle(.secondary).fixedSize()
         }
     }
@@ -141,20 +141,20 @@ private struct FileRow: View {
     let file: FileChange
 
     private var kind: (sign: String, color: Color, word: String) {
-        switch file.tipo {
-        case .added: ("+", .green, String(localized: "Nuovo"))
-        case .changed: ("~", .orange, String(localized: "Modificato"))
-        case .removed: ("−", .red, String(localized: "Eliminato"))
+        switch file.kind {
+        case .added: ("+", .green, String(localized: "New"))
+        case .changed: ("~", .orange, String(localized: "Changed"))
+        case .removed: ("−", .red, String(localized: "Deleted"))
         }
     }
 
     var body: some View {
         HStack(spacing: 8) {
             Text(kind.sign).font(.system(.callout, design: .monospaced).bold()).foregroundStyle(kind.color).frame(width: 14).accessibilityLabel(kind.word)
-            Text(verbatim: file.name).font(.callout).lineLimit(1).truncationMode(.middle).strikethrough(file.tipo == .removed)
+            Text(verbatim: file.name).font(.callout).lineLimit(1).truncationMode(.middle).strikethrough(file.kind == .removed)
             Text(verbatim: file.folder).font(.caption).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.head)
             Spacer(minLength: 4)
-            if file.tipo != .removed { Text(Int64(file.bytes), format: .byteCount(style: .file)).font(.caption.monospacedDigit()).foregroundStyle(.secondary).fixedSize() }
+            if file.kind != .removed { Text(Int64(file.bytes), format: .byteCount(style: .file)).font(.caption.monospacedDigit()).foregroundStyle(.secondary).fixedSize() }
         }
         .help("\(kind.word): \(Workshop.visible(file.path))")
     }
@@ -168,7 +168,7 @@ private struct ActivityRow: View {
         VStack(alignment: .leading, spacing: 6) {
             Button { isOpen.toggle() } label: {
                 HStack(spacing: 8) {
-                    Image(jelly: entry.record?.label.1 ?? .globe, size: 14).accessibilityLabel(entry.record?.label.0 ?? String(localized: "Web, fuori da un comando"))
+                    Image(jelly: entry.record?.label.1 ?? .globe, size: 14).accessibilityLabel(entry.record?.label.0 ?? String(localized: "Web, outside a command"))
                     Text(verbatim: Workshop.visible(entry.record.map { $0.command.split(separator: "\n").first.map(String.init) ?? "" } ?? entry.web.first?.host ?? ""))
                         .font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.tail)
                     Spacer(minLength: 4)
@@ -179,7 +179,7 @@ private struct ActivityRow: View {
                 }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain).help("Mostra o nascondi i dettagli")
+            .buttonStyle(.plain).help("Show or hide the details")
             if isOpen { details.padding(.leading, 22) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -193,7 +193,7 @@ private struct ActivityRow: View {
             }
             let shown = entry.web.prefix(20)
             ForEach(Array(shown.enumerated()), id: \.offset) { _, a in WebRow(access: a) }
-            if entry.web.count > shown.count { Text("e altri \(entry.web.count - shown.count) accessi").font(.caption).foregroundStyle(.secondary) }
+            if entry.web.count > shown.count { Text("and \(entry.web.count - shown.count) more accesses").font(.caption).foregroundStyle(.secondary) }
             if let c = entry.chat, !c.isEmpty { Text(c).font(.caption).foregroundStyle(.tertiary).lineLimit(1) }
         }
     }
@@ -207,14 +207,14 @@ private struct WebRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(jelly: !access.allowed ? .block : sends ? .upload : .download, size: 14)
                 .foregroundStyle(!access.allowed ? .red : sends ? .orange : .secondary)
-                .accessibilityLabel(!access.allowed ? "Bloccato" : sends ? "Invio" : "Lettura")
+                .accessibilityLabel(!access.allowed ? "Blocked" : sends ? "Sending" : "Read")
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: Workshop.visible(access.host)).font(.callout)
                 Text(verbatim: Workshop.visible("\(access.method) \(access.path)")).font(.system(.caption, design: .monospaced))
                     .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     .help(Workshop.visible(access.path))
-                if !access.allowed { Text("Bloccato: \(ScriptText.shown(access.esito))").font(.caption).foregroundStyle(.red) }
-                else if access.status == 0 { Text("Il sito non ha risposto").font(.caption).foregroundStyle(.secondary) }
+                if !access.allowed { Text("Blocked: \(ScriptText.shown(access.outcome))").font(.caption).foregroundStyle(.red) }
+                else if access.status == 0 { Text("The site did not answer").font(.caption).foregroundStyle(.secondary) }
             }
         }
     }

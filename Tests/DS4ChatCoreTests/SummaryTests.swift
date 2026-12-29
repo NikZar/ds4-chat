@@ -3,16 +3,25 @@ import Testing
 @testable import DS4ChatCore
 
 @Suite struct SummaryTests {
-    private func f(_ p: String, _ k: FileChange.Kind) -> FileChange { FileChange(path: p, tipo: k, bytes: 1) }
+    private func f(_ p: String, _ k: FileChange.Kind) -> FileChange { FileChange(path: p, kind: k, bytes: 1) }
 
     @Test func severalRequestsCountAsOne() {
-        var gone = FileChanges(cambi: [f("annullato", .added)], altri: 9); gone.undone = true
+        var gone = FileChanges(listed: [f("undone", .added)], others: 9); gone.undone = true
         let all = FileChanges.together([
-            FileChanges(cambi: [f("a", .added), f("b", .changed), f("c", .added), f("d", .removed)], altri: 2),
-            FileChanges(cambi: [f("a", .changed), f("b", .removed), f("c", .removed), f("d", .added)], altri: 1), gone,
+            FileChanges(listed: [f("a", .added), f("b", .changed), f("c", .added), f("d", .removed)], others: 2),
+            FileChanges(listed: [f("a", .changed), f("b", .removed), f("c", .removed), f("d", .added)], others: 1), gone,
         ])
-        #expect(Dictionary(uniqueKeysWithValues: all.cambi.map { ($0.path, $0.tipo) }) == ["a": .added, "b": .removed, "d": .changed])
-        #expect(all.altri == 2)
+        #expect(Dictionary(uniqueKeysWithValues: all.listed.map { ($0.path, $0.kind) }) == ["a": .added, "b": .removed, "d": .changed])
+        #expect(all.others == 2)
+    }
+
+    /// Chats saved up to version 0.1.
+    @Test func changesSavedInItalianStillOpen() throws {
+        let old = #"{"cambi":[{"path":"a","tipo":"nuovo","bytes":1},{"path":"b","tipo":"modificato","bytes":2},{"path":"c","tipo":"tolto","bytes":3}],"altri":4,"undone":true}"#
+        let c = try JSONDecoder().decode(FileChanges.self, from: Data(old.utf8))
+        #expect(c.listed == [f("a", .added), FileChange(path: "b", kind: .changed, bytes: 2), FileChange(path: "c", kind: .removed, bytes: 3)])
+        #expect(c.others == 4 && c.undone == true)
+        #expect(try JSONDecoder().decode(FileChanges.self, from: JSONEncoder().encode(c)) == c)
     }
 
     @Test func figuresForAChatAndForTheProject() throws {
@@ -24,7 +33,7 @@ import Testing
             return c
         }
         func web(_ host: String, _ method: String, _ ok: Bool, _ run: String?) -> WebAccess {
-            WebAccess(t: 1, host: host, method: method, path: "/", esito: ok ? "consentito" : "no", status: 200, comando: run)
+            WebAccess(t: 1, host: host, method: method, path: "/", outcome: ok ? "allowed" : "no", status: 200, command: run)
         }
         let one = chat("r1", 0), two = chat("r2", 1)
         let log = [web("a.com", "GET", true, "r1"), web("a.com", "POST", true, "r1"), web("b.com", "GET", false, "r2"), web("c.com", "GET", true, nil)]

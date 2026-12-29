@@ -4,16 +4,16 @@ import Testing
 @Suite struct VoiceTests {
     @Test func theGuessIsReplacedAndTheRestStays() {
         var h = Heard()
-        h.take("Crea una", final: false); h.take("Crea una pagina.", final: true); h.take(" Poi", final: false)
-        #expect(h.text == "Crea una pagina. Poi")
-        #expect(h.settled == "Crea una pagina.")
+        h.take("Create a", final: false); h.take("Create a page.", final: true); h.take(" Then", final: false)
+        #expect(h.text == "Create a page. Then")
+        #expect(h.settled == "Create a page.")
     }
 
     @Test func itGoesAfterWhatWasWritten() {
-        var h = Heard(); h.take(" ciao ", final: true)
-        #expect(h.added(to: "") == "ciao")
-        #expect(h.added(to: "Prima") == "Prima ciao")
-        #expect(h.added(to: "Riga\n") == "Riga\nciao")
-        #expect(Heard().added(to: "Prima ") == "Prima ")
+        var h = Heard(); h.take(" hello ", final: true)
+        #expect(h.added(to: "") == "hello")
+        #expect(h.added(to: "Before") == "Before hello")
+        #expect(h.added(to: "Line\n") == "Line\nhello")
+        #expect(Heard().added(to: "Before ") == "Before ")
     }
 }

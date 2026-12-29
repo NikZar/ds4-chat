@@ -60,7 +60,7 @@ final class DockIcon {
     private func wake() {
         guard timer == nil else { return }
         last = .now
-        awake = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Icona nel Dock")
+        awake = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Icon in the Dock")
         let t = Timer(timeInterval: 1 / Self.framesPerSecond, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.step() }
         }

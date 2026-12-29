@@ -19,8 +19,8 @@ import Testing
                 def d(**k): out({"choices": [{"delta": k, "finish_reason": None}]})
                 try:
                     if "stuck repeating" not in b["messages"][-1]["content"]:
-                        while True: d(reasoning_content="Aspetta, ricomincio da capo. ")
-                    d(reasoning_content="breve"); d(content="fatto")
+                        while True: d(reasoning_content="Wait, let me start over. ")
+                    d(reasoning_content="short"); d(content="done")
                     out({"choices": [{"delta": {}, "finish_reason": "stop"}]})
                     out({"choices": [], "usage": {"prompt_tokens": 50, "completion_tokens": 5}})
                     self.wfile.write(b"data: [DONE]\n\n")
@@ -41,12 +41,12 @@ import Testing
 
         let e = ChatEngine(store: try ConversationStore(folder: dir.appending(path: "c")))
         let id = e.newConversation(effort: .low)
-        e.send("domanda", to: id)
+        e.send("question", to: id)
         e.server.start(ServerConfig(folder: dir, context: 32_768, mtp: false, cache: dir.appending(path: "kv")))
         for _ in 0..<400 where !(e.queue.isEmpty && e.activity == .idle) { try await Task.sleep(for: .milliseconds(50)) }
         let m = e.conversation(id)!.messages
-        #expect(m.count == 2 && m[1].text == "fatto" && m[1].reasoning == "breve" && m[1].error == nil)
-        #expect(m[0].text == "domanda" && m[0].note == LoopDetector.note)
+        #expect(m.count == 2 && m[1].text == "done" && m[1].reasoning == "short" && m[1].error == nil)
+        #expect(m[0].text == "question" && m[0].note == LoopDetector.note)
         await e.shutdown()
         #expect(e.server.state == .stopped)
     }

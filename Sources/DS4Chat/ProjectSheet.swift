@@ -8,11 +8,11 @@ struct ProjectSheet: View {
         case files, sites, versions, repository, keys
         var title: LocalizedStringResource {
             switch self {
-            case .files: "File"
-            case .sites: "Siti"
-            case .versions: "Versioni"
+            case .files: "Files"
+            case .sites: "Sites"
+            case .versions: "Versions"
             case .repository: "Repository"
-            case .keys: "Chiavi"
+            case .keys: "Keys"
             }
         }
         var icon: Jelly {
@@ -51,7 +51,7 @@ struct ProjectSheet: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            HStack { Spacer(); Button("Chiudi") { dismiss() }.keyboardShortcut(.cancelAction) }
+            HStack { Spacer(); Button("Close") { dismiss() }.keyboardShortcut(.cancelAction) }
         }
         .padding(20)
         .frame(width: 620, height: 560)
@@ -85,19 +85,19 @@ struct ConfirmationMenu: View {
 
     var body: some View {
         let all = model.settings(project).confirmsEverything
-        let title: LocalizedStringResource = all ? "Conferma ogni comando" : "Conferma ai confini"
+        let title: LocalizedStringResource = all ? "Confirm every command" : "Confirm at the boundaries"
         let icon = all ? Jelly.approval : .agent
         Menu {
-            Picker("Conferme", selection: Binding { all } set: { v in model.change(project) { $0.confirmsEverything = v } }) {
-                Text("Ai confini: chiede solo per siti nuovi e invii").tag(false)
-                Text("Ogni comando: chiede sempre prima di eseguire").tag(true)
+            Picker("Confirmations", selection: Binding { all } set: { v in model.change(project) { $0.confirmsEverything = v } }) {
+                Text("At the boundaries: asks only for new sites and for sending").tag(false)
+                Text("Every command: always asks before running").tag(true)
             }
             .pickerStyle(.inline).labelsHidden()
         } label: {
             if short { Image(jelly: icon, plain: true) } else { Label(title, jelly: icon, plain: true).labelStyle(.titleAndIcon) }
         }
         .fixedSize().accessibilityLabel(Text(title))
-        .help(all ? "Ogni comando aspetta il tuo sì" : "I comandi girano da soli nel workshop isolato. Prima di ogni richiesta l'app salva una copia dei file.")
+        .help(all ? "Every command waits for your yes" : "Commands run on their own in the isolated workshop. Before each request the app saves a copy of the files.")
     }
 }
 
@@ -112,7 +112,7 @@ struct VersionsView: View {
     var body: some View {
         let busy = model.engine.activity != .idle
         VStack(alignment: .leading, spacing: 12) {
-            Text("Una copia dei file prima di ogni tua richiesta che usa comandi. Restano le ultime 20, al massimo 4 GB. Non comprendono i programmi installati nel sistema.")
+            Text("A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB. They do not include programs installed in the system.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             List(all ?? []) { s in
                 HStack {
@@ -122,11 +122,11 @@ struct VersionsView: View {
                     }
                     Spacer()
                     Text(s.bytes.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
-                    Button("Ripristina…") { chosen = s.id }.disabled(busy)
+                    Button("Restore…") { chosen = s.id }.disabled(busy)
                 }
             }
             .overlay {
-                if all?.isEmpty == true { ContentUnavailableView("Ancora nessuna copia", jelly: .history) }
+                if all?.isEmpty == true { ContentUnavailableView("No copies yet", jelly: .history) }
                 if all == nil, problem == nil { ProgressView() }
             }
             if let problem { Label(problem, jelly: .warning).foregroundStyle(.red) }
@@ -140,9 +140,9 @@ struct VersionsView: View {
 
     private func label(_ s: Snapshot) -> String {
         for c in model.engine.conversations where c.project == project {
-            if let m = c.messages.first(where: { $0.snapshot == s.id }) { return String(localized: "Prima di: \(Conversation.title(from: m.text))") }
+            if let m = c.messages.first(where: { $0.snapshot == s.id }) { return String(localized: "Before: \(Conversation.title(from: m.text))") }
         }
-        return String(localized: "Prima di un ripristino, o di una chat eliminata")
+        return String(localized: "Before a restore, or from a deleted chat")
     }
 }
 
@@ -156,11 +156,11 @@ private struct RestoreDialog: ViewModifier {
     let project: String
 
     func body(content: Content) -> some View {
-        content.confirmationDialog("Riportare i file a questa copia?", isPresented: Binding { id != nil } set: { if !$0 { id = nil } }, presenting: id) { s in
-            Button("Ripristina") { model.restore(s, project: project) }
-            Button("Annulla", role: .cancel) {}
+        content.confirmationDialog("Restore the files to this copy?", isPresented: Binding { id != nil } set: { if !$0 { id = nil } }, presenting: id) { s in
+            Button("Restore") { model.restore(s, project: project) }
+            Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("Tutti i file di «\(project)» tornano com'erano allora, anche quelli cambiati da altre chat. Prima l'app salva la versione attuale, così puoi ripensarci.")
+            Text("All the files of “\(project)” go back to how they were then, including those changed by other chats. The app saves the current version first, so you can change your mind.")
         }
     }
 }

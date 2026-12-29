@@ -1,12 +1,12 @@
 import Foundation
 
 public struct FileChange: Codable, Sendable, Equatable, Identifiable {
-    public enum Kind: String, Codable, Sendable { case added = "nuovo", changed = "modificato", removed = "tolto" }
+    public enum Kind: String, Codable, Sendable { case added, changed, removed }
     public var path: String
-    public var tipo: Kind
+    public var kind: Kind
     public var bytes: Int
     public var id: String { path }
-    public init(path: String, tipo: Kind, bytes: Int) { self.path = path; self.tipo = tipo; self.bytes = bytes }
+    public init(path: String, kind: Kind, bytes: Int) { self.path = path; self.kind = kind; self.bytes = bytes }
     public var name: String { Workshop.visible(path.split(separator: "/").last.map(String.init) ?? path) }
     public var folder: String { Workshop.visible(path.split(separator: "/").dropLast().joined(separator: "/")) }
 }
@@ -14,23 +14,23 @@ public struct FileChange: Codable, Sendable, Equatable, Identifiable {
 /// What one request did to the files: the project now against the copy made
 /// before it. Worked out in the VM, not told by the agent.
 public struct FileChanges: Codable, Sendable, Equatable {
-    public var cambi: [FileChange]
+    public var listed: [FileChange]
     /// Changed too, but not listed: caches, installed packages, or too many.
-    public var altri: Int
+    public var others: Int
     /// The user has gone back to a copy older than these changes.
     public var undone: Bool?
-    public init(cambi: [FileChange], altri: Int) { self.cambi = cambi; self.altri = altri }
+    public init(listed: [FileChange], others: Int) { self.listed = listed; self.others = others }
 
     /// Several requests, oldest first, as if they had been one.
     static func together(_ all: [FileChanges]) -> FileChanges {
         var found: [String: FileChange] = [:], order: [String] = []
         for c in all where c.undone != true {
-            for var f in c.cambi {
+            for var f in c.listed {
                 order.removeAll { $0 == f.path }
-                switch (found[f.path]?.tipo, f.tipo) {
+                switch (found[f.path]?.kind, f.kind) {
                 case (.added, .removed): found[f.path] = nil; continue
-                case (.added, _): f.tipo = .added
-                case (.removed, .added), (.changed, .added): f.tipo = .changed
+                case (.added, _): f.kind = .added
+                case (.removed, .added), (.changed, .added): f.kind = .changed
                 default: break
                 }
                 found[f.path] = f
@@ -38,13 +38,42 @@ public struct FileChanges: Codable, Sendable, Equatable {
             }
         }
         // Latest first.
-        return FileChanges(cambi: order.reversed().compactMap { found[$0] }, altri: all.filter { $0.undone != true }.map(\.altri).max() ?? 0)
+        return FileChanges(listed: order.reversed().compactMap { found[$0] }, others: all.filter { $0.undone != true }.map(\.others).max() ?? 0)
     }
 }
 
 extension Workshop {
     public func changes(since snapshot: String, in project: String) async throws -> FileChanges {
-        try await copies(FileChanges.self, "cambi", project, [snapshot])
+        try await copies(FileChanges.self, "changes", project, [snapshot])
+    }
+}
+
+/// Chats saved up to version 0.1 have these in Italian.
+extension FileChanges {
+    private enum Old: String, CodingKey { case cambi, altri }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        undone = try c.decodeIfPresent(Bool.self, forKey: .undone)
+        if c.contains(.listed) {
+            listed = try c.decode([FileChange].self, forKey: .listed)
+            others = try c.decode(Int.self, forKey: .others)
+        } else {
+            let o = try decoder.container(keyedBy: Old.self)
+            listed = try o.decode([FileChange].self, forKey: .cambi)
+            others = try o.decode(Int.self, forKey: .altri)
+        }
+    }
+}
+
+extension FileChange {
+    private enum Old: String, CodingKey { case tipo }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        path = try c.decode(String.self, forKey: .path)
+        bytes = try c.decode(Int.self, forKey: .bytes)
+        if c.contains(.kind) { kind = try c.decode(Kind.self, forKey: .kind); return }
+        let old = try decoder.container(keyedBy: Old.self).decode(String.self, forKey: .tipo)
+        kind = old == "nuovo" ? .added : old == "tolto" ? .removed : .changed
     }
 }
 

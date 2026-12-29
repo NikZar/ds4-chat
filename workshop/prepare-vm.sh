@@ -1,16 +1,16 @@
 #!/bin/bash
-# Runs inside the VM (safe to repeat). Called by prepara-ambiente.sh.
+# Runs inside the VM (safe to repeat). Called by prepare-environment.sh.
 # Installs LXD and Workshop, then closes the network around the workshops.
 # Workshops cannot reach the Mac, the local network, the VM, each other or the
 # Internet: only the guardian, which decides site by site. The rules live
 # outside the workshops, whose users are root.
 set -euo pipefail
 
-snap list lxd >/dev/null 2>&1 || { echo "==> Installo LXD"; sudo snap install --channel=6/stable lxd; }
-snap list workshop >/dev/null 2>&1 || { echo "==> Installo Workshop"; sudo snap install --classic workshop; }
+snap list lxd >/dev/null 2>&1 || { echo "==> Installing LXD"; sudo snap install --channel=6/stable lxd; }
+snap list workshop >/dev/null 2>&1 || { echo "==> Installing Workshop"; sudo snap install --classic workshop; }
 
 if ! command -v mitmdump >/dev/null; then
-    echo "==> Installo il controllo dei siti"
+    echo "==> Installing the site control"
     sudo apt-get update -qq
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends mitmproxy >/dev/null
 fi
@@ -135,7 +135,7 @@ StateDirectoryMode=0700
 RuntimeDirectory=ds4-proxy
 RuntimeDirectoryMode=0700
 Environment=HOME=/var/lib/ds4-proxy
-ExecStart=/bin/bash /usr/local/lib/ds4-proxy/avvia-guardiano.sh
+ExecStart=/bin/bash /usr/local/lib/ds4-proxy/start-guardian.sh
 Restart=always
 RestartSec=2
 MemoryMax=600M
@@ -152,4 +152,4 @@ U
 sudo systemctl daemon-reload
 sudo systemctl enable -q ds4-proxy.service
 
-echo "VM pronta"
+echo "VM ready"

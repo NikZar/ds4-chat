@@ -3,7 +3,7 @@ import SwiftUI
 
 struct IconGuideButton: View {
     @Environment(\.openWindow) private var openWindow
-    var body: some View { Button("Cosa dice l'icona") { openWindow(id: IconGuide.window) } }
+    var body: some View { Button("What the Icon Says") { openWindow(id: IconGuide.window) } }
 }
 
 /// The same drawing as in the Dock, moving as it does there.
@@ -34,42 +34,42 @@ struct IconGuide: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 36) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Cosa dice l'icona").font(.largeTitle.bold())
-                    Text("Il fuoco racconta il motore. Il monolite parla a te.").font(.title3).foregroundStyle(.secondary)
+                    Text("What the Icon Says").font(.largeTitle.bold())
+                    Text("The fire tells you about the engine. The monolith speaks to you.").font(.title3).foregroundStyle(.secondary)
                 }
-                section("Il fuoco", "Quello interno si accende quando il modello è in memoria, quello esterno quando sta scrivendo.") {
-                    StateRow(.init(fire: .off), "Spento", "Il modello non è in memoria, o non è riuscito ad avviarsi. È anche l'icona ad app chiusa.")
-                    StateRow(.init(fire: .loading), "Carica", "Il modello sta entrando in memoria. Il fuoco interno si scalda dal rosso all'arancione e resta lì finché non è pronto.")
-                    StateRow(.init(fire: .ready), "Pronto", "Il modello è in memoria e aspetta un messaggio. Tutto fermo.")
-                    StateRow(.init(fire: .inference), "Inferenza", "Il modello legge, ragiona o risponde. Si accende anche il fuoco esterno, blu.")
-                    StateRow(.init(fire: .command), "Comando", "L'agente lavora nel progetto, ma il modello non sta scrivendo. Si muove solo il fuoco interno.")
+                section("The fire", "The inner one lights up when the model is in memory, the outer one when it is writing.") {
+                    StateRow(.init(fire: .off), "Off", "The model is not in memory, or could not start. This is also the icon when the app is closed.")
+                    StateRow(.init(fire: .loading), "Loading", "The model is being loaded into memory. The inner fire warms from red to orange and stays there until it is ready.")
+                    StateRow(.init(fire: .ready), "Ready", "The model is in memory, waiting for a message. Everything is still.")
+                    StateRow(.init(fire: .inference), "Inference", "The model is reading, reasoning or answering. The outer fire, blue, lights up too.")
+                    StateRow(.init(fire: .command), "Command", "The agent is working in the project, but the model is not writing. Only the inner fire moves.")
                 }
-                section("Il monolite", "Si illumina, con il riflesso a terra, solo quando c'è qualcosa per te.") {
-                    StateRow(.init(fire: .ready, light: .unread), "Ha finito", "C'è una risposta che non hai ancora letto. La luce verde resta ferma finché non apri quella chat, segnata con un punto verde nella barra laterale.")
-                    StateRow(.init(fire: .ready, light: .waiting), "Aspetta te", "L'agente è fermo finché non rispondi a una sua domanda. La luce arancione respira piano per due minuti, poi resta accesa. Ha la precedenza sul verde.")
-                    StateRow(.init(fire: .inference, light: .unread), "Insieme", "Fuoco e monolite sono indipendenti: qui una chat ha finito mentre il modello lavora su un'altra.")
+                section("The monolith", "It lights up, with its reflection on the ground, only when there is something for you.") {
+                    StateRow(.init(fire: .ready, light: .unread), "Finished", "There is a reply you have not read yet. The green light stays on until you open that chat, marked with a green dot in the sidebar.")
+                    StateRow(.init(fire: .ready, light: .waiting), "Waiting for you", "The agent has stopped until you answer its question. The orange light breathes slowly for two minutes, then stays on. It takes priority over the green.")
+                    StateRow(.init(fire: .inference, light: .unread), "Together", "The fire and the monolith are independent: here one chat has finished while the model works on another.")
                 }
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("La stella nana").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                    Text("Il motore si chiama Dwarf Star, stella nana. L'icona prende ispirazione dalle **nane bianche**: ciò che resta di una stella come il Sole quando ha finito il combustibile. Hanno una massa simile a quella del Sole in un volume simile a quello della Terra. Non bruciano più nulla: brillano per il calore rimasto, e in miliardi di anni si raffreddano.")
-                    Text("Raffreddandosi cambiano colore, perché il colore di un corpo caldo dipende dalla sua temperatura. L'icona usa questa scala come un termometro.")
+                    Text("The dwarf star").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                    Text("The engine is called Dwarf Star. The icon is inspired by **white dwarfs**: what remains of a star like the Sun when it has run out of fuel. They have about the mass of the Sun in about the volume of the Earth. They no longer burn anything: they shine with the heat that is left, and cool down over billions of years.")
+                    Text("As they cool they change color, because the color of a hot body depends on its temperature. The icon uses this scale as a thermometer.")
                     TemperatureScale()
-                    Text("La sequenza, al contrario").font(.headline).padding(.top, 6).accessibilityAddTraits(.isHeader)
-                    Text("Una nana bianca nasce caldissima e si spegne lentamente. L'icona percorre la stessa strada all'indietro quando il motore si accende, e nel verso giusto quando si raffredda.")
+                    Text("The sequence, in reverse").font(.headline).padding(.top, 6).accessibilityAddTraits(.isHeader)
+                    Text("A white dwarf is born extremely hot and slowly fades. The icon follows the same path backwards when the engine lights up, and in the right direction when it cools down.")
                 }
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Dove l'icona si prende delle libertà").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                    freedom("Una nana bianca isolata non si riscalda", "Può solo raffreddarsi. Il motore invece si riaccende ogni volta che serve.")
-                    freedom("Il rosso è più freddo del vero", "Le nane bianche più fredde che conosciamo, intorno ai 3.000 gradi, sono arancioni. Il rosso serve a far vedere l'inizio del caricamento.")
-                    freedom("Nessuna nana nera esiste ancora", "È una previsione: servirebbero almeno un milione di miliardi di anni, e l'universo ne ha circa 14 miliardi.")
-                    freedom("Il verde e la luce arancione non sono astronomia", "Nessuna stella ci appare verde. Sono segnali per te, per questo stanno sul monolite e non nel fuoco.")
-                    freedom("Le stelle non hanno fiamme", "Fiamme e monolite vengono dal logo di ds4, ridisegnati da zero.")
+                    Text("Where the icon takes liberties").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                    freedom("An isolated white dwarf does not heat up", "It can only cool down. The engine, instead, lights up again whenever it is needed.")
+                    freedom("The red is colder than in reality", "The coldest white dwarfs we know, at around 3,000 degrees, are orange. The red is there to show the start of loading.")
+                    freedom("No black dwarf exists yet", "It is a prediction: it would take at least a million billion years, and the universe is about 14 billion years old.")
+                    freedom("The green and the orange light are not astronomy", "No star looks green to us. They are signals for you, which is why they are on the monolith and not in the fire.")
+                    freedom("Stars have no flames", "The flames and the monolith come from the ds4 logo, redrawn from scratch.")
                 }
                 HStack(spacing: 14) {
-                    Text("Per approfondire:").foregroundStyle(.secondary)
-                    Link("Nane bianche", destination: URL(string: "https://en.wikipedia.org/wiki/White_dwarf")!)
-                    Link("Nane nere", destination: URL(string: "https://en.wikipedia.org/wiki/Black_dwarf")!)
-                    Link("Colori delle stelle", destination: URL(string: "https://en.wikipedia.org/wiki/Stellar_classification")!)
+                    Text("Learn more:").foregroundStyle(.secondary)
+                    Link("White dwarfs", destination: URL(string: "https://en.wikipedia.org/wiki/White_dwarf")!)
+                    Link("Black dwarfs", destination: URL(string: "https://en.wikipedia.org/wiki/Black_dwarf")!)
+                    Link("Colors of the stars", destination: URL(string: "https://en.wikipedia.org/wiki/Stellar_classification")!)
                 }
                 .font(.callout)
             }
@@ -127,18 +127,18 @@ private struct TemperatureScale: View {
 
     private static func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r / 255, green: g / 255, blue: b / 255) }
     private let steps = [
-        Step(id: 0, heat: "Oltre 30.000 °C", color: rgb(0x33, 0x9C, 0xFF), star: "Nana bianca giovane, bianco azzurra. Le più calde superano i 150.000 gradi.", icon: "Inferenza. Il blu è più carico del vero."),
-        Step(id: 1, heat: "Circa 10.000 °C", color: rgb(0xDD, 0xF3, 0xFF), star: "Bianca, come dice il nome.", icon: "Il fuoco interno durante l'inferenza."),
-        Step(id: 2, heat: "Circa 6.000 °C", color: rgb(0xFF, 0xE0, 0x8F), star: "Bianco caldo, vicino alla temperatura del Sole.", icon: "Pronto"),
-        Step(id: 3, heat: "Circa 4.000 °C", color: rgb(0xFF, 0x8A, 0x3D), star: "Arancione: antica, tra le più fredde osservate.", icon: "Carica"),
-        Step(id: 4, heat: "Fredda", color: rgb(0x16, 0x16, 0x16), star: "Nana nera: non emette più luce visibile. Per ora solo una teoria.", icon: "Spento"),
+        Step(id: 0, heat: "Over 30,000 °C", color: rgb(0x33, 0x9C, 0xFF), star: "Young white dwarf, blue-white. The hottest exceed 150,000 degrees.", icon: "Inference. The blue is deeper than in reality."),
+        Step(id: 1, heat: "About 10,000 °C", color: rgb(0xDD, 0xF3, 0xFF), star: "White, as the name says.", icon: "The inner fire during inference."),
+        Step(id: 2, heat: "About 6,000 °C", color: rgb(0xFF, 0xE0, 0x8F), star: "Warm white, close to the temperature of the Sun.", icon: "Ready"),
+        Step(id: 3, heat: "About 4,000 °C", color: rgb(0xFF, 0x8A, 0x3D), star: "Orange: ancient, among the coldest observed.", icon: "Loading"),
+        Step(id: 4, heat: "Cold", color: rgb(0x16, 0x16, 0x16), star: "Black dwarf: it no longer gives off visible light. Only a theory for now.", icon: "Off"),
     ]
 
     var body: some View {
         Grid(alignment: .topLeading, horizontalSpacing: 14, verticalSpacing: 12) {
             GridRow {
                 Color.clear.frame(width: 22, height: 1)
-                Text("Superficie"); Text("La stella"); Text("L'icona")
+                Text("Surface"); Text("The star"); Text("The icon")
             }
             .font(.callout).foregroundStyle(.secondary)
             ForEach(steps) { s in

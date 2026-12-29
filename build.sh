@@ -2,13 +2,14 @@
 # Build "build/DS4 Chat.app", signed for this Mac only.
 set -eu
 cd "$(dirname "$0")"
-texts="$PWD/.build/testi"
+version=$(cat VERSION)
+texts="$PWD/.build/texts"
 mkdir -p "$texts"
 swift build -c release --product DS4Chat -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$texts"
 # New texts of the app enter the catalog, still to be translated: "swift test" lists them.
 set --
 for f in "$texts"/*.stringsdata; do set -- "$@" --stringsdata "$f"; done
-xcrun xcstringstool sync traduzioni/Localizable.xcstrings "$@"
+xcrun xcstringstool sync translations/Localizable.xcstrings "$@"
 app="build/DS4 Chat.app"
 mkdir -p "$app/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/DS4Chat" "$app/Contents/MacOS/DS4Chat"
@@ -17,17 +18,18 @@ mkdir -p "$app/Contents/Resources"
 cp -R workshop "$app/Contents/Resources/workshop"
 rm -rf "$app/Contents/Resources/licenses"
 cp -R licenses "$app/Contents/Resources/licenses"
+cp CREDITS.md "$app/Contents/Resources/CREDITS.md"
 rm -rf "$app/Contents/Resources/"*.lproj
-for f in traduzioni/*.xcstrings; do xcrun xcstringstool compile "$f" --output-directory "$app/Contents/Resources"; done
-cp icona/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
+for f in translations/*.xcstrings; do xcrun xcstringstool compile "$f" --output-directory "$app/Contents/Resources"; done
+cp icon/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 # The icon that follows light and dark needs Xcode. Without it, only the light one.
 parts=$(mktemp -d)
-if xcrun actool icona/AppIcon.icon --compile "$parts" --platform macosx --minimum-deployment-target 15.0 \
+if xcrun actool icon/AppIcon.icon --compile "$parts" --platform macosx --minimum-deployment-target 15.0 \
     --app-icon AppIcon --output-partial-info-plist "$parts/p.plist" >/dev/null 2>&1 && [ -f "$parts/Assets.car" ]; then
   cp "$parts/Assets.car" "$app/Contents/Resources/Assets.car"
 else rm -f "$app/Contents/Resources/Assets.car"; fi
 rm -r "$parts"
-cat > "$app/Contents/Info.plist" <<'P'
+cat > "$app/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -37,7 +39,8 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleIconName</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1</string>
+<key>CFBundleShortVersionString</key><string>$version</string>
+<key>CFBundleVersion</key><string>$version</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSHighResolutionCapable</key><true/>

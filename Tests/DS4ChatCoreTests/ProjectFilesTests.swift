@@ -28,25 +28,25 @@ import Testing
 
     @Test func normalFiles() throws {
         let long = String(repeating: "x", count: 150) + ".txt"
-        let (r, s) = try extract([entry("./d/", kind: "5"), entry("./d/a.txt", "ciao"), entry("././@LongLink", "./d/\(long)\0", kind: "L"),
-                                  entry("./d/xxx", "lungo"), entry("./vuoto")])
-        #expect(s == 0 && contents(r) == ["d", "d/a.txt", "d/\(long)", "vuoto"])
-        #expect(try String(contentsOf: r.appending(path: "d/a.txt"), encoding: .utf8) == "ciao")
+        let (r, s) = try extract([entry("./d/", kind: "5"), entry("./d/a.txt", "hello"), entry("././@LongLink", "./d/\(long)\0", kind: "L"),
+                                  entry("./d/xxx", "long"), entry("./empty")])
+        #expect(s == 0 && contents(r) == ["d", "d/a.txt", "d/\(long)", "empty"])
+        #expect(try String(contentsOf: r.appending(path: "d/a.txt"), encoding: .utf8) == "hello")
     }
 
     @Test func nothingLeavesTheFolder() throws {
-        let (r, s) = try extract([entry("../fuori", "x"), entry("/tmp/ds4-fuori", "x"), entry("a/../../fuori", "x"),
-                                  entry("link", kind: "2", link: "/tmp"), entry("link/ds4-fuori", "dentro"),
-                                  entry("duro", "x", kind: "1", link: "/etc/hosts"), entry("dev", kind: "3"), entry("ok", "x")])
-        #expect(s == 6 && contents(r) == ["link", "link/ds4-fuori", "ok"])
+        let (r, s) = try extract([entry("../outside", "x"), entry("/tmp/ds4-outside", "x"), entry("a/../../outside", "x"),
+                                  entry("link", kind: "2", link: "/tmp"), entry("link/ds4-outside", "inside"),
+                                  entry("hard", "x", kind: "1", link: "/etc/hosts"), entry("dev", kind: "3"), entry("ok", "x")])
+        #expect(s == 6 && contents(r) == ["link", "link/ds4-outside", "ok"])
         #expect(contents(r.deletingLastPathComponent()).allSatisfy { $0 == "a.tar" || $0.hasPrefix("root") })
-        #expect(!FileManager.default.fileExists(atPath: "/tmp/ds4-fuori"))
+        #expect(!FileManager.default.fileExists(atPath: "/tmp/ds4-outside"))
     }
 
     @Test func sameNameIsNotOverwritten() throws {
-        let (r, s) = try extract([entry("a", "uno"), entry("a", "due"), entry("b\u{202E}txt.app", "x")])
+        let (r, s) = try extract([entry("a", "one"), entry("a", "two"), entry("b\u{202E}txt.app", "x")])
         #expect(s == 1 && contents(r) == ["a", "b⟨U+202E⟩txt.app"])
-        #expect(try String(contentsOf: r.appending(path: "a"), encoding: .utf8) == "uno")
+        #expect(try String(contentsOf: r.appending(path: "a"), encoding: .utf8) == "one")
     }
 
     @Test func appsAreMarkedAsDownloaded() throws {
@@ -59,9 +59,9 @@ import Testing
     }
 
     @Test func damagedArchivesAreRefused() {
-        var broken = entry("a", "ciao"); broken[0] = 66
+        var broken = entry("a", "hello"); broken[0] = 66
         #expect(throws: ChatError.self) { try extract([broken]) }
-        #expect(throws: ChatError.self) { try extract([entry("a", "ciao")], end: false) }
+        #expect(throws: ChatError.self) { try extract([entry("a", "hello")], end: false) }
         #expect(throws: ChatError.self) { try extract([entry("a", size: "77777777777")]) }
         #expect(throws: ChatError.self) { try extract([Data([0x1F, 0x8B]) + Data(repeating: 7, count: 2000)]) }
     }
@@ -71,7 +71,7 @@ import Testing
         try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         #expect(Workshop.freeName("a.txt", in: d).lastPathComponent == "a.txt")
         try Data().write(to: d.appending(path: "a.txt"))
-        try FileManager.default.createSymbolicLink(atPath: d.appending(path: "a 2.txt").path, withDestinationPath: "/manca")
+        try FileManager.default.createSymbolicLink(atPath: d.appending(path: "a 2.txt").path, withDestinationPath: "/missing")
         #expect(Workshop.freeName("a.txt", in: d).lastPathComponent == "a 3.txt")
     }
 }

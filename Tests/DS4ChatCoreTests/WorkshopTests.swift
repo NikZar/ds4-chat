@@ -33,7 +33,7 @@ private func executable(_ text: String, _ url: URL) throws {
         var a = Message(role: .assistant, text: "")
         a.toolCalls = [ToolCall(id: "1", name: "n", arguments: "{}"), ToolCall(id: "2", name: "n", arguments: "{}")]
         a.reasoning = "R"; a.replaysReasoning = true
-        var t = Message(role: .tool, text: "fatto")
+        var t = Message(role: .tool, text: "done")
         t.record = CommandRecord(callID: "1", command: "x", outcome: .finished, exitCode: 0)
         c.messages = [Message(role: .user, text: "u"), a, t, Message(role: .user, text: "v")]
         let w = c.wireMessages()
@@ -56,7 +56,7 @@ private func executable(_ text: String, _ url: URL) throws {
     }
 
     @Test func projectNames() {
-        for ok in ["a", "sito-2026"] { #expect(Workshop.isValidName(ok)) }
+        for ok in ["a", "site-2026"] { #expect(Workshop.isValidName(ok)) }
         for bad in ["", "-a", "../x", "a b", "A", "a;b", "a\n", String(repeating: "a", count: 41)] { #expect(!Workshop.isValidName(bad), "\(bad)") }
     }
 }
@@ -68,7 +68,7 @@ private func executable(_ text: String, _ url: URL) throws {
         d=$(dirname "$0")
         if [ "$1" = list ]; then cat "$d/list"; exit; fi
         case "$*" in
-            *"bash -s prova "*) cat >/dev/null; [ -s "$d/check" ] && exit $(cat "$d/check"); echo /home/u/progetti/prova ;;
+            *"bash -s test "*) cat >/dev/null; [ -s "$d/check" ] && exit $(cat "$d/check"); echo /home/u/projects/test ;;
             *"systemctl stop"*) touch "$d/stopped" ;;
             *systemd-run*) printf '%s\0' "$@" > "$d/args"; cat > "$d/stdin"; cat "$d/out"
                 if [ -e "$d/hang" ]; then while [ ! -e "$d/stopped" ]; do sleep .05; done; exit 0; fi; exit 7 ;;
@@ -78,7 +78,7 @@ private func executable(_ text: String, _ url: URL) throws {
     private func make(timeout: Duration = .seconds(20), list: String = "lab4 Running 0") throws -> (Workshop, URL) {
         let d = try temporary()
         try executable(Self.fake, d.appending(path: "limactl"))
-        for (n, t) in ["list": list, "out": "ciao\n", "controlla.sh": "#", "check": ""] {
+        for (n, t) in ["list": list, "out": "hello\n", "check.sh": "#", "check": ""] {
             try t.write(to: d.appending(path: n), atomically: true, encoding: .utf8)
         }
         for f in Workshop.versionedFiles { try "x".write(to: d.appending(path: f), atomically: true, encoding: .utf8) }
@@ -88,19 +88,19 @@ private func executable(_ text: String, _ url: URL) throws {
     @Test func commandTravelsOnlyOnStdin() async throws {
         let (w, d) = try make()
         let command = "echo \"a 'b'\"; $(rm -rf x) `y`\ncat <<'EOF'\nè $HOME\nEOF"
-        let r = await w.run(command, in: "prova", limit: 9000)
-        #expect(r == CommandResult(outcome: .finished, exitCode: 7, output: "ciao\n"))
+        let r = await w.run(command, in: "test", limit: 9000)
+        #expect(r == CommandResult(outcome: .finished, exitCode: 7, output: "hello\n"))
         #expect(try String(contentsOf: d.appending(path: "stdin"), encoding: .utf8) == command)
         let args = try String(contentsOf: d.appending(path: "args"), encoding: .utf8)
         #expect(args.contains("--start=false") && args.contains("--working-directory=/project") && !args.contains("rm -rf"))
     }
 
     @Test func offMeansNothingRuns() async throws {
-        for (list, check, word) in [("lab4 Stopped 0", "", "spenta"), ("lab2 Running 1", "", "non esiste"), ("lab4 Running 1", "", "cartelle del Mac"),
-                                    ("lab4 Running 0", "21", "isolano"), ("lab4 Running 0", "22", "preparato"), ("lab4 Running 0", "23", "spento")] {
+        for (list, check, word) in [("lab4 Stopped 0", "", "is off"), ("lab2 Running 1", "", "not exist"), ("lab4 Running 1", "", "folders of the Mac"),
+                                    ("lab4 Running 0", "21", "isolate"), ("lab4 Running 0", "22", "prepared"), ("lab4 Running 0", "23", "is off")] {
             let (w, d) = try make(list: list)
             try check.write(to: d.appending(path: "check"), atomically: true, encoding: .utf8)
-            let r = await w.run("ls", in: "prova", limit: 9000)
+            let r = await w.run("ls", in: "test", limit: 9000)
             #expect(r.outcome == .notRun && r.output.contains(word), "\(r.output)")
             #expect(!FileManager.default.fileExists(atPath: d.appending(path: "stdin").path))
         }
@@ -109,12 +109,12 @@ private func executable(_ text: String, _ url: URL) throws {
     @Test(.timeLimit(.minutes(1))) func timeoutAndStop() async throws {
         let (w, d) = try make(timeout: .milliseconds(400))
         try Data().write(to: d.appending(path: "hang"))
-        let r = await w.run("sleep 99", in: "prova", limit: 9000)
-        #expect(r.outcome == .timedOut && r.stopConfirmed && r.output == "ciao\n")
+        let r = await w.run("sleep 99", in: "test", limit: 9000)
+        #expect(r.outcome == .timedOut && r.stopConfirmed && r.output == "hello\n")
 
         let (w2, d2) = try make()
         try Data().write(to: d2.appending(path: "hang"))
-        let t = Task { await w2.run("sleep 99", in: "prova", limit: 9000) }
+        let t = Task { await w2.run("sleep 99", in: "test", limit: 9000) }
         while !FileManager.default.fileExists(atPath: d2.appending(path: "stdin").path) { try await Task.sleep(for: .milliseconds(20)) }
         t.cancel()
         let s = await t.value
@@ -126,14 +126,14 @@ private func executable(_ text: String, _ url: URL) throws {
         for (list, prepared) in [("lab4 Running 0", true), ("lab2 Running 1", false)] {
             let (w, d) = try make(list: list)
             try "22".write(to: d.appending(path: "check"), atomically: true, encoding: .utf8)
-            try executable("#!/bin/bash\nd=$(dirname \"$0\"); echo \"$1 $2\" > \"$d/prepared\"; echo '==> Passo'; : > \"$d/check\"\n",
-                           d.appending(path: "prepara-ambiente.sh"))
+            try executable("#!/bin/bash\nd=$(dirname \"$0\"); echo \"$1 $2\" > \"$d/prepared\"; echo '==> Step'; : > \"$d/check\"\n",
+                           d.appending(path: "prepare-environment.sh"))
             let s = WorkshopSetup(w)
-            await s.prepareNew("prova")
+            await s.prepareNew("test")
             for _ in 0..<300 where s.isPreparing { try await Task.sleep(for: .milliseconds(20)) }
             #expect(FileManager.default.fileExists(atPath: d.appending(path: "prepared").path) == prepared)
-            if prepared { #expect(s.state("prova") == .ready) }
-            else { #expect(s.state("prova") == .missingVM("La macchina virtuale lab4 non esiste ancora")) }
+            if prepared { #expect(s.state("test") == .ready) }
+            else { #expect(s.state("test") == .missingVM("The virtual machine lab4 does not exist yet")) }
         }
     }
 
@@ -141,18 +141,18 @@ private func executable(_ text: String, _ url: URL) throws {
     @Test(.timeLimit(.minutes(1))) @MainActor func outdatedProjectsPrepareThemselves() async throws {
         let (w, d) = try make()
         try "25".write(to: d.appending(path: "check"), atomically: true, encoding: .utf8)
-        try executable("#!/bin/bash\n: > \"$(dirname \"$0\")/check\"\n", d.appending(path: "prepara-ambiente.sh"))
+        try executable("#!/bin/bash\n: > \"$(dirname \"$0\")/check\"\n", d.appending(path: "prepare-environment.sh"))
         let s = WorkshopSetup(w)
-        await s.refresh("prova")
+        await s.refresh("test")
         for _ in 0..<300 where s.isPreparing { try await Task.sleep(for: .milliseconds(20)) }
-        #expect(s.state("prova") == .ready)
+        #expect(s.state("test") == .ready)
     }
 
     @Test func longOutputKeepsBothEnds() async throws {
         let (w, d) = try make()
-        try ("INIZIO" + String(repeating: "è", count: 500_000) + "FINE").write(to: d.appending(path: "out"), atomically: true, encoding: .utf8)
-        let r = await w.run("x", in: "prova", limit: 3000)
-        #expect(r.output.hasPrefix("INIZIO") && r.output.hasSuffix("FINE") && r.output.contains("bytes omitted"))
+        try ("START" + String(repeating: "è", count: 500_000) + "END").write(to: d.appending(path: "out"), atomically: true, encoding: .utf8)
+        let r = await w.run("x", in: "test", limit: 3000)
+        #expect(r.output.hasPrefix("START") && r.output.hasSuffix("END") && r.output.contains("bytes omitted"))
         #expect(r.output.utf8.count < 3100)
     }
 }
@@ -171,10 +171,10 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     func snapshot(_: String) async throws -> String {
         lock.withLock { copies += 1 }
         if let snapshotProblem { throw ChatError(snapshotProblem) }
-        return "copia"
+        return "copy"
     }
-    func restore(_ s: String, in _: String) async throws -> String { lock.withLock { ran.append("ripristina " + s) }; return "prima" }
-    func changes(since s: String, in _: String) async throws -> FileChanges { FileChanges(cambi: [FileChange(path: "da " + s, tipo: .added, bytes: 1)], altri: 0) }
+    func restore(_ s: String, in _: String) async throws -> String { lock.withLock { ran.append("restore " + s) }; return "before" }
+    func changes(since s: String, in _: String) async throws -> FileChanges { FileChanges(listed: [FileChange(path: "from " + s, kind: .added, bytes: 1)], others: 0) }
     func check(_: String) async throws {}
     func run(_ j: CommandJob, question _: SiteQuestion?) async -> CommandResult {
         lock.withLock { ran.append(j.command) }
@@ -186,7 +186,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
 /// The whole path against a stand-in server that asks for commands.
 @MainActor @Suite struct ToolTurnTests {
-    /// "due" asks for two commands at once; otherwise one, then an answer that
+    /// "two" asks for two commands at once; otherwise one, then an answer that
     /// repeats the last result. Requests without a result for a call are refused.
     static let fake = #"""
         #!/usr/bin/python3
@@ -203,22 +203,22 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
                 got = [x["tool_call_id"] for x in m if x["role"] == "tool"]
                 ok = want == got and "tools" in b and all(x.get("reasoning_content") for x in m if x["role"] == "assistant" and x.get("tool_calls"))
                 self.send_response(200 if ok else 400); self.end_headers()
-                if not ok: self.wfile.write(b'{"error":{"message":"storia non valida"}}'); return
+                if not ok: self.wfile.write(b'{"error":{"message":"invalid history"}}'); return
                 def out(o): self.wfile.write(b"data: " + json.dumps(o).encode() + b"\n\n")
                 def d(**k): out({"choices": [{"delta": k, "finish_reason": None}]})
-                fin = "stop"; d(reasoning_content="penso")
-                if summary: d(content="RIASSUNTO")
+                fin = "stop"; d(reasoning_content="thinking")
+                if summary: d(content="SUMMARY")
                 elif last["role"] == "user" and "summary" not in last["content"]:
-                    fin = "length" if "tronca" in last["content"] else "tool_calls"
-                    for i in range(2 if "due" in last["content"] else 1):
+                    fin = "length" if "truncate" in last["content"] else "tool_calls"
+                    for i in range(2 if "two" in last["content"] else 1):
                         d(tool_calls=[{"index": i, "id": "c%d-%d" % (len(m), i), "function": {"name": "run_in_workshop", "arguments": json.dumps({"command": "cmd%d" % i})}}])
-                elif "cicla" in last["content"] and "stuck repeating" not in last["content"]:
+                elif "loop" in last["content"] and "stuck repeating" not in last["content"]:
                     try:
-                        while True: d(reasoning_content="Aspetta, ricomincio da capo. ")
+                        while True: d(reasoning_content="Wait, let me start over. ")
                     except OSError: return
-                else: d(content="letto: " + last["content"])
+                else: d(content="read: " + last["content"])
                 out({"choices": [{"delta": {}, "finish_reason": fin}]})
-                used = 28000 if "pieno" in last["content"] else 50
+                used = 28000 if "full" in last["content"] else 50
                 out({"choices": [], "usage": {"prompt_tokens": used, "completion_tokens": 5}})
                 self.wfile.write(b"data: [DONE]\n\n")
         port = int(sys.argv[sys.argv.index("--port") + 1])
@@ -233,7 +233,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         let store = try ConversationStore(folder: dir.appending(path: "c"))
         let e = ChatEngine(store: store, runner: runner)
         let id = e.newConversation(effort: .low)
-        e.setProject("prova", for: id)
+        e.setProject("test", for: id)
         e.send(text, to: id)
         e.server.start(ServerConfig(folder: dir, context: 32_768, mtp: false, cache: dir.appending(path: "kv")))
         return (e, id, store)
@@ -247,18 +247,18 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     private func idle(_ e: ChatEngine) -> Bool { e.queue.isEmpty && e.activity == .idle }
 
     @Test(.timeLimit(.minutes(1))) func notesTheFilesOfEachRequest() async throws {
-        let (e, id, store) = try start(FakeRunner(), "vai")
+        let (e, id, store) = try start(FakeRunner(), "go")
         e.confirmsEverything = { _ in false }
         try await until { idle(e) && e.conversation(id)?.messages.first?.changes != nil }
-        #expect(e.conversation(id)?.messages.first?.changes?.cambi.map(\.path) == ["da copia"])
+        #expect(e.conversation(id)?.messages.first?.changes?.listed.map(\.path) == ["from copy"])
         #expect(try store.load().conversations.first?.messages.first?.changes != nil)
-        e.restore("copia", project: "prova", from: id)
+        e.restore("copy", project: "test", from: id)
         try await until { idle(e) }
         #expect(e.conversation(id)?.messages.first?.changes?.undone == true)
     }
 
     @Test(.timeLimit(.minutes(1))) func tellsAboutAnswersNotAboutStops() async throws {
-        let (e, id, _) = try start(FakeRunner(), "vai")
+        let (e, id, _) = try start(FakeRunner(), "go")
         var answered: [UUID] = []
         e.onAnswer = { answered.append($0) }
         try await until { e.waitsForUser }
@@ -266,7 +266,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         e.approve(e.proposal!.id)
         try await until { idle(e) }
         #expect(answered == [id] && !e.waitsForUser)
-        e.send("vai", to: id)
+        e.send("go", to: id)
         try await until { e.waitsForUser }
         e.stop()
         try await until { idle(e) }
@@ -276,7 +276,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     @Test(.timeLimit(.minutes(1))) func runsOnlyAfterApproval() async throws {
         let r = FakeRunner()
-        let (e, id, store) = try start(r, "vai")
+        let (e, id, store) = try start(r, "go")
         try await until { e.proposal != nil }
         try await Task.sleep(for: .milliseconds(200))
         #expect(r.commands.isEmpty && e.activity == .confirming && e.proposal?.command == "cmd0")
@@ -286,7 +286,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         try await until { idle(e) }
         let m = e.conversation(id)!.messages
         #expect(r.commands == ["cmd0"] && m.map(\.role) == [.user, .assistant, .tool, .assistant])
-        #expect(m[3].text == "letto: exit code: 0\noutput:\nok" && m[2].record?.outcome == .finished && e.proposal == nil)
+        #expect(m[3].text == "read: exit code: 0\noutput:\nok" && m[2].record?.outcome == .finished && e.proposal == nil)
         #expect(try store.load().conversations.first?.messages == m)
         #expect(e.conversation(id)!.systemPrompt.contains("run_in_workshop"))
         #expect(e.conversation(id)!.systemPrompt.contains("only through a gatekeeper"))
@@ -296,7 +296,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     @Test(.timeLimit(.minutes(1))) func refusalRunsNothing() async throws {
         let r = FakeRunner()
-        let (e, id, _) = try start(r, "due")
+        let (e, id, _) = try start(r, "two")
         try await until { e.proposal != nil }
         e.refuse(e.proposal!.id)
         try await until { idle(e) }
@@ -308,12 +308,12 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     @Test(.timeLimit(.minutes(1))) func stopWhileAskingAndWhileRunning() async throws {
         let r = FakeRunner(hangs: true)
-        let (e, id, _) = try start(r, "vai")
+        let (e, id, _) = try start(r, "go")
         try await until { e.proposal != nil }
         e.stop()
         try await until { idle(e) }
         #expect(r.commands.isEmpty && e.conversation(id)!.messages.last?.interrupted == true)
-        e.send("ancora", to: id)
+        e.send("again", to: id)
         try await until { e.proposal != nil }
         e.approve(e.proposal!.id)
         try await until { e.activity == .running && r.commands.count == 1 }
@@ -325,14 +325,14 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     @Test(.timeLimit(.minutes(1))) func freeCommandsAreCopiedFirstAndCanBeUndone() async throws {
         let r = FakeRunner()
-        let (e, id, _) = try start(r, "due")
+        let (e, id, _) = try start(r, "two")
         e.confirmsEverything = { _ in false }
         try await until { idle(e) && !r.commands.isEmpty }
         #expect(r.commands == ["cmd0", "cmd1"] && r.copied == 1)
-        #expect(e.conversation(id)!.messages[0].snapshot == "copia")
-        e.restore("copia", project: "prova", from: id)
+        #expect(e.conversation(id)!.messages[0].snapshot == "copy")
+        e.restore("copy", project: "test", from: id)
         try await until { idle(e) }
-        #expect(r.commands.last == "ripristina copia" && e.conversation(id)!.pendingNote != nil)
+        #expect(r.commands.last == "restore copy" && e.conversation(id)!.pendingNote != nil)
         e.alert = nil
         e.send("summary", to: id)
         try await until { idle(e) && e.queue.isEmpty }
@@ -343,7 +343,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     @Test(.timeLimit(.minutes(1))) func asksAfterTheChosenNumberOfCommands() async throws {
         let r = FakeRunner()
-        let (e, _, _) = try start(r, "due")
+        let (e, _, _) = try start(r, "two")
         e.confirmsEverything = { _ in false }
         e.commandsPerRequest = 1
         try await until { e.activity == .confirming }
@@ -356,21 +356,21 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     @Test(.timeLimit(.minutes(1))) func nothingRunsUntilTheSettingsApply() async throws {
         let r = FakeRunner()
-        let (e, id, _) = try start(r, "vai")
+        let (e, id, _) = try start(r, "go")
         e.confirmsEverything = { _ in false }
-        e.keys = { _ in throw ChatError("Non riesco") }
+        e.keys = { _ in throw ChatError("Cannot do it") }
         try await until { idle(e) }
-        #expect(r.commands.isEmpty && e.conversation(id)!.messages.last?.error?.contains("Non riesco") == true)
+        #expect(r.commands.isEmpty && e.conversation(id)!.messages.last?.error?.contains("Cannot do it") == true)
         await e.shutdown()
     }
 
     @Test(.timeLimit(.minutes(1))) func withoutACopyTheAppAsks() async throws {
         let r = FakeRunner()
-        r.snapshotProblem = "Disco pieno"
-        let (e, _, _) = try start(r, "vai")
+        r.snapshotProblem = "Disk full"
+        let (e, _, _) = try start(r, "go")
         e.confirmsEverything = { _ in false }
         try await until { e.activity == .confirming }
-        #expect(r.commands.isEmpty && e.proposal?.warning?.contains("Disco pieno") == true)
+        #expect(r.commands.isEmpty && e.proposal?.warning?.contains("Disk full") == true)
         e.refuse(e.proposal!.id)
         try await until { idle(e) }
         #expect(r.commands.isEmpty)
@@ -379,13 +379,13 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     @Test(.timeLimit(.minutes(1))) func siteQuestions() async throws {
         let r = AskingRunner()
-        let (e, id, _) = try start(r, "vai")
+        let (e, id, _) = try start(r, "go")
         try await until { e.proposal != nil }
         #expect(e.siteRequests.isEmpty)
         e.approve(e.proposal!.id)
         try await until { e.siteRequests.first?.host == "a.com" }
         // An answer to another question changes nothing.
-        e.answer("prova invia a.com", .always)
+        e.answer("test send a.com", .always)
         #expect(e.siteRequests.count == 1 && r.answers.isEmpty)
         e.answer(e.siteRequests[0].id, .once)
         try await until { e.siteRequests.first?.host == "b.com" }
@@ -397,45 +397,45 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     }
 
     @Test(.timeLimit(.minutes(1))) func workshopOffEndsTheTurn() async throws {
-        let r = FakeRunner(CommandResult(outcome: .notRun, output: "La VM è spenta"))
-        let (e, id, _) = try start(r, "due")
+        let r = FakeRunner(CommandResult(outcome: .notRun, output: "The VM is off"))
+        let (e, id, _) = try start(r, "two")
         try await until { e.proposal != nil }
         e.approve(e.proposal!.id)
         try await until { idle(e) }
         let m = e.conversation(id)!.messages
-        #expect(r.commands == ["cmd0"] && m.last?.error?.contains("La VM è spenta") == true)
+        #expect(r.commands == ["cmd0"] && m.last?.error?.contains("The VM is off") == true)
         await e.shutdown()
     }
 
     @Test(.timeLimit(.minutes(1))) func truncatedCallsAreNeverProposed() async throws {
         let r = FakeRunner()
-        let (e, id, _) = try start(r, "tronca")
+        let (e, id, _) = try start(r, "truncate")
         try await until { idle(e) && e.conversation(id)!.messages.count == 2 }
         #expect(e.proposal == nil && e.conversation(id)!.messages[1].toolCalls == nil && e.conversation(id)!.messages[1].truncated)
         await e.shutdown()
     }
 
     @Test(.timeLimit(.minutes(1))) func leavesALoopAfterACommand() async throws {
-        let r = FakeRunner(CommandResult(outcome: .finished, exitCode: 0, output: "cicla"))
-        let (e, id, _) = try start(r, "vai")
+        let r = FakeRunner(CommandResult(outcome: .finished, exitCode: 0, output: "loop"))
+        let (e, id, _) = try start(r, "go")
         try await until { e.proposal != nil }
         e.approve(e.proposal!.id)
         try await until { idle(e) }
         let m = e.conversation(id)!.messages
         #expect(r.commands == ["cmd0"] && m.count == 4 && m[2].note == LoopDetector.note && m[3].error == nil)
-        #expect(m[3].text.hasPrefix("letto:") && m[3].reasoning == "penso")
+        #expect(m[3].text.hasPrefix("read:") && m[3].reasoning == "thinking")
         await e.shutdown()
     }
 
     @Test(.timeLimit(.minutes(1))) func compactsBetweenCommandAndReply() async throws {
         let r = FakeRunner()
-        let (e, id, store) = try start(r, "pieno")
+        let (e, id, store) = try start(r, "full")
         try await until { e.proposal != nil }
         e.approve(e.proposal!.id)
         try await until { idle(e) }
         let c = e.conversation(id)!
-        #expect(e.alert == nil && c.compaction?.summary == "RIASSUNTO")
-        #expect(c.messages.last?.error == nil && c.messages.last?.text.hasPrefix("letto:") == true)
+        #expect(e.alert == nil && c.compaction?.summary == "SUMMARY")
+        #expect(c.messages.last?.error == nil && c.messages.last?.text.hasPrefix("read:") == true)
         #expect(try store.load().conversations.first?.compaction == c.compaction)
         await e.shutdown()
     }

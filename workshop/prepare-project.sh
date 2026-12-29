@@ -1,15 +1,15 @@
 #!/bin/bash
-# Runs inside the VM (safe to repeat): bash -s NAME. Called by prepara-ambiente.sh.
-# Creates ~/progetti/NAME with its own workshop "agent" and checks that it works.
+# Runs inside the VM (safe to repeat): bash -s NAME. Called by prepare-environment.sh.
+# Creates ~/projects/NAME with its own workshop "agent" and checks that it works.
 # Files are at /project inside the workshop. Never run git or "workshop refresh"
 # here for an existing project: the agent can edit .git and .workshop.
 set -euo pipefail
 name=${1:-}
-[[ $name =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "Nome non valido: usa lettere minuscole, cifre e trattini" >&2; exit 2; }
-{ sudo nft list table inet ds4_isolation && sudo nft list table bridge ds4_isolation && sudo nft list table inet ds4_web; } >/dev/null 2>&1 || { echo "Isolamento della rete non attivo: esegui prepara-vm.sh" >&2; exit 3; }
+[[ $name =~ ^[a-z0-9][a-z0-9-]{0,39}$ ]] || { echo "Invalid name: use lowercase letters, digits and hyphens" >&2; exit 2; }
+{ sudo nft list table inet ds4_isolation && sudo nft list table bridge ds4_isolation && sudo nft list table inet ds4_web; } >/dev/null 2>&1 || { echo "The network is not isolated: run prepare-vm.sh" >&2; exit 3; }
 
 ws=/snap/bin/workshop
-dir=$HOME/progetti/$name
+dir=$HOME/projects/$name
 state() { "$ws" -p "$dir" list </dev/null | awk '$1 == "agent" { print $2 }'; }
 
 mkdir -p "$dir"
@@ -24,22 +24,22 @@ case $(state) in
     Off)
         # Never launch a definition that the agent could have changed. Ours is
         # fine, even when an earlier preparation was interrupted.
-        [ "$(ls .workshop 2>/dev/null)" = agent.yaml ] && [ "$(cat .workshop/agent.yaml)" = "$definition" ] || { echo "La cartella esiste già ma il suo workshop no: va controllata a mano" >&2; exit 5; }
+        [ "$(ls .workshop 2>/dev/null)" = agent.yaml ] && [ "$(cat .workshop/agent.yaml)" = "$definition" ] || { echo "The folder already exists but its workshop does not: it must be checked by hand" >&2; exit 5; }
         "$ws" -p "$dir" launch agent </dev/null ;;
     Stopped) "$ws" -p "$dir" start agent </dev/null ;;
-    *) echo "Il workshop è in uno stato inatteso: $(state)" >&2; exit 4 ;;
+    *) echo "The workshop is in an unexpected state: $(state)" >&2; exit 4 ;;
 esac
-[ "$(state)" = Ready ] || { echo "Il workshop non è pronto: $(state)" >&2; exit 4; }
-[ "$("$ws" -p "$dir" exec agent -- pwd </dev/null)" = /project ] || { echo "Il workshop non risponde" >&2; exit 4; }
+[ "$(state)" = Ready ] || { echo "The workshop is not ready: $(state)" >&2; exit 4; }
+[ "$("$ws" -p "$dir" exec agent -- pwd </dev/null)" = /project ] || { echo "The workshop does not answer" >&2; exit 4; }
 # The guardian needs the bridge, which exists once a workshop has been launched.
 sudo systemctl start ds4-proxy.service
-ctl() { sudo python3 /usr/local/lib/ds4-proxy/controllo.py <<<"$1" 2>/dev/null; }
+ctl() { sudo python3 /usr/local/lib/ds4-proxy/control.py <<<"$1" 2>/dev/null; }
 word=
 for _ in $(seq 30); do
-    word=$(ctl "{\"op\": \"parola\", \"project\": \"$name\"}" | sed -n 's/.*"word": "\([0-9a-f]*\)".*/\1/p') && [ -n "$word" ] && break
+    word=$(ctl "{\"op\": \"word\", \"project\": \"$name\"}" | sed -n 's/.*"word": "\([0-9a-f]*\)".*/\1/p') && [ -n "$word" ] && break
     sleep .5
 done
-[ -n "$word" ] || { echo "Il controllo dei siti non si avvia" >&2; exit 4; }
+[ -n "$word" ] || { echo "The site control does not start" >&2; exit 4; }
 address=$(ip -4 -o addr show workshopbr0 | awk '{ split($4, a, "/"); print a[1] }')
 { echo "proxy=http://$name:$word@$address:8118"; cat <<'I'; sudo cat /var/lib/ds4-proxy/ca/mitmproxy-ca-cert.pem; } | "$ws" -p "$dir" exec --uid 0 --gid 0 agent -- bash -s >/dev/null
 set -e
@@ -67,4 +67,4 @@ have=$(sudo /snap/bin/lxc storage get workshop size)
 case $have in (*[!0-9]*|'') have=$(numfmt --from=iec-i "${have%B}") ;; esac
 if [ "$have" -lt "$want" ]; then sudo /snap/bin/lxc storage set workshop size=12GiB; fi
 
-echo "Progetto pronto: $dir"
+echo "Project ready: $dir"

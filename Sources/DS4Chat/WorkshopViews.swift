@@ -17,9 +17,9 @@ struct CommandText: View {
             .fixedSize(horizontal: false, vertical: true)
             .background(.background.secondary, in: .rect(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
-            if lines > 12 { Text("\(lines) righe: scorri per leggerlo tutto").font(.caption).foregroundStyle(.secondary) }
+            if lines > 12 { Text("\(lines) lines: scroll to read all of it").font(.caption).foregroundStyle(.secondary) }
             if shown != command {
-                Label("Contiene caratteri invisibili, indicati con ⟨U+…⟩", jelly: .warning)
+                Label("Contains invisible characters, shown as ⟨U+…⟩", jelly: .warning)
                     .font(.callout).foregroundStyle(.orange)
             }
         }
@@ -40,19 +40,19 @@ struct ProposalCard: View {
     var body: some View {
         let running = model.engine.activity != .confirming
         VStack(alignment: .leading, spacing: 10) {
-            Label(running ? "In esecuzione nel workshop «\(proposal.project)»" : "Eseguire questo comando?", jelly: .terminal)
+            Label(running ? "Running in the workshop “\(proposal.project)”" : "Run this command?", jelly: .terminal)
                 .font(.headline)
             CommandText(command: proposal.command)
             if let w = proposal.warning, !running { Label(w, jelly: .warning).font(.callout).foregroundStyle(.orange) }
             HStack {
                 if running {
                     ProgressView().controlSize(.small)
-                    Button("Ferma") { model.engine.stop() }
+                    Button("Stop") { model.engine.stop() }
                 } else {
-                    Text("Solo nel workshop «\(proposal.project)», mai sul Mac").font(.callout).foregroundStyle(.secondary)
+                    Text("Only in the workshop “\(proposal.project)”, never on the Mac").font(.callout).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Rifiuta") { model.engine.refuse(proposal.id) }
-                    Button("Esegui") { model.engine.approve(proposal.id) }.buttonStyle(.borderedProminent)
+                    Button("Decline") { model.engine.refuse(proposal.id) }
+                    Button("Run") { model.engine.approve(proposal.id) }.buttonStyle(.borderedProminent)
                 }
             }
         }
@@ -71,7 +71,7 @@ struct CommandResultView: View {
             DisclosureGroup {
                 VStack(alignment: .leading, spacing: 8) {
                     CommandText(command: r.command)
-                    Text("Risultato letto dal modello").font(.caption).foregroundStyle(.secondary)
+                    Text("Result read by the model").font(.caption).foregroundStyle(.secondary)
                     ScrollView {
                         Text(verbatim: Workshop.visible(message.text)).font(.system(.callout, design: .monospaced))
                             .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
@@ -96,11 +96,11 @@ struct CommandResultView: View {
 extension CommandRecord {
     var label: (String, Jelly) {
         switch outcome {
-        case .finished: exitCode == 0 ? (String(localized: "Eseguito"), Jelly.check) : (String(localized: "Finito con errore \(exitCode ?? -1)"), .circleAlert)
-        case .refused: (String(localized: "Rifiutato"), .block)
-        case .stopped: (String(localized: "Fermato"), .stop)
-        case .timedOut: (String(localized: "Tempo scaduto"), .alarm)
-        case .notRun: (String(localized: "Non eseguito"), .circleX)
+        case .finished: exitCode == 0 ? (String(localized: "Ran"), Jelly.check) : (String(localized: "Finished with error \(exitCode ?? -1)"), .circleAlert)
+        case .refused: (String(localized: "Declined"), .block)
+        case .stopped: (String(localized: "Stopped"), .stop)
+        case .timedOut: (String(localized: "Timed out"), .alarm)
+        case .notRun: (String(localized: "Not run"), .circleX)
         }
     }
 }
@@ -113,27 +113,27 @@ struct ProjectPicker: View {
     @State private var showing = false
 
     var body: some View {
-        let project = model.current?.project, title = project ?? String(localized: "Solo chat")
+        let project = model.current?.project, title = project ?? String(localized: "Chat only")
         Group {
             if model.current?.messages.isEmpty == true {
                 Menu {
-                    Button("Solo chat") { model.setProject(nil) }
+                    Button("Chat only") { model.setProject(nil) }
                     if !model.projects.isEmpty {
-                        Section("Lavora in un progetto isolato") {
+                        Section("Work in an isolated project") {
                             ForEach(model.projects, id: \.self) { p in Button(p) { model.setProject(p) } }
                         }
                     }
                     Divider()
-                    Button("Nuovo progetto…") { naming = true }
-                    if project != nil { Button("File, siti, versioni e chiavi…") { showing = true } }
+                    Button("New project…") { naming = true }
+                    if project != nil { Button("Files, sites, versions and keys…") { showing = true } }
                 } label: {
                     Label(title, jelly: project == nil ? .thread : .package, plain: project == nil).labelStyle(.titleAndIcon)
                 }
                 .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-                .help("In un progetto il modello può proporre comandi, che girano solo nel suo workshop isolato")
+                .help("In a project the model can propose commands, which run only in its isolated workshop")
             } else if project != nil {
                 FooterButton(title: title, jelly: .package) { showing = true }
-                    .help("File, siti, versioni, repository e chiavi di «\(title)»")
+                    .help("Files, sites, versions, repository and keys of “\(title)”")
             } else {
                 Label(title, jelly: .thread, plain: true).labelStyle(.titleAndIcon).foregroundStyle(.secondary).fixedSize()
             }
@@ -152,29 +152,29 @@ struct WorkshopBanner: View {
         if let p = model.current?.project {
             Group {
                 switch model.setup.state(p) {
-                case .unknown: Text("Controllo l'ambiente isolato…").foregroundStyle(.secondary)
+                case .unknown: Text("Checking the isolated environment…").foregroundStyle(.secondary)
                 case .ready:
-                    if model.downloading.contains(p) { HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Scarico il codice…").foregroundStyle(.secondary) } }
-                    else if let why = model.repositoryProblems[p] { Label("Codice non scaricato", jelly: .warning).foregroundStyle(.orange).help(why) }
+                    if model.downloading.contains(p) { HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Downloading the code…").foregroundStyle(.secondary) } }
+                    else if let why = model.repositoryProblems[p] { Label("Code not downloaded", jelly: .warning).foregroundStyle(.orange).help(why) }
                 case .preparing(let step):
                     HStack(spacing: 8) { ProgressView().controlSize(.small); Text(step + "…").foregroundStyle(.secondary) }
                 case .missingVM(let why):
                     HStack(alignment: .firstTextBaseline) {
                         Label(why, jelly: .shieldAlert)
                         Spacer()
-                        Button("Crea la macchina virtuale…") { creating = true }.disabled(model.setup.isPreparing)
+                        Button("Create the virtual machine…") { creating = true }.disabled(model.setup.isPreparing)
                     }
-                    .confirmationDialog("Creare la macchina virtuale?", isPresented: $creating) {
-                        Button("Crea") { model.setup.prepare(p) }
+                    .confirmationDialog("Create the virtual machine?", isPresented: $creating) {
+                        Button("Create") { model.setup.prepare(p) }
                     } message: {
-                        Text("Serve una volta sola, per tutti i progetti. Scarica Ubuntu e Workshop, occupa circa 4 GB di disco e può richiedere diversi minuti.")
+                        Text("It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 4 GB of disk and can take several minutes.")
                     }
                 case .off(let why):
                     HStack(alignment: .firstTextBaseline) {
                         Label(why, jelly: .shieldAlert).textSelection(.enabled)
                         Spacer()
-                        Button("Prepara l'ambiente") { model.setup.prepare(p) }.disabled(model.setup.isPreparing)
-                            .help("Accende la macchina virtuale se serve e prepara il workshop del progetto")
+                        Button("Prepare the environment") { model.setup.prepare(p) }.disabled(model.setup.isPreparing)
+                            .help("Starts the virtual machine if needed and prepares the project's workshop")
                     }
                 }
             }

@@ -9,19 +9,19 @@ struct SiteCard: View {
     var body: some View {
         let sends = request.level == .send
         VStack(alignment: .leading, spacing: 10) {
-            Label(sends ? "Il progetto vuole inviare dati a questo sito" : "Il progetto vuole leggere da questo sito",
+            Label(sends ? "The project wants to send data to this site" : "The project wants to read from this site",
                   jelly: sends ? .upload : .globe)
                 .font(.headline)
             Text(verbatim: request.host).font(.system(.title3, design: .monospaced)).textSelection(.enabled)
             Text(verbatim: Workshop.visible("\(request.method) \(request.path)"))
                 .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
-            Text(sends ? "Potrà mandare a questo sito qualunque file del progetto." : "Potrà scaricare, ma non inviare file o moduli.")
+            Text(sends ? "It will be able to send any project file to this site." : "It will be able to download, but not to send files or forms.")
                 .font(.callout).foregroundStyle(.secondary)
             HStack {
                 Button("No") { model.engine.answer(request.id, .no) }
                 Spacer()
-                Button("Consenti sempre nel progetto") { model.engine.answer(request.id, .always) }
-                Button("Consenti una volta") { model.engine.answer(request.id, .once) }.buttonStyle(.borderedProminent)
+                Button("Always allow in the project") { model.engine.answer(request.id, .always) }
+                Button("Allow once") { model.engine.answer(request.id, .once) }.buttonStyle(.borderedProminent)
             }
         }
         .padding(14)
@@ -41,36 +41,36 @@ struct SitesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Il progetto usa questi siti senza chiedere. Per gli altri l'app chiede a te. «Lettura e invio» permette anche di mandare fuori i file del progetto.")
+            Text("The project uses these sites without asking. For the others the app asks you. “Read and send” also lets the project's files be sent out.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             List(sites ?? []) { s in
                 HStack {
                     Text(verbatim: s.host).lineLimit(1).truncationMode(.middle)
                     Spacer()
-                    Picker("Permesso per \(s.host)", selection: Binding { s.level } set: { set(s.host, $0) }) {
-                        Text("Solo lettura").tag(Site.Level.read)
-                        Text("Lettura e invio").tag(Site.Level.send)
+                    Picker("Permission for \(s.host)", selection: Binding { s.level } set: { set(s.host, $0) }) {
+                        Text("Read only").tag(Site.Level.read)
+                        Text("Read and send").tag(Site.Level.send)
                     }
                     .labelsHidden().fixedSize()
-                    Button("Togli \(s.host)", jelly: .trash, plain: true) { set(s.host, nil) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                    Button("Remove \(s.host)", jelly: .trash, plain: true) { set(s.host, nil) }.labelStyle(.iconOnly).buttonStyle(.borderless)
                 }
             }
             .disabled(busy)
             .overlay {
-                if sites?.isEmpty == true { ContentUnavailableView("Nessun sito consentito", jelly: .globe) }
+                if sites?.isEmpty == true { ContentUnavailableView("No allowed sites", jelly: .globe) }
                 if sites == nil, problem == nil { ProgressView() }
             }
             if let problem { Label(problem, jelly: .warning).foregroundStyle(.red) }
             HStack {
-                TextField("esempio.com", text: $new).onSubmit(add)
-                Button("Aggiungi", action: add).disabled(busy || new.isEmpty)
+                TextField("example.com", text: $new).onSubmit(add)
+                Button("Add", action: add).disabled(busy || new.isEmpty)
             }
         }
         .task { await run { try await model.workshop.sites(in: project) } }
     }
 
     private func add() {
-        guard let h = Site.host(from: new) else { problem = String(localized: "Scrivi un nome come esempio.com"); return }
+        guard let h = Site.host(from: new) else { problem = String(localized: "Write a name like example.com"); return }
         guard sites?.contains(where: { $0.host == h }) != true else { new = ""; return }
         new = ""
         set(h, .read)

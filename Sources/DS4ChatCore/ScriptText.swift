@@ -1,53 +1,53 @@
 import Foundation
 
-/// The scripts in the VM speak Italian. Here is what they can say to the user;
+/// The scripts in the VM speak English. Here is what they can say to the user;
 /// anything else, such as an error of a program, is shown as it is.
 public enum ScriptText {
     public static func shown(_ s: String) -> String {
         switch s {
-        // copie.py
-        case "nome non valido": String(localized: "nome non valido")
-        case "il progetto supera 1 GB": String(localized: "il progetto supera 1 GB")
-        case "il progetto ha troppi file": String(localized: "il progetto ha troppi file")
-        case "questa copia non c'è più": String(localized: "questa copia non c'è più")
-        case "non riesco a leggere i file": String(localized: "non riesco a leggere i file")
-        case "nella VM resta poco spazio": String(localized: "nella VM resta poco spazio")
-        case "la copia non è riuscita": String(localized: "la copia non è riuscita")
-        case "il ripristino non è riuscito": String(localized: "il ripristino non è riuscito")
-        // guardiano.py
-        case "indirizzo non pubblico": String(localized: "indirizzo non pubblico")
-        case "porta non consentita": String(localized: "porta non consentita")
-        case "nomi del sito diversi": String(localized: "nomi del sito diversi")
-        case "richiesta non consentita": String(localized: "richiesta non consentita")
-        case "lettura con dati da inviare": String(localized: "lettura con dati da inviare")
-        case "indirizzo troppo lungo per una lettura": String(localized: "indirizzo troppo lungo per una lettura")
-        case "negato": String(localized: "negato")
-        case "nessuna risposta": String(localized: "nessuna risposta")
-        case "troppe domande": String(localized: "troppe domande")
-        // prepara-*.sh
-        case "Controllo l'isolamento": String(localized: "Controllo l'isolamento")
-        case "Installo LXD": String(localized: "Installo LXD")
-        case "Installo Workshop": String(localized: "Installo Workshop")
-        case "Installo il controllo dei siti": String(localized: "Installo il controllo dei siti")
-        case "Il workshop non risponde": String(localized: "Il workshop non risponde")
-        case "Il controllo dei siti non si avvia": String(localized: "Il controllo dei siti non si avvia")
-        case "La cartella esiste già ma il suo workshop no: va controllata a mano": String(localized: "La cartella esiste già ma il suo workshop no: va controllata a mano")
-        case "Isolamento della rete non attivo: esegui prepara-vm.sh": String(localized: "Le regole che isolano la rete non sono attive")
+        // copies.py
+        case "invalid name": String(localized: "invalid name")
+        case "the project is larger than 1 GB": String(localized: "the project is larger than 1 GB")
+        case "the project has too many files": String(localized: "the project has too many files")
+        case "this copy no longer exists": String(localized: "this copy no longer exists")
+        case "the files cannot be read": String(localized: "the files cannot be read")
+        case "little space is left in the VM": String(localized: "little space is left in the VM")
+        case "the copy failed": String(localized: "the copy failed")
+        case "restoring failed": String(localized: "restoring failed")
+        // guardian.py
+        case "address not public": String(localized: "address not public")
+        case "port not allowed": String(localized: "port not allowed")
+        case "site names do not match": String(localized: "site names do not match")
+        case "request not allowed": String(localized: "request not allowed")
+        case "read with data to send": String(localized: "read with data to send")
+        case "address too long for a read": String(localized: "address too long for a read")
+        case "denied": String(localized: "denied")
+        case "no answer": String(localized: "no answer")
+        case "too many questions": String(localized: "too many questions")
+        // prepare-*.sh
+        case "Checking the isolation": String(localized: "Checking the isolation")
+        case "Installing LXD": String(localized: "Installing LXD")
+        case "Installing Workshop": String(localized: "Installing Workshop")
+        case "Installing the site control": String(localized: "Installing the site control")
+        case "The workshop does not answer": String(localized: "The workshop does not answer")
+        case "The site control does not start": String(localized: "The site control does not start")
+        case "The folder already exists but its workshop does not: it must be checked by hand": String(localized: "The folder already exists but its workshop does not: it must be checked by hand")
+        case "The network is not isolated: run prepare-vm.sh": String(localized: "The rules that isolate the network are not active")
         default: withName(s)
         }
     }
 
     private static func withName(_ s: String) -> String {
-        if s.hasPrefix("Creo la macchina virtuale ") { return String(localized: "Creo la macchina virtuale (solo la prima volta, può richiedere alcuni minuti)") }
-        if s.hasPrefix("Accendo la macchina virtuale ") { return String(localized: "Accendo la macchina virtuale") }
-        if s.hasPrefix("La VM "), s.hasSuffix(" può leggere cartelle del Mac: non la uso") { return String(localized: "La macchina virtuale può leggere cartelle del Mac: non la uso") }
+        if s.hasPrefix("Creating the virtual machine ") { return String(localized: "Creating the virtual machine (only the first time, it can take a few minutes)") }
+        if s.hasPrefix("Starting the virtual machine ") { return String(localized: "Starting the virtual machine") }
+        if s.hasPrefix("The VM "), s.hasSuffix(" can read folders of the Mac: it will not be used") { return String(localized: "The virtual machine can read folders of the Mac: it will not be used") }
         for (start, of) in named where s.hasPrefix(start) { return of(String(s.dropFirst(start.count))) }
         return s
     }
 
     private static let named: [(String, @Sendable (String) -> String)] = [
-        ("Preparo il workshop del progetto ", { String(localized: "Preparo il workshop del progetto \($0)") }),
-        ("Il workshop è in uno stato inatteso: ", { String(localized: "Il workshop è in uno stato inatteso: \($0)") }),
-        ("Il workshop non è pronto: ", { String(localized: "Il workshop non è pronto: \($0)") }),
+        ("Preparing the workshop of the project ", { String(localized: "Preparing the workshop of the project \($0)") }),
+        ("The workshop is in an unexpected state: ", { String(localized: "The workshop is in an unexpected state: \($0)") }),
+        ("The workshop is not ready: ", { String(localized: "The workshop is not ready: \($0)") }),
     ]
 }

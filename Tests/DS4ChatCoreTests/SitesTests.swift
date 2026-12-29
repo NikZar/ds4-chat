@@ -21,9 +21,9 @@ final class AskingRunner: CommandRunner, @unchecked Sendable {
     private var got: [SiteRequest.Answer?] = []
     var answers: [SiteRequest.Answer?] { lock.withLock { got } }
     func check(_: String) async throws {}
-    func snapshot(_: String) async throws -> String { "copia" }
-    func restore(_: String, in _: String) async throws -> String { "prima" }
-    func changes(since _: String, in _: String) async throws -> FileChanges { FileChanges(cambi: [], altri: 0) }
+    func snapshot(_: String) async throws -> String { "copy" }
+    func restore(_: String, in _: String) async throws -> String { "before" }
+    func changes(since _: String, in _: String) async throws -> FileChanges { FileChanges(listed: [], others: 0) }
     func run(_ j: CommandJob, question: SiteQuestion?) async -> CommandResult {
         for h in ["a.com", "b.com"] {
             let a = await question?(SiteRequest(project: j.project, host: h, level: .read, method: "GET", path: "/"))
