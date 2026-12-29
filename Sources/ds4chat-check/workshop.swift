@@ -130,6 +130,32 @@ private actor Questions {
     } catch { check("sites", false, "\(error)") }
 }
 
+/// Undo, with a project that holds links and odd names.
+@MainActor func checkSnapshots(_ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
+    let d = "prova \(Int.random(in: 100_000...999_999))"
+    func sh(_ s: String) async -> String { await w.run(s, in: project, limit: 4000).output }
+    let state = "find . -path ./.workshop -prune -o ! -name '.workshop*' -printf '%p %y %m %u %l\\n' | sort | sha256sum; cat '\(d)/uno' 2>&1"
+    do {
+        _ = await sh("mkdir '\(d)' && cd '\(d)' && echo prima > uno && ln -s /etc/hostname link && chmod 751 uno && sudo touch root")
+        let before = await sh(state)
+        let a = try await w.snapshot(project), again = try await w.snapshot(project)
+        check("an unchanged project is not copied twice", a == again, "\(a) \(again)")
+        _ = await sh("cd '\(d)' && echo dopo > uno && rm link && echo x > nuovo && sudo rm root")
+        let after = await sh(state)
+        let undo = try await w.restore(a, in: project)
+        let back = await sh(state)
+        check("files go back as they were", back == before && after != before, back)
+        _ = try await w.restore(undo, in: project)
+        let redone = await sh(state)
+        check("and going back can be undone", redone == after, redone)
+        let all = try await w.snapshots(of: project)
+        check("copies are listed", all.contains { $0.id == a } && all.contains { $0.id == undo }, "\(all.count)")
+        let ready = await sh("test -f .workshop/agent.yaml && echo si; ls -A | grep -c ds4-ripristino")
+        check("the workshop's own files stay", ready == "si\n0\n", ready)
+    } catch { check("snapshots", false, "\(error)") }
+    _ = await sh("rm -rf './\(d)'")
+}
+
 /// Copies in both directions, with a hostile project folder.
 @MainActor func checkFiles(_ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
     let tag = "prova \(Int.random(in: 100_000...999_999))"

@@ -20,6 +20,10 @@ final class AppModel {
 
     private var addedProjects: [String] { didSet { defaults.set(addedProjects, forKey: "projects") } }
 
+    private var projectSettings: [String: ProjectSettings] {
+        didSet { defaults.set(try? JSONEncoder().encode(projectSettings), forKey: "projectSettings") }
+    }
+
     @ObservationIgnored private let defaults = UserDefaults.standard
     @ObservationIgnored private let support = URL.applicationSupportDirectory.appending(path: "DS4 Chat")
 
@@ -30,6 +34,7 @@ final class AppModel {
         mtp = defaults.bool(forKey: "mtp")
         effort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
         addedProjects = defaults.stringArray(forKey: "projects") ?? []
+        projectSettings = defaults.data(forKey: "projectSettings").flatMap { try? JSONDecoder().decode([String: ProjectSettings].self, from: $0) } ?? [:]
         workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
         setup = WorkshopSetup(workshop)
         do {
@@ -37,6 +42,7 @@ final class AppModel {
         } catch {
             fatalError("Cannot create the conversations folder: \(error)")
         }
+        engine.confirmsEverything = { [weak self] in self?.settings($0).confirmsEverything ?? true }
         newChat()
     }
 
@@ -103,6 +109,14 @@ final class AppModel {
     }
 
     var projects: [String] { Set(addedProjects + engine.conversations.compactMap(\.project)).sorted() }
+
+    func settings(_ project: String) -> ProjectSettings { projectSettings[project] ?? ProjectSettings() }
+    func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
+
+    func restore(_ snapshot: String, project: String) {
+        guard let c = current?.project == project ? selection : engine.conversations.first(where: { $0.project == project })?.id else { return }
+        engine.restore(snapshot, project: project, from: c)
+    }
 
     func setProject(_ name: String?) {
         guard let selection else { return }

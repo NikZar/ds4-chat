@@ -64,7 +64,7 @@ private struct Transcript: View {
                     ForEach(Array(c.messages.enumerated()), id: \.element.id) { i, m in
                         if let k = c.compaction, k.tailStart == i { CompactionMark(summary: k.summary) }
                         let last = i == c.messages.count - 1
-                        MessageView(message: m, live: live && last,
+                        MessageView(message: m, live: live && last, project: c.project,
                                     regenerate: last && engine.canRegenerate(c.id) ? { engine.regenerate(c.id) } : nil)
                     }
                     if let k = c.compaction, k.tailStart == c.messages.count { CompactionMark(summary: k.summary) }
@@ -93,6 +93,8 @@ private struct ActivityLine: View {
     var body: some View {
         let text: String? = switch model.engine.activity {
         case .idle, .answering, .confirming, .running: nil
+        case .saving: "Salvo una copia del progetto…"
+        case .restoring: "Riporto i file del progetto alla copia scelta…"
         case .reading:
             model.engine.server.prefill.map { "Leggo il contesto… \(Int($0 * 100))%" } ?? "Leggo il contesto…"
         case .thinking: "Sto ragionando…"

@@ -31,18 +31,19 @@ struct CommandText: View {
     }
 }
 
-/// Asks before every command. No keyboard shortcut, so that Return pressed
+/// Asks before a command, and shows the one that runs. No keyboard shortcut, so that Return pressed
 /// while writing a message can never approve one.
 struct ProposalCard: View {
     @Environment(AppModel.self) private var model
     let proposal: ChatEngine.Proposal
 
     var body: some View {
-        let running = model.engine.activity == .running
+        let running = model.engine.activity != .confirming
         VStack(alignment: .leading, spacing: 10) {
             Label(running ? "In esecuzione nel workshop «\(proposal.project)»" : "Eseguire questo comando?", systemImage: "terminal")
                 .font(.headline)
             CommandText(command: proposal.command)
+            if let w = proposal.warning, !running { Label(w, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange) }
             HStack {
                 if running {
                     ProgressView().controlSize(.small)
@@ -133,8 +134,7 @@ struct ProjectPicker: View {
 struct WorkshopBanner: View {
     @Environment(AppModel.self) private var model
     @State private var creating = false
-    @State private var showingFiles = false
-    @State private var showingSites = false
+    @State private var showing = false
 
     var body: some View {
         if let p = model.current?.project {
@@ -144,13 +144,14 @@ struct WorkshopBanner: View {
                 case .unknown: Text("Controllo l'ambiente isolato…").foregroundStyle(.secondary)
                 case .ready:
                     HStack {
-                        Label("Progetto «\(p)»: ambiente isolato pronto", systemImage: "checkmark.shield").foregroundStyle(.secondary)
+                        Label(p, systemImage: "checkmark.shield").foregroundStyle(.secondary).lineLimit(1)
+                            .help("Ambiente isolato pronto")
                         Spacer()
+                        ConfirmationMenu(project: p)
                         Button("Attività", systemImage: "list.bullet.rectangle") { model.showsActivity.toggle() }
                             .help("Comandi eseguiti e accessi al web")
-                        Button("Siti", systemImage: "globe") { showingSites = true }
-                            .help("I siti che questo progetto può usare senza chiedere")
-                        Button("File del progetto", systemImage: "folder") { showingFiles = true }
+                        Button("Progetto…", systemImage: "shippingbox") { showing = true }
+                            .help("File, siti e versioni del progetto")
                     }
                 case .preparing(let step):
                     HStack(spacing: 8) { ProgressView().controlSize(.small); Text(step + "…").foregroundStyle(.secondary) }
@@ -175,8 +176,7 @@ struct WorkshopBanner: View {
                 }
             }
             .font(.callout)
-            .sheet(isPresented: $showingFiles) { ProjectFilesView(project: p) }
-            .sheet(isPresented: $showingSites) { SitesView(project: p) }
+            .sheet(isPresented: $showing) { ProjectSheet(project: p) }
             .task(id: p) { await model.setup.refresh(p) }
             .onChange(of: model.engine.activity) { _, a in if a == .idle { Task { await model.setup.refresh(p) } } }
         }

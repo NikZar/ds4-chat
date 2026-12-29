@@ -34,6 +34,7 @@ import Foundation
         try await w.check(arguments[2])
         await checkWorkshop(w, arguments[2], check)
         await checkSites(w, arguments[2], check)
+        await checkSnapshots(w, arguments[2], check)
         await checkFiles(w, arguments[2], check)
         if arguments[1] != "-" {
             let e = ChatEngine(store: store, runner: w)

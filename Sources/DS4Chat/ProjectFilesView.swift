@@ -5,7 +5,6 @@ import SwiftUI
 /// Copies files between the Mac and one project. Only the user can do this.
 struct ProjectFilesView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     let project: String
     @State private var items: [ProjectItem] = []
     @State private var selection: Set<ProjectItem.ID> = []
@@ -16,7 +15,6 @@ struct ProjectFilesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("File del progetto «\(project)»").font(.headline)
             Text("Sono copie: il progetto non vede le cartelle del Mac. L'agente può leggere quello che aggiungi e usare i siti consentiti al progetto.").font(.callout).foregroundStyle(.secondary)
             List(items, selection: $selection) { i in
                 HStack {
@@ -46,11 +44,8 @@ struct ProjectFilesView: View {
                     Button("Annulla") { work?.cancel() }
                 }
                 Spacer()
-                Button("Chiudi") { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }
-        .padding(20)
-        .frame(width: 560, height: 460)
         .onAppear { run(nil) {} }
         .onDisappear { work?.cancel() }
         .alert("Sostituire?", isPresented: Binding { conflict != nil } set: { if !$0 { conflict = nil } }, presenting: conflict) { c in

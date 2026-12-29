@@ -33,7 +33,6 @@ struct SiteCard: View {
 /// The sites that one project may use without asking.
 struct SitesView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     let project: String
     @State private var sites: [Site]?
     @State private var new = ""
@@ -42,7 +41,6 @@ struct SitesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Siti del progetto «\(project)»").font(.headline)
             Text("Il progetto usa questi siti senza chiedere. Per gli altri l'app chiede a te. «Lettura e invio» permette anche di mandare fuori i file del progetto.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             List(sites ?? []) { s in
@@ -66,11 +64,8 @@ struct SitesView: View {
             HStack {
                 TextField("esempio.com", text: $new).onSubmit(add)
                 Button("Aggiungi", action: add).disabled(busy || new.isEmpty)
-                Button("Chiudi") { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }
-        .padding(20)
-        .frame(width: 560, height: 460)
         .task { await run { try await model.workshop.sites(in: project) } }
     }
 

@@ -1,0 +1,116 @@
+import DS4ChatCore
+import SwiftUI
+
+/// Everything about one project, in one place.
+struct ProjectSheet: View {
+    enum Tab: String, CaseIterable { case files = "File", sites = "Siti", versions = "Versioni" }
+    @Environment(\.dismiss) private var dismiss
+    let project: String
+    @State var tab = Tab.files
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(verbatim: project).font(.title2.bold()).lineLimit(1)
+                Spacer()
+                ConfirmationMenu(project: project)
+            }
+            Picker("Sezione", selection: $tab) { ForEach(Tab.allCases, id: \.self) { Text($0.rawValue) } }
+                .pickerStyle(.segmented).labelsHidden()
+            Group {
+                switch tab {
+                case .files: ProjectFilesView(project: project)
+                case .sites: SitesView(project: project)
+                case .versions: VersionsView(project: project)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            HStack { Spacer(); Button("Chiudi") { dismiss() }.keyboardShortcut(.cancelAction) }
+        }
+        .padding(20)
+        .frame(width: 620, height: 560)
+    }
+}
+
+/// How much the app asks in one project.
+struct ConfirmationMenu: View {
+    @Environment(AppModel.self) private var model
+    let project: String
+
+    var body: some View {
+        let all = model.settings(project).confirmsEverything
+        Menu(all ? "Conferma ogni comando" : "Conferma ai confini", systemImage: all ? "hand.raised" : "lock.open") {
+            Picker("Conferme", selection: Binding { all } set: { v in model.change(project) { $0.confirmsEverything = v } }) {
+                Text("Ai confini: chiede solo per siti nuovi e invii").tag(false)
+                Text("Ogni comando: chiede sempre prima di eseguire").tag(true)
+            }
+            .pickerStyle(.inline).labelsHidden()
+        }
+        .fixedSize()
+        .help(all ? "Ogni comando aspetta il tuo sì" : "I comandi girano da soli nel workshop isolato. Prima di ogni richiesta l'app salva una copia dei file.")
+    }
+}
+
+/// Copies made before each request.
+struct VersionsView: View {
+    @Environment(AppModel.self) private var model
+    let project: String
+    @State private var all: [Snapshot]?
+    @State private var problem: String?
+    @State private var chosen: String?
+
+    var body: some View {
+        let busy = model.engine.activity != .idle
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Una copia dei file prima di ogni tua richiesta che usa comandi. Restano le ultime 20, al massimo 4 GB. Non comprendono i programmi installati nel sistema.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            List(all ?? []) { s in
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(s.date, format: .dateTime.weekday().day().month().hour().minute())
+                        Text(label(s)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer()
+                    Text(s.bytes.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
+                    Button("Ripristina…") { chosen = s.id }.disabled(busy)
+                }
+            }
+            .overlay {
+                if all?.isEmpty == true { ContentUnavailableView("Ancora nessuna copia", systemImage: "clock.arrow.circlepath") }
+                if all == nil, problem == nil { ProgressView() }
+            }
+            if let problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+        }
+        .task(id: busy) {
+            guard !busy else { return }
+            do { all = try await model.workshop.snapshots(of: project); problem = nil } catch { problem = error.localizedDescription }
+        }
+        .restoreDialog($chosen, project: project)
+    }
+
+    private func label(_ s: Snapshot) -> String {
+        for c in model.engine.conversations where c.project == project {
+            if let m = c.messages.first(where: { $0.snapshot == s.id }) { return "Prima di: " + Conversation.title(from: m.text) }
+        }
+        return "Prima di un ripristino, o di una chat eliminata"
+    }
+}
+
+extension View {
+    func restoreDialog(_ id: Binding<String?>, project: String) -> some View { modifier(RestoreDialog(id: id, project: project)) }
+}
+
+private struct RestoreDialog: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Binding var id: String?
+    let project: String
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog("Riportare i file a questa copia?", isPresented: Binding { id != nil } set: { if !$0 { id = nil } }, presenting: id) { s in
+            Button("Ripristina") { model.restore(s, project: project) }
+            Button("Annulla", role: .cancel) {}
+        } message: { _ in
+            Text("Tutti i file di «\(project)» tornano com'erano allora, anche quelli cambiati da altre chat. Prima l'app salva la versione attuale, così puoi ripensarci.")
+        }
+    }
+}
