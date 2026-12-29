@@ -251,6 +251,7 @@ private struct Composer: View {
         let engine = model.engine
         let project = model.current?.project
         let busyHere = engine.activeConversation != nil && engine.activeConversation == model.selection
+        let speaking = model.dictation.isOpen, tall = tall || speaking
         VStack(alignment: .leading, spacing: 8) {
             ServerBanner()
             WorkshopBanner()
@@ -293,13 +294,16 @@ private struct Composer: View {
             // One field that never changes identity, or it would lose the cursor:
             // when the text wraps, it moves above the buttons.
             ZStack(alignment: .bottom) {
-                TextField(model.dictation.state == .listening ? "Listening…" : busyHere ? "Keep writing: it will be sent when this one ends" : "Write a message",
+                TextField(speaking ? "Listening…" : busyHere ? "Keep writing: it will be sent when this one ends" : "Write a message",
                           text: $model.draft, axis: .vertical)
-                    .textFieldStyle(.plain).lineLimit(1...12).font(.system(size: 14))
+                    .textFieldStyle(.plain).lineLimit(1...12)
+                    // Still being heard: the last words may change.
+                    .font(speaking ? .system(size: 14).italic() : .system(size: 14))
+                    .foregroundStyle(speaking ? .secondary : .primary)
                     .focused($focused)
                     .onSubmit { send(); focused = true }
-                    .onGeometryChange(for: Double.self) { $0.size.height } action: { if $0 > 26 { tall = true } }
-                    .onChange(of: model.draft) { _, d in if d.count < 20, !d.contains("\n") { tall = false } }
+                    .onGeometryChange(for: Double.self) { $0.size.height } action: { if $0 > 26 { self.tall = true } }
+                    .onChange(of: model.draft) { _, d in if d.count < 20, !d.contains("\n") { self.tall = false } }
                     .padding(.vertical, 5.5)
                     .padding(.leading, tall ? 6 : 34).padding(.trailing, tall ? 6 : busyHere ? 102 : 68)
                     .padding(.bottom, tall ? 34 : 0)
@@ -308,9 +312,10 @@ private struct Composer: View {
                     Button("Attach files", jelly: .attach, plain: true, size: 18) { model.chooseFiles() }
                         .labelStyle(.iconOnly).buttonStyle(.plain).frame(width: 28, height: 28)
                         .help("Attach text or images")
-                    Spacer(minLength: 0)
+                    if speaking { VoiceWave().padding(.horizontal, 4) } else { Spacer(minLength: 0) }
                     DictationButton()
-                    if busyHere {
+                    // One stop at a time: ⌘. still stops the reply.
+                    if busyHere, !speaking {
                         Button("Stop", jelly: .stop, size: 28) { engine.stop() }
                             .labelStyle(.iconOnly).buttonStyle(.plain).help("Stop (⌘.)")
                     }

@@ -13,7 +13,10 @@ final class Dictation {
     }
 
     private(set) var state = State.idle
-    private(set) var level = 0.0
+    /// How loud each moment was, the latest at the end.
+    private(set) var levels: [Double] = []
+    /// The message bar shows the voice instead of the usual buttons.
+    var isOpen: Bool { state == .listening || state == .finishing }
     /// Asks before downloading the language.
     var asksForModel = false
     var problem: String?
@@ -66,7 +69,7 @@ final class Dictation {
         do {
             let session = try await VoiceSession(language: language), mic = Microphone()
             guard mine == turn else { await session.cancel(); return }
-            try mic.start({ session.hear($0) }, level: { l in Task { @MainActor in if mine == self.turn { self.level = l } } })
+            try mic.start({ session.hear($0) }, level: { l in Task { @MainActor in if mine == self.turn { self.heard(l) } } })
             microphone = mic
             finish = { try? await session.finish() }
             abandon = { await session.cancel() }
@@ -89,10 +92,15 @@ final class Dictation {
         } catch { if mine == turn { close(); problem = error.localizedDescription } }
     }
 
+    private func heard(_ level: Double) {
+        guard state == .listening else { return }
+        levels = levels.suffix(VoiceWave.most - 1) + [level]
+    }
+
     func stop() {
         guard state == .listening else { return }
         state = .finishing
-        microphone?.stop(); microphone = nil; level = 0
+        microphone?.stop(); microphone = nil
         let f = finish
         Task { await f?() }
     }
@@ -109,7 +117,7 @@ final class Dictation {
 
     private func close() {
         microphone?.stop(); microphone = nil
-        finish = nil; abandon = nil; level = 0
+        finish = nil; abandon = nil; levels = []
         state = .idle
     }
 }
@@ -122,9 +130,10 @@ struct DictationButton: View {
         let on = d.state == .listening
         Button { d.toggle(model) } label: {
             ZStack {
-                if on { Circle().fill(.tint.opacity(0.18)).frame(width: 20, height: 20).scaleEffect(1 + d.level * 0.7).animation(.easeOut(duration: 0.12), value: d.level) }
+                if d.isOpen { RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.primary.opacity(0.1)) }
                 switch d.state {
-                case .idle, .listening: MovingIcon(jelly: .mic, plain: !on, size: 18, plays: on ? 1 : 0)
+                case .idle: MovingIcon(jelly: .mic, plain: true, size: 18, plays: 0)
+                case .listening: RoundedRectangle(cornerRadius: 2.5, style: .continuous).fill(.primary).frame(width: 11, height: 11)
                 case .downloading(let p): ProgressView(value: p).progressViewStyle(.circular).controlSize(.small)
                 case .starting, .finishing: ProgressView().controlSize(.small)
                 }
@@ -142,5 +151,28 @@ struct DictationButton: View {
             Button("Download") { d.download(model) }
             Button("Cancel", role: .cancel) {}
         } message: { Text("macOS downloads it from Apple, only once, and every app can use it. After that, dictation works on this Mac, even without Internet.") }
+    }
+}
+
+/// The voice as it goes by: a bar for each moment, a dot for silence. New ones
+/// enter from the right.
+struct VoiceWave: View {
+    @Environment(AppModel.self) private var model
+    static let most = 200
+    private static let step = 7.0, thin = 2.5
+
+    var body: some View {
+        let levels = model.dictation.levels
+        Canvas { c, size in
+            for i in 0..<Int(size.width / Self.step) {
+                let level = i < levels.count ? levels[levels.count - 1 - i] : 0
+                // The noise of a quiet room stays a dot.
+                let height = Self.thin + (size.height - Self.thin) * max(0, (level - 0.2) / 0.8)
+                let bar = CGRect(x: size.width - Double(i) * Self.step - Self.thin, y: (size.height - height) / 2, width: Self.thin, height: height)
+                c.fill(Path(roundedRect: bar, cornerRadius: Self.thin / 2), with: .style(.secondary))
+            }
+        }
+        .frame(height: 20)
+        .accessibilityElement().accessibilityLabel("Listening…")
     }
 }
