@@ -30,7 +30,7 @@ struct MessageView: View {
             if !message.text.isEmpty {
                 Text(message.text).textSelection(.enabled)
                     .padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(.tint.opacity(0.15), in: .rect(cornerRadius: 12))
+                    .background(.primary.opacity(0.07), in: .rect(cornerRadius: 12))
             }
             if let s = message.snapshot, let project {
                 Button("Go back to before this request", jelly: .undo, plain: true, size: 13) { restoring = s }

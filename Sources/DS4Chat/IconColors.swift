@@ -1,0 +1,25 @@
+import SwiftUI
+
+/// The colours of the app's icon, with the same meaning in the window.
+/// The tones are those of `IconArt`.
+extension Color {
+    /// The lit monolith while the app needs an answer.
+    static let iconWaiting = Color(red: 1, green: 0.66, blue: 0.4)
+    /// The same, dark enough for white words on it.
+    static let iconWaitingButton = Color(red: 0.76, green: 0.34, blue: 0.05)
+    /// The warm fire, while a command runs.
+    static let iconCommand = Color(red: 0.96, green: 0.76, blue: 0.3)
+    /// The outer fire, while the model works.
+    static let iconModel = Color(red: 0.2, green: 0.61, blue: 1)
+    /// The lit monolith when there is an answer to read.
+    static let iconUnread = Color(red: 0.31, green: 0.77, blue: 0.57)
+}
+
+extension View {
+    /// The box of something that happens in the chat.
+    func noticeCard(_ color: Color, strong: Bool = false) -> some View {
+        padding(14)
+            .background(color.opacity(0.14), in: .rect(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(color.opacity(strong ? 1 : 0.6), lineWidth: strong ? 1.5 : 1))
+    }
+}

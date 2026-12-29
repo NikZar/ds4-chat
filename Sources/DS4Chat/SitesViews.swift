@@ -21,12 +21,11 @@ struct SiteCard: View {
                 Button("No") { model.engine.answer(request.id, .no) }
                 Spacer()
                 Button("Always allow in the project") { model.engine.answer(request.id, .always) }
-                Button("Allow once") { model.engine.answer(request.id, .once) }.buttonStyle(.borderedProminent)
+                Button("Allow once") { model.engine.answer(request.id, .once) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
             }
         }
-        .padding(14)
-        .background((sends ? Color.orange : .accentColor).opacity(0.08), in: .rect(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder((sends ? Color.orange : .accentColor).opacity(0.4)))
+        // Sending is the choice to weigh more.
+        .noticeCard(.iconWaiting, strong: sends)
     }
 }
 
