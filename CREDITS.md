@@ -1,6 +1,6 @@
 # Credits
 
-DS4 Chat stands on the work of others. Thank you.
+DS4 Chat is by Niko Zarzani, under the MIT License. It stands on the work of others. Thank you.
 
 ## Inside the app
 

@@ -3,6 +3,10 @@
 A native macOS chat that uses `ds4-server` locally. The app has no package dependencies; what it
 works with is listed in [CREDITS.md](CREDITS.md).
 
+You need a Mac with Apple silicon, macOS 15 or later, Xcode, and [ds4](https://github.com/antirez/ds4)
+already built, with a model that fits in memory. Isolated projects also need [Lima](https://lima-vm.io);
+dictation needs macOS 26.
+
 ```sh
 ./build.sh
 open "build/DS4 Chat.app"
@@ -344,7 +348,7 @@ swift run ds4chat-check - git          # repositories, with a fake GitHub on dis
 
 The project `test` must have been prepared first, from the app or with `prepare-environment.sh`.
 
-## Versions and credits
+## Versions, credits and license
 
 The version is in `VERSION`; `./build.sh` writes it into the app, and "About DS4 Chat" shows it with the
 credits. What changes in each version is in [CHANGELOG.md](CHANGELOG.md). For a new version: move the
@@ -353,3 +357,7 @@ do not match.
 
 Projects, authors and licenses are in [CREDITS.md](CREDITS.md); the texts of the licenses of what the app
 contains are in `licenses/`.
+
+DS4 Chat is under the [MIT License](LICENSE). The programs it works with keep their own: Lima, Workshop,
+LXD and mitmproxy are installed separately and are not distributed here. The same goes for the model,
+whose license sets extra conditions for large companies and for those who sell access to it.
