@@ -8,8 +8,11 @@ and is refused when it is not. Nothing is contacted before that.
 The user can widen the web of one project: "read" lets it read every public
 site, "open" also send to every one. Even then only public sites, on the ordinary
 ports of the web, can be reached, and everything is logged.
+
+Two lists hold for every project and every choice: the sites the user has blocked, and a
+public list of dangerous sites, downloaded here so that nobody learns what is visited.
 """
-import asyncio, json, os, re, secrets, time
+import asyncio, json, os, re, secrets, time, urllib.request
 from base64 import b64decode, b64encode
 from hmac import compare_digest
 
@@ -29,6 +32,8 @@ LOCAL = (".local", ".localhost", ".internal", ".lan", ".home", ".wp", ".arpa", "
 READ_LIMIT = 4096   # address and headers together, so that a GET cannot carry much out
 WAIT = 300
 KEY_HEADER = re.compile(r"auth|key|token|secret", re.I)
+LIST = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.medium-onlydomains.txt"
+LIST_AGE = 8 * 3600
 QUESTIONS = 5      # for one command, so that it cannot tire the user into a yes
 
 
@@ -51,20 +56,66 @@ def widens(site):
     return bool(o) and site not in DEFAULT and owner("x." + site) == o
 
 
+def lines(text):
+    """The names of a list, or nothing if it does not look like one."""
+    names = {l for l in text.split("\n") if l and l[0] != "#" and "." in l and " " not in l}
+    return names if len(names) > 50_000 else set()
+
+
+def covering(host, names):
+    """The entry of a list that covers this host: itself or a parent."""
+    parts = host.split(".")
+    return next((n for i in range(len(parts) - 1) if (n := ".".join(parts[i:])) in names), None)
+
+
 class Guardian:
     def __init__(self):
         self.path = os.path.join(HOME, "projects.json")
         try:
             with open(self.path) as f: self.projects = json.load(f)
         except FileNotFoundError: self.projects = {}
+        self.blockedpath, self.listpath = os.path.join(HOME, "blocked.json"), os.path.join(HOME, "dangerous.txt")
+        try:
+            with open(self.blockedpath) as f: self.mine = set(json.load(f))
+        except FileNotFoundError: self.mine = set()
+        self.dangerous, self.updated = set(), 0
+        self.read_list()
         self.who, self.passed = {}, {}
         self.once, self.no, self.waiting, self.listeners, self.asked, self.commands, self.keys = {}, {}, {}, {}, {}, {}, {}
 
-    def save(self):
-        t = self.path + ".new"
+    def save(self): self.write(self.path, json.dumps(self.projects))
+
+    def write(self, path, text):
+        t = path + ".new"
         with open(os.open(t, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
-            json.dump(self.projects, f); f.flush(); os.fsync(f.fileno())
-        os.replace(t, self.path)
+            f.write(text); f.flush(); os.fsync(f.fileno())
+        os.replace(t, path)
+
+    # What no project may reach
+
+    def read_list(self):
+        try:
+            with open(self.listpath) as f: names = lines(f.read())
+            if names: self.dangerous, self.updated = names, os.path.getmtime(self.listpath)
+        except (OSError, ValueError): pass
+
+    def download(self):
+        with urllib.request.urlopen(LIST, timeout=60) as r: text = r.read(40 << 20).decode()
+        if not lines(text): raise ValueError("not a list")
+        self.write(self.listpath, text)
+
+    async def keep_list(self):
+        """An old list is better than none: a failure changes nothing."""
+        while True:
+            if time.time() - self.updated > LIST_AGE:
+                try: await asyncio.to_thread(self.download); self.read_list()
+                except Exception: pass
+            await asyncio.sleep(900)
+
+    def blocked(self, project, host):
+        if covering(host, self.mine): return "blocked by the user"
+        if host in DEFAULT or covering(host, set(self.projects[project].get("trusted", ()))): return None
+        return "on the list of dangerous sites" if covering(host, self.dangerous) else None
 
     # Who is asking
 
@@ -92,6 +143,7 @@ class Guardian:
         return w if w in WEB else "chosen"
 
     def allowed(self, project, host, level):
+        if self.blocked(project, host): return False
         w = self.web(project)
         if w == "open" or w == "read" and level == "read": return True
         have = max(RANK.get(self.projects[project]["sites"].get(host), 0), RANK.get(self.once.get(project, {}).get(host), 0))
@@ -103,6 +155,7 @@ class Guardian:
         return any(host.endswith("." + s) and widens(s) and owner(s) == o for s in p["sites"] if s not in p.get("exact", ()))
 
     async def permission(self, project, host, level, method, path):
+        if why := self.blocked(project, host): return why
         if self.allowed(project, host, level): return "allowed"
         if (host, level) in self.no.get(project, ()): return "denied"
         if project not in self.listeners: return "no answer"
@@ -116,6 +169,7 @@ class Guardian:
         except asyncio.TimeoutError:
             self.settle(key)
             self.tell(project, {"expired": host, "level": level})
+        if why := self.blocked(project, host): return why
         return "allowed" if self.allowed(project, host, level) else "denied" if (host, level) in self.no.get(project, ()) else "no answer"
 
     def settle(self, key):
@@ -149,9 +203,11 @@ class Guardian:
                 why = "address too long for a read"
         if why:
             flow.metadata["why"] = why
+            never = host and self.blocked(project, host)
             flow.response = http.Response.make(403, (
-                f"Blocked by DS4 Chat ({why}): {r.method} {host or 'this address'}. Only the user can allow a site"
-                f"{' to receive data' if level == 'send' else ''}, in the app. Do not look for a way around it.\n").encode(),
+                f"Blocked by DS4 Chat ({why}): {r.method} {host or 'this address'}. "
+                f"{'This site is blocked for every project' if never else 'Only the user can allow a site'}"
+                f"{' to receive data' if level == 'send' and not never else ''}, in the app. Do not look for a way around it.\n").encode(),
                 {"Content-Type": "text/plain; charset=utf-8", "Connection": "close"})
             self.log(flow)
             return
@@ -255,6 +311,7 @@ class Guardian:
 
     async def running(self):
         if os.path.exists(SOCKET): os.unlink(SOCKET)
+        self.keeper = asyncio.create_task(self.keep_list())
         self.server = await asyncio.start_unix_server(self.control, SOCKET)
         os.chmod(SOCKET, 0o600)
 
@@ -282,6 +339,11 @@ class Guardian:
         if o["op"] == "set":
             host, level = clean(o["host"]), o["level"]
             if not host or level not in (None, *RANK): raise ValueError("host")
+            trusted = self.projects[name].setdefault("trusted", [])
+            if not level and host in trusted: trusted.remove(host)
+            why = level and self.blocked(name, host)
+            if why == "on the list of dangerous sites" and o.get("trust") is True: trusted.append(host)
+            elif why: return {**self.rules(name), "refused": why}
             if "subsites" in o or not level:
                 if host in exact: exact.remove(host)
                 if level and o["subsites"] is False: exact.append(host)
@@ -290,18 +352,34 @@ class Guardian:
             self.save()
         elif o["op"] == "answer":
             host, level, choice = clean(o["host"]), o["level"], o["choice"]
-            if not host or level not in RANK or choice not in ("no", "once", "always"): raise ValueError("choice")
-            if choice == "no": self.no.setdefault(name, set()).add((host, level))
+            if not host or level not in RANK or choice not in ("no", "once", "always", "block"): raise ValueError("choice")
+            if choice == "block": self.block(host, True)
+            elif choice == "no": self.no.setdefault(name, set()).add((host, level))
             elif choice == "once": self.once.setdefault(name, {})[host] = level
             else: sites[host] = level; self.save()
             for l in RANK:
                 if self.allowed(name, host, l) or l == level: self.settle((name, host, l))
+        elif o["op"] == "block":
+            host = clean(o["host"])
+            if not host or type(o["on"]) is not bool: raise ValueError("host")
+            self.block(host, o["on"])
         elif o["op"] == "web":
             if o["web"] not in WEB: raise ValueError("web")
             self.projects[name]["web"] = o["web"]; self.save()
             for k in [k for k in self.waiting if k[0] == name and self.allowed(*k)]: self.settle(k)
         elif o["op"] != "list": raise ValueError("op")
-        return {"web": self.web(name), "sites": sites, "subsites": {h: h not in exact for h in sites if widens(h)}}
+        return self.rules(name)
+
+    def rules(self, name):
+        sites, exact = self.projects[name]["sites"], self.projects[name].get("exact", ())
+        return {"web": self.web(name), "sites": sites, "subsites": {h: h not in exact for h in sites if widens(h)},
+                "blocked": sorted(self.mine), "dangerous": len(self.dangerous), "updated": self.updated}
+
+    def block(self, host, on):
+        """For every project, also those that are waiting for an answer."""
+        (self.mine.add if on else self.mine.discard)(host)
+        self.write(self.blockedpath, json.dumps(sorted(self.mine)))
+        for k in [k for k in self.waiting if covering(k[1], self.mine)]: self.settle(k)
 
     async def listen(self, name, reader, writer, o):
         """One command: "once" and "no" last until the app stops listening."""

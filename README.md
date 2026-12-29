@@ -158,6 +158,7 @@ flowchart TB
     end
     subgraph vm["Virtual machine lab4"]
         guardian["Site guardian"]
+        rules[("Choices for each project,<br/>sites you block,<br/>dangerous sites")]
         subgraph a["Workshop of project A"]
             ca["Commands and /project"]
         end
@@ -173,7 +174,10 @@ flowchart TB
     app -->|"commands and copies"| cb
     ca --> guardian
     cb --> guardian
-    guardian -->|"only allowed sites"| internet
+    app <-->|"your choices, questions, log"| guardian
+    rules --- guardian
+    guardian -->|"public sites, as chosen for the project"| internet
+    internet -.->|"list of dangerous sites, about every 8 hours"| guardian
 ```
 
 The model runs nothing: it proposes text. The workshops see neither the Mac nor each other. The
@@ -195,12 +199,18 @@ sequenceDiagram
         U->>A: Run
     end
     A->>W: starts the command
-    W->>G: asks for a new site
-    G->>A: may I?
-    A->>U: shows the site and the kind of access
-    U->>A: once, always or no
-    A->>G: answer
-    G-->>W: page, or block
+    W->>G: asks for a site
+    alt Blocked by you, or dangerous
+        G-->>W: block, without asking
+    else Within the project's choice for the web
+        G-->>W: page
+    else To be decided
+        G->>A: may I?
+        A->>U: shows the site and the kind of access
+        U->>A: once, always, no or always block
+        A->>G: answer
+        G-->>W: page, or block
+    end
     W-->>A: result
     A-->>M: result, treated as data
 ```
@@ -210,17 +220,28 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     r["Request from the workshop"] --> p{"Public site, ordinary web?"}
-    p -->|"no"| block["Blocked"]
-    p -->|"yes"| t{"Does it read or send?"}
-    t -->|"reads: GET, HEAD"| l{"Site allowed?"}
-    t -->|"sends: everything else"| i{"Sending allowed for the site?"}
-    l -->|"yes"| ok["Passes"]
-    i -->|"yes"| ok
+    p -->|"no: the Mac, the local network, other ports"| block["Blocked"]
+    p -->|"yes"| b{"Blocked by you, or<br/>on the dangerous list?"}
+    b -->|"yes"| block
+    b -->|"no"| w{"Web of the project?"}
+    w -->|"Open web, not safe"| ok["Passes"]
+    w -->|"Reads the whole web"| t1{"Reads or sends?"}
+    w -->|"Only chosen sites"| t2{"Reads or sends?"}
+    t1 -->|"reads: GET, HEAD"| size{"Address and headers<br/>within 4 KB?"}
+    t1 -->|"sends"| i{"Sending allowed for the site?"}
+    t2 -->|"reads: GET, HEAD"| l{"Site allowed?"}
+    t2 -->|"sends: everything else"| i
+    l -->|"yes"| size
     l -->|"no"| d{"The app asks you"}
+    size -->|"yes"| ok
+    size -->|"no"| block
+    i -->|"yes"| ok
     i -->|"no"| d
-    d -->|"yes"| ok
-    d -->|"no, or no answer"| block
+    d -->|"once, always"| ok
+    d -->|"no, always block, or no answer"| block
 ```
+
+A read you allow from the question must also be within 4 KB, unless sending to that site is allowed.
 
 At first a project can only read from the package sites of Ubuntu, Python and JavaScript. The "Sites"
 tab of the project shows and changes the list. An allowed site covers its subsites too, only to read:
@@ -241,6 +262,17 @@ Even the open web goes through the guardian. Without it a workshop could reach t
 network, the accesses would not be recorded, and the keys could not be used. So only public sites are
 reachable, on the ordinary ports of the web, and websockets are not. With the open web nothing holds
 data back: a page with hidden instructions could make the agent send out the project's files.
+
+Two lists come before everything else, in every project and with every choice:
+
+- **Sites you block**, from the question ("Always block") or from the "Sites" tab. Their subsites are blocked too.
+- **Dangerous sites**, about scams and malware, from [HaGeZi](https://github.com/hagezi/dns-blocklists) (the
+  medium threat list). The guardian downloads it about every 8 hours and looks names up on its own, so the
+  sites visited are told to nobody. Without a connection it keeps the last one. The "Sites" tab shows its
+  age, and lets you allow a site in one project although it is on the list. The package sites are never
+  blocked by it.
+
+A list stops known dangers. It does not stop data sent to an ordinary site.
 
 | Attempt to get around it | What happens |
 | --- | --- |
@@ -267,6 +299,7 @@ be closed.
 | Chats | Mac, `~/Library/Application Support/DS4 Chat` | Only the current chat |
 | Project files | VM, `~/projects/NAME` | Yes, only of its own project |
 | Allowed sites | VM, `/var/lib/ds4-proxy/projects.json` | No |
+| Blocked sites and the public list | VM, `/var/lib/ds4-proxy/blocked.json` and `dangerous.txt` | No |
 | Copies of the files | VM, `~/copies/NAME` | No |
 | Repository, with Git's copy | Mac, `Repositories` in the data folder | Only the code |
 | Keys | The Mac's Keychain | No, only a placeholder |

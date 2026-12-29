@@ -155,7 +155,25 @@ private actor Questions {
         _ = try await w.setWeb(.open, in: project)
         let open = await ask("\(code); \(sending); echo -n ' '; \(local); echo -n ' '; curl -s -o /dev/null -w '%{http_code}' https://\(site):22/", w, .no)
         check("open web, never the Mac or other ports", open.0.output.hasPrefix("200 200 403 ") && !open.0.output.hasSuffix("200") && open.1.isEmpty, "\(open)")
+        // Blocked sites stay blocked even with the open web. None of them is contacted.
+        var rules = try await w.web(in: project)
+        for _ in 0..<60 where rules.dangerous == 0 { try await Task.sleep(for: .seconds(1)); rules = try await w.web(in: project) }
+        let list = try await URLSession.shared.data(from: URL(string: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.medium-onlydomains.txt")!).0
+        let bad = String(decoding: list, as: UTF8.self).split(separator: "\n").first { !$0.hasPrefix("#") && Site.host(from: String($0)) == String($0) }.map(String.init) ?? ""
+        let danger = await ask(sub(bad) + "; echo; " + sub("a.\(bad)"), w, .always)
+        check("dangerous sites are blocked, subsites too", rules.dangerous > 100_000 && danger.0.output == "403\n403" && danger.1.isEmpty, "\(rules.dangerous) \(bad) \(danger.0.output)")
+        let refused = try await w.add(bad, in: project), trusted = try await w.add(bad, trust: true, in: project)
+        _ = try await w.setSite(bad, nil, in: project)
+        let again = try await w.add(bad, in: project).refused
+        check("and allowed only on purpose", refused.refused == .list && !refused.sites.contains { $0.host == bad } && trusted.refused == nil && trusted.sites.contains { $0.host == bad } && again == .list, "\(refused.refused as Any) \(trusted.refused as Any) \(again as Any)")
+        _ = try await w.block(site, true, in: project)
+        let mine = await ask("\(code); \(sub("www.\(site)"))", w, .always), no2 = try await w.add(site, trust: true, in: project).refused
+        _ = try await w.block(site, false, in: project)
+        let free = await ask(code, w, .no)
+        check("a site you block, until you unblock it", mine.0.output == "403 403" && mine.1.isEmpty && no2 == .user && free.0.output == "200 ", "\(mine) \(free.0.output)")
         let mode = try await w.setWeb(.chosen, in: project)
+        let never = await ask("\(code); \(code)", w, .block), kept = try await w.block(site, false, in: project)
+        check("always block, from the question", never.0.output == "403 403 " && never.1.count == 1 && !kept.blocked.contains(site), "\(never)")
         let back = await ask(code, w, .no)
         check("back to the chosen sites", mode == .chosen && back.0.output == "403 " && back.1.count == 1, "\(back)")
         check("a site can be removed", !gone.contains { $0.host == site }, "")
@@ -181,6 +199,7 @@ private actor Questions {
     } catch {
         check("sites", false, "\(error)")
         _ = try? await w.setWeb(.chosen, in: project)
+        _ = try? await w.block(site, false, in: project)
     }
 }
 

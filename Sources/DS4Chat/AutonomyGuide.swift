@@ -40,6 +40,7 @@ struct AutonomyGuide: View {
                         Text("Always true").font(.headline)
                         fact(.package, "Isolated from the Mac", "It works in the project's environment. It never touches the Mac's files, and sees only the copies you give it.")
                         fact(.globe, "Never the local network", "It reaches only public sites, never the Mac or the devices at home. Every access is in the activity panel, and your keys go only to their own sites.")
+                        fact(.block, "Blocked sites", "Sites on a public list of scams and malware, and those you block, are never reached, whatever you choose. The list stops known dangers, not data sent to an ordinary site.")
                         fact(.history, "Going back", "Before each request that uses commands, the app copies the project's files. The copy does not include programs installed in the system.")
                     }
                 }

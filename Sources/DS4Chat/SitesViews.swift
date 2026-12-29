@@ -21,6 +21,8 @@ struct SiteCard: View {
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("No") { model.engine.answer(request.id, .no) }
+                Button("Always block") { model.engine.answer(request.id, .block) }
+                    .help("In every project. You can undo it in the “Sites” tab.")
                 Spacer()
                 Button("Always allow in the project") { model.engine.answer(request.id, .always) }
                 Button("Allow once") { model.engine.answer(request.id, .once) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
@@ -35,45 +37,69 @@ struct SiteCard: View {
 struct SitesView: View {
     @Environment(AppModel.self) private var model
     let project: String
-    @State private var sites: [Site]?
+    @State private var rules: WebRules?
     @State private var new = ""
     @State private var problem: String?
     @State private var busy = false
+    @State private var doubtful: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             WebMenu(project: project)
             Text(explanation)
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            List(sites ?? []) { s in
-                HStack {
-                    Text(verbatim: s.host).lineLimit(1).truncationMode(.middle)
-                    Spacer()
-                    if let all = s.subsites {
-                        Toggle("Subsites too", isOn: Binding { all } set: { set(s.host, s.level, subsites: $0) })
-                            .toggleStyle(.checkbox).font(.callout).fixedSize()
-                            .help("Also read the sites under this one, like www.\(s.host). Sending always needs its own permission.")
+            List {
+                Section("Allowed in this project") {
+                    ForEach(rules?.sites ?? []) { row($0) }
+                    if rules?.sites.isEmpty == true { Text("No allowed sites").foregroundStyle(.tertiary) }
+                }
+                if let blocked = rules?.blocked, !blocked.isEmpty {
+                    Section("Blocked by you, in every project") {
+                        ForEach(blocked, id: \.self) { h in
+                            HStack {
+                                Label { Text(verbatim: h).lineLimit(1).truncationMode(.middle) } icon: { Image(jelly: .block, size: 16) }
+                                Spacer()
+                                Button("Unblock") { run { try await model.workshop.block(h, false, in: project) } }.buttonStyle(.link)
+                            }
+                        }
                     }
-                    Picker("Permission for \(s.host)", selection: Binding { s.level } set: { set(s.host, $0) }) {
-                        Text("Read only").tag(Site.Level.read)
-                        Text("Read and send").tag(Site.Level.send)
-                    }
-                    .labelsHidden().fixedSize()
-                    Button("Remove \(s.host)", jelly: .trash, plain: true) { set(s.host, nil) }.labelStyle(.iconOnly).buttonStyle(.borderless)
                 }
             }
             .disabled(busy)
-            .overlay {
-                if sites?.isEmpty == true { ContentUnavailableView("No allowed sites", jelly: .globe) }
-                if sites == nil, problem == nil { ProgressView() }
-            }
-            if let problem { Label(problem, jelly: .warning).foregroundStyle(.red) }
+            .overlay { if rules == nil, problem == nil { ProgressView() } }
+            if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             HStack {
                 TextField("example.com", text: $new).onSubmit(add)
-                Button("Add", action: add).disabled(busy || new.isEmpty)
+                Button("Block", action: block).disabled(busy || new.isEmpty).help("In every project, whatever the choice for the web")
+                Button("Allow", action: add).disabled(busy || new.isEmpty)
             }
+            if let rules { DangerousList(rules: rules) }
         }
-        .task { await run { try await model.workshop.sites(in: project) } }
+        .task { run { try await model.workshop.web(in: project) } }
+        .alert("This site is on the list of dangerous sites", isPresented: Binding { doubtful != nil } set: { if !$0 { doubtful = nil } }, presenting: doubtful) { h in
+            Button("Allow it anyway", role: .destructive) { run { try await model.workshop.add(h, trust: true, in: project) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { h in
+            Text("\(h) is reported for scams, malware or similar. Lists can be wrong, but allow it only if you know the site.")
+        }
+    }
+
+    private func row(_ s: Site) -> some View {
+        HStack {
+            Text(verbatim: s.host).lineLimit(1).truncationMode(.middle)
+            Spacer()
+            if let all = s.subsites {
+                Toggle("Subsites too", isOn: Binding { all } set: { set(s.host, s.level, subsites: $0) })
+                    .toggleStyle(.checkbox).font(.callout).fixedSize()
+                    .help("Also read the sites under this one, like www.\(s.host). Sending always needs its own permission.")
+            }
+            Picker("Permission for \(s.host)", selection: Binding { s.level } set: { set(s.host, $0) }) {
+                Text("Read only").tag(Site.Level.read)
+                Text("Read and send").tag(Site.Level.send)
+            }
+            .labelsHidden().fixedSize()
+            Button("Remove \(s.host)", jelly: .trash, plain: true) { set(s.host, nil) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+        }
     }
 
     private var explanation: LocalizedStringResource {
@@ -84,21 +110,62 @@ struct SitesView: View {
         }
     }
 
+    private func typed() -> String? {
+        let h = Site.host(from: new)
+        if h == nil { problem = String(localized: "Write a name like example.com") }
+        return h
+    }
+
     private func add() {
-        guard let h = Site.host(from: new) else { problem = String(localized: "Write a name like example.com"); return }
-        guard sites?.contains(where: { $0.host == h }) != true else { new = ""; return }
-        new = ""
-        set(h, .read)
+        guard let h = typed() else { return }
+        guard rules?.sites.contains(where: { $0.host == h }) != true else { new = ""; return }
+        run {
+            let r = try await model.workshop.add(h, in: project)
+            switch r.refused {
+            case .list: doubtful = h
+            case .user: throw ChatError("You have blocked this site: unblock it first")
+            case nil: break
+            }
+            return r
+        }
+    }
+
+    private func block() {
+        guard let h = typed() else { return }
+        run { try await model.workshop.block(h, true, in: project) }
     }
 
     private func set(_ host: String, _ level: Site.Level?, subsites: Bool? = nil) {
-        Task { await run { try await model.workshop.setSite(host, level, subsites: subsites, in: project) } }
+        run {
+            _ = try await model.workshop.setSite(host, level, subsites: subsites, in: project)
+            return try await model.workshop.web(in: project)
+        }
     }
 
-    private func run(_ job: @escaping () async throws -> [Site]) async {
+    private func run(_ job: @escaping @MainActor () async throws -> WebRules) {
         guard !busy else { return }
         busy = true; problem = nil
-        do { sites = try await job() } catch { problem = error.localizedDescription }
-        busy = false
+        Task {
+            do { rules = try await job(); new = "" } catch { problem = error.localizedDescription }
+            busy = false
+        }
+    }
+}
+
+/// The public list the guardian keeps, and how fresh it is.
+struct DangerousList: View {
+    let rules: WebRules
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(jelly: rules.updated == nil ? .warning : .guardrails, size: 14)
+            Group {
+                if let d = rules.updated {
+                    Text("\(rules.dangerous) dangerous sites are always blocked. List updated \(d.formatted(.relative(presentation: .named))).")
+                } else { Text("The list of dangerous sites has not been downloaded yet. The app keeps trying.") }
+            }
+            Link(destination: URL(string: "https://github.com/hagezi/dns-blocklists")!) { Text(verbatim: "HaGeZi") }
+        }
+        .font(.caption).foregroundStyle(.secondary)
     }
 }
