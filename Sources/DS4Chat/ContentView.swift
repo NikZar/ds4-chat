@@ -348,6 +348,8 @@ private struct ServerBanner: View {
                 ProgressView().controlSize(.small)
                 Text("Loading the model into memory. You can already write.").foregroundStyle(.secondary)
             }
+        case .stopping where model.isResting, .stopped where model.isResting:
+            Text("The model is resting and has freed the memory. It comes back when you return here.").foregroundStyle(.secondary)
         case .stopping: Text("Closing the model…").foregroundStyle(.secondary)
         case .stopped:
             HStack { Text("The model is not in memory."); Button("Start") { model.start() } }

@@ -89,6 +89,7 @@ Only one ds4 can run at a time.
 | Message queue | You can write while the model works; waiting messages leave together |
 | Date and time | Only once, at the start of the chat |
 | Reading progress | Taken from the server's log, because the API does not expose it |
+| Freeing the memory | Without use for 5 minutes (the time is in the settings) the server quits and gives back about 36 GB; it starts again when the window comes to the front. On an M3 Max it takes about 1 second if macOS still has the file in memory, about 13 if it must read it all from disk. Chats continue from the cache on disk |
 | Leaving loops | The same check, but on the text instead of the tokens. The agent closes the reasoning and goes on; over HTTP that is not possible, so the request starts again with a note (twice at most) |
 
 Not needed here: a tool grammar, repeating the instructions every 50,000 tokens (the largest context
@@ -333,6 +334,7 @@ go back to an earlier version, the undone changes disappear.
 | File | Task |
 | --- | --- |
 | `Sources/DS4ChatCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
+| `Sources/DS4ChatCore/IdleTimer.swift` | When the unused model leaves the memory |
 | `Sources/DS4ChatCore/Workshop.swift` | Runs and stops commands in the workshop |
 | `Sources/DS4ChatCore/ProjectFiles.swift` | Copies between Mac and project |
 | `Sources/DS4ChatCore/Sites.swift` | Talks to the guardian |

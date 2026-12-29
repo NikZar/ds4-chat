@@ -66,6 +66,14 @@ struct SettingsView: View {
                     ForEach([8192, 16_384, 32_768, 65_536], id: \.self) { Text("\($0) tokens").tag($0) }
                 }
                 Toggle("Faster generation (MTP)", isOn: $model.mtp)
+                Picker(selection: $model.unloadAfter) {
+                    ForEach([5.0, 15, 30, 60], id: \.self) { Text("\(Int($0)) minutes").tag($0) }
+                    Divider()
+                    Text("Never").tag(0.0)
+                } label: {
+                    Text("Free the memory after")
+                    Text("When nobody uses the app, the model leaves the memory. It comes back when you return to the window.")
+                }
                 HStack {
                     Text("Context and MTP change when the model restarts. A larger context uses more memory.")
                         .font(.callout).foregroundStyle(.secondary)
