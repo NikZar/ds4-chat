@@ -37,11 +37,12 @@ struct MovingIcon: View {
     @Environment(\.accessibilityReduceMotion) private var still
     let jelly: Jelly
     var plain = false
+    var color: ProjectColor?
     var size = 16.0
     let plays: Int
 
     var body: some View {
-        let image = Image(jelly: jelly, plain: plain, size: size)
+        let image = Image(jelly: jelly, plain: plain, color: color, size: size)
         if still { image }
         else {
             // Only the movement is animated: the image itself would fade.

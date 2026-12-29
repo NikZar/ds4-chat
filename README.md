@@ -345,6 +345,7 @@ go back to an earlier version, the undone changes disappear.
 | `Sources/DS4ChatCore/Monitor.swift`, `Sources/DS4ChatCore/FileChanges.swift` | Activity: commands, network, files. Version of the environment |
 | `Sources/DS4ChatCore/IconState.swift`, `Sources/DS4ChatCore/IconArt.swift`, `Sources/DS4Chat/DockIcon.swift` | The icon: rules, drawing and Dock. Inspired by the logo of ds4 |
 | `Sources/DS4Chat/IconGuide.swift` | The page that explains the icon |
+| `Sources/DS4Chat/ProjectLook.swift` | Name, color and icon of a project |
 | `Sources/DS4Chat/JellyIcons.swift` | [Jelly](https://madeofjelly.com) icons |
 | `translations/*.xcstrings`, `Sources/DS4Chat/AppLanguage.swift` | Texts in the various languages and choice of the language |
 | `Sources/DS4ChatCore/ScriptText.swift` | Translates the sentences that come from the VM's scripts |

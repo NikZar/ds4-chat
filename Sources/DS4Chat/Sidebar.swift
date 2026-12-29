@@ -42,6 +42,7 @@ struct Sidebar: View {
             SidebarFooter()
         }
         .padding(.leading, 10)
+        .sheet(item: Binding { model.customizing } set: { model.customizing = $0 }) { CustomizeProjectSheet(project: $0.id, look: model.look($0.id)) }
         .confirmationDialog("Delete this chat? This cannot be undone.",
                             isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } }) {
             Button("Delete", role: .destructive) { if let deleting { model.delete(deleting) } }
@@ -133,7 +134,7 @@ private struct ProjectRow: View {
     var body: some View {
         SidebarRow(isSelected: false) { model.open(project) } label: {
             ProjectIcon(project: project, size: 15).frame(width: 20)
-            Text(verbatim: project).fontWeight(.medium).lineLimit(1)
+            Text(verbatim: model.title(project)).fontWeight(.medium).lineLimit(1)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
             Spacer(minLength: 0)
             Waiting(project: project)
@@ -209,7 +210,7 @@ private struct ProjectTile: View {
 
     var body: some View {
         let isOpen = model.openProject == project
-        let tint = Jelly.chosen(model.settings(project).emoji)?.tint ?? ProjectIcon.color(project)
+        let tint = model.look(project).tint(project)
         Button { model.open(project) } label: {
             ProjectIcon(project: project, size: 22, plays: plays)
                 .frame(maxWidth: .infinity, minHeight: 42)
@@ -220,35 +221,10 @@ private struct ProjectTile: View {
         }
         .buttonStyle(.plain)
         .onHover { if $0 { plays += 1 } }
-        .help(project)
-        .accessibilityLabel("Project \(project)")
+        .help(model.title(project))
+        .accessibilityLabel("Project \(model.title(project))")
         .accessibilityAddTraits(isOpen ? .isSelected : [])
         .contextMenu { ProjectActions(project: project) }
-    }
-}
-
-/// The chosen icon, or the first letter in the project's own colour.
-struct ProjectIcon: View {
-    @Environment(AppModel.self) private var model
-    let project: String
-    let size: Double
-    /// Grows when the icon should move.
-    var plays = 0
-
-    var body: some View {
-        let chosen = model.settings(project).emoji
-        if let j = Jelly.chosen(chosen) { MovingIcon(jelly: j, size: size * 1.15, plays: plays) }
-        else if let e = chosen, !e.hasPrefix("jelly:") { Text(e).font(.system(size: size)) }
-        else {
-            Text(project.prefix(1).uppercased()).font(.system(size: size * 0.9, weight: .semibold, design: .rounded))
-                .foregroundStyle(Self.color(project))
-        }
-    }
-
-    /// The same at every launch, unlike hashValue.
-    static func color(_ project: String) -> Color {
-        let all: [Color] = [.blue, .purple, .pink, .orange, .green, .teal, .indigo, .red]
-        return all[project.utf8.reduce(0) { ($0 &* 31 &+ Int($1)) & 0xFFFF } % all.count]
     }
 }
 
@@ -262,7 +238,7 @@ private struct ProjectHeader: View {
                 .buttonStyle(.plain).font(.callout).foregroundStyle(.secondary)
             HStack(spacing: 8) {
                 ProjectIcon(project: project, size: 16)
-                Text(verbatim: project).font(.headline).lineLimit(1)
+                Text(verbatim: model.title(project)).font(.headline).lineLimit(1)
                 Spacer()
                 let star = model.settings(project).favoriteSince != nil
                 Button(star ? "Remove from Favorites" : "Add to Favorites", jelly: .star, plain: !star) {
@@ -286,12 +262,6 @@ private struct ProjectActions: View {
         Button(inMenu: s.favoriteSince == nil ? "Add to Favorites" : "Remove from Favorites", jelly: .star, plain: s.favoriteSince != nil) {
             model.change(project) { $0.favoriteSince = s.favoriteSince == nil ? Date() : nil }
         }
-        Menu("Icon") {
-            Button("Initial of the name") { model.change(project) { $0.emoji = nil } }
-            Divider()
-            ForEach(Jelly.forProjects, id: \.0) { icon, name in
-                Button(inMenu: name, jelly: icon) { model.change(project) { $0.emoji = "jelly:\(icon)" } }
-            }
-        }
+        Button(inMenu: "Customize…", jelly: .palette) { model.customizing = Customizing(id: project) }
     }
 }

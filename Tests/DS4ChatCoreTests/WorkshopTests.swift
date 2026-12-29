@@ -19,6 +19,17 @@ private func executable(_ text: String, _ url: URL) throws {
         #expect(try ChatClient.parse(l) == [.toolCall(index: 0, id: "a", name: "run_in_workshop", arguments: #"{"command":"ls"}"#)])
     }
 
+    @Test func anyTitleMakesAValidSlug() {
+        for (t, s) in [("My Site 2027", "my-site-2027"), ("Perché no?", "perche-no"), ("  --Àé  ", "ae"), ("Straße", "strasse"), ("🎨", "project"), ("", "project"), ("demo", "demo")] {
+            #expect(Workshop.slug(for: t) == s, "\(t)")
+        }
+        let long = String(repeating: "a b", count: 40)
+        for t in ["Проект", "東京の地図", "../../etc", "a\n; rm -rf /", long] { #expect(Workshop.isValidName(Workshop.slug(for: t)), "\(t)") }
+        #expect(Workshop.slug(for: "Demo", avoiding: ["demo", "demo-2"]) == "demo-3")
+        let first = Workshop.slug(for: long), second = Workshop.slug(for: long, avoiding: [first])
+        #expect(second != first && Workshop.isValidName(second))
+    }
+
     @Test func acceptsOnlyWholeCommands() {
         func c(_ a: String, _ n: String = "run_in_workshop") -> String? { ToolCall(id: "1", name: n, arguments: a).command }
         #expect(c(#"{"command":"a\nb; $(c) \"d\""}"#) == "a\nb; $(c) \"d\"")

@@ -7,7 +7,10 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
     public var confirmsEverything = false
     /// Favourites stay on top of the sidebar, oldest first.
     public var favoriteSince: Date?
+    /// What the user calls it. Without one, its slug is shown.
+    public var title: String?
     public var emoji: String?
+    public var color: String?
     public var repository: RepositoryLink?
     /// Names and sites only: the values are in the Keychain.
     public var keys: [ProjectKey] = []
@@ -23,6 +26,8 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
         favoriteSince = try c.decodeIfPresent(Date.self, forKey: .favoriteSince)
         repository = try c.decodeIfPresent(RepositoryLink.self, forKey: .repository)
         keys = try c.decodeIfPresent([ProjectKey].self, forKey: .keys) ?? []
+        title = try c.decodeIfPresent(String.self, forKey: .title)
+        color = try c.decodeIfPresent(String.self, forKey: .color)
         emoji = try c.decodeIfPresent(String.self, forKey: .emoji)
     }
 }

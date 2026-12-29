@@ -5,6 +5,13 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- A project can have any name, with capitals, spaces and accents: the app makes its technical name, the slug, by itself.
+- Color and icon of a project, chosen when it is created or later with "Customize…": 36 Jelly icons, or any emoji.
+
+### Fixed
+- The microphone moves under the pointer, like the other icons.
+
 ## [0.6.0] - 2026-12-29
 
 ### Added

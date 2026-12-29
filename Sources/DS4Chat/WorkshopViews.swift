@@ -112,14 +112,14 @@ struct ProjectPicker: View {
     @State private var showing = false
 
     var body: some View {
-        let project = model.current?.project, title = project ?? String(localized: "Chat only")
+        let project = model.current?.project, title = project.map(model.title) ?? String(localized: "Chat only")
         Group {
             if model.current?.messages.isEmpty == true {
                 Menu {
                     Button("Chat only") { model.setProject(nil) }
                     if !model.projects.isEmpty {
                         Section("Work in an isolated project") {
-                            ForEach(model.projects, id: \.self) { p in Button(p) { model.setProject(p) } }
+                            ForEach(model.projects, id: \.self) { p in Button { model.setProject(p) } label: { Text(verbatim: model.title(p)) } }
                         }
                     }
                     Divider()
