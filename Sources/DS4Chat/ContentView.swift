@@ -66,7 +66,10 @@ private struct Transcript: View {
                     }
                     if let k = c.compaction, k.tailStart == c.messages.count { CompactionMark(summary: k.summary) }
                     if live { ActivityLine() }
-                    if let p = engine.proposal, p.conversation == c.id { ProposalCard(proposal: p) }
+                    if let p = engine.proposal, p.conversation == c.id {
+                        ProposalCard(proposal: p)
+                        if let r = engine.siteRequests.first { SiteCard(request: r) }
+                    }
                 }
                 .padding(20)
                 .frame(maxWidth: 800)

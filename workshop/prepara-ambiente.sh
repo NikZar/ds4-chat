@@ -25,6 +25,11 @@ if [ "$status" != Running ]; then
     "$lima" start --tty=false "$vm" </dev/null
 fi
 echo "==> Controllo l'isolamento"
+for f in guardiano.py controllo.py avvia-guardiano.sh; do
+    "$lima" shell --start=false --workdir / "$vm" sudo bash -c 'mkdir -p /usr/local/lib/ds4-proxy; cat > "/usr/local/lib/ds4-proxy/$1.new"
+        if cmp -s "/usr/local/lib/ds4-proxy/$1.new" "/usr/local/lib/ds4-proxy/$1"; then rm "/usr/local/lib/ds4-proxy/$1.new"
+        else mv "/usr/local/lib/ds4-proxy/$1.new" "/usr/local/lib/ds4-proxy/$1"; systemctl stop ds4-proxy.service 2>/dev/null || true; fi' ds4 "$f" < "$here/$f"
+done
 inside < "$here/prepara-vm.sh"
 echo "==> Preparo il workshop del progetto $project"
 inside "$project" < "$here/prepara-progetto.sh"
