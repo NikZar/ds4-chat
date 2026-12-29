@@ -70,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ app: NSApplication) -> NSApplication.TerminateReply {
         Task {
             await model.engine.shutdown()
+            dock?.leave()
             app.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater

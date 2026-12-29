@@ -46,6 +46,15 @@ final class DockIcon {
         show()
     }
 
+    /// The virtual machine we started outlives us, and for macOS that keeps the
+    /// app half open: the Dock would go on showing it, with a blank icon.
+    /// An icon the user keeps in the Dock stays, drawn from the app's file.
+    func leave() {
+        timer?.invalidate()
+        NSApp.dockTile.contentView = nil
+        NSApp.setActivationPolicy(.accessory)
+    }
+
     /// Observation reports a change before it happens, so read on the next turn.
     private func follow() {
         let new = withObservationTracking { model.iconState } onChange: { [weak self] in
