@@ -54,6 +54,7 @@ private struct SidebarFooter: View {
     @Environment(AppModel.self) private var model
     @State private var newChatPlays = 0
     @State private var settingsPlays = 0
+    @State private var overNewChat = false
     @State private var overSettings = false
 
     var body: some View {
@@ -61,13 +62,20 @@ private struct SidebarFooter: View {
             // Edge to edge, past the sidebar's own margin.
             Divider().padding(.leading, -10)
             HStack(spacing: 4) {
-                SidebarRow(isSelected: model.current?.messages.isEmpty == true) { model.newChat() } label: {
-                    MovingIcon(jelly: .plus, plain: true, plays: newChatPlays).frame(width: 20)
-                    Text("New chat").lineLimit(1)
-                    Spacer(minLength: 0)
+                Button { model.newChat() } label: {
+                    HStack(spacing: 7) {
+                        MovingIcon(jelly: .compose, plain: true, size: 17, plays: newChatPlays)
+                        Text("New chat").fontWeight(.medium).lineLimit(1)
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.leading, 10).padding(.trailing, 13).frame(height: 34)
+                    .background(Color.iconModelButton.mix(with: .black, by: overNewChat ? 0.12 : 0), in: .rect(cornerRadius: 9))
+                    .contentShape(.rect)
                 }
-                .onHover { if $0 { newChatPlays += 1 } }
+                .buttonStyle(.plain).fixedSize()
+                .onHover { overNewChat = $0; if $0 { newChatPlays += 1 } }
                 .help("New chat (⌘N)")
+                Spacer(minLength: 0)
                 SettingsLink {
                     MovingIcon(jelly: .settings, plain: true, size: 18, plays: settingsPlays).frame(width: 34, height: 34)
                         .background(.primary.opacity(overSettings ? 0.08 : 0), in: .rect(cornerRadius: 9))
