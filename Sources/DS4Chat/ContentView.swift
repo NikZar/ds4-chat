@@ -57,7 +57,7 @@ private struct ChatBar: View {
                 BarButton(title: "Mostra la barra laterale", icon: .sidebar) { showsSidebar = true }
                     .padding(.leading, WindowLayout.buttons - WindowLayout.gap)
             }
-            Text(title.isEmpty ? "Nuova chat" : title).font(.headline).lineLimit(1)
+            Text(title.isEmpty ? "Nuova chat" : title).font(.headline).lineLimit(1).allowsHitTesting(false)
             Spacer(minLength: 8)
             BarButton(title: "Nuova chat", icon: .newChat, help: "Nuova chat (⌘N)") { model.newChat() }
             if model.current?.project != nil {
@@ -70,7 +70,7 @@ private struct ChatBar: View {
         .padding(.leading, showsSidebar ? 16 : 0).padding(.trailing, 10)
         .frame(height: WindowLayout.bar - 2 * WindowLayout.gap)
         .padding(.bottom, 4)
-        .background { Color.clear.contentShape(.rect).gesture(WindowDragGesture()) }
+        .titleArea()
     }
 }
 

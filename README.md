@@ -274,6 +274,9 @@ trascrizione usa il modello vocale di macOS (dalla versione 26), che gira sul Ma
 non viene salvato e non esce. La prima volta l'app chiede di scaricare la lingua. Con un
 clic destro sul microfono scegli italiano o inglese.
 
+Un doppio clic sulla parte alta allarga la finestra a tutto lo schermo utile, il successivo
+la riporta com'era.
+
 I progetti preferiti stanno in alto nella barra laterale (⌘1…⌘9): un clic apre
 l'ultima chat e mostra solo quelle del progetto. «Tutte le chat» (⌘0) torna all'elenco.
 Sotto il messaggio, il nome del progetto apre file, siti, versioni, repository e chiavi.
