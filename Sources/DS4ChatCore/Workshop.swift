@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import os
 
 /// How a proposed command ended. The app decides this itself: exit codes alone
 /// cannot tell a stopped command from one that finished.
@@ -264,10 +265,15 @@ final class Subprocess: @unchecked Sendable {
     private var line = Data()
     private var closed = false, exited = false, status = 0
     private let stdin = Pipe()
+    private let counts: Bool
+    /// How many programs of this app are inside a VM now.
+    private static let inside = OSAllocatedUnfairLock(initialState: 0)
+    static var isInsideVM: Bool { inside.withLock { $0 > 0 } }
 
     init(_ executable: String, _ arguments: [String], input: Data = Data(), limit: Int = 100_000,
          environment: [String: String] = [:], keepsInputOpen: Bool = false, onLine: (@Sendable (String) -> Void)? = nil) {
         self.limit = max(limit, 300)
+        counts = arguments.first == "shell"
         let output = Pipe()
         process.executableURL = URL(filePath: executable)
         process.arguments = arguments
@@ -282,10 +288,13 @@ final class Subprocess: @unchecked Sendable {
             guard let self else { h.readabilityHandler = nil; return }
             for l in self.receive(d, lines: onLine != nil) { onLine?(l) }
         }
-        process.terminationHandler = { [weak self] p in
+        process.terminationHandler = { [weak self, counts] p in
+            if counts { Self.inside.withLock { $0 -= 1 } }
             self?.lock.withLock { self?.exited = true; self?.status = Int(p.terminationStatus) }
         }
+        if counts { Self.inside.withLock { $0 += 1 } }
         do { try process.run() } catch {
+            if counts { Self.inside.withLock { $0 -= 1 } }
             lock.withLock { exited = true; closed = true; status = 127; head = Data(error.localizedDescription.utf8) }
             return
         }
@@ -345,7 +354,9 @@ public final class WorkshopSetup {
     public init(_ w: Workshop) { workshop = w }
 
     public func state(_ project: String) -> State { states[project] ?? .unknown }
-    public var isPreparing: Bool { states.keys.contains(where: isBusy) }
+    /// The VM is being changed: nobody may start it or look for a project in it.
+    private var isHeld = false
+    public var isPreparing: Bool { isHeld || states.keys.contains(where: isBusy) }
     public func seen(_ project: String) { fresh.remove(project) }
 
     private func isBusy(_ project: String) -> Bool {
@@ -356,15 +367,32 @@ public final class WorkshopSetup {
     }
 
     public func refresh(_ project: String) async {
-        if isBusy(project) { return }
+        if isHeld || isBusy(project) { return }
         let new: State
         do { try await workshop.check(project); new = .ready } catch {
             // The project was ready before the app changed: no click needed.
             if error is OutdatedEnvironment { prepare(project); return }
             new = Self.problem(error)
         }
-        if isBusy(project) { return }
+        if isHeld || isBusy(project) { return }
         states[project] = new
+    }
+
+    /// Runs something that may restart the VM, then brings back the projects
+    /// that were ready. New preparations wait for the end.
+    public func hold(_ change: () async throws -> Void) async throws {
+        guard !isPreparing else { throw ChatError("An environment is being prepared: try again when it is ready") }
+        isHeld = true
+        let ready = states.filter { $0.value == .ready }.keys.sorted()
+        // Their windows say that commands and files must wait.
+        for p in ready { states[p] = .preparing(String(localized: "Changing the space of the projects")) }
+        var problem: Error?
+        do { try await change() } catch { problem = error }
+        isHeld = false
+        for p in ready { states[p] = nil }
+        for p in ready { await prepareNew(p) }
+        if !isPreparing { next() }
+        if let problem { throw problem }
     }
 
     private static func problem(_ e: Error) -> State {

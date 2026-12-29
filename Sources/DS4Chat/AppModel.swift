@@ -29,6 +29,8 @@ final class AppModel {
     let setup: WorkshopSetup
     let workshop: Workshop
     let repository: Repository
+    let space: SpaceMonitor
+    var settingsPage = SettingsPage.general
     private(set) var repositoryProblems: [String: String] = [:]
     var selection: UUID? { didSet { markSeen() } }
     /// Chats that got an answer while the user was looking elsewhere.
@@ -96,6 +98,7 @@ final class AppModel {
         unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
         workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
         setup = WorkshopSetup(workshop)
+        space = SpaceMonitor(workshop)
         repository = Repository(workshop: workshop, folder: support.appending(path: "Repositories"))
         do {
             engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")), runner: workshop)
@@ -371,6 +374,22 @@ final class AppModel {
         repositoryProblems[project] = nil
         if openProject == project { openProject = nil }
         if current == nil { newChat() }
+    }
+
+    /// May restart the VM, so nothing may be at work in any project.
+    func resizeSpace(to new: SpaceSize) async throws {
+        guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
+        guard downloading.isEmpty else { throw ChatError("The code is still being downloaded: try again when it has finished") }
+        await engine.settle()
+        guard await Workshop.isQuiet(), engine.isAtRest else { throw ChatError("A project is being used: try again when it has finished") }
+        defer { Task { await space.measure() } }
+        try await setup.hold { try await space.resize(to: new) }
+    }
+
+    /// Bytes of the model in the ds4 folder, or 0.
+    var modelBytes: Int {
+        let f = URL(filePath: folder).appending(path: "ds4flash.gguf").resolvingSymlinksInPath()
+        return (try? f.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
     }
 
     /// Projects whose code is on its way.

@@ -159,6 +159,7 @@ flowchart TB
     subgraph vm["Virtual machine lab4"]
         guardian["Site guardian"]
         rules[("Choices for each project,<br/>sites you block,<br/>dangerous sites")]
+        room[("Memory, disk and<br/>space for programs,<br/>shared by all projects")]
         subgraph a["Workshop of project A"]
             ca["Commands and /project"]
         end
@@ -176,12 +177,49 @@ flowchart TB
     cb --> guardian
     app <-->|"your choices, site packs, questions, log"| guardian
     rules --- guardian
+    a --- room
+    b --- room
+    room -->|"how full it is"| app
+    app -->|"more space, only after your yes"| room
     guardian -->|"public sites, as chosen for the project"| internet
     internet -.->|"list of dangerous sites, about every 8 hours"| guardian
 ```
 
 The model runs nothing: it proposes text. The workshops see neither the Mac nor each other. The
 guardian is in the VM but outside the workshops, so the agent cannot change it.
+
+### Space for the projects
+
+All projects share the memory and the disk of the VM. The ring next to the settings follows the fullest
+of the three parts below and turns orange above 85%; a click shows them all. It is measured when the app
+opens, when the agent or a preparation ends, and when you look at it. Measuring never starts the VM.
+
+| Part | At first | If it runs out |
+| --- | --- | --- |
+| Memory | 4 GB | Commands become slow or are closed |
+| Disk: files, versions, programs and the system of the VM | 30 GB | With less than 3 GB free, versions are no longer saved |
+| Space for programs, a part of the same disk | 12 GB | The agent cannot install more |
+
+The panel also shows how many of the 20 versions of the open project are saved, and the free disk of the
+Mac. That one does not move the ring: the disk of the VM takes room on the Mac only as it fills up.
+
+"Manage" opens "Project space" in the settings, where each part can grow. The app offers only what the
+Mac could hold with 5 GB to spare, and warns when the memory left for the model is little. Disk and
+programs can never shrink. Memory and disk need the VM to restart: the app asks first, waits until no
+project is at work, never forces the VM to stop, and prepares again the projects that were ready. A
+command asked for during the restart does not run, and the chat says so.
+
+```mermaid
+flowchart LR
+    pick["You choose the sizes"] --> fits{"Do they fit<br/>on the Mac?"}
+    fits -->|"no"| never["Not offered"]
+    fits -->|"yes"| yes{"You confirm, and<br/>nothing is at work?"}
+    yes -->|"no"| same["Nothing changes"]
+    yes -->|"memory or disk"| restart["The VM stops, changes and starts"]
+    yes -->|"only programs"| grow["They grow at once"]
+    restart --> ready["The projects are ready again"]
+    grow --> ready
+```
 
 ### A command, from proposal to result
 
@@ -399,6 +437,7 @@ go back to an earlier version, the undone changes disappear.
 | `Sources/DS4ChatCore/ProjectFiles.swift` | Copies between Mac and project |
 | `Sources/DS4ChatCore/Sites.swift` | Talks to the guardian |
 | `Sources/DS4ChatCore/SitePacks.swift` | The packs of sites by theme |
+| `Sources/DS4ChatCore/Space.swift`, `Sources/DS4Chat/SpaceViews.swift`, `workshop/usage.py` | How full the VM is, and how it grows |
 | `Sources/DS4ChatCore/Snapshots.swift`, `workshop/copies.py` | Copies and restoring |
 | `Sources/DS4ChatCore/Repository.swift` | Clone, changes and sending |
 | `Sources/DS4ChatCore/Keys.swift` | Keys and Keychain |
@@ -475,6 +514,7 @@ swift run ds4chat-check ../ds4 test    # real commands in the project "test", ap
 swift run ds4chat-check - test         # only the workshop, without a model
 swift run ds4chat-check - voice        # dictation, from a synthetic macOS voice (it_IT for Italian)
 swift run ds4chat-check - delete       # makes the project test-delete and deletes it
+swift run ds4chat-check - space        # makes a VM of its own, changes its space and deletes it
 swift run ds4chat-check - git          # repositories, with a fake GitHub on disk; empties the project test-git
 ```
 

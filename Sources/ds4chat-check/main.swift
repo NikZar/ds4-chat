@@ -4,6 +4,7 @@
 //        ds4chat-check - icon                 (draws the icon's files in ./icon)
 //        ds4chat-check - voice [en_US|it_IT]  (dictation, from a voice of macOS)
 //        ds4chat-check - delete               (makes and deletes the project "test-delete")
+//        ds4chat-check - space                (makes a VM, changes its space and deletes it)
 //        ds4chat-check - git                  (repositories, in the project "test-git")
 import DS4ChatCore
 import Foundation
@@ -44,6 +45,10 @@ import Foundation
         if arguments[2] == "git" {
             try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
             await checkRepository(w, tmp, check)
+            return failed == 0 ? 0 : 1
+        }
+        if arguments[2] == "space" {
+            await checkSpace(w.scripts, check)
             return failed == 0 ? 0 : 1
         }
         if arguments[2] == "delete" {
