@@ -107,7 +107,6 @@ extension CommandRecord {
 struct ProjectPicker: View {
     @Environment(AppModel.self) private var model
     @State private var naming = false
-    @State private var name = ""
 
     var body: some View {
         let project = model.current?.project
@@ -119,15 +118,11 @@ struct ProjectPicker: View {
                 }
             }
             Divider()
-            Button("Nuovo progetto…") { name = ""; naming = true }
+            Button("Nuovo progetto…") { naming = true }
         }
         .labelStyle(.titleAndIcon).fixedSize()
         .help("In un progetto il modello può proporre comandi, che girano solo nel suo workshop isolato")
-        .alert("Nuovo progetto", isPresented: $naming) {
-            TextField("nome-progetto", text: $name)
-            Button("Crea") { model.createProject(name) }.disabled(!Workshop.isValidName(name))
-            Button("Annulla", role: .cancel) {}
-        } message: { Text("Lettere minuscole, cifre e trattini.") }
+        .sheet(isPresented: $naming) { NewProjectSheet() }
     }
 }
 
@@ -146,12 +141,14 @@ struct WorkshopBanner: View {
                     HStack {
                         Label(p, systemImage: "checkmark.shield").foregroundStyle(.secondary).lineLimit(1)
                             .help("Ambiente isolato pronto")
+                        if model.downloading.contains(p) { ProgressView().controlSize(.small); Text("Scarico il codice…").foregroundStyle(.secondary) }
+                        else if let why = model.repositoryProblems[p] { Label("Codice non scaricato", systemImage: "exclamationmark.triangle").foregroundStyle(.orange).help(why) }
                         Spacer()
                         ConfirmationMenu(project: p)
                         Button("Attività", systemImage: "list.bullet.rectangle") { model.showsActivity.toggle() }
                             .help("Comandi eseguiti e accessi al web")
                         Button("Progetto…", systemImage: "shippingbox") { showing = true }
-                            .help("File, siti e versioni del progetto")
+                            .help("File, siti, versioni e repository del progetto")
                     }
                 case .preparing(let step):
                     HStack(spacing: 8) { ProgressView().controlSize(.small); Text(step + "…").foregroundStyle(.secondary) }

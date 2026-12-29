@@ -323,6 +323,12 @@ public final class WorkshopSetup {
         if case .off = state(project) { prepare(project) }
     }
 
+    /// Waits for a preparation in progress. True when the project is ready.
+    public func isReady(afterPreparing project: String) async -> Bool {
+        while case .preparing = state(project) { try? await Task.sleep(for: .milliseconds(200)) }
+        return state(project) == .ready
+    }
+
     /// Creates the VM too, if there is none.
     public func prepare(_ project: String) {
         guard !isPreparing else { return }

@@ -8,6 +8,8 @@ final class AppModel {
     let engine: ChatEngine
     let setup: WorkshopSetup
     let workshop: Workshop
+    let repository: Repository
+    private(set) var repositoryProblems: [String: String] = [:]
     var selection: UUID?
     var draft = ""
     var showsActivity = false
@@ -39,6 +41,7 @@ final class AppModel {
         projectSettings = defaults.data(forKey: "projectSettings").flatMap { try? JSONDecoder().decode([String: ProjectSettings].self, from: $0) } ?? [:]
         workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
         setup = WorkshopSetup(workshop)
+        repository = Repository(workshop: workshop, folder: support.appending(path: "Repositories"))
         do {
             engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")), runner: workshop)
         } catch {
@@ -143,10 +146,28 @@ final class AppModel {
         if openProject != nil, openProject != name { openProject = name }
     }
 
-    func createProject(_ name: String) {
+    func createProject(_ name: String, repository url: String? = nil) {
         guard Workshop.isValidName(name) else { return }
         setProject(name)
-        Task { await setup.prepareNew(name) }
+        if let url { change(name) { $0.repository = RepositoryLink(url: url) } }
+        Task {
+            await setup.prepareNew(name)
+            guard let url, await setup.isReady(afterPreparing: name) else { return }
+            downloading.insert(name)
+            await download(url, project: name)
+            downloading.remove(name)
+        }
+    }
+
+    /// Projects whose code is on its way.
+    private(set) var downloading: Set<String> = []
+
+    func download(_ url: String, project: String) async {
+        repositoryProblems[project] = nil
+        do {
+            let link = try await repository.start(RepositoryLink(url: url), project: project)
+            change(project) { $0.repository = link }
+        } catch { repositoryProblems[project] = error.localizedDescription }
     }
 
     func send() {
