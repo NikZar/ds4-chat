@@ -13,6 +13,14 @@ public enum WebMode: String, Sendable, CaseIterable {
 public struct WebRules: Sendable, Equatable {
     public var mode: WebMode
     public var sites: [Site]
+    /// Blocked by the user, for every project.
+    public var blocked: [String] = []
+    /// How many names the public list of dangerous sites has, and its age.
+    public var dangerous = 0
+    public var updated: Date?
+    /// Why a site was not added.
+    public var refused: Refusal?
+    public enum Refusal: String, Sendable { case user = "blocked by the user", list = "on the list of dangerous sites" }
     public init(mode: WebMode = .chosen, sites: [Site] = []) { self.mode = mode; self.sites = sites }
 }
 
@@ -76,7 +84,7 @@ public struct Site: Identifiable, Sendable, Equatable {
 
 /// A running command wants something that its project may not do yet.
 public struct SiteRequest: Identifiable, Sendable, Equatable {
-    public enum Answer: String, Sendable { case no, once, always }
+    public enum Answer: String, Sendable { case no, once, always, block }
     public var project: String
     public var host: String
     public var level: Site.Level
@@ -93,6 +101,15 @@ extension Workshop {
 
     public func web(in project: String) async throws -> WebRules { try await guardian(project, ["op": "list"]) }
     public func sites(in project: String) async throws -> [Site] { try await web(in: project).sites }
+
+    public func block(_ host: String, _ on: Bool, in project: String) async throws -> WebRules {
+        try await guardian(project, ["op": "block", "host": host, "on": on])
+    }
+
+    /// `trust` adds a site although the public list calls it dangerous.
+    public func add(_ host: String, trust: Bool = false, in project: String) async throws -> WebRules {
+        try await guardian(project, ["op": "set", "host": host, "level": Site.Level.read.rawValue, "trust": trust])
+    }
 
     public func setWeb(_ mode: WebMode, in project: String) async throws -> WebMode {
         let now = try await guardian(project, ["op": "web", "web": mode.rawValue]).mode
@@ -124,8 +141,13 @@ extension Workshop {
             throw ChatError("The site control does not answer")
         }
         let subsites = o["subsites"] as? [String: Bool] ?? [:]
-        return WebRules(mode: (o["web"] as? String).flatMap(WebMode.init) ?? .chosen,
+        var r = WebRules(mode: (o["web"] as? String).flatMap(WebMode.init) ?? .chosen,
                         sites: all.compactMap { h, l in Site.Level(rawValue: l).map { Site(host: h, level: $0, subsites: subsites[h]) } }.sorted { $0.host < $1.host })
+        r.blocked = o["blocked"] as? [String] ?? []
+        r.dangerous = o["dangerous"] as? Int ?? 0
+        r.updated = (o["updated"] as? Double).flatMap { $0 > 0 ? Date(timeIntervalSince1970: $0) : nil }
+        r.refused = (o["refused"] as? String).flatMap(WebRules.Refusal.init)
+        return r
     }
 
     func tell(_ project: String, _ request: [String: Any], limit: Int = 100_000) async throws -> String {

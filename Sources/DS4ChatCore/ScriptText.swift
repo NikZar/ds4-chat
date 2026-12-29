@@ -24,6 +24,8 @@ public enum ScriptText {
         case "request not allowed": String(localized: "request not allowed")
         case "read with data to send": String(localized: "read with data to send")
         case "address too long for a read": String(localized: "address too long for a read")
+        case "blocked by the user": String(localized: "blocked by you")
+        case "on the list of dangerous sites": String(localized: "on the list of dangerous sites")
         case "denied": String(localized: "denied")
         case "no answer": String(localized: "no answer")
         case "too many questions": String(localized: "too many questions")
