@@ -190,7 +190,7 @@ sequenceDiagram
     participant G as Guardian
     M->>A: proposes a command
     A->>W: copies the files, if it is the first of the request
-    opt Confirm every command
+    opt Asks every time
         A->>U: shows the exact text
         U->>A: Run
     end
@@ -271,10 +271,10 @@ Each project has its own choice, saved on the Mac:
 
 | Choice | The app asks |
 | --- | --- |
-| **Confirm at the boundaries** (default) | For a new site or for sending. Commands run on their own |
-| **Confirm every command** | Before every command too |
+| **Works on its own** (default) | For a new site or for sending. Commands run on their own |
+| **Asks every time** | Before every command too |
 
-At the boundaries it also asks when it cannot copy the files, and every 25 commands of the same request
+Either way the agent is isolated from the Mac. On its own, it also asks when it cannot copy the files, and every 25 commands of the same request
 (or 10, or 50). A request can ask 10 questions about sites at most: after that, the answer is no.
 
 In the settings (⌘,) you choose how new projects start: the confirmations, and whether they can read

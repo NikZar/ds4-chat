@@ -87,22 +87,80 @@ struct ConfirmationMenu: View {
     @Environment(AppModel.self) private var model
     let project: String
     var short = false
+    @State private var isOpen = false
+    @State private var explains = false
 
     var body: some View {
         let all = model.settings(project).confirmsEverything
-        let title: LocalizedStringResource = all ? "Confirm every command" : "Confirm at the boundaries"
+        let title: LocalizedStringResource = all ? "Asks every time" : "Works on its own"
         let icon = all ? Jelly.approval : .agent
-        Menu {
-            Picker("Confirmations", selection: Binding { all } set: { v in model.change(project) { $0.confirmsEverything = v } }) {
-                Text("At the boundaries: asks only for new sites and for sending").tag(false)
-                Text("Every command: always asks before running").tag(true)
-            }
-            .pickerStyle(.inline).labelsHidden()
-        } label: {
+        Button { isOpen.toggle() } label: {
             if short { Image(jelly: icon, plain: true) } else { Label(title, jelly: icon, plain: true).labelStyle(.titleAndIcon) }
         }
         .fixedSize().accessibilityLabel(Text(title))
-        .help(all ? "Every command waits for your yes" : "Commands run on their own in the isolated workshop. Before each request the app saves a copy of the files.")
+        .help("How much the agent does on its own")
+        .popover(isPresented: $isOpen, arrowEdge: .top) {
+            AutonomyChoice(asksAlways: all) { v in
+                model.change(project) { $0.confirmsEverything = v }
+                isOpen = false
+            } explain: { isOpen = false; explains = true }
+        }
+        .sheet(isPresented: $explains) { AutonomyGuide(limit: model.commandsPerRequest) }
+    }
+}
+
+/// The two ways of working, each with what it means, and what never changes.
+struct AutonomyChoice: View {
+    let asksAlways: Bool
+    let choose: (Bool) -> Void
+    let explain: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Option(title: "Works on its own", detail: "Runs commands and changes the project's files without asking. Asks you only for new sites and for sending data.",
+                   jelly: .agent, isChosen: !asksAlways) { choose(false) }
+            Option(title: "Asks every time", detail: "Waits for your yes before every command, even just to read a file. The same rules hold for sites.",
+                   jelly: .approval, isChosen: asksAlways) { choose(true) }
+            Divider().padding(.vertical, 4)
+            HStack(alignment: .top, spacing: 10) {
+                Image(jelly: .package, size: 18).frame(width: 20)
+                Text("Either way the agent is isolated from the Mac: it works only in the project's environment. It never touches the Mac's files, and sees only the copies you give it.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button(action: explain) { Image(systemName: "info.circle").font(.system(size: 16)).contentShape(.rect) }
+                    .buttonStyle(.plain).foregroundStyle(.secondary)
+                    .help("How it works and what the limits are").accessibilityLabel("How it works and what the limits are")
+            }
+            .padding(.horizontal, 10).padding(.bottom, 6)
+        }
+        .padding(8).frame(width: 360)
+    }
+
+    private struct Option: View {
+        let title: LocalizedStringResource
+        let detail: LocalizedStringResource
+        let jelly: Jelly
+        let isChosen: Bool
+        let action: () -> Void
+        @State private var isOver = false
+
+        var body: some View {
+            Button(action: action) {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(jelly: jelly, size: 18).frame(width: 20)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).fontWeight(.medium)
+                        Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "checkmark").fontWeight(.semibold).opacity(isChosen ? 1 : 0).accessibilityHidden(true)
+                }
+                .padding(10).contentShape(.rect)
+                .background(.primary.opacity(isOver ? 0.08 : 0), in: .rect(cornerRadius: 10))
+            }
+            .buttonStyle(.plain).onHover { isOver = $0 }
+            .accessibilityAddTraits(isChosen ? .isSelected : [])
+        }
     }
 }
 

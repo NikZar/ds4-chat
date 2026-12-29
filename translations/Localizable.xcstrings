@@ -2123,108 +2123,6 @@
         }
       }
     },
-    "Asks only for new sites and for sending." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asks only for new sites and for sending."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiede solo per siti nuovi e invii."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pregunta solo por sitios nuevos y envíos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demande seulement pour les nouveaux sites et les envois."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fragt nur bei neuen Websites und beim Senden."
-          }
-        }
-      }
-    },
-    "At the boundaries" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "At the boundaries"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ai confini"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En los límites"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aux limites"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An den Grenzen"
-          }
-        }
-      }
-    },
-    "At the boundaries: asks only for new sites and for sending" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "At the boundaries: asks only for new sites and for sending"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ai confini: chiede solo per siti nuovi e invii"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En los límites: pregunta solo por sitios nuevos y envíos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aux limites : demande seulement pour les nouveaux sites et les envois"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An den Grenzen: fragt nur bei neuen Websites und beim Senden"
-          }
-        }
-      }
-    },
     "Attach files" : {
       "localizations" : {
         "en" : {
@@ -3177,40 +3075,6 @@
         }
       }
     },
-    "Commands run on their own in the isolated workshop. Before each request the app saves a copy of the files." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commands run on their own in the isolated workshop. Before each request the app saves a copy of the files."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I comandi girano da soli nel workshop isolato. Prima di ogni richiesta l'app salva una copia dei file."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los comandos se ejecutan solos en el workshop aislado. Antes de cada petición, la app guarda una copia de los archivos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les commandes s'exécutent d'elles-mêmes dans le workshop isolé. Avant chaque demande, l'app enregistre une copie des fichiers."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Befehle laufen selbstständig im isolierten Workshop. Vor jeder Anfrage sichert die App eine Kopie der Dateien."
-          }
-        }
-      }
-    },
     "Compaction failed: %@" : {
       "localizations" : {
         "en" : {
@@ -3241,74 +3105,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verdichten fehlgeschlagen: %@"
-          }
-        }
-      }
-    },
-    "Confirm at the boundaries" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirm at the boundaries"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conferma ai confini"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmar en los límites"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmer aux limites"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An den Grenzen bestätigen"
-          }
-        }
-      }
-    },
-    "Confirm every command" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirm every command"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conferma ogni comando"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmar cada comando"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmer chaque commande"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeden Befehl bestätigen"
           }
         }
       }
@@ -4907,142 +4703,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leer"
-          }
-        }
-      }
-    },
-    "Every command" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every command"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ogni comando"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada comando"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque commande"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeder Befehl"
-          }
-        }
-      }
-    },
-    "Every command waits for your yes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every command waits for your yes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ogni comando aspetta il tuo sì"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada comando espera tu sí"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque commande attend votre accord"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeder Befehl wartet auf dein Ja"
-          }
-        }
-      }
-    },
-    "Every command waits for your yes." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every command waits for your yes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ogni comando aspetta il tuo sì."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada comando espera tu sí."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque commande attend votre accord."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeder Befehl wartet auf dein Ja."
-          }
-        }
-      }
-    },
-    "Every command: always asks before running" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every command: always asks before running"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ogni comando: chiede sempre prima di eseguire"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada comando: siempre pregunta antes de ejecutar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque commande : demande toujours avant d'exécuter"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeder Befehl: fragt immer vor dem Ausführen"
           }
         }
       }
@@ -20391,6 +20051,890 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du kannst schreiben, aber die Nachrichten warten, bis du es startest."
+          }
+        }
+      }
+    },
+    "Works on its own" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works on its own"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavora da solo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabaja solo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travaille seul"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitet selbstständig"
+          }
+        }
+      }
+    },
+    "Asks every time" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks every time"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiede ogni volta"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta cada vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande à chaque fois"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt jedes Mal"
+          }
+        }
+      }
+    },
+    "How much the agent does on its own" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much the agent does on its own"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto fa da solo l'agente"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto hace el agente por su cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que l'agent fait tout seul"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viel der Agent selbst entscheidet"
+          }
+        }
+      }
+    },
+    "Runs commands and changes the project's files without asking. Asks you only for new sites and for sending data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs commands and changes the project's files without asking. Asks you only for new sites and for sending data."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esegue comandi e modifica i file del progetto senza chiedere. Ti chiede solo per siti nuovi e invio di dati."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta comandos y modifica los archivos del proyecto sin preguntar. Solo te pregunta por sitios nuevos y por el envío de datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute des commandes et modifie les fichiers du projet sans demander. Ne vous demande que pour les nouveaux sites et l'envoi de données."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt Befehle aus und ändert die Projektdateien, ohne zu fragen. Fragt dich nur bei neuen Websites und beim Senden von Daten."
+          }
+        }
+      }
+    },
+    "Waits for your yes before every command, even just to read a file. The same rules hold for sites." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waits for your yes before every command, even just to read a file. The same rules hold for sites."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspetta il tuo sì prima di ogni comando, anche solo per leggere un file. Per i siti valgono le stesse regole."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera tu sí antes de cada comando, incluso para leer un archivo. Para los sitios valen las mismas reglas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attend votre accord avant chaque commande, même pour lire un fichier. Les mêmes règles valent pour les sites."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet vor jedem Befehl auf dein Ja, auch nur zum Lesen einer Datei. Für Websites gelten dieselben Regeln."
+          }
+        }
+      }
+    },
+    "Either way the agent is isolated from the Mac: it works only in the project's environment. It never touches the Mac's files, and sees only the copies you give it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Either way the agent is isolated from the Mac: it works only in the project's environment. It never touches the Mac's files, and sees only the copies you give it."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In entrambi i casi l'agente è isolato dal Mac: lavora solo nell'ambiente del progetto. Non tocca mai i file del Mac e vede solo le copie che gli dai tu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ambos casos el agente está aislado del Mac: trabaja solo en el entorno del proyecto. Nunca toca los archivos del Mac y solo ve las copias que le das."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les deux cas, l'agent est isolé du Mac : il travaille seulement dans l'environnement du projet. Il ne touche jamais aux fichiers du Mac et ne voit que les copies que vous lui donnez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In beiden Fällen ist der Agent vom Mac isoliert: Er arbeitet nur in der Umgebung des Projekts. Er rührt die Dateien des Mac nie an und sieht nur die Kopien, die du ihm gibst."
+          }
+        }
+      }
+    },
+    "How it works and what the limits are" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How it works and what the limits are"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come funziona e quali sono i limiti"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo funciona y cuáles son los límites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment ça marche et quelles sont les limites"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie es funktioniert und wo die Grenzen liegen"
+          }
+        }
+      }
+    },
+    "How the agent works" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How the agent works"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come lavora l'agente"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo trabaja el agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment travaille l'agent"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So arbeitet der Agent"
+          }
+        }
+      }
+    },
+    "Commands and files" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commands and files"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comandi e file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comandos y archivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commandes et fichiers"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehle und Dateien"
+          }
+        }
+      }
+    },
+    "It runs commands and creates, changes or deletes the project's files without asking." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It runs commands and creates, changes or deletes the project's files without asking."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esegue comandi e crea, modifica o cancella i file del progetto senza chiedere."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta comandos y crea, modifica o elimina los archivos del proyecto sin preguntar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il exécute des commandes et crée, modifie ou supprime les fichiers du projet sans demander."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er führt Befehle aus und erstellt, ändert oder löscht Projektdateien, ohne zu fragen."
+          }
+        }
+      }
+    },
+    "Every command waits for your yes. You see its exact text first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every command waits for your yes. You see its exact text first."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni comando aspetta il tuo sì. Prima ne vedi il testo esatto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada comando espera tu sí. Antes ves su texto exacto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque commande attend votre accord. Vous voyez d'abord son texte exact."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Befehl wartet auf dein Ja. Vorher siehst du seinen genauen Text."
+          }
+        }
+      }
+    },
+    "When it stops" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it stops"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando si ferma"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuándo se detiene"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand il s'arrête"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wann er anhält"
+          }
+        }
+      }
+    },
+    "When it cannot copy the files first, and every %lld commands of the same request." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it cannot copy the files first, and every %lld commands of the same request."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se non riesce prima a copiare i file, e ogni %lld comandi della stessa richiesta."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no puede copiar antes los archivos, y cada %lld comandos de la misma petición."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'il ne peut pas d'abord copier les fichiers, et toutes les %lld commandes de la même demande."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn die Dateien vorher nicht kopiert werden können, und alle %lld Befehle derselben Anfrage."
+          }
+        }
+      }
+    },
+    "At every command." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At every command."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ogni comando."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cada comando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À chaque commande."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei jedem Befehl."
+          }
+        }
+      }
+    },
+    "Limits" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limiti"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Límites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limites"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grenzen"
+          }
+        }
+      }
+    },
+    "You may notice a mistake only after it is made." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You may notice a mistake only after it is made."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potresti accorgerti di un errore solo dopo che è stato fatto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que notes un error solo después de que ocurra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourriez ne remarquer une erreur qu'après coup."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Fehler bemerkst du vielleicht erst, wenn er schon passiert ist."
+          }
+        }
+      }
+    },
+    "It is slower, and the commands are technical: a yes given without reading protects little." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is slower, and the commands are technical: a yes given without reading protects little."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È più lento e i comandi sono tecnici: un sì dato senza leggere protegge poco."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es más lento y los comandos son técnicos: un sí dado sin leer protege poco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est plus lent et les commandes sont techniques : un oui donné sans lire protège peu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es dauert länger und die Befehle sind technisch: Ein Ja ohne Lesen schützt wenig."
+          }
+        }
+      }
+    },
+    "Good for" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good for"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adatto a"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adecuado para"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapté à"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geeignet für"
+          }
+        }
+      }
+    },
+    "Everyday work." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyday work."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il lavoro di tutti i giorni."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El trabajo de cada día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le travail de tous les jours."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die tägliche Arbeit."
+          }
+        }
+      }
+    },
+    "Delicate projects, or to see how it works." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delicate projects, or to see how it works."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetti delicati, o per vedere come lavora."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyectos delicados, o para ver cómo trabaja."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les projets délicats, ou pour voir comment il travaille."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heikle Projekte, oder um zu sehen, wie er arbeitet."
+          }
+        }
+      }
+    },
+    "The same in both" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same in both"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uguale in entrambi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual en ambos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identique dans les deux cas"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In beiden Fällen gleich"
+          }
+        }
+      }
+    },
+    "Isolated from the Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolated from the Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolato dal Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aislado del Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolé du Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Mac isoliert"
+          }
+        }
+      }
+    },
+    "It works in the project's environment. It never touches the Mac's files, and sees only the copies you give it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It works in the project's environment. It never touches the Mac's files, and sees only the copies you give it."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavora nell'ambiente del progetto. Non tocca mai i file del Mac e vede solo le copie che gli dai tu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabaja en el entorno del proyecto. Nunca toca los archivos del Mac y solo ve las copias que le das."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il travaille dans l'environnement du projet. Il ne touche jamais aux fichiers du Mac et ne voit que les copies que vous lui donnez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er arbeitet in der Umgebung des Projekts. Er rührt die Dateien des Mac nie an und sieht nur die Kopien, die du ihm gibst."
+          }
+        }
+      }
+    },
+    "It asks for new sites and before sending data, unless you have already allowed it. Even just reading a page can carry data out, in its address: allow only sites you trust." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It asks for new sites and before sending data, unless you have already allowed it. Even just reading a page can carry data out, in its address: allow only sites you trust."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiede per i siti nuovi e prima di inviare dati, se non l'hai già permesso. Anche la sola lettura di una pagina può portare fuori dati, nel suo indirizzo: permetti solo siti di cui ti fidi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta por los sitios nuevos y antes de enviar datos, salvo que ya lo hayas permitido. Incluso leer una página puede sacar datos, en su dirección: permite solo sitios de confianza."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il demande pour les nouveaux sites et avant d'envoyer des données, sauf si vous l'avez déjà autorisé. Même la simple lecture d'une page peut faire sortir des données, dans son adresse : n'autorisez que des sites de confiance."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er fragt bei neuen Websites und vor dem Senden von Daten, sofern du es nicht schon erlaubt hast. Schon das Lesen einer Seite kann Daten hinaustragen, in ihrer Adresse: Erlaube nur Websites, denen du vertraust."
+          }
+        }
+      }
+    },
+    "Going back" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Going back"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tornare indietro"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver atrás"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir en arrière"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurückgehen"
+          }
+        }
+      }
+    },
+    "Before each request that uses commands, the app copies the project's files. The copy does not include programs installed in the system." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before each request that uses commands, the app copies the project's files. The copy does not include programs installed in the system."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima di ogni richiesta che usa comandi, l'app copia i file del progetto. La copia non comprende i programmi installati nel sistema."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de cada petición que usa comandos, la app copia los archivos del proyecto. La copia no incluye los programas instalados en el sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant chaque demande qui utilise des commandes, l'app copie les fichiers du projet. La copie n'inclut pas les programmes installés dans le système."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor jeder Anfrage mit Befehlen kopiert die App die Projektdateien. Die Kopie enthält keine im System installierten Programme."
           }
         }
       }
