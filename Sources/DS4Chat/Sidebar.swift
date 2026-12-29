@@ -64,12 +64,14 @@ private struct SidebarFooter: View {
             HStack(spacing: 4) {
                 Button { model.newChat() } label: {
                     HStack(spacing: 7) {
-                        MovingIcon(jelly: .compose, plain: true, size: 17, plays: newChatPlays)
+                        MovingIcon(jelly: .canvas, size: 20, plays: newChatPlays)
                         Text("New chat").fontWeight(.medium).lineLimit(1)
                     }
                     .foregroundStyle(.white)
                     .padding(.leading, 10).padding(.trailing, 13).frame(height: 34)
-                    .background(Color.iconModelButton.mix(with: .black, by: overNewChat ? 0.12 : 0), in: .rect(cornerRadius: 9))
+                    .background(Color.iconModelButton, in: .rect(cornerRadius: 9))
+                    // All of it: the icon has the same blue inside.
+                    .brightness(overNewChat ? -0.05 : 0)
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain).fixedSize()
