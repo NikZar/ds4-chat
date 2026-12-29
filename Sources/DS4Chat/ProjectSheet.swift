@@ -3,7 +3,17 @@ import SwiftUI
 
 /// Everything about one project, in one place.
 struct ProjectSheet: View {
-    enum Tab: String, CaseIterable { case files = "File", sites = "Siti", versions = "Versioni", repository = "Repository", keys = "Chiavi" }
+    enum Tab: String, CaseIterable { case files = "File", sites = "Siti", versions = "Versioni", repository = "Repository", keys = "Chiavi"
+        var icon: Jelly {
+            switch self {
+            case .files: .files
+            case .sites: .globe
+            case .versions: .history
+            case .repository: .repository
+            case .keys: .key
+            }
+        }
+    }
     @Environment(\.dismiss) private var dismiss
     let project: String
     @State var tab = Tab.files
@@ -15,8 +25,18 @@ struct ProjectSheet: View {
                 Spacer()
                 ConfirmationMenu(project: project)
             }
-            Picker("Sezione", selection: $tab) { ForEach(Tab.allCases, id: \.self) { Text($0.rawValue) } }
-                .pickerStyle(.segmented).labelsHidden()
+            HStack(spacing: 6) {
+                ForEach(Tab.allCases, id: \.self) { t in
+                    Button { tab = t } label: {
+                        VStack(spacing: 4) { Image(jelly: t.icon, size: 22); Text(t.rawValue).font(.callout) }
+                            .frame(maxWidth: .infinity).padding(.vertical, 8)
+                            .background(.primary.opacity(tab == t ? 0.08 : 0), in: .rect(cornerRadius: 10))
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain).foregroundStyle(tab == t ? .primary : .secondary)
+                    .accessibilityAddTraits(tab == t ? .isSelected : [])
+                }
+            }
             Group {
                 switch tab {
                 case .files: ProjectFilesView(project: project)
@@ -41,7 +61,7 @@ struct ConfirmationMenu: View {
 
     var body: some View {
         let all = model.settings(project).confirmsEverything
-        Menu(all ? "Conferma ogni comando" : "Conferma ai confini", systemImage: all ? "hand.raised" : "lock.open") {
+        Menu(all ? "Conferma ogni comando" : "Conferma ai confini", jelly: all ? .approval : .agent, plain: true) {
             Picker("Conferme", selection: Binding { all } set: { v in model.change(project) { $0.confirmsEverything = v } }) {
                 Text("Ai confini: chiede solo per siti nuovi e invii").tag(false)
                 Text("Ogni comando: chiede sempre prima di eseguire").tag(true)
@@ -78,10 +98,10 @@ struct VersionsView: View {
                 }
             }
             .overlay {
-                if all?.isEmpty == true { ContentUnavailableView("Ancora nessuna copia", systemImage: "clock.arrow.circlepath") }
+                if all?.isEmpty == true { ContentUnavailableView("Ancora nessuna copia", jelly: .history) }
                 if all == nil, problem == nil { ProgressView() }
             }
-            if let problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            if let problem { Label(problem, jelly: .warning).foregroundStyle(.red) }
         }
         .task(id: busy) {
             guard !busy else { return }

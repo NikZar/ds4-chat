@@ -1,0 +1,87 @@
+import SwiftUI
+
+/// Colour is for what things are: projects, states, sections. Commands that
+/// repeat are plain, and take the colour of the text around them.
+@MainActor
+extension Jelly {
+    /// What the user can give to a project.
+    static let forProjects: [(Jelly, String)] = [
+        (.palette, "Tavolozza"), (.globe, "Sito"), (.smartphone, "App"), (.code, "Codice"), (.lineChart, "Dati"), (.test, "Esperimento"),
+        (.edit, "Testi"), (.presentation, "Presentazione"), (.camera, "Foto"), (.music, "Musica"), (.shoppingBag, "Negozio"), (.map, "Mappa"),
+        (.knowledge, "Ricerca"), (.tools, "Strumenti"), (.rocket, "Lancio"), (.sprout, "Crescita"), (.lightbulb, "Idea"), (.gem, "Gemma"),
+    ]
+
+    static func chosen(_ setting: String?) -> Jelly? { forProjects.first { "jelly:\($0.0)" == setting }?.0 }
+
+    /// Its first colour.
+    var tint: Color? {
+        guard let m = rawValue.firstMatch(of: #/#(?!FFFFFF)([0-9A-F]{6})/#), let v = Int(m.1, radix: 16) else { return nil }
+        return Color(red: Double(v >> 16) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255)
+    }
+
+    private struct Key: Hashable { let icon: Jelly; let plain: Bool; let size: Double }
+    private static var made: [Key: NSImage] = [:]
+
+    /// Made once per size: menus and system buttons need a real image.
+    func image(size: Double, plain: Bool) -> NSImage {
+        let key = Key(icon: self, plain: plain, size: size)
+        if let i = Self.made[key] { return i }
+        let image = (plain ? shape() : nil) ?? drawing(rawValue)
+        image.size = NSSize(width: size, height: size)
+        image.isTemplate = plain
+        Self.made[key] = image
+        return image
+    }
+
+    private func drawing(_ content: String) -> NSImage {
+        NSImage(data: Data(#"<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="-12 -12 24 24">\#(content)</svg>"#.utf8)) ?? NSImage()
+    }
+
+    /// The white details become holes, so that any background shows through.
+    private func shape() -> NSImage? {
+        let side = 128
+        guard let r = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                                       isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: side * 4, bitsPerPixel: 32),
+              let context = NSGraphicsContext(bitmapImageRep: r), let p = r.bitmapData else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        drawing(rawValue.replacing(#/#(?!FFFFFF)[0-9A-F]{6}/#, with: "#000000")).draw(in: NSRect(x: 0, y: 0, width: side, height: side))
+        NSGraphicsContext.restoreGraphicsState()
+        for i in stride(from: 0, to: side * side * 4, by: 4) {
+            // Colours are multiplied by alpha: what is left is the dark part.
+            p[i + 3] = p[i + 3] - min(p[i], p[i + 3])
+            p[i] = 0; p[i + 1] = 0; p[i + 2] = 0
+        }
+        let image = NSImage(size: NSSize(width: side, height: side))
+        image.addRepresentation(r)
+        return image
+    }
+}
+
+extension Image {
+    @MainActor init(jelly: Jelly, plain: Bool = false, size: Double = 16) { self.init(nsImage: jelly.image(size: size, plain: plain)) }
+}
+
+extension Label where Title == Text, Icon == Image {
+    @MainActor init(_ title: String, jelly: Jelly, plain: Bool = false, size: Double = 16) {
+        self.init { Text(verbatim: title) } icon: { Image(jelly: jelly, plain: plain, size: size) }
+    }
+}
+
+extension Button where Label == SwiftUI.Label<Text, Image> {
+    @MainActor init(_ title: String, jelly: Jelly, plain: Bool = false, size: Double = 16, action: @escaping @MainActor () -> Void) {
+        self.init(action: action) { SwiftUI.Label(title, jelly: jelly, plain: plain, size: size) }
+    }
+}
+
+extension Menu where Label == SwiftUI.Label<Text, Image> {
+    @MainActor init(_ title: String, jelly: Jelly, plain: Bool = false, @ViewBuilder content: () -> Content) {
+        self.init(content: content) { SwiftUI.Label(title, jelly: jelly, plain: plain) }
+    }
+}
+
+extension ContentUnavailableView where Label == SwiftUI.Label<Text, Image>, Description == Text?, Actions == EmptyView {
+    @MainActor init(_ title: String, jelly: Jelly, description: Text? = nil) {
+        self.init { SwiftUI.Label(title, jelly: jelly, size: 44) } description: { description }
+    }
+}

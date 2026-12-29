@@ -229,6 +229,7 @@ modificare. I comandi vengono dalle chat: eliminando una chat spariscono dall'el
 | `Sources/DS4ChatCore/Repository.swift` | Clone, modifiche e invio |
 | `Sources/DS4ChatCore/Keys.swift` | Chiavi e Portachiavi |
 | `Sources/DS4ChatCore/Monitor.swift` | Attività e versione dell'ambiente |
+| `Sources/DS4Chat/JellyIcons.swift`, `licenses/Jelly.txt` | Icone [Jelly](https://madeofjelly.com) di Minwook Shin, licenza MIT |
 | `workshop/prepara-*.sh` | Preparano VM, regole di rete e workshop |
 | `workshop/guardiano.py` | Il guardiano, un'aggiunta a mitmproxy |
 | `workshop/prova-rete.py` | I tentativi di aggirarlo, da dentro un workshop |

@@ -10,7 +10,7 @@ struct SiteCard: View {
         let sends = request.level == .send
         VStack(alignment: .leading, spacing: 10) {
             Label(sends ? "Il progetto vuole inviare dati a questo sito" : "Il progetto vuole leggere da questo sito",
-                  systemImage: sends ? "arrow.up.circle" : "globe")
+                  jelly: sends ? .upload : .globe)
                 .font(.headline)
             Text(verbatim: request.host).font(.system(.title3, design: .monospaced)).textSelection(.enabled)
             Text(verbatim: Workshop.visible("\(request.method) \(request.path)"))
@@ -52,15 +52,15 @@ struct SitesView: View {
                         Text("Lettura e invio").tag(Site.Level.send)
                     }
                     .labelsHidden().fixedSize()
-                    Button("Togli \(s.host)", systemImage: "minus.circle") { set(s.host, nil) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                    Button("Togli \(s.host)", jelly: .trash, plain: true) { set(s.host, nil) }.labelStyle(.iconOnly).buttonStyle(.borderless)
                 }
             }
             .disabled(busy)
             .overlay {
-                if sites?.isEmpty == true { ContentUnavailableView("Nessun sito consentito", systemImage: "globe") }
+                if sites?.isEmpty == true { ContentUnavailableView("Nessun sito consentito", jelly: .globe) }
                 if sites == nil, problem == nil { ProgressView() }
             }
-            if let problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            if let problem { Label(problem, jelly: .warning).foregroundStyle(.red) }
             HStack {
                 TextField("esempio.com", text: $new).onSubmit(add)
                 Button("Aggiungi", action: add).disabled(busy || new.isEmpty)

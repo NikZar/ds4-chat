@@ -17,13 +17,13 @@ struct ActivityPanel: View {
             HStack {
                 Text("Attività di «\(project)»").font(.headline).lineLimit(1)
                 Spacer()
-                BarButton(title: "Chiudi Attività", icon: "xmark") { model.showsActivity = false }
+                BarButton(title: "Chiudi Attività", icon: .close) { model.showsActivity = false }
             }
             Picker("Mostra", selection: $filter) { ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) } }
                 .pickerStyle(.segmented).labelsHidden()
-            if let problem { Label(problem, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.secondary) }
+            if let problem { Label(problem, jelly: .warning).font(.callout).foregroundStyle(.secondary) }
             if shown.isEmpty {
-                ContentUnavailableView("Ancora niente", systemImage: "list.bullet.rectangle",
+                ContentUnavailableView("Ancora niente", jelly: .activity,
                                        description: Text("Qui compaiono i comandi eseguiti e i siti raggiunti."))
             } else {
                 ScrollView {
@@ -53,8 +53,8 @@ private struct ActivityRow: View {
             HStack(alignment: .firstTextBaseline) {
                 if let r = entry.record {
                     let (title, icon) = r.label
-                    Label(title, systemImage: icon).foregroundStyle(r.outcome == .finished && r.exitCode == 0 ? Color.primary : .orange)
-                } else { Label("Web, fuori da un comando", systemImage: "globe") }
+                    Label(title, jelly: icon).foregroundStyle(r.outcome == .finished && r.exitCode == 0 ? Color.primary : .orange)
+                } else { Label("Web, fuori da un comando", jelly: .globe) }
                 Spacer()
                 if let s = entry.record?.seconds, s >= 1 { Text("\(Int(s)) s") }
                 if let d = entry.date { Text(d, format: .dateTime.day().month(.abbreviated).hour().minute()) }
@@ -79,7 +79,7 @@ private struct WebRow: View {
     var body: some View {
         let sends = !["GET", "HEAD"].contains(access.method)
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: !access.allowed ? "hand.raised" : sends ? "arrow.up.circle" : "arrow.down.circle")
+            Image(jelly: !access.allowed ? .block : sends ? .upload : .download, size: 14)
                 .foregroundStyle(!access.allowed ? .red : sends ? .orange : .secondary)
                 .accessibilityLabel(!access.allowed ? "Bloccato" : sends ? "Invio" : "Lettura")
             VStack(alignment: .leading, spacing: 1) {

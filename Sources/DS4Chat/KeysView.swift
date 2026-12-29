@@ -22,16 +22,16 @@ struct KeysView: View {
                         Text("solo per \(k.host)").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Elimina \(k.name)", systemImage: "minus.circle") { remove(k) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                    Button("Elimina \(k.name)", jelly: .trash, plain: true) { remove(k) }.labelStyle(.iconOnly).buttonStyle(.borderless)
                 }
             }
-            .overlay { if keys.isEmpty { ContentUnavailableView("Nessuna chiave", systemImage: "key") } }
+            .overlay { if keys.isEmpty { ContentUnavailableView("Nessuna chiave", jelly: .key) } }
             Grid(alignment: .leading, verticalSpacing: 8) {
                 GridRow { Text("Nome"); TextField("FIGMA_TOKEN", text: $name) }
                 GridRow { Text("Sito"); TextField("api.figma.com", text: $host) }
                 GridRow { Text("Chiave"); SecureField("Resta nel Portachiavi del Mac", text: $value) }
             }
-            if let problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             HStack {
                 Text("Il sito va consentito a parte, quando l'app lo chiede.").font(.callout).foregroundStyle(.secondary)
                 Spacer()

@@ -18,14 +18,14 @@ struct ProjectFilesView: View {
             Text("Sono copie: il progetto non vede le cartelle del Mac. L'agente può leggere quello che aggiungi e usare i siti consentiti al progetto.").font(.callout).foregroundStyle(.secondary)
             List(items, selection: $selection) { i in
                 HStack {
-                    Label(i.name, systemImage: i.isFolder ? "folder" : "doc").lineLimit(1).truncationMode(.middle)
+                    Label(i.name, jelly: i.isFolder ? .folder : .file).lineLimit(1).truncationMode(.middle)
                     Spacer()
                     Text(i.isFolder ? "Cartella" : i.size.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
                 }
             }
             .overlay {
                 if items.isEmpty, work == nil {
-                    ContentUnavailableView("Nessun file", systemImage: "folder", description: Text("Trascina qui file o cartelle dal Mac."))
+                    ContentUnavailableView("Nessun file", jelly: .folder, description: Text("Trascina qui file o cartelle dal Mac."))
                 }
             }
             .dropDestination(for: URL.self) { urls, _ in
@@ -34,7 +34,7 @@ struct ProjectFilesView: View {
                 add(files, replacing: false)
                 return true
             }
-            if let problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.red).textSelection(.enabled) }
+            if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).textSelection(.enabled) }
             else if let status { Text(status).foregroundStyle(.secondary) }
             HStack {
                 Button("Aggiungi dal Mac…") { choose() }.disabled(work != nil)

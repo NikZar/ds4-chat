@@ -19,7 +19,7 @@ struct CommandText: View {
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
             if lines > 12 { Text("\(lines) righe: scorri per leggerlo tutto").font(.caption).foregroundStyle(.secondary) }
             if shown != command {
-                Label("Contiene caratteri invisibili, indicati con ⟨U+…⟩", systemImage: "exclamationmark.triangle")
+                Label("Contiene caratteri invisibili, indicati con ⟨U+…⟩", jelly: .warning)
                     .font(.callout).foregroundStyle(.orange)
             }
         }
@@ -40,10 +40,10 @@ struct ProposalCard: View {
     var body: some View {
         let running = model.engine.activity != .confirming
         VStack(alignment: .leading, spacing: 10) {
-            Label(running ? "In esecuzione nel workshop «\(proposal.project)»" : "Eseguire questo comando?", systemImage: "terminal")
+            Label(running ? "In esecuzione nel workshop «\(proposal.project)»" : "Eseguire questo comando?", jelly: .terminal)
                 .font(.headline)
             CommandText(command: proposal.command)
-            if let w = proposal.warning, !running { Label(w, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange) }
+            if let w = proposal.warning, !running { Label(w, jelly: .warning).font(.callout).foregroundStyle(.orange) }
             HStack {
                 if running {
                     ProgressView().controlSize(.small)
@@ -81,7 +81,7 @@ struct CommandResultView: View {
                 .padding(.top, 6)
             } label: {
                 HStack(spacing: 8) {
-                    Label(title, systemImage: icon)
+                    Label(title, jelly: icon)
                     Text(verbatim: Workshop.visible(r.command.split(separator: "\n").first.map(String.init) ?? ""))
                         .font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.tail)
                 }
@@ -92,13 +92,13 @@ struct CommandResultView: View {
 }
 
 extension CommandRecord {
-    var label: (String, String) {
+    var label: (String, Jelly) {
         switch outcome {
-        case .finished: exitCode == 0 ? ("Eseguito", "checkmark.circle") : ("Finito con errore \(exitCode ?? -1)", "exclamationmark.circle")
-        case .refused: ("Rifiutato", "hand.raised")
-        case .stopped: ("Fermato", "stop.circle")
-        case .timedOut: ("Tempo scaduto", "clock.badge.exclamationmark")
-        case .notRun: ("Non eseguito", "minus.circle")
+        case .finished: exitCode == 0 ? ("Eseguito", Jelly.check) : ("Finito con errore \(exitCode ?? -1)", .circleAlert)
+        case .refused: ("Rifiutato", .block)
+        case .stopped: ("Fermato", .stop)
+        case .timedOut: ("Tempo scaduto", .alarm)
+        case .notRun: ("Non eseguito", .circleX)
         }
     }
 }
@@ -110,7 +110,7 @@ struct ProjectPicker: View {
 
     var body: some View {
         let project = model.current?.project
-        Menu(project ?? "Solo chat", systemImage: project == nil ? "bubble.left" : "shippingbox") {
+        Menu(project ?? "Solo chat", jelly: project == nil ? .thread : .package, plain: project == nil) {
             Button("Solo chat") { model.setProject(nil) }
             if !model.projects.isEmpty {
                 Section("Lavora in un progetto isolato") {
@@ -139,22 +139,22 @@ struct WorkshopBanner: View {
                 case .unknown: Text("Controllo l'ambiente isolato…").foregroundStyle(.secondary)
                 case .ready:
                     HStack {
-                        Label(p, systemImage: "checkmark.shield").foregroundStyle(.secondary).lineLimit(1)
+                        Label(p, jelly: .guardrails).foregroundStyle(.secondary).lineLimit(1)
                             .help("Ambiente isolato pronto")
                         if model.downloading.contains(p) { ProgressView().controlSize(.small); Text("Scarico il codice…").foregroundStyle(.secondary) }
-                        else if let why = model.repositoryProblems[p] { Label("Codice non scaricato", systemImage: "exclamationmark.triangle").foregroundStyle(.orange).help(why) }
+                        else if let why = model.repositoryProblems[p] { Label("Codice non scaricato", jelly: .warning).foregroundStyle(.orange).help(why) }
                         Spacer()
                         ConfirmationMenu(project: p)
-                        Button("Attività", systemImage: "list.bullet.rectangle") { model.showsActivity.toggle() }
+                        Button("Attività", jelly: .activity) { model.showsActivity.toggle() }
                             .help("Comandi eseguiti e accessi al web")
-                        Button("Progetto…", systemImage: "shippingbox") { showing = true }
+                        Button("Progetto…", jelly: .package) { showing = true }
                             .help("File, siti, versioni, repository e chiavi del progetto")
                     }
                 case .preparing(let step):
                     HStack(spacing: 8) { ProgressView().controlSize(.small); Text(step + "…").foregroundStyle(.secondary) }
                 case .missingVM(let why):
                     HStack(alignment: .firstTextBaseline) {
-                        Label(why, systemImage: "shield.slash")
+                        Label(why, jelly: .shieldAlert)
                         Spacer()
                         Button("Crea la macchina virtuale…") { creating = true }.disabled(model.setup.isPreparing)
                     }
@@ -165,7 +165,7 @@ struct WorkshopBanner: View {
                     }
                 case .off(let why):
                     HStack(alignment: .firstTextBaseline) {
-                        Label(why, systemImage: "shield.slash").textSelection(.enabled)
+                        Label(why, jelly: .shieldAlert).textSelection(.enabled)
                         Spacer()
                         Button("Prepara l'ambiente") { model.setup.prepare(p) }.disabled(model.setup.isPreparing)
                             .help("Accende la macchina virtuale se serve e prepara il workshop del progetto")

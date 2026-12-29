@@ -11,7 +11,7 @@ struct Sidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 2) {
-                BarButton(title: "Nascondi la barra laterale", icon: "sidebar.leading") { showsSidebar = false }
+                BarButton(title: "Nascondi la barra laterale", icon: .sidebar) { showsSidebar = false }
                 Spacer()
             }
             .padding(.leading, WindowLayout.buttons)
@@ -36,7 +36,7 @@ struct Sidebar: View {
                     }
                     ForEach(model.listed) { c in ChatRow(chat: c, showsProject: model.openProject == nil) { deleting = c.id } }
                     SidebarRow(isSelected: model.current?.messages.isEmpty == true) { model.newChat() } label: {
-                        Image(systemName: "plus").frame(width: 20)
+                        Image(jelly: .plus, plain: true).frame(width: 20)
                         Text("Nuova chat")
                         Spacer(minLength: 0)
                     }
@@ -117,19 +117,19 @@ private struct ChatRow: View {
         SidebarRow(isSelected: model.selection == chat.id) { model.selection = chat.id } label: {
             Group {
                 if showsProject, let p = chat.project { ProjectIcon(project: p, size: 15) }
-                else { Image(systemName: "bubble.left").foregroundStyle(.secondary) }
+                else { Image(jelly: .thread, plain: true).foregroundStyle(.secondary) }
             }
             .frame(width: 20)
             Text(verbatim: title).lineLimit(1)
             Spacer(minLength: canDelete ? 24 : 0)
             if canDelete { EmptyView() }
             else if model.engine.waitsForUser(chat.id) {
-                Image(systemName: "hand.raised.fill").foregroundStyle(.tint).accessibilityLabel("Aspetta una tua risposta")
+                Image(jelly: .circleAlert).accessibilityLabel("Aspetta una tua risposta")
             } else if model.engine.activeConversation == chat.id { ProgressView().controlSize(.mini) }
         }
         .overlay(alignment: .trailing) {
             if canDelete {
-                Button("Elimina…", systemImage: "trash", action: delete)
+                Button("Elimina…", jelly: .trash, plain: true) { delete() }
                     .labelStyle(.iconOnly).buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(.secondary)
                     .frame(width: 24, height: 24).background(.primary.opacity(0.07), in: .rect(cornerRadius: 6))
                     .padding(.trailing, 5).help("Elimina questa chat…")
@@ -149,7 +149,7 @@ private struct Waiting: View {
     var body: some View {
         if let c = model.engine.conversation(model.engine.activeConversation), c.project == project {
             if model.engine.waitsForUser(c.id) {
-                Image(systemName: "hand.raised.fill").foregroundStyle(.tint).accessibilityLabel("Aspetta una tua risposta")
+                Image(jelly: .circleAlert).accessibilityLabel("Aspetta una tua risposta")
             } else { ProgressView().controlSize(.mini) }
         }
     }
@@ -161,11 +161,12 @@ private struct ProjectTile: View {
 
     var body: some View {
         let isOpen = model.openProject == project
+        let tint = Jelly.chosen(model.settings(project).emoji)?.tint ?? ProjectIcon.color(project)
         Button { model.open(project) } label: {
             ProjectIcon(project: project, size: 22)
                 .frame(maxWidth: .infinity, minHeight: 42)
-                .background(isOpen ? AnyShapeStyle(ProjectIcon.color(project).opacity(0.2)) : AnyShapeStyle(.primary.opacity(0.06)), in: .rect(cornerRadius: 11))
-                .overlay { if isOpen { RoundedRectangle(cornerRadius: 11).strokeBorder(ProjectIcon.color(project).opacity(0.7), lineWidth: 1.5) } }
+                .background(isOpen ? AnyShapeStyle(tint.opacity(0.2)) : AnyShapeStyle(.primary.opacity(0.06)), in: .rect(cornerRadius: 11))
+                .overlay { if isOpen { RoundedRectangle(cornerRadius: 11).strokeBorder(tint.opacity(0.7), lineWidth: 1.5) } }
                 .overlay(alignment: .topTrailing) { Waiting(project: project).padding(4) }
                 .contentShape(.rect(cornerRadius: 11))
         }
@@ -177,14 +178,16 @@ private struct ProjectTile: View {
     }
 }
 
-/// The chosen emoji, or the first letter in the project's own colour.
+/// The chosen icon, or the first letter in the project's own colour.
 struct ProjectIcon: View {
     @Environment(AppModel.self) private var model
     let project: String
     let size: Double
 
     var body: some View {
-        if let e = model.settings(project).emoji { Text(e).font(.system(size: size)) }
+        let chosen = model.settings(project).emoji
+        if let j = Jelly.chosen(chosen) { Image(jelly: j, size: size * 1.15) }
+        else if let e = chosen, !e.hasPrefix("jelly:") { Text(e).font(.system(size: size)) }
         else {
             Text(project.prefix(1).uppercased()).font(.system(size: size * 0.9, weight: .semibold, design: .rounded))
                 .foregroundStyle(Self.color(project))
@@ -211,11 +214,11 @@ private struct ProjectHeader: View {
                 Text(verbatim: project).font(.headline).lineLimit(1)
                 Spacer()
                 let star = model.settings(project).favoriteSince != nil
-                Button(star ? "Togli dai preferiti" : "Aggiungi ai preferiti", systemImage: star ? "star.fill" : "star") {
+                Button(star ? "Togli dai preferiti" : "Aggiungi ai preferiti", jelly: .star, plain: !star) {
                     model.change(project) { $0.favoriteSince = star ? nil : Date() }
                 }
                 .labelStyle(.iconOnly).buttonStyle(.plain).help(star ? "Togli dai preferiti" : "Tieni in alto nella barra laterale")
-                Menu("Altro", systemImage: "ellipsis") { ProjectActions(project: project) }
+                Menu("Altro", jelly: .more, plain: true) { ProjectActions(project: project) }
                     .labelStyle(.iconOnly).menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
             }
         }
@@ -229,14 +232,14 @@ private struct ProjectActions: View {
 
     var body: some View {
         let s = model.settings(project)
-        Button(s.favoriteSince == nil ? "Aggiungi ai preferiti" : "Togli dai preferiti", systemImage: s.favoriteSince == nil ? "star" : "star.slash") {
+        Button(s.favoriteSince == nil ? "Aggiungi ai preferiti" : "Togli dai preferiti", jelly: .star, plain: s.favoriteSince != nil) {
             model.change(project) { $0.favoriteSince = s.favoriteSince == nil ? Date() : nil }
         }
         Menu("Icona") {
             Button("Iniziale del nome") { model.change(project) { $0.emoji = nil } }
             Divider()
-            ForEach(["🎨", "🌐", "📱", "🧪", "📊", "📝", "🎬", "🛠️", "🚀", "🌱", "📦", "💡"], id: \.self) { e in
-                Button(e) { model.change(project) { $0.emoji = e } }
+            ForEach(Jelly.forProjects, id: \.0) { icon, name in
+                Button(name, jelly: icon) { model.change(project) { $0.emoji = "jelly:\(icon)" } }
             }
         }
     }

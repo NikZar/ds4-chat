@@ -24,7 +24,7 @@ struct MessageView: View {
                     Image(nsImage: i).resizable().scaledToFit().frame(maxWidth: 260, maxHeight: 200)
                         .clipShape(.rect(cornerRadius: 8)).accessibilityLabel(a.name)
                 } else {
-                    Label(a.name, systemImage: "doc.text").font(.callout).foregroundStyle(.secondary)
+                    Label(a.name, jelly: .file).font(.callout).foregroundStyle(.secondary)
                 }
             }
             if !message.text.isEmpty {
@@ -33,7 +33,7 @@ struct MessageView: View {
                     .background(.tint.opacity(0.15), in: .rect(cornerRadius: 12))
             }
             if let s = message.snapshot, let project {
-                Button("Torna a prima di questa richiesta", systemImage: "arrow.uturn.backward") { restoring = s }
+                Button("Torna a prima di questa richiesta", jelly: .undo, plain: true, size: 13) { restoring = s }
                     .buttonStyle(.plain).font(.caption).foregroundStyle(.secondary)
                     .disabled(model.engine.activity != .idle)
                     .restoreDialog($restoring, project: project)
@@ -55,7 +55,7 @@ struct MessageView: View {
             MarkdownView(text: message.text)
             if message.interrupted { note("Risposta interrotta") }
             if message.truncated { note("Risposta troncata: lo spazio per questa risposta è finito") }
-            if let e = message.error { Label(e, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            if let e = message.error { Label(e, jelly: .warning).foregroundStyle(.red) }
             if !live, message.toolCalls == nil { footer }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -66,9 +66,9 @@ struct MessageView: View {
     private var footer: some View {
         HStack(spacing: 12) {
             if !message.text.isEmpty {
-                Button("Copia", systemImage: "doc.on.doc") { copy(message.text) }
+                Button("Copia", jelly: .copy, plain: true) { copy(message.text) }
             }
-            if let regenerate { Button("Rigenera", systemImage: "arrow.clockwise", action: regenerate) }
+            if let regenerate { Button("Rigenera", jelly: .retry, plain: true) { regenerate() } }
             if let s = message.stats {
                 Text("\(s.tokensPerSecond.formatted(.number.precision(.fractionLength(0)))) token/s · partita dopo \(s.firstTokenSeconds.formatted(.number.precision(.fractionLength(1)))) s")
                     .help("\(s.cachedTokens) token su \(s.promptTokens) già pronti nella cache")
