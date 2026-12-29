@@ -80,14 +80,21 @@ private struct ChatBar: View {
 
 private struct Transcript: View {
     @Environment(AppModel.self) private var model
+    /// Every message on screen is measured exactly: a very long chat starts from its last ones.
+    private static let page = 30
+    @State private var shown = Transcript.page
 
     var body: some View {
         let engine = model.engine
         if let c = model.current, !c.messages.isEmpty {
             let live = engine.activeConversation == c.id
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 18) {
-                    ForEach(Array(c.messages.enumerated()), id: \.element.id) { i, m in
+            SteadyScroll {
+                VStack(alignment: .leading, spacing: 18) {
+                    let first = max(0, c.messages.count - shown)
+                    if first > 0 {
+                        Button("Show earlier messages") { shown += Self.page }.buttonStyle(.link).font(.callout).frame(maxWidth: .infinity)
+                    }
+                    ForEach(Array(c.messages.enumerated().dropFirst(first)), id: \.element.id) { i, m in
                         if let k = c.compaction, k.tailStart == i { CompactionMark(summary: k.summary) }
                         let last = i == c.messages.count - 1
                         MessageView(message: m, live: live && last, project: c.project,
@@ -106,6 +113,7 @@ private struct Transcript: View {
             }
             .defaultScrollAnchor(.bottom)
             .id(c.id)
+            .onChange(of: c.id) { shown = Self.page }
         } else {
             ContentUnavailableView("What shall we talk about?", jelly: .thread,
                                    description: Text("Everything stays on this Mac. You can drag text files and images here."))

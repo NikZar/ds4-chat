@@ -5,6 +5,9 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Fixed
+- The window no longer freezes while a reply arrives, when macOS always shows the scroll bars. Very long chats open on their last messages, with a button for the earlier ones.
+
 ### Changed
 - Messages take the whole width of the chat, like the message bar.
 - The window uses the colors of the icon: apricot for questions, warm yellow for a command that runs, blue for the model.

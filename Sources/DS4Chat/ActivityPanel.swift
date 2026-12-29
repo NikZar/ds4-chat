@@ -24,7 +24,7 @@ struct ActivityPanel: View {
             }
             .frame(height: WindowLayout.bar - 2 * WindowLayout.gap).padding(.leading, 16).padding(.trailing, 10)
             .titleArea()
-            ScrollView {
+            SteadyScroll {
                 VStack(alignment: .leading, spacing: 14) {
                     Picker("Show", selection: $whole) { Text("This chat").tag(false); Text("Whole project").tag(true) }
                         .pickerStyle(.segmented).labelsHidden()
@@ -112,7 +112,7 @@ private struct PanelSection<Item: Identifiable, Row: View>: View {
             .accessibilityValue(isOpen ? "Open" : "Closed")
             if isOpen {
                 if items.isEmpty { Text(empty).font(.callout).foregroundStyle(.tertiary).padding(.leading, 26) }
-                LazyVStack(alignment: .leading, spacing: 10) { ForEach(shown) { item in row(item) } }.padding(.leading, 26)
+                VStack(alignment: .leading, spacing: 10) { ForEach(shown) { item in row(item) } }.padding(.leading, 26)
                 if items.count > 5 {
                     Button { all.toggle() } label: { Text(verbatim: more) }.buttonStyle(.link).font(.callout).padding(.leading, 26)
                 }
