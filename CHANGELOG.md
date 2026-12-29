@@ -5,13 +5,11 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
-### Added
-- The MIT License.
-
 ## [0.2.0] - 2026-12-29
 
 ### Added
 - A version number, this changelog, and the credits, all shown in "About DS4 Chat".
+- The MIT License.
 
 ### Changed
 - Documentation, code, scripts and their files are in English. The app still speaks the same five languages.
