@@ -5,6 +5,13 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- A button for a new project, next to the pinned ones.
+- The pinned projects can be dragged into another order.
+
+### Changed
+- Favorites are now called "Pinned", and new projects are pinned from the start.
+
 ## [0.8.0] - 2026-12-29
 
 ### Added

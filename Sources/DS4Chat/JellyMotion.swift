@@ -14,7 +14,7 @@ extension Jelly {
         case .send: return [rest, .init(y: 2, width: 1.14, height: 0.84), .init(y: -6, width: 0.88, height: 1.16), .init(y: 1, width: 1.08, height: 0.93)]
         case .check: return [rest, .init(width: 0.6, height: 0.6), .init(width: 1.3, height: 1.2, angle: -8), .init(width: 0.94, height: 1.04, angle: 3)]
         // Rattle.
-        case .trash, .key, .star, .attach, .history: return [rest, .init(angle: -14), .init(angle: 11), .init(angle: -6)]
+        case .trash, .key, .pin, .attach, .history: return [rest, .init(angle: -14), .init(angle: 11), .init(angle: -6)]
         case .undo, .sidebar: return [rest, .init(x: -3, width: 1.1, height: 0.92), .init(x: 1)]
         case .retry, .plus, .close: return [rest]
         default: return [rest, .init(width: 1.16, height: 0.86), .init(y: -1.5, width: 0.92, height: 1.12), .init(width: 1.04, height: 0.97)]
