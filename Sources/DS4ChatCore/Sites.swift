@@ -78,7 +78,10 @@ extension Workshop {
 
         init(_ w: Workshop, _ job: CommandJob, _ question: @escaping SiteQuestion) throws {
             workshop = w; project = job.project; self.question = question
-            let input = try Workshop.line(job.project, ["op": "ascolta", "comando": job.id])
+            let input = try Workshop.line(job.project, [
+                "op": "ascolta", "comando": job.id,
+                "chiavi": job.keys.map { ["host": $0.key.host, "segnaposto": job.placeholder($0.key), "valore": $0.value] },
+            ])
             let p = Subprocess(w.limactl, w.inVM + Workshop.control, input: input, keepsInputOpen: true) { [weak self] in self?.receive($0) }
             lock.withLock { process = p }
         }

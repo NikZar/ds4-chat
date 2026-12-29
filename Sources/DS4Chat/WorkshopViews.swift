@@ -148,7 +148,7 @@ struct WorkshopBanner: View {
                         Button("Attività", systemImage: "list.bullet.rectangle") { model.showsActivity.toggle() }
                             .help("Comandi eseguiti e accessi al web")
                         Button("Progetto…", systemImage: "shippingbox") { showing = true }
-                            .help("File, siti, versioni e repository del progetto")
+                            .help("File, siti, versioni, repository e chiavi del progetto")
                     }
                 case .preparing(let step):
                     HStack(spacing: 8) { ProgressView().controlSize(.small); Text(step + "…").foregroundStyle(.secondary) }

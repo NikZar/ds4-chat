@@ -160,7 +160,10 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             sites allowed for this project. Those of the Ubuntu, Python and JavaScript packages are \
             allowed from the start, read-only. For another site, or to send data, just run the command: \
             it waits while the app asks the user. If the answer says "Blocked by DS4 Chat", tell the user \
-            which site was blocked and do not look for a way around it. DNS and ping do not work. Use it only when the request needs files or commands; \
+            which site was blocked and do not look for a way around it. DNS and ping do not work. \
+            An environment variable whose value starts with ds4key_ stands for a key of the user: use it \
+            as if it were the key, in a request header to its own site. The real value is added outside, \
+            you cannot see it and must not ask for it. Use the tool only when the request needs files or commands; \
             otherwise just answer. Call it once at a time. Only the user can copy files \
             between the Mac and /project, in this window, under "Progetto", "File". \
             They may do it at any time, so look before you say that a file is missing. \
