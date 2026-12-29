@@ -1,0 +1,41 @@
+{
+  "sourceLanguage" : "it",
+  "strings" : {
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per dettare i messaggi. L'audio resta su questo Mac e non viene salvato."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To dictate messages. The audio stays on this Mac and is not saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para dictar mensajes. El audio se queda en este Mac y no se guarda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour dicter les messages. Le son reste sur ce Mac et n'est pas enregistré."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Diktieren von Nachrichten. Der Ton bleibt auf diesem Mac und wird nicht gesichert."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -20,7 +20,7 @@ struct ProjectFilesView: View {
                 HStack {
                     Label(i.name, jelly: i.isFolder ? .folder : .file).lineLimit(1).truncationMode(.middle)
                     Spacer()
-                    Text(i.isFolder ? "Cartella" : i.size.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
+                    Text(i.isFolder ? String(localized: "Cartella") : i.size.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
                 }
             }
             .overlay {
@@ -57,16 +57,16 @@ struct ProjectFilesView: View {
     }
 
     /// One job at a time, then the list is read again.
-    private func run(_ doing: String?, _ job: @escaping @MainActor () async throws -> Void) {
+    private func run(_ doing: LocalizedStringResource?, _ job: @escaping @MainActor () async throws -> Void) {
         guard work == nil else { return }
         problem = nil
-        status = doing
+        status = doing.map { String(localized: $0) }
         work = Task {
             do {
                 try await job()
                 items = try await model.workshop.files(in: project)
                 selection.formIntersection(items.map(\.id))
-            } catch is CancellationError { status = "Annullato" } catch let c as NameConflict {
+            } catch is CancellationError { status = String(localized: "Annullato") } catch let c as NameConflict {
                 conflict = (c.names, pendingURLs)
                 status = nil
             } catch { problem = error.localizedDescription }
@@ -80,8 +80,8 @@ struct ProjectFilesView: View {
         let p = NSOpenPanel()
         p.allowsMultipleSelection = true
         p.canChooseDirectories = true
-        p.message = "Verranno copiati nel progetto"
-        p.prompt = "Copia nel progetto"
+        p.message = String(localized: "Verranno copiati nel progetto")
+        p.prompt = String(localized: "Copia nel progetto")
         if p.runModal() == .OK { add(p.urls, replacing: false) }
     }
 
@@ -89,7 +89,7 @@ struct ProjectFilesView: View {
         pendingURLs = urls
         run("Copio nel progetto…") {
             try await model.workshop.add(urls, to: project, replacing: replacing)
-            status = urls.count == 1 ? "Copiato nel progetto: \(urls[0].lastPathComponent)" : "Copiati nel progetto \(urls.count) elementi"
+            status = urls.count == 1 ? String(localized: "Copiato nel progetto: \(urls[0].lastPathComponent)") : String(localized: "Copiati nel progetto \(urls.count) elementi")
         }
     }
 
@@ -98,14 +98,14 @@ struct ProjectFilesView: View {
         p.canChooseFiles = false
         p.canChooseDirectories = true
         p.canCreateDirectories = true
-        p.message = "Scegli dove salvare le copie. I file già presenti non vengono sostituiti."
-        p.prompt = "Salva qui"
+        p.message = String(localized: "Scegli dove salvare le copie. I file già presenti non vengono sostituiti.")
+        p.prompt = String(localized: "Salva qui")
         guard p.runModal() == .OK, let folder = p.url else { return }
         let chosen = items.filter { selection.contains($0.id) }
         run("Salvo sul Mac…") {
             let r = try await model.workshop.save(chosen, from: project, to: folder)
-            status = "Salvati in \(folder.lastPathComponent): \(r.saved.count)" +
-                (r.skipped > 0 ? ". Lasciati fuori \(r.skipped) collegamenti o file speciali" : "")
+            status = [String(localized: "Salvati in \(folder.lastPathComponent): \(r.saved.count)."),
+                      r.skipped > 0 ? String(localized: "Lasciati fuori \(r.skipped) collegamenti o file speciali.") : nil].compactMap(\.self).joined(separator: " ")
             if !r.saved.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(r.saved) }
         }
     }

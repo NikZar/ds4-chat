@@ -5,6 +5,13 @@ import UniformTypeIdentifiers
 
 enum Appearance: String, CaseIterable {
     case system = "Come il Mac", light = "Chiaro", dark = "Scuro"
+    var label: LocalizedStringResource {
+        switch self {
+        case .system: "Come il Mac"
+        case .light: "Chiaro"
+        case .dark: "Scuro"
+        }
+    }
     var native: NSAppearance? {
         switch self {
         case .system: nil
@@ -134,7 +141,7 @@ final class AppModel {
         let p = NSOpenPanel()
         p.canChooseDirectories = true
         p.canChooseFiles = false
-        p.message = "Scegli la cartella che contiene ds4-server"
+        p.message = String(localized: "Scegli la cartella che contiene ds4-server")
         guard p.runModal() == .OK, let u = p.url else { return }
         folder = u.path
         restart()

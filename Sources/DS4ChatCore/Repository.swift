@@ -51,8 +51,8 @@ public struct Repository: Sendable {
     public static func problem(with url: String) -> String? {
         if url.wholeMatch(of: #/git@[A-Za-z0-9][A-Za-z0-9.\-]*:[A-Za-z0-9._~\/\-]+/#) != nil { return nil }
         guard let u = URLComponents(string: url), let s = u.scheme?.lowercased(), ["https", "ssh"].contains(s), u.host?.isEmpty == false, u.path.count > 1,
-              !url.contains(where: { $0.isWhitespace || $0.isNewline }) else { return "Usa un indirizzo come https://github.com/nome/progetto" }
-        if u.password != nil || (s == "https" && u.user != nil) { return "Togli nome utente e password dall'indirizzo: l'app usa l'accesso già salvato sul Mac" }
+              !url.contains(where: { $0.isWhitespace || $0.isNewline }) else { return String(localized: "Usa un indirizzo come https://github.com/nome/progetto") }
+        if u.password != nil || (s == "https" && u.user != nil) { return String(localized: "Togli nome utente e password dall'indirizzo: l'app usa l'accesso già salvato sul Mac") }
         return nil
     }
 
@@ -72,7 +72,7 @@ public struct Repository: Sendable {
             "PATH": "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin",
         ]).finish(within: .seconds(seconds))
         guard r.status == 0 else {
-            let why = r.output.split(separator: "\n").first { $0.contains("rejected") } ?? r.output.split(separator: "\n").last { $0.contains("fatal:") || $0.contains("error:") } ?? "non risponde"
+            let why = r.output.split(separator: "\n").first { $0.contains("rejected") } ?? r.output.split(separator: "\n").last { $0.contains("fatal:") || $0.contains("error:") } ?? Substring(String(localized: "non risponde"))
             throw ChatError("Git: \(Workshop.visible(String(why.prefix(300))))")
         }
         return r.output

@@ -38,6 +38,10 @@ public enum ChatEvent: Sendable, Equatable {
 
 public struct ChatError: LocalizedError, Sendable {
     public var errorDescription: String?
+    /// Words of the app, which are translated.
+    public init(_ s: LocalizedStringResource) { errorDescription = String(localized: s) }
+    /// Text that comes from elsewhere.
+    @_disfavoredOverload
     public init(_ s: String) { errorDescription = s }
 }
 
@@ -88,7 +92,7 @@ public struct ChatClient: Sendable {
                     guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                         var body = ""
                         for try await l in bytes.lines { body += l }
-                        throw ChatError(Self.errorMessage(Data(body.utf8)) ?? "Errore di ds4-server")
+                        throw ChatError(Self.errorMessage(Data(body.utf8)) ?? String(localized: "Errore di ds4-server"))
                     }
                     var done = false
                     for try await line in bytes.lines {

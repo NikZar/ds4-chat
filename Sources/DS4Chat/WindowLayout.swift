@@ -60,9 +60,9 @@ struct WidthHandle: View {
 
 /// A borderless icon that lights up under the pointer.
 struct BarButton: View {
-    let title: String
+    let title: LocalizedStringResource
     let icon: Jelly
-    var help: String?
+    var help: LocalizedStringResource?
     /// For a button that is on.
     var colored = false
     let action: () -> Void
@@ -77,6 +77,6 @@ struct BarButton: View {
         }
         .buttonStyle(.plain).foregroundStyle(.secondary)
         .onHover { hovering = $0; if $0 { plays += 1 } }
-        .help(help ?? title).accessibilityLabel(title)
+        .help(Text(help ?? title)).accessibilityLabel(Text(title))
     }
 }

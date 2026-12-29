@@ -38,6 +38,21 @@ Tutto sta in `~/Library/Application Support/DS4 Chat`, leggibile solo dall'utent
 ma non cifrato. `Cache` contiene testo delle chat e si può cancellare ad app
 chiusa. Eliminare una chat non svuota la cache.
 
+## Lingue
+
+L'app parla inglese, spagnolo, francese, italiano e tedesco. Segue la lingua del Mac; se non è
+tra queste usa l'inglese. Nelle impostazioni, «Aspetto», «Lingua», se ne può scegliere un'altra: vale
+dalla riapertura. Date, ore e numeri seguono sempre la regione del Mac.
+
+I testi stanno in `traduzioni/Localizable.xcstrings`, il formato standard di Apple: si apre con Xcode.
+**Per aggiungere una lingua** basta aggiungerla lì (in Xcode, «+» in basso) e in `InfoPlist.xcstrings`,
+poi `./build.sh`: compare da sola anche nelle impostazioni e nella dettatura.
+
+Nel codice i testi si scrivono in italiano, come sempre: `Text("…")`, oppure `String(localized: "…")` dove serve
+una stringa. `./build.sh` (che richiede Xcode) aggiunge al catalogo quelli nuovi e segna quelli non più usati;
+`swift test` fallisce finché manca una traduzione, un plurale o un valore da inserire.
+Non si traducono le chat, i comandi con il loro risultato e le istruzioni per il modello.
+
 ## L'icona
 
 ![Gli stati dell'icona, in chiaro e in scuro](icona/stati.png)
@@ -262,6 +277,8 @@ contati, non elencati. Se torni a una versione precedente, i cambiamenti annulla
 | `Sources/DS4ChatCore/IconState.swift`, `Sources/DS4ChatCore/IconArt.swift`, `Sources/DS4Chat/DockIcon.swift` | L'icona: regole, disegno e Dock. Ispirata al logo di ds4, licenza MIT |
 | `Sources/DS4Chat/IconGuide.swift` | La pagina che spiega l'icona |
 | `Sources/DS4Chat/JellyIcons.swift`, `licenses/Jelly.txt` | Icone [Jelly](https://madeofjelly.com) di Minwook Shin, licenza MIT |
+| `traduzioni/*.xcstrings`, `Sources/DS4Chat/AppLanguage.swift` | Testi nelle varie lingue e scelta della lingua |
+| `Sources/DS4ChatCore/ScriptText.swift` | Traduce le frasi che arrivano dagli script della VM |
 | `Sources/DS4ChatCore/Voice.swift`, `Sources/DS4Chat/Dictation.swift` | Dettatura |
 | `workshop/prepara-*.sh` | Preparano VM, regole di rete e workshop |
 | `workshop/guardiano.py` | Il guardiano, un'aggiunta a mitmproxy |
@@ -276,7 +293,7 @@ comando esatto e lo esegue solo nel workshop, mai sul Mac.
 Il microfono (⇧⌘D) scrive nel messaggio quello che dici; l'invio resta tuo. La
 trascrizione usa il modello vocale di macOS (dalla versione 26), che gira sul Mac: l'audio
 non viene salvato e non esce. La prima volta l'app chiede di scaricare la lingua. Con un
-clic destro sul microfono scegli italiano o inglese.
+clic destro sul microfono scegli la lingua: all'inizio è quella dell'app.
 
 Un doppio clic sulla parte alta allarga la finestra a tutto lo schermo utile, il successivo
 la riporta com'era.

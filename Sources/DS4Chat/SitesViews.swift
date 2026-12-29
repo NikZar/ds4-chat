@@ -70,7 +70,7 @@ struct SitesView: View {
     }
 
     private func add() {
-        guard let h = Site.host(from: new) else { problem = "Scrivi un nome come esempio.com"; return }
+        guard let h = Site.host(from: new) else { problem = String(localized: "Scrivi un nome come esempio.com"); return }
         guard sites?.contains(where: { $0.host == h }) != true else { new = ""; return }
         new = ""
         set(h, .read)

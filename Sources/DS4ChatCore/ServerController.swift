@@ -51,11 +51,11 @@ public final class ServerController {
         guard process == nil else { return }
         let binary = c.folder.appending(path: "ds4-server")
         guard FileManager.default.isExecutableFile(atPath: binary.path) else {
-            state = .failed("Non trovo ds4-server in \(c.folder.path). Scegli la cartella di ds4 nelle impostazioni.")
+            state = .failed(String(localized: "Non trovo ds4-server in \(c.folder.path). Scegli la cartella di ds4 nelle impostazioni."))
             return
         }
         guard let port = Self.freePort() else {
-            state = .failed("Nessuna porta locale libera")
+            state = .failed(String(localized: "Nessuna porta locale libera"))
             return
         }
         generation += 1
@@ -140,10 +140,10 @@ public final class ServerController {
         prefill = nil
         if expected { state = .stopped; return }
         if log.contains(where: { $0.contains("another ds4 process is already running") }) {
-            state = .failed("Un altro ds4 è già in esecuzione. Chiudilo (/quit nel terminale), poi riavvia il modello.")
+            state = .failed(String(localized: "Un altro ds4 è già in esecuzione. Chiudilo (/quit nel terminale), poi riavvia il modello."))
         } else {
             let last = log.last { !$0.isEmpty } ?? ""
-            state = .failed("ds4-server si è chiuso (codice \(status)). \(last)")
+            state = .failed(String(localized: "ds4-server si è chiuso (codice \(status)). \(last)"))
         }
     }
 

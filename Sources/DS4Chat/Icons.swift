@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor
 extension Jelly {
     /// What the user can give to a project.
-    static let forProjects: [(Jelly, String)] = [
+    static let forProjects: [(Jelly, LocalizedStringResource)] = [
         (.palette, "Tavolozza"), (.globe, "Sito"), (.smartphone, "App"), (.code, "Codice"), (.lineChart, "Dati"), (.test, "Esperimento"),
         (.edit, "Testi"), (.presentation, "Presentazione"), (.camera, "Foto"), (.music, "Musica"), (.shoppingBag, "Negozio"), (.map, "Mappa"),
         (.knowledge, "Ricerca"), (.tools, "Strumenti"), (.rocket, "Lancio"), (.sprout, "Crescita"), (.lightbulb, "Idea"), (.gem, "Gemma"),
@@ -62,13 +62,24 @@ extension Image {
     @MainActor init(jelly: Jelly, plain: Bool = false, size: Double = 16) { self.init(nsImage: jelly.image(size: size, plain: plain)) }
 }
 
+// Each comes twice: words of the app, which are translated, and text that is
+// shown as it is. Literals choose the first.
+
 extension Label where Title == Text, Icon == Image {
+    @MainActor init(_ title: LocalizedStringResource, jelly: Jelly, plain: Bool = false, size: Double = 16) {
+        self.init(String(localized: title), jelly: jelly, plain: plain, size: size)
+    }
+    @_disfavoredOverload
     @MainActor init(_ title: String, jelly: Jelly, plain: Bool = false, size: Double = 16) {
         self.init { Text(verbatim: title) } icon: { Image(jelly: jelly, plain: plain, size: size) }
     }
 }
 
 extension Button where Label == MovingLabel {
+    @MainActor init(_ title: LocalizedStringResource, jelly: Jelly, plain: Bool = false, size: Double = 16, action: @escaping @MainActor () -> Void) {
+        self.init(String(localized: title), jelly: jelly, plain: plain, size: size, action: action)
+    }
+    @_disfavoredOverload
     @MainActor init(_ title: String, jelly: Jelly, plain: Bool = false, size: Double = 16, action: @escaping @MainActor () -> Void) {
         self.init(action: action) { MovingLabel(title: title, jelly: jelly, plain: plain, size: size) }
     }
@@ -76,19 +87,27 @@ extension Button where Label == MovingLabel {
 
 extension Button where Label == SwiftUI.Label<Text, Image> {
     /// Menus take only a still image.
+    @MainActor init(inMenu title: LocalizedStringResource, jelly: Jelly, plain: Bool = false, action: @escaping @MainActor () -> Void) {
+        self.init(inMenu: String(localized: title), jelly: jelly, plain: plain, action: action)
+    }
+    @_disfavoredOverload
     @MainActor init(inMenu title: String, jelly: Jelly, plain: Bool = false, action: @escaping @MainActor () -> Void) {
         self.init(action: action) { SwiftUI.Label(title, jelly: jelly, plain: plain) }
     }
 }
 
 extension Menu where Label == SwiftUI.Label<Text, Image> {
+    @MainActor init(_ title: LocalizedStringResource, jelly: Jelly, plain: Bool = false, @ViewBuilder content: () -> Content) {
+        self.init(content: content) { SwiftUI.Label(title, jelly: jelly, plain: plain) }
+    }
+    @_disfavoredOverload
     @MainActor init(_ title: String, jelly: Jelly, plain: Bool = false, @ViewBuilder content: () -> Content) {
         self.init(content: content) { SwiftUI.Label(title, jelly: jelly, plain: plain) }
     }
 }
 
 extension ContentUnavailableView where Label == SwiftUI.Label<Text, Image>, Description == Text?, Actions == EmptyView {
-    @MainActor init(_ title: String, jelly: Jelly, description: Text? = nil) {
+    @MainActor init(_ title: LocalizedStringResource, jelly: Jelly, description: Text? = nil) {
         self.init { SwiftUI.Label(title, jelly: jelly, size: 44) } description: { description }
     }
 }

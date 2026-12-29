@@ -64,7 +64,7 @@ struct MessageView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func note(_ s: String) -> some View { Text(s).font(.callout).italic().foregroundStyle(.secondary) }
+    private func note(_ s: LocalizedStringKey) -> some View { Text(s).font(.callout).italic().foregroundStyle(.secondary) }
 
     private var footer: some View {
         HStack(spacing: 12) {

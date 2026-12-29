@@ -3,15 +3,32 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @State private var language = AppLanguage.chosen
 
     var body: some View {
         @Bindable var model = model
         Form {
             Section("Aspetto") {
                 Picker("Tema", selection: $model.appearance) {
-                    ForEach(Appearance.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(Appearance.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                Picker(selection: $language) {
+                    Text("Come il Mac (\(AppLanguage.name(AppLanguage.ofTheMac)))").tag(String?.none)
+                    Divider()
+                    ForEach(AppLanguage.all, id: \.self) { Text(verbatim: AppLanguage.name($0)).tag(String?.some($0)) }
+                } label: {
+                    Text("Lingua")
+                    Text("Date e numeri seguono la regione del Mac.")
+                }
+                .onChange(of: language) { _, l in AppLanguage.chosen = l }
+                if (language ?? AppLanguage.ofTheMac) != AppLanguage.running {
+                    HStack {
+                        Text("La lingua cambia alla prossima apertura.").font(.callout).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Riapri adesso") { AppLanguage.restart() }.disabled(model.engine.activity != .idle)
+                    }
+                }
             }
             Section {
                 Picker(selection: $model.newConfirmsEverything) {
@@ -41,7 +58,7 @@ struct SettingsView: View {
             Section {
                 LabeledContent("Cartella di ds4") {
                     HStack {
-                        Text(model.folder.isEmpty ? "Non scelta" : model.folder).lineLimit(1).truncationMode(.middle)
+                        (model.folder.isEmpty ? Text("Non scelta") : Text(verbatim: model.folder)).lineLimit(1).truncationMode(.middle)
                         Button("Scegli…") { model.chooseFolder() }
                     }
                 }

@@ -10,7 +10,6 @@ struct DS4ChatApp: App {
         Window("DS4 Chat", id: "main") {
             ContentView()
                 .environment(delegate.model)
-                .environment(\.locale, Locale(identifier: "it_IT"))
                 .containerBackground(.regularMaterial, for: .window)
         }
         .windowStyle(.hiddenTitleBar)
@@ -44,11 +43,11 @@ struct DS4ChatApp: App {
             }
         }
         Window("L'icona di DS4 Chat", id: IconGuide.window) {
-            IconGuide().environment(\.locale, Locale(identifier: "it_IT"))
+            IconGuide()
         }
         .defaultSize(width: 720, height: 760)
         .windowResizability(.contentMinSize)
-        Settings { SettingsView().environment(delegate.model).environment(\.locale, Locale(identifier: "it_IT")) }
+        Settings { SettingsView().environment(delegate.model) }
     }
 }
 
