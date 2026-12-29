@@ -30,7 +30,7 @@ struct DS4ChatApp: App {
             CommandMenu("Projects") {
                 Button("All chats") { delegate.model.openProject = nil }.keyboardShortcut("0")
                 Divider()
-                ForEach(Array(delegate.model.favorites.prefix(9).enumerated()), id: \.element) { i, p in
+                ForEach(Array(delegate.model.pinned.prefix(9).enumerated()), id: \.element) { i, p in
                     Button { delegate.model.open(p) } label: { Text(verbatim: delegate.model.title(p)) }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")))
                 }
             }

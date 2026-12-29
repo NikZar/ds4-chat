@@ -89,7 +89,10 @@ final class AppModel {
         unloadAfter = minutes
         idle = IdleTimer(limit: Self.limit(minutes))
         addedProjects = defaults.stringArray(forKey: "projects") ?? []
-        projectSettings = defaults.data(forKey: "projectSettings").flatMap { try? JSONDecoder().decode([String: ProjectSettings].self, from: $0) } ?? [:]
+        let settings = defaults.data(forKey: "projectSettings").flatMap { try? JSONDecoder().decode([String: ProjectSettings].self, from: $0) } ?? [:]
+        projectSettings = settings
+        pinned = defaults.stringArray(forKey: "pinned")
+            ?? settings.compactMap { p, s in s.favoriteSince.map { (p, $0) } }.sorted { $0.1 < $1.1 }.map(\.0)
         unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
         workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
         setup = WorkshopSetup(workshop)
@@ -222,9 +225,14 @@ final class AppModel {
 
     var projects: [String] { Set(addedProjects + engine.conversations.compactMap(\.project)).sorted { title($0).localizedStandardCompare(title($1)) == .orderedAscending } }
 
-    var favorites: [String] {
-        projects.compactMap { p in settings(p).favoriteSince.map { (p, $0) } }.sorted { $0.1 < $1.1 }.map(\.0)
+    /// On top of the sidebar, in the order the user gave them.
+    private(set) var pinned: [String] { didSet { defaults.set(pinned, forKey: "pinned") } }
+
+    func pin(_ project: String, _ on: Bool) {
+        pinned.removeAll { $0 == project }
+        if on { pinned.append(project) }
     }
+    func pin(_ project: String, at i: Int) { pinned.move(project, to: i) }
 
     /// Goes straight to the latest chat of the project.
     func open(_ project: String) {
@@ -303,11 +311,16 @@ final class AppModel {
         if openProject != nil, openProject != name { openProject = name }
     }
 
-    func createProject(_ look: ProjectLook, repository url: String? = nil) {
-        guard !look.cleanTitle.isEmpty, selection != nil else { return }
+    /// `opens` when the user is not already choosing a project for a new chat.
+    func createProject(_ look: ProjectLook, repository url: String? = nil, opens: Bool = false) {
+        guard !look.cleanTitle.isEmpty else { return }
+        // A chat that has started keeps its project.
+        if current?.messages.isEmpty != true { newChat() }
         let name = slug(for: look.cleanTitle)
         setProject(name)
         change(name) { $0.take(look) }
+        pin(name, true)
+        if opens { openProject = name }
         if let url { change(name) { $0.repository = RepositoryLink(url: url) } }
         Task {
             await setup.prepareNew(name)
@@ -332,6 +345,7 @@ final class AppModel {
         for c in engine.conversations where c.project == project { engine.delete(c.id); unread.remove(c.id) }
         addedProjects.removeAll { $0 == project }
         projectSettings[project] = nil
+        pin(project, false)
         repositoryProblems[project] = nil
         if openProject == project { openProject = nil }
         if current == nil { newChat() }

@@ -5,7 +5,7 @@ import Foundation
 public struct ProjectSettings: Codable, Sendable, Equatable {
     /// Otherwise the app asks only when something crosses the project's borders.
     public var confirmsEverything = false
-    /// Favourites stay on top of the sidebar, oldest first.
+    /// Only to read what versions before 0.9 saved: the app now keeps the pinned projects in a list.
     public var favoriteSince: Date?
     /// What the user calls it. Without one, its slug is shown.
     public var title: String?

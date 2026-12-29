@@ -2,6 +2,7 @@ import DS4ChatCore
 import SwiftUI
 
 struct NewProjectSheet: View {
+    var opens = false
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var look = ProjectLook()
@@ -33,7 +34,7 @@ struct NewProjectSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Create") { model.createProject(look, repository: fromRepository ? address : nil); dismiss() }
+                Button("Create") { model.createProject(look, repository: fromRepository ? address : nil, opens: opens); dismiss() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(look.cleanTitle.isEmpty || taken || (fromRepository && (address.isEmpty || problem != nil)))
             }

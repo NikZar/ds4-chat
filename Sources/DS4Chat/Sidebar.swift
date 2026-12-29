@@ -1,7 +1,7 @@
 import DS4ChatCore
 import SwiftUI
 
-/// Favourite projects on top, always at hand. Below, either every chat or the
+/// Pinned projects on top, always at hand. Below, either every chat or the
 /// chats of the project that is open.
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
@@ -17,17 +17,12 @@ struct Sidebar: View {
             .padding(.leading, WindowLayout.buttons)
             .frame(height: WindowLayout.bar)
             .titleArea()
-            if !model.favorites.isEmpty {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 4), spacing: 7) {
-                    ForEach(model.favorites, id: \.self) { ProjectTile(project: $0) }
-                }
-                .padding(.top, 4).padding(.bottom, 6)
-            }
+            PinnedProjects().padding(.top, 4).padding(.bottom, 6)
             if let p = model.openProject { ProjectHeader(project: p) }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     if model.openProject == nil {
-                        let others = model.projects.filter { !model.favorites.contains($0) }
+                        let others = model.projects.filter { !model.pinned.contains($0) }
                         if !others.isEmpty {
                             SidebarTitle("Projects")
                             ForEach(others, id: \.self) { ProjectRow(project: $0) }
@@ -204,7 +199,7 @@ private struct Waiting: View {
     }
 }
 
-private struct ProjectTile: View {
+struct ProjectTile: View {
     @Environment(AppModel.self) private var model
     let project: String
     @State private var plays = 0
@@ -214,7 +209,7 @@ private struct ProjectTile: View {
         let tint = model.look(project).tint(project)
         Button { model.open(project) } label: {
             ProjectIcon(project: project, size: 22, plays: plays)
-                .frame(maxWidth: .infinity, minHeight: 42)
+                .frame(maxWidth: .infinity, minHeight: PinnedLayout.height)
                 .background(isOpen ? AnyShapeStyle(tint.opacity(0.2)) : AnyShapeStyle(.primary.opacity(0.06)), in: .rect(cornerRadius: 11))
                 .overlay { if isOpen { RoundedRectangle(cornerRadius: 11).strokeBorder(tint.opacity(0.7), lineWidth: 1.5) } }
                 .overlay(alignment: .topTrailing) { Waiting(project: project).padding(4) }
@@ -241,11 +236,9 @@ private struct ProjectHeader: View {
                 ProjectIcon(project: project, size: 16)
                 Text(verbatim: model.title(project)).font(.headline).lineLimit(1)
                 Spacer()
-                let star = model.settings(project).favoriteSince != nil
-                Button(star ? "Remove from Favorites" : "Add to Favorites", jelly: .star, plain: !star) {
-                    model.change(project) { $0.favoriteSince = star ? nil : Date() }
-                }
-                .labelStyle(.iconOnly).buttonStyle(.plain).help(star ? "Remove from Favorites" : "Keep at the Top of the Sidebar")
+                let pinned = model.pinned.contains(project)
+                Button(pinned ? "Remove from Pinned" : "Add to Pinned", jelly: .pin, plain: !pinned) { model.pin(project, !pinned) }
+                    .labelStyle(.iconOnly).buttonStyle(.plain).help(pinned ? "Remove from Pinned" : "Keep at the Top of the Sidebar")
                 Menu("More", jelly: .more, plain: true) { ProjectActions(project: project) }
                     .labelStyle(.iconOnly).menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
             }
@@ -259,10 +252,8 @@ private struct ProjectActions: View {
     let project: String
 
     var body: some View {
-        let s = model.settings(project)
-        Button(inMenu: s.favoriteSince == nil ? "Add to Favorites" : "Remove from Favorites", jelly: .star, plain: s.favoriteSince != nil) {
-            model.change(project) { $0.favoriteSince = s.favoriteSince == nil ? Date() : nil }
-        }
+        let pinned = model.pinned.contains(project)
+        Button(inMenu: pinned ? "Remove from Pinned" : "Add to Pinned", jelly: .pin, plain: pinned) { model.pin(project, !pinned) }
         Button(inMenu: "Customize…", jelly: .palette) { model.customizing = ChosenProject(id: project) }
         Divider()
         Button(inMenu: "Delete the project…", jelly: .trash) { model.deletingProject = ChosenProject(id: project) }

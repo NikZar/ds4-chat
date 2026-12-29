@@ -348,6 +348,7 @@ go back to an earlier version, the undone changes disappear.
 | `Sources/DS4ChatCore/Monitor.swift`, `Sources/DS4ChatCore/FileChanges.swift` | Activity: commands, network, files. Version of the environment |
 | `Sources/DS4ChatCore/IconState.swift`, `Sources/DS4ChatCore/IconArt.swift`, `Sources/DS4Chat/DockIcon.swift` | The icon: rules, drawing and Dock. Inspired by the logo of ds4 |
 | `Sources/DS4Chat/IconGuide.swift` | The page that explains the icon |
+| `Sources/DS4Chat/PinnedProjects.swift`, `Sources/DS4ChatCore/PinnedOrder.swift` | Pinned projects, their order and the button for a new one |
 | `Sources/DS4Chat/ProjectLook.swift` | Name, color and icon of a project |
 | `Sources/DS4Chat/DeleteProjectSheet.swift`, `workshop/delete-project.sh` | Deletes a project for good, after its slug has been typed |
 | `Sources/DS4Chat/JellyIcons.swift` | [Jelly](https://madeofjelly.com) icons |
@@ -375,7 +376,7 @@ language: at first it is the app's.
 
 A double click on the top makes the window fill the usable screen, the next one puts it back as it was.
 
-Favorite projects are at the top of the sidebar (⌘1…⌘9): a click opens the latest chat and shows only
+Pinned projects are at the top of the sidebar (⌘1…⌘9): a click opens the latest chat and shows only
 those of the project. "All chats" (⌘0) goes back to the list. At the bottom are "New chat" and the
 settings, with the light or dark theme. Under the message, the name of the project opens files, sites,
 versions, repository and keys.
