@@ -68,6 +68,11 @@ public final class ChatEngine {
 
     public func conversation(_ id: UUID?) -> Conversation? { conversations.first { $0.id == id } }
 
+    /// A command or a site needs an answer in this chat.
+    public func waitsForUser(_ id: UUID) -> Bool {
+        proposal?.conversation == id && (activity == .confirming || !siteRequests.isEmpty)
+    }
+
     // MARK: Conversations
 
     public func newConversation(effort: Effort, systemPrompt: String? = nil) -> UUID {

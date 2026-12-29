@@ -3,27 +3,11 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
-    @State private var deleting: UUID?
 
     var body: some View {
-        @Bindable var model = model
         @Bindable var engine = model.engine
         NavigationSplitView {
-            List(selection: $model.selection) {
-                ForEach(engine.conversations.sorted { $0.updatedAt > $1.updatedAt }) { c in
-                    HStack {
-                        Text(c.title.isEmpty ? "Nuova chat" : c.title).lineLimit(1)
-                        Spacer()
-                        if engine.activity == .confirming, engine.proposal?.conversation == c.id {
-                            Image(systemName: "hand.raised.fill").foregroundStyle(.tint).help("Aspetta una tua conferma")
-                        } else if engine.activeConversation == c.id { ProgressView().controlSize(.mini) }
-                    }
-                    .tag(c.id)
-                    .contextMenu {
-                        if !c.messages.isEmpty { Button("Elimina…", role: .destructive) { deleting = c.id } }
-                    }
-                }
-            }
+            Sidebar()
             .navigationSplitViewColumnWidth(min: 180, ideal: 230)
         } detail: {
             VStack(spacing: 0) {
@@ -41,10 +25,6 @@ struct ContentView: View {
             .inspector(isPresented: Binding { model.showsActivity && model.current?.project != nil } set: { model.showsActivity = $0 }) {
                 if let p = model.current?.project { ActivityPanel(project: p).inspectorColumnWidth(min: 260, ideal: 340, max: 560) }
             }
-        }
-        .confirmationDialog("Eliminare questa chat? Non si può annullare.",
-                            isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } }) {
-            Button("Elimina", role: .destructive) { if let deleting { model.delete(deleting) } }
         }
         .alert("DS4 Chat", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
             Button("OK") {}

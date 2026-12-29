@@ -9,12 +9,20 @@ struct DS4ChatApp: App {
         Window("DS4 Chat", id: "main") {
             ContentView()
                 .environment(delegate.model)
+                .environment(\.locale, Locale(identifier: "it_IT"))
                 .frame(minWidth: 640, minHeight: 420)
         }
         .defaultSize(width: 980, height: 720)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("Nuova chat") { delegate.model.newChat() }.keyboardShortcut("n")
+            }
+            CommandMenu("Progetti") {
+                Button("Tutte le chat") { delegate.model.openProject = nil }.keyboardShortcut("0")
+                Divider()
+                ForEach(Array(delegate.model.favorites.prefix(9).enumerated()), id: \.element) { i, p in
+                    Button(p) { delegate.model.open(p) }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")))
+                }
             }
             CommandMenu("Modello") {
                 Button("Interrompi la risposta") { delegate.model.engine.stop() }
