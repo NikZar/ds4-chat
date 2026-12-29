@@ -87,8 +87,11 @@ sequenceDiagram
     participant W as Workshop
     participant G as Guardiano
     M->>A: propone un comando
-    A->>U: mostra il testo esatto
-    U->>A: Esegui
+    A->>W: copia i file, se è il primo della richiesta
+    opt Conferma ogni comando
+        A->>U: mostra il testo esatto
+        U->>A: Esegui
+    end
     A->>W: avvia il comando
     W->>G: chiede un sito nuovo
     G->>A: posso?
@@ -118,7 +121,7 @@ flowchart TD
 ```
 
 All'inizio un progetto può solo leggere dai siti dei pacchetti di Ubuntu, Python e
-JavaScript. «Siti» mostra e cambia l'elenco. «Una volta» vale fino alla fine del
+JavaScript. «Progetto…», «Siti» mostra e cambia l'elenco. «Una volta» vale fino alla fine del
 comando, che può fare al massimo 5 domande. Mentre l'app aspetta la risposta, il limite di 2 minuti è fermo.
 
 | Tentativo di aggirarlo | Cosa succede |
@@ -147,21 +150,70 @@ sarebbe più chiusa.
 | Chat | Mac, `~/Library/Application Support/DS4 Chat` | Solo la chat in corso |
 | File del progetto | VM, `~/progetti/NOME` | Sì, solo del suo progetto |
 | Siti consentiti | VM, `/var/lib/ds4-proxy/progetti.json` | No |
+| Copie dei file | VM, `~/copie/NOME` | No |
+| Repository, con la copia di Git | Mac, `Repositories` nella cartella dei dati | Solo il codice |
+| Chiavi | Portachiavi del Mac | No, solo un segnaposto |
+| Scelte del progetto | Mac, preferenze dell'app | No |
 | Registro degli accessi al web | VM, `/var/lib/ds4-proxy/registro/NOME.jsonl`, al massimo circa 10 MB a progetto | No |
 
 Il registro contiene ora, sito, indirizzo della pagina ed esito, anche delle
 richieste bloccate.
 
-### Cosa c'è e cosa manca
+### Quando chiede
 
-| Parte | Stato |
+Ogni progetto ha la sua scelta, salvata sul Mac:
+
+| Scelta | L'app chiede |
 | --- | --- |
-| Workshop per progetto, comandi con conferma, copia dei file, controllo dei siti | C'è |
-| Pannello di monitoraggio: comandi e accessi al web | Previsto; il registro degli accessi c'è già |
-| Comandi liberi nel progetto, con conferma solo ai confini e «torna indietro» | Previsto. Oggi ogni comando va confermato |
-| Progetto da repository, con l'accesso a GitHub fuori dal workshop | Previsto |
-| Chiavi usate dal guardiano senza mostrarle all'agente | Previsto |
-| Progetti preferiti nella barra laterale | Previsto |
+| **Conferma ai confini** (di norma) | Per un sito nuovo o un invio. I comandi girano da soli |
+| **Conferma ogni comando** | Anche prima di ogni comando |
+
+Anche ai confini chiede conferma se non riesce a copiare i file, e ogni 25 comandi
+della stessa richiesta. Una richiesta può fare al massimo 10 domande sui siti: dopo,
+la risposta è no.
+
+### Tornare indietro
+
+Prima del primo comando di ogni richiesta l'app copia i file del progetto fuori dal
+workshop, in `~/copie/NOME` nella VM. «Torna a prima di questa richiesta», sotto il
+messaggio, li riporta com'erano; «Versioni» elenca le copie. Anche il ripristino si può
+annullare. Restano le ultime 20 copie, al massimo 4 GB; un progetto oltre 1 GB non
+viene copiato. I programmi installati nel sistema del workshop non tornano indietro.
+
+### Un repository
+
+```mermaid
+flowchart LR
+    gh["GitHub"] -->|"clone con il tuo accesso"| copia["Copia sul Mac, mai toccata dall'agente"]
+    copia -->|"solo il codice"| ws["Workshop"]
+    ws -->|"modifiche, controllate da Git"| copia
+    copia --> tu(["Tu leggi e decidi"])
+    tu -->|"Invia"| ramo["Ramo ds4/NOME su GitHub"]
+```
+
+Nel workshop non entrano né l'accesso né l'indirizzo. Si invia esattamente ciò che è
+stato letto, come un solo commit con il tuo nome, mai sul ramo principale. Se sul ramo
+`ds4/NOME` c'è lavoro di altri, l'invio viene rifiutato. L'app segnala i file che possono
+far eseguire comandi altrove, come `.github/workflows`. Mancano: aggiornare il progetto
+con le novità del repository, sottomoduli e Git LFS.
+
+### Le chiavi
+
+Una chiave vale per un progetto e un sito. Il valore sta nel Portachiavi del Mac. Ogni
+comando trova in una variabile d'ambiente un segnaposto sempre diverso; il guardiano lo
+sostituisce con la chiave solo in un'intestazione di autenticazione, solo via HTTPS e
+solo verso quel sito, e la dimentica alla fine del comando. Se il sito ripete la chiave
+nella risposta, il guardiano la copre.
+
+Limiti: l'agente può usare la chiave per tutto ciò che permette, e un sito che la
+restituisse trasformata la rivelerebbe. Non funziona per chiavi scritte nell'indirizzo,
+password di database e firme calcolate dal programma, come quelle di AWS.
+
+### Attività
+
+«Attività» elenca i comandi di un progetto con i siti che ciascuno ha raggiunto o
+tentato. Gli accessi vengono dal registro del guardiano, che l'agente non può
+modificare. I comandi vengono dalle chat: eliminando una chat spariscono dall'elenco.
 
 ### I file
 
@@ -171,6 +223,10 @@ richieste bloccate.
 | `Sources/DS4ChatCore/Workshop.swift` | Esegue e ferma i comandi nel workshop |
 | `Sources/DS4ChatCore/ProjectFiles.swift` | Copie tra Mac e progetto |
 | `Sources/DS4ChatCore/Sites.swift` | Parla con il guardiano |
+| `Sources/DS4ChatCore/Snapshots.swift`, `workshop/copie.py` | Copie e ripristino |
+| `Sources/DS4ChatCore/Repository.swift` | Clone, modifiche e invio |
+| `Sources/DS4ChatCore/Keys.swift` | Chiavi e Portachiavi |
+| `Sources/DS4ChatCore/Monitor.swift` | Attività e versione dell'ambiente |
 | `workshop/prepara-*.sh` | Preparano VM, regole di rete e workshop |
 | `workshop/guardiano.py` | Il guardiano, un'aggiunta a mitmproxy |
 | `workshop/prova-rete.py` | I tentativi di aggirarlo, da dentro un workshop |
@@ -178,8 +234,12 @@ richieste bloccate.
 ## Progetti isolati
 
 Una chat nuova può essere «Solo chat» o lavorare in un progetto. In un progetto
-il modello ha un solo strumento: proporre un comando Bash. L'app mostra il
-comando esatto e lo esegue solo dopo «Esegui», ogni volta, e mai sul Mac.
+il modello ha un solo strumento: proporre un comando Bash. L'app mostra sempre il
+comando esatto e lo esegue solo nel workshop, mai sul Mac.
+
+I progetti preferiti stanno in alto nella barra laterale (⌘1…⌘9): un clic apre
+l'ultima chat e mostra solo quelle del progetto. «Tutte le chat» (⌘0) torna all'elenco.
+In fondo alla chat, «Progetto…» raccoglie file, siti, versioni, repository e chiavi.
 
 C'è una sola macchina virtuale Lima (`lab4`), condivisa da tutta l'app. Dentro,
 ogni progetto ha un suo Canonical Workshop, che vede soltanto la cartella
@@ -188,6 +248,7 @@ subito; per gli altri c'è «Prepara l'ambiente», che accende quello che manca.
 manca proprio la VM, l'app chiede conferma prima di scaricarla e crearla (circa
 4 GB di disco). Serve Lima (`brew install lima`). Un
 comando non accende mai niente: se l'ambiente è spento, l'app si ferma e lo dice.
+Quando un aggiornamento dell'app cambia l'ambiente, un progetto già pronto si aggiorna da solo.
 
 | Scelta | Perché |
 | --- | --- |
@@ -197,7 +258,7 @@ comando non accende mai niente: se l'ambiente è spento, l'app si ferma e lo dic
 | Risultato di 9 KB al massimo | Restano l'inizio e la fine, così il contesto non si riempie |
 | Ragionamento rimandato al modello | Solo nei progetti: con uno strumento `ds4-server` riusa la cache soltanto così |
 
-«File del progetto» copia file e cartelle tra Mac e progetto, al massimo 1 GB per
+«Progetto…», «File» copia file e cartelle tra Mac e progetto, al massimo 1 GB per
 volta. Sono copie: nessuna cartella del Mac è condivisa con la VM, e solo tu puoi
 avviarle. In arrivo dal progetto passano solo file e cartelle normali, segnati
 come scaricati da Internet; i collegamenti restano fuori e sul Mac non si
@@ -218,4 +279,5 @@ swift test
 swift run ds4chat-check ../ds4   # con il modello vero, circa un minuto
 swift run ds4chat-check ../ds4 prova   # comandi veri nel progetto di prova, approvati da soli
 swift run ds4chat-check - prova        # solo il workshop, senza modello
+swift run ds4chat-check - git          # repository, con un finto GitHub su disco; svuota il progetto prova-git
 ```

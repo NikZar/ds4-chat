@@ -60,6 +60,27 @@ import Foundation
     check("the file is in the workshop", content.output.contains("L'acqua è \"fresca\" e costa $5"), content.output)
     check("and is explained", a.last?.text.isEmpty == false && a.last?.error == nil, "")
     check("not on the Mac", !FileManager.default.fileExists(atPath: NSHomeDirectory() + "/" + name) && !FileManager.default.fileExists(atPath: "/project"), "")
+    let free = e.newConversation(effort: .low)
+    e.setProject(project, for: free)
+    e.confirmsEverything = { _ in false }
+    e.keys = { _ in [KeyGrant(key: ProjectKey(name: "PROVA_KEY", host: "httpbin.org"), value: "finta-0123456789-abcdefghij")] }
+    let f = "libero-\(Int.random(in: 1000...9999)).txt"
+    let g = await turn("Crea il file \(f) con dentro ciao.", free, approve: false)
+    let there = await w.run("cat \(f)", in: project, limit: 100)
+    check("free commands run without asking", there.output.contains("ciao") && g[0].snapshot != nil && !g.contains { $0.record?.outcome == .refused }, there.output)
+    if let s = g[0].snapshot {
+        e.restore(s, project: project, from: free)
+        while e.activity != .idle { try? await Task.sleep(for: .milliseconds(50)) }
+        let gone = await w.run("ls \(f) 2>&1", in: project, limit: 200)
+        check("and can be undone", gone.output.contains("No such file"), gone.output)
+        e.alert = nil
+        let h = await turn("Il file \(f) c'è ancora? Controlla.", free)
+        check("the model looks again", h.contains { $0.record != nil }, h.last?.text ?? "")
+    }
+    let k = await turn("Chiama https://httpbin.org/bearer usando la mia chiave PROVA_KEY e dimmi se l'accesso riesce.", free)
+    check("the model uses a key without seeing it", k.contains { $0.record != nil && $0.text.contains("authenticated") }, k.last?.text ?? "")
+    e.confirmsEverything = { _ in true }
+    e.keys = { _ in [] }
     let web = e.newConversation(effort: .low)
     e.setProject(project, for: web)
     let t = await turn("Scarica la pagina https://example.com e dimmi il titolo.", web)
