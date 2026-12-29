@@ -52,8 +52,9 @@ public enum Compactor {
 
         Then preserve only the earlier facts needed to continue: user requirements and \
         preferences, names, numbers, decisions, corrections, and the essential content of \
-        attached files and images. Prefer the latest corrections. Omit the chronological log. \
+        attached files and images. If commands were run, keep the files they changed, their \
+        outcome, and what the user refused. Prefer the latest corrections. Omit the chronological log. \
         Do not invent facts or plans, and do not answer pending questions.
-        Output only the compact summary.
+        Do not call any tool. Output only the compact summary.
         """
 }

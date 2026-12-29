@@ -1,0 +1,283 @@
+import Foundation
+import Observation
+
+/// How a proposed command ended. The app decides this itself: exit codes alone
+/// cannot tell a stopped command from one that finished.
+public struct CommandRecord: Codable, Sendable, Equatable {
+    public enum Outcome: String, Codable, Sendable { case finished, refused, stopped, timedOut, notRun }
+    public var callID: String
+    public var command: String
+    public var outcome: Outcome
+    public var exitCode: Int?
+}
+
+/// Told apart from the rest because creating a VM downloads a lot.
+public struct MissingVM: LocalizedError {
+    let name: String
+    public var errorDescription: String? { "La macchina virtuale \(name) non esiste ancora" }
+}
+
+public struct CommandResult: Sendable, Equatable {
+    public var outcome: CommandRecord.Outcome
+    public var exitCode: Int?
+    public var output: String
+    /// False when a stop was asked for but nothing confirmed it.
+    public var stopConfirmed = true
+    public init(outcome: CommandRecord.Outcome, exitCode: Int? = nil, output: String, stopConfirmed: Bool = true) {
+        self.outcome = outcome; self.exitCode = exitCode; self.output = output; self.stopConfirmed = stopConfirmed
+    }
+}
+
+public protocol CommandRunner: Sendable {
+    /// Throws, with a message for the user, unless the project's workshop can
+    /// run a command right now. Never starts anything.
+    func check(_ project: String) async throws
+    /// Cancelling the task stops the command.
+    func run(_ command: String, in project: String, limit: Int) async -> CommandResult
+}
+
+/// Runs commands in the workshop of one project, inside the VM. There is no
+/// path that runs a proposed command on the Mac.
+public struct Workshop: CommandRunner {
+    public static let vmName = "lab4"
+    let limactl: String
+    public let vm: String
+    public let scripts: URL
+    let timeout: Duration
+
+    public init(limactl: String = "/opt/homebrew/bin/limactl", vm: String = Workshop.vmName,
+                scripts: URL, timeout: Duration = .seconds(120)) {
+        self.limactl = limactl; self.vm = vm; self.scripts = scripts; self.timeout = timeout
+    }
+
+    public static func isValidName(_ s: String) -> Bool { s.wholeMatch(of: #/[a-z0-9][a-z0-9\-]{0,39}/#) != nil }
+
+    private var inVM: [String] { ["shell", "--start=false", "--workdir", "/", vm] }
+
+    public func check(_ project: String) async throws { _ = try await locate(project) }
+
+    /// The project's folder in the VM.
+    private func locate(_ project: String) async throws -> String {
+        guard Self.isValidName(project), Self.isValidName(vm) else { throw ChatError("Nome del progetto o della VM non valido") }
+        guard FileManager.default.isExecutableFile(atPath: limactl) else { throw ChatError("Lima non è installato (manca \(limactl))") }
+        let list = await Subprocess(limactl, ["list", "--format", "{{.Name}} {{.Status}} {{len .Config.Mounts}}"]).finish(within: .seconds(15))
+        let row = list.output.split(separator: "\n").map { $0.split(separator: " ") }.first { $0.first.map(String.init) == vm }
+        guard list.status == 0 else { throw ChatError("Lima non risponde") }
+        guard let row, row.count == 3 else { throw MissingVM(name: vm) }
+        guard row[1] == "Running" else { throw ChatError("La macchina virtuale \(vm) è spenta") }
+        guard row[2] == "0" else { throw ChatError("La macchina virtuale \(vm) può leggere cartelle del Mac: non la uso") }
+        let script = try Data(contentsOf: scripts.appending(path: "controlla.sh"))
+        let r = await Subprocess(limactl, inVM + ["bash", "-s", project], input: script).finish(within: .seconds(20))
+        switch r.status {
+        case 0:
+            let dir = r.output.split(separator: "\n").last.map(String.init) ?? ""
+            guard dir.hasPrefix("/"), dir.hasSuffix("/progetti/\(project)") else { throw ChatError("Risposta inattesa dalla macchina virtuale") }
+            return dir
+        case 21: throw ChatError("Le regole che isolano la rete non sono attive")
+        case 22: throw ChatError("L'ambiente del progetto \(project) non è ancora stato preparato")
+        case 23: throw ChatError("Il workshop del progetto \(project) è spento")
+        default: throw ChatError("La macchina virtuale \(vm) non risponde")
+        }
+    }
+
+    /// The command travels on stdin and becomes text only for the Bash inside
+    /// the workshop. A named systemd unit lets us stop everything it started.
+    static func arguments(dir: String, unit: String, seconds: Int) -> [String] {
+        inside(dir) + ["systemd-run", "--quiet", "--pipe", "--wait", "--collect", "--unit=\(unit)",
+                       "--uid=workshop", "--gid=workshop", "--working-directory=/project",
+                       "-p", "RuntimeMaxSec=\(seconds)", "-p", "TimeoutStopSec=2",
+                       "bash", "-c", #"c=$(cat); exec bash -lc "$c" </dev/null 2>&1"#]
+    }
+
+    private static func inside(_ dir: String) -> [String] {
+        ["/snap/bin/workshop", "-p", dir, "exec", "--uid", "0", "--gid", "0", "agent", "--"]
+    }
+
+    public func run(_ command: String, in project: String, limit: Int) async -> CommandResult {
+        let dir: String
+        do { dir = try await locate(project) } catch {
+            return CommandResult(outcome: .notRun, output: error.localizedDescription)
+        }
+        guard !Task.isCancelled else { return CommandResult(outcome: .stopped, output: "") }
+        let unit = "ds4-" + UUID().uuidString.lowercased()
+        let clock = ContinuousClock(), start = clock.now
+        // The limit inside the VM only matters if this app dies.
+        let p = Subprocess(limactl, inVM + Self.arguments(dir: dir, unit: unit, seconds: Int(timeout / .seconds(1)) + 30),
+                           input: Data(command.utf8), limit: limit)
+        var reason: CommandRecord.Outcome?
+        while !p.ended, reason == nil {
+            if Task.isCancelled { reason = .stopped }
+            else if clock.now - start > timeout { reason = .timedOut }
+            else { try? await Task.sleep(for: .milliseconds(40)) }
+        }
+        guard let reason else {
+            let r = await p.finish(within: .seconds(2))
+            return CommandResult(outcome: .finished, exitCode: r.status, output: r.output)
+        }
+        // Detached, because a cancelled task cannot wait.
+        return await Task.detached {
+            // The unit may not exist yet, so insist until the command is gone.
+            for _ in 0..<8 where !p.ended {
+                _ = await Subprocess(limactl, inVM + Self.inside(dir) + ["systemctl", "stop", unit]).finish(within: .seconds(6))
+                for _ in 0..<10 where !p.ended { try? await Task.sleep(for: .milliseconds(50)) }
+            }
+            let confirmed = p.ended
+            return CommandResult(outcome: reason, output: await p.finish(within: .zero).output, stopConfirmed: confirmed)
+        }.value
+    }
+
+    /// Creates or starts whatever is missing. Only a button calls this.
+    public func prepare(_ project: String, progress: @escaping @Sendable (String) -> Void) async throws {
+        let p = Subprocess("/bin/bash", [scripts.appending(path: "prepara-ambiente.sh").path, vm, project],
+                           limit: 20_000, environment: ["LIMACTL": limactl]) { line in
+            if line.hasPrefix("==> ") { progress(String(line.dropFirst(4))) }
+        }
+        let r = await p.finish(within: .seconds(1800))
+        guard r.status == 0 else {
+            let last = r.output.split(separator: "\n").last { !$0.isEmpty }.map(String.init) ?? ""
+            throw ChatError("Preparazione non riuscita. \(last)")
+        }
+        try await check(project)
+    }
+
+    /// Bytes to text, keeping the start and the end of a long output.
+    static func clip(head: Data, tail: Data, omitted: Int) -> String {
+        guard omitted > 0 else { return String(decoding: head + tail, as: UTF8.self) }
+        return String(decoding: head, as: UTF8.self) + "\n[... \(omitted) bytes omitted ...]\n" + String(decoding: tail, as: UTF8.self)
+    }
+
+    /// Shows characters that could make a command look different from what it is.
+    public static func visible(_ s: String) -> String {
+        var out = ""
+        for u in s.unicodeScalars {
+            switch u.properties.generalCategory {
+            case .control where u != "\n" && u != "\t", .format, .lineSeparator, .paragraphSeparator, .privateUse, .unassigned:
+                out += "⟨U+\(String(u.value, radix: 16, uppercase: true))⟩"
+            case .spaceSeparator where u != " ":
+                out += "⟨U+\(String(u.value, radix: 16, uppercase: true))⟩"
+            default: out.unicodeScalars.append(u)
+            }
+        }
+        return out
+    }
+}
+
+/// A child process whose output is bounded in memory however much it writes.
+final class Subprocess: @unchecked Sendable {
+    private let lock = NSLock()
+    private let process = Process()
+    private let limit: Int
+    private var head = Data(), tail = Data(), total = 0
+    private var line = Data()
+    private var closed = false, exited = false, status = 0
+
+    init(_ executable: String, _ arguments: [String], input: Data = Data(), limit: Int = 100_000,
+         environment: [String: String] = [:], onLine: (@Sendable (String) -> Void)? = nil) {
+        self.limit = max(limit, 300)
+        let output = Pipe(), stdin = Pipe()
+        process.executableURL = URL(filePath: executable)
+        process.arguments = arguments
+        process.currentDirectoryURL = URL(filePath: "/")
+        process.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
+        process.standardInput = stdin
+        process.standardOutput = output
+        process.standardError = output
+        output.fileHandleForReading.readabilityHandler = { [weak self] h in
+            let d = h.availableData
+            if d.isEmpty { h.readabilityHandler = nil }
+            guard let self else { h.readabilityHandler = nil; return }
+            for l in self.receive(d, lines: onLine != nil) { onLine?(l) }
+        }
+        process.terminationHandler = { [weak self] p in
+            self?.lock.withLock { self?.exited = true; self?.status = Int(p.terminationStatus) }
+        }
+        do { try process.run() } catch {
+            lock.withLock { exited = true; closed = true; status = 127; head = Data(error.localizedDescription.utf8) }
+            return
+        }
+        let w = stdin.fileHandleForWriting
+        _ = fcntl(w.fileDescriptor, F_SETNOSIGPIPE, 1)
+        DispatchQueue.global().async { try? w.write(contentsOf: input); try? w.close() }
+    }
+
+    var ended: Bool { lock.withLock { exited } }
+
+    private func receive(_ d: Data, lines: Bool) -> [String] {
+        lock.withLock {
+            if d.isEmpty { closed = true; return [] }
+            total += d.count
+            let room = limit * 2 / 3 - head.count
+            if room > 0 { head.append(d.prefix(room)) }
+            tail.append(d.dropFirst(max(room, 0)))
+            if tail.count > limit / 3 { tail = Data(tail.suffix(limit / 3)) }
+            guard lines else { return [] }
+            line.append(d)
+            guard let end = line.lastIndex(of: 10) else { return [] }
+            let text = String(decoding: line[line.startIndex..<end], as: UTF8.self)
+            line = Data(line[(end + 1)...])
+            return text.components(separatedBy: "\n")
+        }
+    }
+
+    /// Waits for the end, then kills. Works in a cancelled task too.
+    func finish(within d: Duration) async -> (status: Int, output: String) {
+        await Task.detached { [self] in
+            let clock = ContinuousClock(), end = clock.now + d
+            while !ended, clock.now < end { try? await Task.sleep(for: .milliseconds(15)) }
+            if !ended { process.terminate() }
+            for _ in 0..<40 where !ended { try? await Task.sleep(for: .milliseconds(50)) }
+            if !ended { kill(process.processIdentifier, SIGKILL) }
+            // A background ssh may keep the pipe open, so do not wait for long.
+            for _ in 0..<40 where !lock.withLock({ closed }) { try? await Task.sleep(for: .milliseconds(15)) }
+            return lock.withLock {
+                (exited ? status : -1, Workshop.clip(head: head, tail: tail, omitted: total - head.count - tail.count))
+            }
+        }.value
+    }
+}
+
+/// What the window shows about the current project's workshop.
+@MainActor @Observable
+public final class WorkshopSetup {
+    public enum State: Equatable, Sendable { case unknown, ready, missingVM(String), off(String), preparing(String) }
+    private var states: [String: State] = [:]
+    @ObservationIgnored private let workshop: Workshop
+
+    public init(_ w: Workshop) { workshop = w }
+
+    public func state(_ project: String) -> State { states[project] ?? .unknown }
+    public var isPreparing: Bool { states.values.contains { if case .preparing = $0 { true } else { false } } }
+
+    public func refresh(_ project: String) async {
+        if case .preparing = state(project) { return }
+        let new: State
+        do { try await workshop.check(project); new = .ready } catch { new = Self.problem(error) }
+        if case .preparing = state(project) { return }
+        states[project] = new
+    }
+
+    private static func problem(_ e: Error) -> State {
+        e is MissingVM ? .missingVM(e.localizedDescription) : .off(e.localizedDescription)
+    }
+
+    /// For a project the user has just created: no second click, unless the VM
+    /// itself is missing.
+    public func prepareNew(_ project: String) async {
+        await refresh(project)
+        if case .off = state(project) { prepare(project) }
+    }
+
+    /// Creates the VM too, if there is none.
+    public func prepare(_ project: String) {
+        guard !isPreparing else { return }
+        states[project] = .preparing("Preparo l'ambiente isolato")
+        Task {
+            do {
+                try await workshop.prepare(project) { s in
+                    Task { @MainActor in if case .preparing = self.state(project) { self.states[project] = .preparing(s) } }
+                }
+                states[project] = .ready
+            } catch { states[project] = Self.problem(error) }
+        }
+    }
+}

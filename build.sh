@@ -6,6 +6,9 @@ swift build -c release --product DS4Chat
 app="build/DS4 Chat.app"
 mkdir -p "$app/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/DS4Chat" "$app/Contents/MacOS/DS4Chat"
+rm -rf "$app/Contents/Resources/workshop"
+mkdir -p "$app/Contents/Resources"
+cp -R workshop "$app/Contents/Resources/workshop"
 cat > "$app/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
