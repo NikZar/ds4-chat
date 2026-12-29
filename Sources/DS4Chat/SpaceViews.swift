@@ -40,7 +40,6 @@ struct SpaceGauge: View {
 
 struct SpacePanel: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.openSettings) private var openSettings
     let close: () -> Void
 
     var body: some View {
@@ -48,7 +47,7 @@ struct SpacePanel: View {
             HStack {
                 Text("Project space").font(.headline)
                 Spacer()
-                Button { close(); model.settingsPage = .space; NSApp.activate(); openSettings() } label: {
+                Button { close(); model.openSettings(.space) } label: {
                     HStack(spacing: 4) { Text("Manage"); Image(systemName: "arrow.right").font(.caption.weight(.semibold)) }
                 }
                 .buttonStyle(.plain).foregroundStyle(Color.iconModel)
@@ -153,8 +152,7 @@ struct SpaceSettings: View {
                 choices(s)
             } else { Section { SpaceMissing() } }
         }
-        .formStyle(.grouped)
-        .frame(width: 540).fixedSize(horizontal: false, vertical: true)
+        .settingsForm()
         .task { await model.space.measure() }
         .onChange(of: model.space.space?.size, initial: true) { reset() }
     }
@@ -214,6 +212,9 @@ struct SpaceSettings: View {
 
     private func apply(_ new: SpaceSize) {
         problem = nil
-        Task { do { try await model.resizeSpace(to: new) } catch { problem = error.localizedDescription } }
+        Task { do { try await model.resizeSpace(to: new) } catch {
+            // The user may have gone back to the chats meanwhile.
+            if model.settingsPage == .space { problem = error.localizedDescription } else { model.engine.alert = error.localizedDescription }
+        } }
     }
 }

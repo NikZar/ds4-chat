@@ -8,6 +8,12 @@ one for new features, the first for changes that break something you rely on. Th
 ### Added
 - A ring next to the settings shows how full the space of the projects is: memory, disk and installed programs. A click opens the details, with the saved versions of the project and the free disk of the Mac.
 - "Project space" in the settings gives the projects more memory, disk or space for programs. It offers only what fits on the Mac, and restarts the virtual machine only after you confirm.
+- "New chats and projects" in the settings holds all the starting values. New ones are the reasoning of new chats and, for new projects, the web, the site packs and whether they are pinned.
+- The language of dictation is in the settings too.
+
+### Changed
+- The settings open in the main window: the sidebar lists the pages, and "Back to the chats" or Esc returns to where you were.
+- Changing how much a chat reasons counts only for that chat. New ones start from the level in the settings.
 
 ## [0.15.0] - 2026-12-29
 

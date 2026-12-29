@@ -76,7 +76,7 @@ private struct SidebarFooter: View {
                 .help("New chat (⌘N)")
                 Spacer(minLength: 0)
                 SpaceGauge()
-                SettingsLink {
+                Button { model.openSettings() } label: {
                     MovingIcon(jelly: .settings, plain: true, size: 18, plays: settingsPlays).frame(width: 34, height: 34)
                         .background(.primary.opacity(overSettings ? 0.08 : 0), in: .rect(cornerRadius: 9))
                         .contentShape(.rect)
@@ -90,7 +90,7 @@ private struct SidebarFooter: View {
     }
 }
 
-private struct SidebarTitle: View {
+struct SidebarTitle: View {
     let text: LocalizedStringResource
     init(_ text: LocalizedStringResource) { self.text = text }
     var body: some View {
@@ -100,7 +100,7 @@ private struct SidebarTitle: View {
 }
 
 /// One line of the sidebar. The open one looks like a piece of the card.
-private struct SidebarRow<Label: View>: View {
+struct SidebarRow<Label: View>: View {
     @Environment(\.colorScheme) private var scheme
     let isSelected: Bool
     let action: () -> Void
@@ -179,7 +179,7 @@ private struct ChatRow: View {
 }
 
 /// The green of the lit monolith in the app's icon.
-private struct UnreadDot: View {
+struct UnreadDot: View {
     var body: some View {
         Circle().fill(Color.iconUnread).frame(width: 8, height: 8).frame(width: 16)
             .accessibilityLabel("Unread reply")
