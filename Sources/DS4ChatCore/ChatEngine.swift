@@ -89,6 +89,13 @@ public final class ChatEngine {
     /// The same, in any chat.
     public var waitsForUser: Bool { proposal.map { waitsForUser($0.conversation) } ?? false }
 
+    /// What the user has to answer now. A new question has a new id.
+    public struct Question: Sendable, Equatable { public let conversation: UUID, id: String }
+    public var question: Question? {
+        guard let p = proposal, waitsForUser(p.conversation) else { return nil }
+        return Question(conversation: p.conversation, id: activity == .confirming ? p.id.uuidString : siteRequests[0].id)
+    }
+
     // MARK: Conversations
 
     public func newConversation(effort: Effort, systemPrompt: String? = nil) -> UUID {

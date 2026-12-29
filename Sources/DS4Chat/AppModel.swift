@@ -53,6 +53,10 @@ final class AppModel {
     var newAllowsPackages: Bool { didSet { defaults.set(newAllowsPackages, forKey: "newAllowsPackages") } }
     var commandsPerRequest: Int { didSet { defaults.set(commandsPerRequest, forKey: "commandsPerRequest"); engine.commandsPerRequest = commandsPerRequest } }
 
+    var notifiesQuestions: Bool { didSet { defaults.set(notifiesQuestions, forKey: "notifiesQuestions") } }
+    var notifiesEnd: Bool { didSet { defaults.set(notifiesEnd, forKey: "notifiesEnd") } }
+    /// A chat has nothing more to do.
+    @ObservationIgnored var onFinished: ((UUID) -> Void)?
     /// Minutes without use before the model leaves the memory. 0: never.
     var unloadAfter: Double { didSet { defaults.set(unloadAfter, forKey: "unloadAfter"); idle.limit = Self.limit(unloadAfter); idle.used() } }
     /// The model left the memory by itself, and comes back by itself.
@@ -70,7 +74,7 @@ final class AppModel {
     @ObservationIgnored private let support = URL.applicationSupportDirectory.appending(path: "DS4 Chat")
 
     init() {
-        defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25, "unloadAfter": 5])
+        defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25, "unloadAfter": 5, "notifiesQuestions": true, "notifiesEnd": true])
         folder = defaults.string(forKey: "folder") ?? Self.findFolder() ?? ""
         context = defaults.integer(forKey: "context")
         mtp = defaults.bool(forKey: "mtp")
@@ -79,6 +83,8 @@ final class AppModel {
         newConfirmsEverything = defaults.bool(forKey: "newConfirmsEverything")
         newAllowsPackages = defaults.bool(forKey: "newAllowsPackages")
         commandsPerRequest = max(1, defaults.integer(forKey: "commandsPerRequest"))
+        notifiesQuestions = defaults.bool(forKey: "notifiesQuestions")
+        notifiesEnd = defaults.bool(forKey: "notifiesEnd")
         let minutes = defaults.double(forKey: "unloadAfter")
         unloadAfter = minutes
         idle = IdleTimer(limit: Self.limit(minutes))
@@ -104,7 +110,9 @@ final class AppModel {
         }
         unread.formIntersection(engine.conversations.map(\.id))
         engine.onAnswer = { [weak self] id in
-            guard let self, !(NSApp.isActive && self.selection == id) else { return }
+            guard let self else { return }
+            if !self.engine.queue.contains(where: { $0.conversation == id }) { self.onFinished?(id) }
+            guard !(NSApp.isActive && self.selection == id) else { return }
             self.unread.insert(id)
         }
         newChat()
@@ -224,6 +232,13 @@ final class AppModel {
         if let c = engine.conversations.filter({ $0.project == project && !$0.messages.isEmpty }).max(by: { $0.updatedAt < $1.updatedAt }) {
             selection = c.id
         } else { newChat() }
+    }
+
+    /// Shows a chat wherever it is.
+    func show(_ id: UUID) {
+        guard let c = engine.conversation(id) else { return }
+        if openProject != nil, openProject != c.project { openProject = c.project }
+        selection = id
     }
 
     /// The chats in the sidebar, latest first. One without messages is "Nuova chat".

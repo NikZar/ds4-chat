@@ -56,11 +56,13 @@ struct DS4ChatApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
     private var dock: DockIcon?
+    private var notifier: Notifier?
     private var events: Any?
 
     func applicationDidFinishLaunching(_: Notification) {
         NSApp.appearance = model.appearance.native
         dock = DockIcon(model)
+        notifier = Notifier(model)
         model.start()
         Task { await model.watchIdle() }
         events = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .scrollWheel, .mouseMoved]) { [model] e in
@@ -69,7 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    func applicationDidBecomeActive(_: Notification) { model.markSeen(); model.used() }
+    func applicationDidBecomeActive(_: Notification) { model.markSeen(); model.used(); notifier?.clear() }
     func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { true }
 
     /// Let the server save its cache and free the memory before we go.

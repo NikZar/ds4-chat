@@ -347,6 +347,7 @@ go back to an earlier version, the undone changes disappear.
 | `Sources/DS4Chat/JellyIcons.swift` | [Jelly](https://madeofjelly.com) icons |
 | `translations/*.xcstrings`, `Sources/DS4Chat/AppLanguage.swift` | Texts in the various languages and choice of the language |
 | `Sources/DS4ChatCore/ScriptText.swift` | Translates the sentences that come from the VM's scripts |
+| `Sources/DS4Chat/Notifier.swift` | Notifications: only the chat's name, because they show on the locked screen too. Commands are approved only in the window, where they are seen in full |
 | `Sources/DS4ChatCore/Voice.swift`, `Sources/DS4Chat/Dictation.swift` | Dictation |
 | `Sources/DS4Chat/About.swift`, `VERSION`, `CREDITS.md`, `licenses/` | Version and credits |
 | `workshop/prepare-*.sh` | Prepare VM, network rules and workshop |

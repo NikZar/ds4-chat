@@ -264,11 +264,14 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         e.onAnswer = { answered.append($0) }
         try await until { e.waitsForUser }
         #expect(answered.isEmpty)
+        let asked = e.question
+        #expect(asked?.conversation == id)
         e.approve(e.proposal!.id)
         try await until { idle(e) }
-        #expect(answered == [id] && !e.waitsForUser)
+        #expect(answered == [id] && !e.waitsForUser && e.question == nil)
         e.send("go", to: id)
         try await until { e.waitsForUser }
+        #expect(e.question != nil && e.question != asked)
         e.stop()
         try await until { idle(e) }
         #expect(answered == [id])

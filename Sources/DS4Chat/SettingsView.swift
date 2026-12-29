@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var language = AppLanguage.chosen
+    @State private var notificationsDenied = false
 
     var body: some View {
         @Bindable var model = model
@@ -29,6 +30,24 @@ struct SettingsView: View {
                         Button("Reopen Now") { AppLanguage.restart() }.disabled(model.engine.activity != .idle)
                     }
                 }
+            }
+            Section("Notifications while you are in another app") {
+                Toggle("When the agent waits for your answer", isOn: $model.notifiesQuestions)
+                Toggle("When the agent has finished", isOn: $model.notifiesEnd)
+                if notificationsDenied, model.notifiesQuestions || model.notifiesEnd {
+                    HStack {
+                        Text("Notifications of DS4 Chat are off in the Mac's settings.").font(.callout).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Open Settings…") { Notifier.openSystemSettings() }
+                    }
+                }
+            }
+            .task(id: [model.notifiesQuestions, model.notifiesEnd]) {
+                if model.notifiesQuestions || model.notifiesEnd { await Notifier.askPermission() }
+                notificationsDenied = await Notifier.isDenied()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                Task { notificationsDenied = await Notifier.isDenied() }
             }
             Section {
                 Picker(selection: $model.newConfirmsEverything) {
