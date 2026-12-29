@@ -193,7 +193,8 @@ flowchart LR
 
 Nel workshop non entrano né l'accesso né l'indirizzo. Si invia esattamente ciò che è
 stato letto, come un solo commit con il tuo nome, mai sul ramo principale. Se sul ramo
-`ds4/NOME` c'è lavoro di altri, l'invio viene rifiutato. L'app segnala i file che possono
+`ds4/NOME` c'è lavoro di altri, l'invio viene rifiutato; se è stato cancellato, per
+esempio dopo una pull request, viene ricreato. L'app segnala i file che possono
 far eseguire comandi altrove, come `.github/workflows`. Mancano: aggiornare il progetto
 con le novità del repository, sottomoduli e Git LFS.
 
@@ -203,7 +204,8 @@ Una chiave vale per un progetto e un sito. Il valore sta nel Portachiavi del Mac
 comando trova in una variabile d'ambiente un segnaposto sempre diverso; il guardiano lo
 sostituisce con la chiave solo in un'intestazione di autenticazione, solo via HTTPS e
 solo verso quel sito, e la dimentica alla fine del comando. Se il sito ripete la chiave
-nella risposta, il guardiano la copre.
+nella risposta, il guardiano la copre; una risposta compressa, dove non potrebbe
+riconoscerla, viene bloccata.
 
 Limiti: l'agente può usare la chiave per tutto ciò che permette, e un sito che la
 restituisse trasformata la rivelerebbe. Non funziona per chiavi scritte nell'indirizzo,

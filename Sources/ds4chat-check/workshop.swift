@@ -176,8 +176,13 @@ private actor Questions {
     check("also as a password", basic.contains("Basic ****") && !basic.contains(Data("io:\(value)".utf8).base64EncodedString()), basic)
     let elsewhere = await run("curl -s -m 30 -H \"Authorization: Bearer $PROVA_KEY\" https://\(other)/headers; curl -s -m 30 -H \"Authorization: Bearer $PROVA_KEY\" http://\(site)/headers")
     check("not to another site, nor unencrypted", elsewhere.components(separatedBy: "Bearer ds4key_").count == 3 && !elsewhere.contains(stars), elsewhere)
-    let old = await w.run("env | grep -c ds4key_", in: project, limit: 100)
-    check("gone after the command", old.output == "0\n", old.output)
+    // This site compresses its answer even when asked not to.
+    let packed = await run("for p in gzip deflate brotli; do curl -s -m 30 --compressed -H \"Authorization: Bearer $PROVA_KEY\" https://\(site)/$p | tr -d '\\n' | cut -c1-300; echo; done")
+    check("not in a compressed answer either", !packed.contains(value) && packed.components(separatedBy: "risposta compressa").count == 4, packed)
+    // The stand-in of a finished command, tried again.
+    let stale = String(first.prefix { $0 != "\n" })
+    let late = await w.run(CommandJob("curl -s -m 30 -H 'Authorization: Bearer \(stale)' https://\(site)/headers", in: project, limit: 2000)) { _ in .once }.output
+    check("a stand-in is worthless after its command", late.contains("Bearer \(stale)"), late)
 }
 
 /// Undo, with a project that holds links and odd names.

@@ -160,8 +160,11 @@ public struct Repository: Sendable {
         let commit = try await git(["-C", m, "commit-tree", c.tree, "-p", c.parent, "-F", "-"], input: Data(message.utf8))
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard commit.wholeMatch(of: #/[0-9a-f]{40,64}/#) != nil else { throw ChatError("Git: imposta nome ed email di Git sul Mac") }
-        // Refused if someone else has written to that branch.
-        do { _ = try await git(["-C", m, "push", "--quiet", "--force-with-lease=\(name):\(link.sent ?? "")", "--", link.url, "\(commit):\(name)"], protocols: protocols, seconds: 300) }
+        // Refused if someone else has written to that branch. It may also be
+        // gone, as after a pull request: then it is made again.
+        let there = try await git(["-C", m, "ls-remote", "--", link.url, name], protocols: protocols)
+        let expected = there.contains(name) ? link.sent ?? "" : ""
+        do { _ = try await git(["-C", m, "push", "--quiet", "--force-with-lease=\(name):\(expected)", "--", link.url, "\(commit):\(name)"], protocols: protocols, seconds: 300) }
         catch let e as ChatError where e.localizedDescription.contains("rejected") {
             throw ChatError("Non inviato: sul ramo «\(Self.branch(for: project))» c'è già altro lavoro, oppure il repository non lo permette")
         }
