@@ -17,4 +17,20 @@ import Testing
         var new = ProjectSettings(); new.closesPackages = true; new.title = "Sito È"; new.color = "blue"; new.emoji = "🎨"
         #expect(try JSONDecoder().decode(ProjectSettings.self, from: JSONEncoder().encode(new)) == new)
     }
+
+    @Test func newProjectsTakeTheirStartingValues() throws {
+        // Something saved by an older version, and a pack that no longer exists.
+        var start = try JSONDecoder().decode(ProjectStart.self, from: Data(#"{"allowsPackages":false,"packs":["design","gone"]}"#.utf8))
+        #expect(start.packs == [.design] && start.pins && !start.readsWeb && !start.confirmsEverything)
+        start.readsWeb = true
+        #expect(try JSONDecoder().decode(ProjectStart.self, from: JSONEncoder().encode(start)) == start)
+
+        var project = ProjectSettings(); project.title = "Mine"
+        project.take(start)
+        #expect(project.closesPackages && project.startsReading && project.startingPacks == [.design] && project.title == "Mine")
+        #expect(try JSONDecoder().decode(ProjectSettings.self, from: JSONEncoder().encode(project)) == project)
+
+        var usual = ProjectSettings(); usual.take(ProjectStart())
+        #expect(usual == ProjectSettings())
+    }
 }

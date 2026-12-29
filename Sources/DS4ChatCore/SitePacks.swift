@@ -2,7 +2,7 @@ import Foundation
 
 /// Sites that go together, to add in one go and only to read. Chosen because
 /// they are useful and answer to programs: not a promise that they are safe.
-public enum SitePack: String, CaseIterable, Identifiable, Sendable {
+public enum SitePack: String, CaseIterable, Identifiable, Sendable, Codable {
     case programming, encyclopedias, travel, research, data, design
     public var id: Self { self }
 

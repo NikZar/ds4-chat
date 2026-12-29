@@ -17,6 +17,10 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
     /// The project must lose its access to the package sites before its first
     /// command. True until the guardian has done it.
     public var closesPackages = false
+    /// What a new project still has to receive from the guardian. Unlike the
+    /// line above it only gives access, so commands do not wait for it.
+    public var startsReading = false
+    public var startingPacks: [SitePack] = []
     /// The sites the user keeps allowing once, only to read.
     public var habits: [String: SiteHabit] = [:]
     public init() {}
@@ -42,6 +46,8 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
         let c = try d.container(keyedBy: CodingKeys.self)
         confirmsEverything = try c.decodeIfPresent(Bool.self, forKey: .confirmsEverything) ?? false
         closesPackages = try c.decodeIfPresent(Bool.self, forKey: .closesPackages) ?? false
+        startsReading = try c.decodeIfPresent(Bool.self, forKey: .startsReading) ?? false
+        startingPacks = try c.decodeIfPresent([String].self, forKey: .startingPacks)?.compactMap(SitePack.init) ?? []
         favoriteSince = try c.decodeIfPresent(Date.self, forKey: .favoriteSince)
         repository = try c.decodeIfPresent(RepositoryLink.self, forKey: .repository)
         keys = try c.decodeIfPresent([ProjectKey].self, forKey: .keys) ?? []
@@ -49,6 +55,36 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
         color = try c.decodeIfPresent(String.self, forKey: .color)
         habits = try c.decodeIfPresent([String: SiteHabit].self, forKey: .habits) ?? [:]
         emoji = try c.decodeIfPresent(String.self, forKey: .emoji)
+    }
+}
+
+/// How new projects start. The ones that exist keep their own settings.
+public struct ProjectStart: Codable, Sendable, Equatable {
+    public var confirmsEverything = false
+    public var allowsPackages = true
+    /// Reading the whole web. Sending to it without asking is never a starting
+    /// value: it is chosen project by project, after its warning.
+    public var readsWeb = false
+    public var packs: [SitePack] = []
+    public var pins = true
+    public init() {}
+
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self), usual = ProjectStart()
+        confirmsEverything = try c.decodeIfPresent(Bool.self, forKey: .confirmsEverything) ?? usual.confirmsEverything
+        allowsPackages = try c.decodeIfPresent(Bool.self, forKey: .allowsPackages) ?? usual.allowsPackages
+        readsWeb = try c.decodeIfPresent(Bool.self, forKey: .readsWeb) ?? usual.readsWeb
+        packs = try c.decodeIfPresent([String].self, forKey: .packs)?.compactMap(SitePack.init) ?? usual.packs
+        pins = try c.decodeIfPresent(Bool.self, forKey: .pins) ?? usual.pins
+    }
+}
+
+extension ProjectSettings {
+    public mutating func take(_ s: ProjectStart) {
+        confirmsEverything = s.confirmsEverything
+        closesPackages = !s.allowsPackages
+        startsReading = s.readsWeb
+        startingPacks = s.packs
     }
 }
 

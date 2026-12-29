@@ -111,7 +111,7 @@ empty the cache.
 ## Languages
 
 The app speaks English, Spanish, French, Italian and German. It follows the language of the Mac, and
-uses English if that is not among these. In the settings, "Appearance", "Language", you can choose
+uses English if that is not among these. In the settings, "Appearance and language", you can choose
 another one: it applies the next time the app opens. Dates, times and numbers always follow the region
 of the Mac.
 
@@ -371,9 +371,23 @@ Each project has its own choice, saved on the Mac:
 Either way the agent is isolated from the Mac. On its own, it also asks when it cannot copy the files, and every 25 commands of the same request
 (or 10, or 50). A request can ask 10 questions about sites at most: after that, the answer is no.
 
-In the settings (⌘,) you choose how new projects start: the confirmations, and whether they can read
-the package sites right away. Projects you already have do not change. If you take the package sites
-away, no command runs in a new project until the guardian has closed them.
+In the settings (⌘,), "New chats and projects" holds all the starting values. For a chat, how much it
+reasons. For a project: the confirmations, the web (only chosen sites, or reading all of it), the
+package sites, the site packs and whether it is pinned. Chats and projects you already have do not
+change. "Open web, not safe" cannot be a starting value: you choose it in one project, after its warning.
+
+If you take the package sites away, no command runs in a new project until the guardian has closed
+them. What gives more access does not hold commands back: if it fails, the app tries again later.
+
+```mermaid
+flowchart LR
+    start[("Starting values,<br/>kept on the Mac")] -->|"reasoning"| chat["New chat"]
+    start -->|"confirmations, pin"| project["New project"]
+    start -->|"web, package sites,<br/>site packs"| guardian["Site guardian"]
+    guardian -->|"once the project is ready"| project
+    you(["You"]) -->|"change one later"| chat
+    you -->|"change one later"| project
+```
 
 ### Going back
 
@@ -430,6 +444,8 @@ go back to an earlier version, the undone changes disappear.
 
 | File | Task |
 | --- | --- |
+| `Sources/DS4Chat/SettingsSidebar.swift`, `Sources/DS4Chat/SettingsView.swift` | The settings, page by page |
+| `Sources/DS4ChatCore/ProjectSettings.swift` | What the Mac remembers of a project, and how new ones start |
 | `Sources/DS4ChatCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
 | `Sources/DS4ChatCore/ContextUse.swift`, `Sources/DS4Chat/ContextPanel.swift` | What fills the context, by kind. The total comes from the model, the split is an estimate |
 | `Sources/DS4ChatCore/IdleTimer.swift` | When the unused model leaves the memory |
@@ -474,7 +490,21 @@ A double click on the top makes the window fill the usable screen, the next one 
 
 Pinned projects are at the top of the sidebar (⌘1…⌘9): a click opens the latest chat and shows only
 those of the project. "All chats" (⌘0) goes back to the list. At the bottom are "New chat" and the
-settings, with the light or dark theme. Under the message, the name of the project opens files, sites,
+settings.
+
+The settings (⌘,) take the place of the chats in the same window: the sidebar lists the pages, the card
+shows the one you choose. "Back to the chats" (Esc) returns to the chat you left, as it was; a mark
+next to it says when a chat waits for you or has an answer to read.
+
+```mermaid
+flowchart LR
+    chats["Sidebar: chats<br/>Card: the open chat"] -->|"gear or ⌘,"| settings["Sidebar: pages<br/>Card: the settings"]
+    ring["Ring, Manage"] -->|"Project space"| settings
+    settings -->|"Back to the chats, or Esc"| chats
+    settings -->|"⌘N, ⌘0…⌘9, a notification"| other["The chat you asked for"]
+```
+
+Under the message, the name of the project opens files, sites,
 versions, repository and keys.
 
 There is a single Lima virtual machine (`lab4`), shared by the whole app. Inside, each project has its

@@ -30,9 +30,11 @@ final class AppModel {
     let workshop: Workshop
     let repository: Repository
     let space: SpaceMonitor
-    var settingsPage = SettingsPage.general
+    /// The settings take the place of the chats while a page is open.
+    private(set) var settingsPage: SettingsPage? { didSet { markSeen() } }
+    @ObservationIgnored private var lastSettingsPage = SettingsPage.look
     private(set) var repositoryProblems: [String: String] = [:]
-    var selection: UUID? { didSet { markSeen() } }
+    var selection: UUID? { didSet { settingsPage = nil } }
     /// Chats that got an answer while the user was looking elsewhere.
     private(set) var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
     var draft = ""
@@ -47,12 +49,16 @@ final class AppModel {
     var folder: String { didSet { defaults.set(folder, forKey: "folder") } }
     var context: Int { didSet { defaults.set(context, forKey: "context") } }
     var mtp: Bool { didSet { defaults.set(mtp, forKey: "mtp") } }
-    var effort: Effort { didSet { defaults.set(effort.rawValue, forKey: "effort") } }
+    /// How new chats start. The empty chat on screen follows, unless it has a level of its own.
+    var newEffort: Effort {
+        didSet {
+            defaults.set(newEffort.rawValue, forKey: "effort")
+            if let current, current.messages.isEmpty, current.effort == oldValue { engine.setEffort(newEffort, for: current.id) }
+        }
+    }
 
     var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance"); NSApp.appearance = appearance.native } }
-    /// How new projects start. The existing ones keep their own settings.
-    var newConfirmsEverything: Bool { didSet { defaults.set(newConfirmsEverything, forKey: "newConfirmsEverything") } }
-    var newAllowsPackages: Bool { didSet { defaults.set(newAllowsPackages, forKey: "newAllowsPackages") } }
+    var newProject: ProjectStart { didSet { defaults.set(try? JSONEncoder().encode(newProject), forKey: "newProject") } }
     var commandsPerRequest: Int { didSet { defaults.set(commandsPerRequest, forKey: "commandsPerRequest"); engine.commandsPerRequest = commandsPerRequest } }
 
     var notifiesQuestions: Bool { didSet { defaults.set(notifiesQuestions, forKey: "notifiesQuestions") } }
@@ -80,10 +86,15 @@ final class AppModel {
         folder = defaults.string(forKey: "folder") ?? Self.findFolder() ?? ""
         context = defaults.integer(forKey: "context")
         mtp = defaults.bool(forKey: "mtp")
-        effort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
+        newEffort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
         appearance = Appearance(saved: defaults.string(forKey: "appearance"))
-        newConfirmsEverything = defaults.bool(forKey: "newConfirmsEverything")
-        newAllowsPackages = defaults.bool(forKey: "newAllowsPackages")
+        if let d = defaults.data(forKey: "newProject"), let s = try? JSONDecoder().decode(ProjectStart.self, from: d) { newProject = s } else {
+            // Up to version 0.15 there were only these two.
+            var s = ProjectStart()
+            s.confirmsEverything = defaults.bool(forKey: "newConfirmsEverything")
+            s.allowsPackages = defaults.bool(forKey: "newAllowsPackages")
+            newProject = s
+        }
         commandsPerRequest = max(1, defaults.integer(forKey: "commandsPerRequest"))
         notifiesQuestions = defaults.bool(forKey: "notifiesQuestions")
         notifiesEnd = defaults.bool(forKey: "notifiesEnd")
@@ -109,7 +120,7 @@ final class AppModel {
         engine.confirmsEverything = { [weak self] in self?.settings($0).confirmsEverything ?? true }
         engine.keys = { [weak self] project in
             guard let self else { return [] }
-            try await self.closePackages(project)
+            try await self.applyStart(project)
             let wanted = await self.settings(project).keys
             // macOS may ask the user, which must not block the window.
             return try await Task.detached { try wanted.map { KeyGrant(key: $0, value: try KeyStore().value(project: project, name: $0.name)) } }.value
@@ -118,7 +129,7 @@ final class AppModel {
         engine.onAnswer = { [weak self] id in
             guard let self else { return }
             if !self.engine.queue.contains(where: { $0.conversation == id }) { self.onFinished?(id) }
-            guard !(NSApp.isActive && self.selection == id) else { return }
+            guard !(NSApp.isActive && self.selection == id && self.settingsPage == nil) else { return }
             self.unread.insert(id)
         }
         newChat()
@@ -137,9 +148,21 @@ final class AppModel {
 
     /// The chat on screen is read, if the app is in front.
     func markSeen() {
-        guard let selection, unread.contains(selection), NSApp?.isActive == true else { return }
+        guard settingsPage == nil, let selection, unread.contains(selection), NSApp?.isActive == true else { return }
         unread.remove(selection)
     }
+
+    // MARK: Settings
+
+    /// Without a page, the last one the user saw.
+    func openSettings(_ page: SettingsPage? = nil) {
+        if settingsPage == nil { dictation.stop() }
+        lastSettingsPage = page ?? lastSettingsPage
+        settingsPage = lastSettingsPage
+    }
+
+    /// Back to the chat and the project of before: they never changed.
+    func closeSettings() { settingsPage = nil }
 
     var iconState: IconState {
         IconState(server: engine.server.state, activity: engine.activity, waiting: engine.waitsForUser, unread: !unread.isEmpty)
@@ -211,7 +234,7 @@ final class AppModel {
            !engine.queue.contains(where: { $0.conversation == c.id }) {
             engine.delete(c.id)
         }
-        selection = engine.newConversation(effort: effort)
+        selection = engine.newConversation(effort: newEffort)
         if let openProject { setProject(openProject) }
     }
 
@@ -221,8 +244,8 @@ final class AppModel {
         if selection == id { newChat() }
     }
 
+    /// Only for the open chat: how the new ones start is in the settings.
     func setEffort(_ e: Effort) {
-        effort = e
         if let selection { engine.setEffort(e, for: selection) }
     }
 
@@ -236,6 +259,8 @@ final class AppModel {
         if on { pinned.append(project) }
     }
     func pin(_ project: String, at i: Int) { pinned.move(project, to: i) }
+
+    func showAllChats() { openProject = nil; closeSettings() }
 
     /// Goes straight to the latest chat of the project.
     func open(_ project: String) {
@@ -258,6 +283,7 @@ final class AppModel {
     }
 
     func step(_ by: Int) {
+        closeSettings()
         let l = listed
         guard let i = l.firstIndex(where: { $0.id == selection }) else { selection = l.first?.id; return }
         if l.indices.contains(i + by) { selection = l[i + by].id }
@@ -286,26 +312,50 @@ final class AppModel {
         engine.answer(r.id, a)
     }
 
-    /// Tried when the project is ready, and again before any command: until it
-    /// succeeds, nothing runs.
     /// What the guardian says about each project's web.
     private(set) var webModes: [String: WebMode] = [:]
 
     func readWebMode(_ project: String) async {
+        try? await applyStart(project)
         if let m = try? await workshop.web(in: project).mode { webModes[project] = m }
     }
 
     func setWebMode(_ m: WebMode, _ project: String) async {
+        // The user's choice comes after the starting one, and replaces it.
+        _ = try? await starting[project]?.value
+        if settings(project).startsReading { change(project) { $0.startsReading = false } }
         do { webModes[project] = try await workshop.setWeb(m, in: project) } catch {
             engine.alert = error.localizedDescription
             await readWebMode(project)
         }
     }
 
-    private func closePackages(_ project: String) async throws {
-        guard settings(project).closesPackages else { return }
-        try await workshop.closePackages(in: project)
-        change(project) { $0.closesPackages = false }
+    @ObservationIgnored private var starting: [String: Task<Void, Error>] = [:]
+
+    /// Gives a new project its starting values. Tried when it is ready, and again
+    /// before any command: until the package sites are closed, nothing runs.
+    private func applyStart(_ project: String) async throws {
+        if let t = starting[project] { return try await t.value }
+        let s = settings(project)
+        guard s.closesPackages || s.startsReading || !s.startingPacks.isEmpty else { return }
+        let t = Task {
+            if s.closesPackages {
+                try await workshop.closePackages(in: project)
+                change(project) { $0.closesPackages = false }
+            }
+            if s.startsReading {
+                guard let m = try? await workshop.setWeb(.read, in: project) else { return }
+                webModes[project] = m
+                change(project) { $0.startsReading = false }
+            }
+            for p in s.startingPacks {
+                guard (try? await workshop.add(p, in: project)) != nil else { return }
+                change(project) { $0.startingPacks.removeAll { $0 == p } }
+            }
+        }
+        starting[project] = t
+        defer { starting[project] = nil }
+        try await t.value
     }
 
     func setKey(_ k: ProjectKey, value: String, project: String) throws {
@@ -328,7 +378,7 @@ final class AppModel {
         if let name {
             guard Workshop.isValidName(name) else { return }
             if !projects.contains(name) {
-                change(name) { $0.confirmsEverything = newConfirmsEverything; $0.closesPackages = !newAllowsPackages }
+                change(name) { $0.take(newProject) }
             }
             if !addedProjects.contains(name) { addedProjects.append(name) }
         }
@@ -344,13 +394,13 @@ final class AppModel {
         let name = slug(for: look.cleanTitle)
         setProject(name)
         change(name) { $0.take(look) }
-        pin(name, true)
+        if newProject.pins { pin(name, true) }
         if opens { openProject = name }
         if let url { change(name) { $0.repository = RepositoryLink(url: url) } }
         Task {
             await setup.prepareNew(name)
             guard await setup.isReady(afterPreparing: name) else { return }
-            try? await closePackages(name)
+            try? await applyStart(name)
             guard let url else { return }
             downloading.insert(name)
             await download(url, project: name)

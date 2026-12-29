@@ -16,19 +16,22 @@ struct DS4ChatApp: App {
         .defaultSize(width: 980, height: 720)
         .commands {
             CommandGroup(replacing: .appInfo) { Button("About DS4 Chat") { About.show() } }
+            CommandGroup(replacing: .appSettings) { SettingsButton(model: delegate.model) }
             CommandGroup(replacing: .newItem) {
                 Button("New chat") { delegate.model.newChat() }.keyboardShortcut("n")
             }
             CommandGroup(replacing: .sidebar) {
                 Button(showsSidebar ? "Hide Sidebar" : "Show Sidebar") { showsSidebar.toggle() }
                     .keyboardShortcut("s", modifiers: [.command, .control])
+                    // The settings need it.
+                    .disabled(delegate.model.settingsPage != nil)
                 Divider()
                 Button("Previous Chat") { delegate.model.step(-1) }.keyboardShortcut(.upArrow, modifiers: [.command, .option])
                 Button("Next Chat") { delegate.model.step(1) }.keyboardShortcut(.downArrow, modifiers: [.command, .option])
                 Divider()
             }
             CommandMenu("Projects") {
-                Button("All chats") { delegate.model.openProject = nil }.keyboardShortcut("0")
+                Button("All chats") { delegate.model.showAllChats() }.keyboardShortcut("0")
                 Divider()
                 ForEach(Array(delegate.model.pinned.prefix(9).enumerated()), id: \.element) { i, p in
                     Button { delegate.model.open(p) } label: { Text(verbatim: delegate.model.title(p)) }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")))
@@ -48,7 +51,6 @@ struct DS4ChatApp: App {
         }
         .defaultSize(width: 720, height: 760)
         .windowResizability(.contentMinSize)
-        Settings { SettingsView().environment(delegate.model) }
     }
 }
 

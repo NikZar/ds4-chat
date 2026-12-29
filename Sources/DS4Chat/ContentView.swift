@@ -10,20 +10,32 @@ struct ContentView: View {
 
     var body: some View {
         @Bindable var engine = model.engine
-        let activity = model.showsActivity ? model.current?.project : nil
+        let page = model.settingsPage
+        let activity = model.showsActivity && page == nil ? model.current?.project : nil
+        // The settings are chosen there, even when the user keeps it hidden.
+        let sidebar = showsSidebar || page != nil
         HStack(spacing: 0) {
-            if showsSidebar {
-                Sidebar().frame(width: sidebarWidth).transition(.move(edge: .leading).combined(with: .opacity))
+            if sidebar {
+                Group { if page == nil { Sidebar() } else { SettingsSidebar() } }.frame(width: sidebarWidth).transition(.move(edge: .leading).combined(with: .opacity))
                 WidthHandle(width: $sidebarWidth, range: 200...380)
             } else { Color.clear.frame(width: WindowLayout.gap) }
-            VStack(spacing: 0) {
-                ChatBar(showsSidebar: $showsSidebar)
-                Transcript()
-                Composer()
+            ZStack {
+                // It stays there, to be found at the same point.
+                VStack(spacing: 0) {
+                    ChatBar(showsSidebar: $showsSidebar)
+                    Transcript()
+                    Composer()
+                }
+                .opacity(page == nil ? 1 : 0).disabled(page != nil).allowsHitTesting(page == nil).accessibilityHidden(page != nil)
+                if let page { SettingsView(page: page) }
             }
             .frame(minWidth: 400, maxWidth: .infinity, maxHeight: .infinity)
             .card()
-            .dropDestination(for: URL.self) { urls, _ in model.attach(urls); return true }
+            .dropDestination(for: URL.self) { urls, _ in
+                guard model.settingsPage == nil else { return false }
+                model.attach(urls)
+                return true
+            }
             .padding(.vertical, WindowLayout.gap)
             if let activity {
                 WidthHandle(width: $activityWidth, range: 260...560, trailing: true)
@@ -33,12 +45,12 @@ struct ContentView: View {
             }
             Color.clear.frame(width: WindowLayout.gap)
         }
-        .animation(.snappy(duration: 0.25), value: showsSidebar)
+        .animation(.snappy(duration: 0.25), value: sidebar)
         .animation(.snappy(duration: 0.25), value: activity)
         .ignoresSafeArea(.container, edges: .top)
         .background(TallTitleBar())
         .tint(.iconModel)
-        .frame(minWidth: (showsSidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
+        .frame(minWidth: (sidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
         .navigationTitle(model.current.map { $0.title.isEmpty ? String(localized: "New chat") : $0.title } ?? "DS4 Chat")
         .alert("DS4 Chat", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
             Button("OK") {}
@@ -314,6 +326,7 @@ private struct Composer: View {
         .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 10)
         .onAppear { focused = true }
         .onChange(of: model.selection) { focused = true; model.dictation.stop() }
+        .onChange(of: model.settingsPage == nil) { _, back in focused = back }
     }
 }
 
