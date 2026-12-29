@@ -9,7 +9,7 @@ one for new features, the first for changes that break something you rely on. Th
 - A click on the context gauge shows what fills it: command results, instructions, reasoning, messages, attachments and so on, with the room kept for the summary and what is left before it starts.
 
 ### Changed
-- "New chat" is a colored button with a notebook and a pencil, as wide as its words.
+- "New chat" is a colored button with a sheet and a pencil, as wide as its words.
 
 ## [0.5.1] - 2026-12-29
 
