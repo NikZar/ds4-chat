@@ -3,7 +3,7 @@ import Observation
 
 @MainActor @Observable
 public final class ChatEngine {
-    public enum Activity: Equatable, Sendable { case idle, reading, thinking, answering, compacting, confirming, running }
+    public enum Activity: Equatable, Sendable { case idle, reading, thinking, answering, compacting, confirming, saving, running, restoring }
 
     /// A command that waits for the user, or is running after a yes.
     public struct Proposal: Identifiable, Sendable, Equatable {
@@ -11,7 +11,16 @@ public final class ChatEngine {
         public let conversation: UUID
         public let project: String
         public let command: String
+        /// Why the app asks, when it normally would not.
+        public var warning: String?
     }
+
+    /// What one message of the user has led to so far.
+    private struct Request {
+        var commands = 0, sites = 0, saved = false
+        var problem: String?
+    }
+    static let commandsPerRequest = 25, sitesPerRequest = 10
 
     public struct Queued: Identifiable, Sendable, Equatable {
         public let id = UUID()
@@ -29,6 +38,9 @@ public final class ChatEngine {
     public private(set) var siteRequests: [SiteRequest] = []
     public var alert: String?
     public let server = ServerController()
+    /// Whether every command of a project needs a yes, or only what crosses its borders.
+    @ObservationIgnored public var confirmsEverything: @MainActor (String) -> Bool = { _ in true }
+    @ObservationIgnored private var request = Request()
 
     @ObservationIgnored private let store: ConversationStore
     @ObservationIgnored private var turn: Task<Void, Never>?
@@ -95,6 +107,10 @@ public final class ChatEngine {
 
     private func save(_ id: UUID) {
         update(id) { $0.updatedAt = Date() }
+        store(id)
+    }
+
+    private func store(_ id: UUID) {
         guard let c = conversation(id), !c.messages.isEmpty else { return }
         do { try store.save(c) } catch { alert = "Salvataggio non riuscito: \(error.localizedDescription)" }
     }
@@ -149,6 +165,7 @@ public final class ChatEngine {
     private func begin(_ id: UUID, _ work: @escaping @MainActor () async -> Void) {
         activeConversation = id
         activity = .reading
+        request = Request()
         turn = Task {
             await work()
             self.activity = .idle
@@ -162,6 +179,9 @@ public final class ChatEngine {
 
     private func ask(_ message: Message, _ id: UUID) async {
         guard var c = conversation(id) else { return }
+        var message = message
+        message.note = c.pendingNote
+        update(id) { $0.pendingNote = nil }
         let ctx = contextSize, size = message.estimatedTokens
         update(id) {
             $0.messages.append(message)
@@ -237,6 +257,8 @@ public final class ChatEngine {
 
     private func ask(about r: SiteRequest) async -> SiteRequest.Answer? {
         guard siteAnswers[r.id] == nil, !Task.isCancelled else { return nil }
+        request.sites += 1
+        guard request.sites <= Self.sitesPerRequest else { return .no }
         return await withTaskCancellationHandler {
             await withCheckedContinuation {
                 siteAnswers[r.id] = $0
@@ -271,8 +293,30 @@ public final class ChatEngine {
                 skip = true
                 continue
             }
-            let p = Proposal(conversation: id, project: project, command: command)
-            switch await ask(about: p) {
+            var p = Proposal(conversation: id, project: project, command: command)
+            if !request.saved, let why = await save(project, id, runner) {
+                if Task.isCancelled { add(.notRun, "Not executed: the user stopped the reply."); continue }
+                do { try await runner.check(project) } catch {
+                    add(.notRun, "Not executed: the workshop is not available.")
+                    problem = error.localizedDescription
+                    skip = true
+                    continue
+                }
+                request.problem = why
+            }
+            if request.commands >= Self.commandsPerRequest {
+                p.warning = "Ha già eseguito \(request.commands) comandi per questa richiesta. Se dici sì, può continuare."
+            } else if let why = request.problem { p.warning = "\(why). Non potrai tornare indietro." }
+            let decided: Decision
+            if p.warning == nil, !confirmsEverything(project) {
+                proposal = p
+                decided = Task.isCancelled ? .stop : .run
+            } else {
+                decided = await ask(about: p)
+                if decided == .run, request.commands >= Self.commandsPerRequest { request.commands = 0 }
+            }
+            request.commands += 1
+            switch decided {
             case .stop: add(.notRun, "Not executed: the user stopped the reply.")
             case .refuse:
                 add(.refused, """
@@ -311,6 +355,38 @@ public final class ChatEngine {
         if Task.isCancelled { fail(id, nil); return false }
         if let problem { fail(id, "\(problem). Il comando non è stato eseguito."); return false }
         return true
+    }
+
+    /// Copies the project before the first command of a request. Returns why it could not.
+    private func save(_ project: String, _ id: UUID, _ runner: any CommandRunner) async -> String? {
+        activity = .saving
+        request.saved = true
+        do {
+            let s = try await runner.snapshot(project)
+            update(id) { c in
+                guard let i = c.messages.lastIndex(where: { $0.role == .user }), c.messages[i].snapshot == nil else { return }
+                c.messages[i].snapshot = s
+            }
+            save(id)
+            return nil
+        } catch { return error.localizedDescription }
+    }
+
+    /// Puts a project's files back, while no command can run. Every chat of the
+    /// project is told, because its history no longer matches the files.
+    public func restore(_ snapshot: String, project: String, from id: UUID) {
+        guard turn == nil, let runner else { return }
+        begin(id) {
+            self.activity = .restoring
+            do {
+                _ = try await runner.restore(snapshot, in: project)
+                for c in self.conversations where c.project == project && !c.messages.isEmpty {
+                    self.update(c.id) { $0.pendingNote = "[The user has put the files of /project back to an earlier copy. Look at them again before relying on earlier results.]" }
+                    self.store(c.id)
+                }
+                self.alert = "I file del progetto sono tornati com'erano. La versione di prima è in «Progetto», «Versioni»."
+            } catch { self.alert = error.localizedDescription }
+        }
     }
 
     /// Record a turn without a reply; a nil error means the user stopped it.
@@ -357,7 +433,8 @@ public final class ChatEngine {
                 // The API cannot close a thought from outside, so ask again
                 // with a note. It becomes part of the fixed history.
                 update(id) {
-                    $0.messages[$0.messages.count - 2].note = LoopDetector.note
+                    let i = $0.messages.count - 2
+                    $0.messages[i].note = [$0.messages[i].note, LoopDetector.note].compactMap { $0 }.joined(separator: "\n\n")
                     $0.messages[$0.messages.count - 1].reasoning = ""
                 }
             }

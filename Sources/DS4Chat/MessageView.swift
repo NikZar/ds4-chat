@@ -3,7 +3,10 @@ import SwiftUI
 
 struct MessageView: View {
     let message: Message
+    @Environment(AppModel.self) private var model
     let live: Bool
+    var project: String?
+    @State private var restoring: String?
     let regenerate: (() -> Void)?
 
     var body: some View {
@@ -28,6 +31,12 @@ struct MessageView: View {
                 Text(message.text).textSelection(.enabled)
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .background(.tint.opacity(0.15), in: .rect(cornerRadius: 12))
+            }
+            if let s = message.snapshot, let project {
+                Button("Torna a prima di questa richiesta", systemImage: "arrow.uturn.backward") { restoring = s }
+                    .buttonStyle(.plain).font(.caption).foregroundStyle(.secondary)
+                    .disabled(model.engine.activity != .idle)
+                    .restoreDialog($restoring, project: project)
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)

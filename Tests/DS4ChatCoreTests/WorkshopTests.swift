@@ -164,6 +164,16 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     let hangs: Bool
     init(_ r: CommandResult = CommandResult(outcome: .finished, exitCode: 0, output: "ok"), hangs: Bool = false) { result = r; self.hangs = hangs }
     var commands: [String] { lock.withLock { ran } }
+    private var copies = 0
+    var copied: Int { lock.withLock { copies } }
+    var snapshotProblem: String?
+
+    func snapshot(_: String) async throws -> String {
+        lock.withLock { copies += 1 }
+        if let snapshotProblem { throw ChatError(snapshotProblem) }
+        return "copia"
+    }
+    func restore(_ s: String, in _: String) async throws -> String { lock.withLock { ran.append("ripristina " + s) }; return "prima" }
     func check(_: String) async throws {}
     func run(_ j: CommandJob, question _: SiteQuestion?) async -> CommandResult {
         lock.withLock { ran.append(j.command) }
@@ -281,6 +291,37 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         e.stop()
         try await until { idle(e) }
         #expect(e.conversation(id)!.messages.compactMap(\.record).map(\.outcome) == [.notRun, .stopped])
+        await e.shutdown()
+    }
+
+    @Test(.timeLimit(.minutes(1))) func freeCommandsAreCopiedFirstAndCanBeUndone() async throws {
+        let r = FakeRunner()
+        let (e, id, _) = try start(r, "due")
+        e.confirmsEverything = { _ in false }
+        try await until { idle(e) && !r.commands.isEmpty }
+        #expect(r.commands == ["cmd0", "cmd1"] && r.copied == 1)
+        #expect(e.conversation(id)!.messages[0].snapshot == "copia")
+        e.restore("copia", project: "prova", from: id)
+        try await until { idle(e) }
+        #expect(r.commands.last == "ripristina copia" && e.conversation(id)!.pendingNote != nil)
+        e.alert = nil
+        e.send("summary", to: id)
+        try await until { idle(e) && e.queue.isEmpty }
+        let m = e.conversation(id)!.messages.last { $0.role == .user }!
+        #expect(m.wireText.contains("earlier copy") && e.conversation(id)!.pendingNote == nil)
+        await e.shutdown()
+    }
+
+    @Test(.timeLimit(.minutes(1))) func withoutACopyTheAppAsks() async throws {
+        let r = FakeRunner()
+        r.snapshotProblem = "Disco pieno"
+        let (e, _, _) = try start(r, "vai")
+        e.confirmsEverything = { _ in false }
+        try await until { e.activity == .confirming }
+        #expect(r.commands.isEmpty && e.proposal?.warning?.contains("Disco pieno") == true)
+        e.refuse(e.proposal!.id)
+        try await until { idle(e) }
+        #expect(r.commands.isEmpty)
         await e.shutdown()
     }
 

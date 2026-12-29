@@ -56,6 +56,9 @@ public protocol CommandRunner: Sendable {
     /// Cancelling the task stops the command. Without a question, sites that
     /// are not allowed yet are simply refused.
     func run(_ job: CommandJob, question: SiteQuestion?) async -> CommandResult
+    /// Copies the project's files, so that a request can be undone.
+    func snapshot(_ project: String) async throws -> String
+    func restore(_ id: String, in project: String) async throws -> String
 }
 
 /// Runs commands in the workshop of one project, inside the VM. There is no

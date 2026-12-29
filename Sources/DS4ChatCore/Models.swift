@@ -67,6 +67,8 @@ public struct Message: Codable, Identifiable, Sendable, Equatable {
     public var toolCalls: [ToolCall]?
     /// For role `tool`, whose `text` is exactly what the model reads.
     public var record: CommandRecord?
+    /// For a user's message: the project as it was before the first command.
+    public var snapshot: String?
     /// Text for the model that follows the user's own words.
     public var note: String?
     public var interrupted = false
@@ -129,6 +131,8 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
     public var project: String?
     public var messages: [Message] = []
     public var compaction: Compaction?
+    /// Something the model must know with the next message.
+    public var pendingNote: String?
     public var contextUsed = 0
 
     public init(systemPrompt: String, effort: Effort) {
@@ -158,10 +162,11 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             it waits while the app asks the user. If the answer says "Blocked by DS4 Chat", tell the user \
             which site was blocked and do not look for a way around it. DNS and ping do not work. Use it only when the request needs files or commands; \
             otherwise just answer. Call it once at a time. Only the user can copy files \
-            between the Mac and /project, with the button "File del progetto" in this window. \
+            between the Mac and /project, in this window, under "Progetto", "File". \
             They may do it at any time, so look before you say that a file is missing.
 
-            The user sees each command and must approve it. If the user refuses one, it \
+            The user sees every command. Depending on a setting of the project, the app runs it \
+            at once or asks the user first. If the user refuses one, it \
             did not run: do not try it again in another form, ask what they prefer. Never \
             suggest commands to run on the Mac, not even as an alternative. Commands get \
             no input and stop after two minutes. The user already sees the output: do not \
