@@ -15,6 +15,14 @@ import Testing
     }
 }
 
+@Test func packsAreCleanAndNeverTouchSending() {
+    let all = SitePack.allCases.flatMap(\.hosts)
+    #expect(all.allSatisfy { Site.host(from: $0) == $0 } && Set(all).count == all.count && Set(all).isDisjoint(with: Site.packages))
+    let p = SitePack.encyclopedias
+    let some = [Site(host: p.hosts[0], level: .send), Site(host: p.hosts[1], level: .read), Site(host: "example.com", level: .read)]
+    #expect(p.missing(from: some) == Array(p.hosts.dropFirst(2)) && p.removable(from: some) == [p.hosts[1]])
+}
+
 /// Asks about two sites, then ends.
 @Test func theModelLearnsTheAllowedSites() {
     let packages = Site.packages.map { Site(host: $0, level: .read) }

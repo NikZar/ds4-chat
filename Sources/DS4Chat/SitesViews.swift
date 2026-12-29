@@ -42,10 +42,15 @@ struct SitesView: View {
     @State private var problem: String?
     @State private var busy = false
     @State private var doubtful: String?
+    @State private var showsPacks = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            WebMenu(project: project)
+            HStack {
+                WebMenu(project: project)
+                Spacer()
+                Button("Site packs…") { showsPacks = true }.disabled(rules == nil || busy)
+            }
             Text(explanation)
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             List {
@@ -76,6 +81,7 @@ struct SitesView: View {
             if let rules { DangerousList(rules: rules) }
         }
         .task { run { try await model.workshop.web(in: project) } }
+        .sheet(isPresented: $showsPacks) { SitePacksView(project: project, rules: $rules) }
         .alert("This site is on the list of dangerous sites", isPresented: Binding { doubtful != nil } set: { if !$0 { doubtful = nil } }, presenting: doubtful) { h in
             Button("Allow it anyway", role: .destructive) { run { try await model.workshop.add(h, trust: true, in: project) } }
             Button("Cancel", role: .cancel) {}

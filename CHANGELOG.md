@@ -5,6 +5,9 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- Site packs, in the "Sites" tab: programming, encyclopedias, travel, scientific research, public data and design. Each shows its sites first, then adds them in one click, only to read.
+
 ## [0.13.0] - 2026-12-29
 
 ### Added

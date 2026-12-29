@@ -183,6 +183,15 @@ private actor Questions {
         for s in before { _ = try await w.setSite(s.host, s.level, in: project) }
         let after = try await w.sites(in: project)
         check("the package sites can be closed", pip.0.output == "403" && pip.1.map(\.host) == ["pypi.org"] && after == before, "\(pip) \(after)")
+        // Every site of every pack answers from inside, without a question.
+        for p in SitePack.allCases {
+            let (added, refused) = try await w.add(p, in: project)
+            let tries = p.hosts.map { h in "(for h in \(h) www.\(h); do c=$(curl -sL -o /dev/null --connect-timeout 10 -w '%{http_code}' https://$h/); [ $c != 000 ] && [ $c != 502 ] && break; done; echo \(h) $c)" }.joined(separator: " & ")
+            let (r, asked) = await ask("\(tries) & wait", w, .no)
+            let left = try await w.remove(p, in: project)
+            check("pack \(p.rawValue)", refused.isEmpty && p.missing(from: added.sites).isEmpty && left.sites == before && ![" 000", " 403", " 502"].contains(where: r.output.contains),
+                  r.output.replacingOccurrences(of: "\n", with: ", ") + " asked: \(asked.map(\.host)) no subsites: \(added.sites.filter { p.hosts.contains($0.host) && $0.subsites == nil }.map(\.host))")
+        }
         let job = CommandJob(code, in: project, limit: 2000)
         _ = await w.run(job) { _ in .no }
         let log = try await w.accesses(in: project).filter { $0.command == job.id }
