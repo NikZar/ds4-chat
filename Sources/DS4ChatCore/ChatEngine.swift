@@ -447,6 +447,10 @@ public final class ChatEngine {
         } catch { return error.localizedDescription }
     }
 
+    /// Nothing is running, waiting, or still reading the files of a project.
+    public var isAtRest: Bool { turn == nil && queue.isEmpty }
+    public func settle() async { await tracking?.value }
+
     /// Puts a project's files back, while no command can run. Every chat of the
     /// project is told, because its history no longer matches the files.
     public func restore(_ snapshot: String, project: String, from id: UUID) {

@@ -80,6 +80,7 @@ private func executable(_ text: String, _ url: URL) throws {
         d=$(dirname "$0")
         if [ "$1" = list ]; then cat "$d/list"; exit; fi
         case "$*" in
+            *"bash -s gone") cat > "$d/deleted"; echo "The workshop cannot be removed"; exit $(cat "$d/check") ;;
             *"bash -s test "*) cat >/dev/null; [ -s "$d/check" ] && exit $(cat "$d/check"); echo /home/u/projects/test ;;
             *"systemctl stop"*) touch "$d/stopped" ;;
             *systemd-run*) printf '%s\0' "$@" > "$d/args"; cat > "$d/stdin"; cat "$d/out"
@@ -115,6 +116,26 @@ private func executable(_ text: String, _ url: URL) throws {
             let r = await w.run("ls", in: "test", limit: 9000)
             #expect(r.outcome == .notRun && r.output.contains(word), "\(r.output)")
             #expect(!FileManager.default.fileExists(atPath: d.appending(path: "stdin").path))
+        }
+    }
+
+    @Test func deletesOnlyWithTheVMOn() async throws {
+        func delete(_ project: String, list: String = "lab4 Running 0", status: String = "0") async throws -> (String?, Bool) {
+            let (w, d) = try make(list: list)
+            try status.write(to: d.appending(path: "check"), atomically: true, encoding: .utf8)
+            try "THE SCRIPT".write(to: d.appending(path: "delete-project.sh"), atomically: true, encoding: .utf8)
+            var problem: String?
+            do { try await w.delete(project) } catch { problem = error.localizedDescription }
+            return (problem, (try? String(contentsOf: d.appending(path: "deleted"), encoding: .utf8)) == "THE SCRIPT")
+        }
+        #expect(try await delete("gone") == (nil, true))
+        let failed = try await delete("gone", status: "4")
+        #expect(failed.0?.contains("cannot be removed") == true && failed.1)
+        // No VM, nothing to delete.
+        #expect(try await delete("gone", list: "lab2 Running 0") == (nil, false))
+        for (p, list) in [("gone", "lab4 Stopped 0"), ("gone", "lab4 Running 1"), ("../x", "lab4 Running 0"), ("", "lab4 Running 0")] {
+            let r = try await delete(p, list: list)
+            #expect(r.0 != nil && !r.1, "\(p) \(list)")
         }
     }
 

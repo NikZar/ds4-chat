@@ -110,8 +110,8 @@ public struct Workshop: CommandRunner {
 
     public func check(_ project: String) async throws { _ = try await folder(of: project) }
 
-    /// The project's folder in the VM.
-    func folder(of project: String) async throws -> String {
+    /// Throws unless the VM is on and can be trusted.
+    private func checkVM(_ project: String) async throws {
         guard Self.isValidName(project), Self.isValidName(vm) else { throw ChatError("Invalid project or VM name") }
         guard FileManager.default.isExecutableFile(atPath: limactl) else { throw ChatError("Lima is not installed (\(limactl) is missing)") }
         let list = await Subprocess(limactl, ["list", "--format", "{{.Name}} {{.Status}} {{len .Config.Mounts}}"]).finish(within: .seconds(15))
@@ -120,6 +120,11 @@ public struct Workshop: CommandRunner {
         guard let row, row.count == 3 else { throw MissingVM(name: vm) }
         guard row[1] == "Running" else { throw ChatError("The virtual machine \(vm) is off") }
         guard row[2] == "0" else { throw ChatError("The virtual machine \(vm) can read folders of the Mac: it will not be used") }
+    }
+
+    /// The project's folder in the VM.
+    func folder(of project: String) async throws -> String {
+        try await checkVM(project)
         let script = try Data(contentsOf: scripts.appending(path: "check.sh"))
         let r = await Subprocess(limactl, inVM + ["bash", "-s", project, try version()], input: script).finish(within: .seconds(20))
         switch r.status {
@@ -214,6 +219,18 @@ public struct Workshop: CommandRunner {
             throw ChatError("Preparation failed. \(ScriptText.shown(last))")
         }
         try await check(project)
+    }
+
+    /// Deletes everything the VM has of a project, for good. Never starts the VM.
+    /// Safe to repeat after a failure. Without a VM there is nothing to delete.
+    public func delete(_ project: String) async throws {
+        do { try await checkVM(project) } catch is MissingVM { return }
+        let script = try Data(contentsOf: scripts.appending(path: "delete-project.sh"))
+        let r = await Subprocess(limactl, inVM + ["bash", "-s", project], input: script).finish(within: .seconds(300))
+        guard r.status == 0 else {
+            let last = r.output.split(separator: "\n").last.map(String.init) ?? ""
+            throw ChatError("The project was not deleted completely. \(ScriptText.shown(Self.visible(String(last.prefix(200)))))")
+        }
     }
 
     /// Bytes to text, keeping the start and the end of a long output.
@@ -354,6 +371,14 @@ public final class WorkshopSetup {
     public func isReady(afterPreparing project: String) async -> Bool {
         while case .preparing = state(project) { try? await Task.sleep(for: .milliseconds(200)) }
         return state(project) == .ready
+    }
+
+    /// While this lasts, nothing can prepare the project again.
+    public func delete(_ project: String) async throws {
+        guard !isPreparing else { throw ChatError("An environment is being prepared: try again when it is ready") }
+        states[project] = .preparing(String(localized: "Deleting the project"))
+        defer { states[project] = nil }
+        try await workshop.delete(project)
     }
 
     /// Creates the VM too, if there is none.

@@ -69,6 +69,9 @@ appears in the chat and runs in the workshop.
 | "Lima is not installed" | `brew install lima` |
 | The environment is off, for example after restarting the Mac | "Prepare the environment", in the project |
 
+To delete one project: right click on it, "Delete the project…". Its environment, files, copies, chats, sites and
+keys go for good; a repository on the Internet stays as it is.
+
 To remove everything: delete the two folders and `~/Library/Application Support/DS4 Chat`, then
 `limactl delete --force lab4`. This also deletes the files of the projects.
 
@@ -346,6 +349,7 @@ go back to an earlier version, the undone changes disappear.
 | `Sources/DS4ChatCore/IconState.swift`, `Sources/DS4ChatCore/IconArt.swift`, `Sources/DS4Chat/DockIcon.swift` | The icon: rules, drawing and Dock. Inspired by the logo of ds4 |
 | `Sources/DS4Chat/IconGuide.swift` | The page that explains the icon |
 | `Sources/DS4Chat/ProjectLook.swift` | Name, color and icon of a project |
+| `Sources/DS4Chat/DeleteProjectSheet.swift`, `workshop/delete-project.sh` | Deletes a project for good, after its slug has been typed |
 | `Sources/DS4Chat/JellyIcons.swift` | [Jelly](https://madeofjelly.com) icons |
 | `translations/*.xcstrings`, `Sources/DS4Chat/AppLanguage.swift` | Texts in the various languages and choice of the language |
 | `Sources/DS4ChatCore/ScriptText.swift` | Translates the sentences that come from the VM's scripts |
@@ -412,6 +416,7 @@ swift run ds4chat-check ../ds4         # with the real model, about a minute
 swift run ds4chat-check ../ds4 test    # real commands in the project "test", approved automatically
 swift run ds4chat-check - test         # only the workshop, without a model
 swift run ds4chat-check - voice        # dictation, from a synthetic macOS voice (it_IT for Italian)
+swift run ds4chat-check - delete       # makes the project test-delete and deletes it
 swift run ds4chat-check - git          # repositories, with a fake GitHub on disk; empties the project test-git
 ```
 

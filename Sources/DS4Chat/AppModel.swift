@@ -260,7 +260,9 @@ final class AppModel {
         projects.contains { $0 != project && self.title($0).localizedCaseInsensitiveCompare(title) == .orderedSame }
     }
     /// What the sidebar is changing the look of.
-    var customizing: Customizing?
+    var customizing: ChosenProject?
+    /// What the user has asked to delete, before the confirmation.
+    var deletingProject: ChosenProject?
     /// Avoids also the projects whose chats are gone.
     func slug(for title: String) -> String { Workshop.slug(for: title, avoiding: Set(projects).union(projectSettings.keys)) }
     func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
@@ -316,6 +318,23 @@ final class AppModel {
             await download(url, project: name)
             downloading.remove(name)
         }
+    }
+
+    /// Everything the app and the VM have of a project. The VM comes first: if it
+    /// fails, the project is still there and the user can try again.
+    func deleteProject(_ project: String) async throws {
+        guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
+        guard !downloading.contains(project) else { throw ChatError("The code is still being downloaded: try again when it has finished") }
+        await engine.settle()
+        try await setup.delete(project)
+        try repository.forget(project)
+        for k in settings(project).keys { try KeyStore().remove(project: project, name: k.name) }
+        for c in engine.conversations where c.project == project { engine.delete(c.id); unread.remove(c.id) }
+        addedProjects.removeAll { $0 == project }
+        projectSettings[project] = nil
+        repositoryProblems[project] = nil
+        if openProject == project { openProject = nil }
+        if current == nil { newChat() }
     }
 
     /// Projects whose code is on its way.

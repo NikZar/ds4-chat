@@ -191,8 +191,8 @@ private struct Choice<Label: View>: View {
     }
 }
 
-/// The project whose look is being changed.
-struct Customizing: Identifiable { let id: String }
+/// The project a window of the sidebar is about.
+struct ChosenProject: Identifiable { let id: String }
 
 /// Changes how an existing project looks. Its files and its slug stay the same.
 struct CustomizeProjectSheet: View {
