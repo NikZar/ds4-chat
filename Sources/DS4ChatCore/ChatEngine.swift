@@ -42,6 +42,8 @@ public final class ChatEngine {
     @ObservationIgnored public var confirmsEverything: @MainActor (String) -> Bool = { _ in true }
     /// The keys the user gave to a project.
     @ObservationIgnored public var keys: @Sendable (String) async throws -> [KeyGrant] = { _ in [] }
+    /// A chat has something new to read. Not called when the user stopped it.
+    @ObservationIgnored public var onAnswer: (@MainActor (UUID) -> Void)?
     @ObservationIgnored private var request = Request()
 
     @ObservationIgnored private let store: ConversationStore
@@ -74,6 +76,9 @@ public final class ChatEngine {
     public func waitsForUser(_ id: UUID) -> Bool {
         proposal?.conversation == id && (activity == .confirming || !siteRequests.isEmpty)
     }
+
+    /// The same, in any chat.
+    public var waitsForUser: Bool { proposal.map { waitsForUser($0.conversation) } ?? false }
 
     // MARK: Conversations
 
@@ -157,7 +162,7 @@ public final class ChatEngine {
     public func regenerate(_ id: UUID) {
         guard canRegenerate(id), server.client != nil else { return }
         update(id) { $0.messages.removeLast() }
-        begin(id) { await self.converse(id) }
+        begin(id) { await self.converse(id); self.answered(id) }
     }
 
     private func pump() {
@@ -166,7 +171,11 @@ public final class ChatEngine {
         queue.removeAll { $0.conversation == id }
         let text = batch.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n\n")
         let message = Message(role: .user, text: text, attachments: batch.flatMap(\.attachments))
-        begin(id) { await self.ask(message, id) }
+        begin(id) { await self.ask(message, id); self.answered(id) }
+    }
+
+    private func answered(_ id: UUID) {
+        if !Task.isCancelled, conversation(id) != nil { onAnswer?(id) }
     }
 
     private func begin(_ id: UUID, _ work: @escaping @MainActor () async -> Void) {

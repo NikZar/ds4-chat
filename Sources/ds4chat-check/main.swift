@@ -1,6 +1,7 @@
 // Exercises the real server and model without the UI.
 // Usage: ds4chat-check /path/to/ds4
 //        ds4chat-check /path/to/ds4 PROJECT   (tool chats, in a trial project)
+//        ds4chat-check - icona                (draws the icon's files in ./icona)
 //        ds4chat-check - git                  (repositories, in the project "prova-git")
 import DS4ChatCore
 import Foundation
@@ -30,6 +31,7 @@ import Foundation
         await wait(90) { if case .ready = e.server.state { true } else { false } }
     }
 
+    if arguments.count == 3, arguments[2] == "icona" { return try drawIcon(URL(filePath: "icona")) }
     if arguments.count == 3 {
         let w = Workshop(scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"))
         if arguments[2] == "git" {

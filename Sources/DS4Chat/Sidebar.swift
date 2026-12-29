@@ -128,6 +128,7 @@ private struct ChatRow: View {
             else if model.engine.waitsForUser(chat.id) {
                 Image(jelly: .circleAlert).accessibilityLabel("Aspetta una tua risposta")
             } else if model.engine.activeConversation == chat.id { ProgressView().controlSize(.mini) }
+            else if model.unread.contains(chat.id) { UnreadDot() }
         }
         .overlay(alignment: .trailing) {
             if canDelete {
@@ -143,7 +144,15 @@ private struct ChatRow: View {
     }
 }
 
-/// Shows that one of the project's chats needs the user, or is at work.
+/// The green of the lit monolith in the app's icon.
+private struct UnreadDot: View {
+    var body: some View {
+        Circle().fill(Color(red: 0.31, green: 0.77, blue: 0.57)).frame(width: 8, height: 8).frame(width: 16)
+            .accessibilityLabel("Risposta non letta")
+    }
+}
+
+/// Shows that one of the project's chats needs the user, is at work, or has an answer to read.
 private struct Waiting: View {
     @Environment(AppModel.self) private var model
     let project: String
@@ -153,7 +162,7 @@ private struct Waiting: View {
             if model.engine.waitsForUser(c.id) {
                 Image(jelly: .circleAlert).accessibilityLabel("Aspetta una tua risposta")
             } else { ProgressView().controlSize(.mini) }
-        }
+        } else if model.engine.conversations.contains(where: { $0.project == project && model.unread.contains($0.id) }) { UnreadDot() }
     }
 }
 

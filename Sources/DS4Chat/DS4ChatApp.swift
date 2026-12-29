@@ -34,6 +34,7 @@ struct DS4ChatApp: App {
                     Button(p) { delegate.model.open(p) }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")))
                 }
             }
+            CommandGroup(replacing: .help) { IconGuideButton() }
             CommandMenu("Modello") {
                 Button("Interrompi la risposta") { delegate.model.engine.stop() }
                     .keyboardShortcut(".")
@@ -42,6 +43,11 @@ struct DS4ChatApp: App {
                 Button("Scarica dalla memoria") { delegate.model.unload() }
             }
         }
+        Window("L'icona di DS4 Chat", id: IconGuide.window) {
+            IconGuide().environment(\.locale, Locale(identifier: "it_IT"))
+        }
+        .defaultSize(width: 720, height: 760)
+        .windowResizability(.contentMinSize)
         Settings { SettingsView().environment(delegate.model) }
     }
 }
@@ -49,8 +55,14 @@ struct DS4ChatApp: App {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
+    private var dock: DockIcon?
 
-    func applicationDidFinishLaunching(_: Notification) { model.start() }
+    func applicationDidFinishLaunching(_: Notification) {
+        dock = DockIcon(model)
+        model.start()
+    }
+
+    func applicationDidBecomeActive(_: Notification) { model.markSeen() }
     func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { true }
 
     /// Let the server save its cache and free the memory before we go.

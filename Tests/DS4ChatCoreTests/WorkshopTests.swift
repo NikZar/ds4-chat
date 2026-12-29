@@ -245,6 +245,23 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     private func idle(_ e: ChatEngine) -> Bool { e.queue.isEmpty && e.activity == .idle }
 
+    @Test(.timeLimit(.minutes(1))) func tellsAboutAnswersNotAboutStops() async throws {
+        let (e, id, _) = try start(FakeRunner(), "vai")
+        var answered: [UUID] = []
+        e.onAnswer = { answered.append($0) }
+        try await until { e.waitsForUser }
+        #expect(answered.isEmpty)
+        e.approve(e.proposal!.id)
+        try await until { idle(e) }
+        #expect(answered == [id] && !e.waitsForUser)
+        e.send("vai", to: id)
+        try await until { e.waitsForUser }
+        e.stop()
+        try await until { idle(e) }
+        #expect(answered == [id])
+        await e.shutdown()
+    }
+
     @Test(.timeLimit(.minutes(1))) func runsOnlyAfterApproval() async throws {
         let r = FakeRunner()
         let (e, id, store) = try start(r, "vai")
