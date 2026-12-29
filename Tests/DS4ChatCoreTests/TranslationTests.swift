@@ -13,10 +13,10 @@ import Testing
         }
         let strings: [String: Entry]
         init(_ name: String) throws {
-            let folder = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../translations")
+            let folder = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../..")
             self = try JSONDecoder().decode(Self.self, from: Data(contentsOf: folder.appending(path: name)))
         }
-        var languages: Set<String> { Set(strings.values.flatMap { ($0.localizations ?? [:]).keys }) }
+        var languages: Set<String> { Set(["en"]).union(strings.values.flatMap { ($0.localizations ?? [:]).keys }) }
     }
 
     /// What is filled in at run time, in the order of the arguments.
@@ -28,9 +28,9 @@ import Testing
         }.sorted { $0.0 < $1.0 }.map(\.1)
     }
 
-    @Test(arguments: ["Localizable.xcstrings", "InfoPlist.xcstrings"])
-    func everyTextIsInEveryLanguage(_ name: String) throws {
-        let c = try Catalog(name)
+    @Test(arguments: ["translations", "iphone"], ["Localizable.xcstrings", "InfoPlist.xcstrings"])
+    func everyTextIsInEveryLanguage(_ folder: String, _ name: String) throws {
+        let c = try Catalog("\(folder)/\(name)")
         #expect(c.languages.isSuperset(of: ["en", "es", "it", "fr", "de"]))
         for (key, e) in c.strings {
             #expect(e.extractionState != "stale", "No longer used: \(key)")
@@ -43,8 +43,9 @@ import Testing
         }
     }
 
-    @Test func translationsKeepArgumentsAndPlurals() throws {
-        let c = try Catalog("Localizable.xcstrings")
+    @Test(arguments: ["translations", "iphone"])
+    func translationsKeepArgumentsAndPlurals(_ folder: String) throws {
+        let c = try Catalog("\(folder)/Localizable.xcstrings")
         for (key, e) in c.strings {
             let plural = e.localizations?["en"]?.variations != nil
             for (l, t) in e.localizations ?? [:] {

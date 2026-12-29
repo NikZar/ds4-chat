@@ -60,6 +60,7 @@ private struct ChatBar: View {
             }
             Text(title.isEmpty ? String(localized: "New chat") : title).font(.headline).lineLimit(1).allowsHitTesting(false)
             Spacer(minLength: 8)
+            PhoneBadge()
             // The sidebar has its own, and an empty chat is already new.
             if !showsSidebar, model.current?.messages.isEmpty == false {
                 BarButton(title: "New chat", icon: .newChat, help: "New chat (⌘N)") { model.newChat() }
