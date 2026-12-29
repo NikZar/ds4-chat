@@ -174,7 +174,7 @@ flowchart TB
     app -->|"commands and copies"| cb
     ca --> guardian
     cb --> guardian
-    app <-->|"your choices, questions, log"| guardian
+    app <-->|"your choices, site packs, questions, log"| guardian
     rules --- guardian
     guardian -->|"public sites, as chosen for the project"| internet
     internet -.->|"list of dangerous sites, about every 8 hours"| guardian
@@ -262,6 +262,10 @@ Even the open web goes through the guardian. Without it a workshop could reach t
 network, the accesses would not be recorded, and the keys could not be used. So only public sites are
 reachable, on the ordinary ports of the web, and websockets are not. With the open web nothing holds
 data back: a page with hidden instructions could make the agent send out the project's files.
+
+"Site packs…", in the "Sites" tab, adds the sites of one theme in one go, only to read. The names are in
+sight before the click. The packs are in the app (`SitePacks.swift`): useful sites that answer to
+programs, not a promise that they are safe. Removing a pack leaves the sites that may also receive data.
 
 Two lists come before everything else, in every project and with every choice:
 
@@ -389,6 +393,7 @@ go back to an earlier version, the undone changes disappear.
 | `Sources/DS4ChatCore/Workshop.swift` | Runs and stops commands in the workshop |
 | `Sources/DS4ChatCore/ProjectFiles.swift` | Copies between Mac and project |
 | `Sources/DS4ChatCore/Sites.swift` | Talks to the guardian |
+| `Sources/DS4ChatCore/SitePacks.swift` | The packs of sites by theme |
 | `Sources/DS4ChatCore/Snapshots.swift`, `workshop/copies.py` | Copies and restoring |
 | `Sources/DS4ChatCore/Repository.swift` | Clone, changes and sending |
 | `Sources/DS4ChatCore/Keys.swift` | Keys and Keychain |
