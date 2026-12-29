@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-29
+
 ### Added
 - A project can have any name, with capitals, spaces and accents: the app makes its technical name, the slug, by itself.
 - Color and icon of a project, chosen when it is created or later with "Customize…": 36 Jelly icons, or any emoji.
