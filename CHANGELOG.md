@@ -5,6 +5,14 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-29
+
+### Added
+- "Getting started" in the README, from an empty Mac to the first project.
+
+### Changed
+- The request to summarize a long chat is written from scratch.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

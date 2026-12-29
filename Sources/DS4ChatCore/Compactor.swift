@@ -36,25 +36,27 @@ public enum Compactor {
 
     public static func wrap(_ summary: String) -> String {
         """
-        [Earlier conversation was compacted. Durable summary follows.]
+        [To save space, the first part of this chat was replaced by these notes.]
         \(summary)
-        [End compacted summary. Recent conversation continues verbatim below.]
+        [End of the notes. The latest messages follow in full.]
         """
     }
 
     static let prompt = """
-        Internal context compaction request. This is not a user request.
-        Write a short handoff for continuing this conversation, in the user's language. \
-        Start with three short lines in this order:
-        - Current objective and any binding user constraints.
-        - Latest state: what the last exchange established, and what remains uncertain.
-        - Next step: the pending question or action, or 'complete' if there is none.
+        This message comes from the app, not from the user. The chat is about to undergo compaction: \
+        your notes will take the place of the older messages, and you will go on from them alone.
 
-        Then preserve only the earlier facts needed to continue: user requirements and \
-        preferences, names, numbers, decisions, corrections, and the essential content of \
-        attached files and images. If commands were run, keep the files they changed, their \
-        outcome, and what the user refused. Prefer the latest corrections. Omit the chronological log. \
-        Do not invent facts or plans, and do not answer pending questions.
-        Do not call any tool. Output only the compact summary.
+        Write the notes in the language the user writes in. Open with one line for each of these:
+        - What the user is trying to get, and the limits they set.
+        - Where things stand after the last messages, including doubts still open.
+        - What should happen next, or 'complete' when nothing is waiting.
+
+        Below that, list what would be missed if it were lost: names, figures, choices made, \
+        tastes and requests of the user, mistakes that were corrected, what matters in the \
+        files and images they attached. For commands that ran, say which files changed, how it \
+        ended and what the user refused. When two facts disagree, keep the newer one.
+
+        Keep it short: a few words for each point, and no point for what is empty. Leave out the order of events. Add nothing that was not said, answer none of the open \
+        questions and use no tool. Reply with the notes and nothing else.
         """
 }
