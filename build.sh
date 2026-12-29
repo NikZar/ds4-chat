@@ -18,7 +18,7 @@ mkdir -p "$app/Contents/Resources"
 cp -R workshop "$app/Contents/Resources/workshop"
 rm -rf "$app/Contents/Resources/licenses"
 cp -R licenses "$app/Contents/Resources/licenses"
-cp CREDITS.md "$app/Contents/Resources/CREDITS.md"
+cp CREDITS.md LICENSE "$app/Contents/Resources/"
 rm -rf "$app/Contents/Resources/"*.lproj
 for f in translations/*.xcstrings; do xcrun xcstringstool compile "$f" --output-directory "$app/Contents/Resources"; done
 cp icon/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"

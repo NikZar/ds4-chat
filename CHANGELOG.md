@@ -5,6 +5,9 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- The MIT License.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
