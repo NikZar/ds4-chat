@@ -334,6 +334,7 @@ go back to an earlier version, the undone changes disappear.
 | File | Task |
 | --- | --- |
 | `Sources/DS4ChatCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
+| `Sources/DS4ChatCore/ContextUse.swift`, `Sources/DS4Chat/ContextPanel.swift` | What fills the context, by kind. The total comes from the model, the split is an estimate |
 | `Sources/DS4ChatCore/IdleTimer.swift` | When the unused model leaves the memory |
 | `Sources/DS4ChatCore/Workshop.swift` | Runs and stops commands in the workshop |
 | `Sources/DS4ChatCore/ProjectFiles.swift` | Copies between Mac and project |

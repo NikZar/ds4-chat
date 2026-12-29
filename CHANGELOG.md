@@ -5,6 +5,9 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- A click on the context gauge shows what fills it: command results, instructions, reasoning, messages, attachments and so on, with the room kept for the summary and what is left before it starts.
+
 ## [0.5.1] - 2026-12-29
 
 ### Changed

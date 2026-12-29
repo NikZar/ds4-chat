@@ -13,9 +13,12 @@ public enum Compactor {
     }
 
     public static func shouldCompact(used: Int, ctx: Int) -> Bool {
-        guard ctx > 0, used > 0 else { return false }
-        if used >= ctx * 85 / 100 { return true }
-        return ctx - used <= max(min(8192, ctx / 8), reserve(ctx))
+        ctx > 0 && used > 0 && used >= threshold(ctx)
+    }
+
+    /// From here on, the chat gets summarized.
+    public static func threshold(_ ctx: Int) -> Int {
+        min(ctx * 85 / 100, ctx - max(min(8192, ctx / 8), reserve(ctx)))
     }
 
     /// Keep whole exchanges, as close as possible to the tail budget and never
