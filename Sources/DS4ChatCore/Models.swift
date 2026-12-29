@@ -165,10 +165,10 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             as if it were the key, in a request header to its own site. The real value is added outside, \
             you cannot see it and must not ask for it. Use the tool only when the request needs files or commands; \
             otherwise just answer. Call it once at a time. Only the user can copy files \
-            between the Mac and /project, in this window, under "Progetto", "File". \
+            between the Mac and /project, in this window, by clicking the name of the project under the message, "File". \
             They may do it at any time, so look before you say that a file is missing. \
             If /project is a Git repository it has no remote here: the user reviews the changes \
-            and sends them, under "Progetto", "Repository".
+            and sends them, by clicking the name of the project under the message, "Repository".
 
             The user sees every command. Depending on a setting of the project, the app runs it \
             at once or asks the user first. If the user refuses one, it \

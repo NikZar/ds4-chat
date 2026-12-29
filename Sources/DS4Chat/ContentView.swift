@@ -59,7 +59,6 @@ private struct ChatBar: View {
             }
             Text(title.isEmpty ? "Nuova chat" : title).font(.headline).lineLimit(1)
             Spacer(minLength: 8)
-            ContextGauge()
             BarButton(title: "Nuova chat", icon: .newChat, help: "Nuova chat (⌘N)") { model.newChat() }
         }
         .padding(.leading, showsSidebar ? 16 : 0).padding(.trailing, 10)
@@ -134,6 +133,63 @@ private struct CompactionMark: View {
     }
 }
 
+/// Where the chat works and how, in one quiet line under the message.
+private struct ComposerFooter: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) { line(short: false); line(short: true) }
+            .font(.callout).padding(.horizontal, 10)
+    }
+
+    private func line(short: Bool) -> some View {
+        HStack(spacing: 16) {
+            ProjectPicker()
+            if let p = model.current?.project {
+                ConfirmationMenu(project: p, short: short).menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+                FooterButton(title: "Attività", jelly: .activity, short: short) { model.showsActivity.toggle() }
+                    .help("Comandi eseguiti e accessi al web")
+            }
+            Spacer(minLength: 0)
+            EffortMenu()
+            ContextGauge()
+        }
+    }
+}
+
+struct FooterButton: View {
+    let title: String
+    let jelly: Jelly
+    var short = false
+    let action: @MainActor () -> Void
+
+    var body: some View {
+        if short { Button(title, jelly: jelly, action: action).labelStyle(.iconOnly).buttonStyle(.plain) }
+        else { Button(title, jelly: jelly, action: action).labelStyle(.titleAndIcon).buttonStyle(.plain).fixedSize() }
+    }
+}
+
+/// Can change only before the first message: then it stays for the whole chat.
+private struct EffortMenu: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let c = model.current {
+            let text = Text("DS4  ") + Text(c.effort.label).foregroundStyle(.secondary)
+            if c.messages.isEmpty {
+                Menu {
+                    Picker("Ragionamento", selection: Binding { c.effort } set: { model.setEffort($0) }) {
+                        ForEach(Effort.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                } label: { text }
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+                .help("Quanto ragiona prima di rispondere. Resta fisso per tutta la chat.")
+            } else { text.fixedSize().help("Quanto ragiona. Si sceglie prima del primo messaggio.") }
+        }
+    }
+}
+
 private struct ContextGauge: View {
     @Environment(AppModel.self) private var model
 
@@ -141,19 +197,28 @@ private struct ContextGauge: View {
         let ctx = model.engine.contextSize
         if let c = model.current, ctx > 0, c.contextUsed > 0 {
             let f = min(Double(c.contextUsed) / Double(ctx), 1)
-            Menu("Contesto \(Int(f * 100))%") {
+            Menu {
+                Text("Contesto usato: \(Int(f * 100))%")
                 Text("\(c.contextUsed) token su \(ctx)")
                 Button("Compatta adesso") { model.engine.compactNow(c.id) }
                     .disabled(model.engine.activity != .idle)
+            } label: {
+                Capsule().fill(.primary.opacity(0.1)).frame(width: 32, height: 12)
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(f > 0.85 ? Color.orange : .accentColor).frame(width: max(8, 28 * f), height: 8).padding(.leading, 2)
+                    }
+                    .contentShape(.rect)
             }
-            .menuStyle(.borderlessButton).fixedSize().foregroundStyle(.secondary)
-            .help("Prima che lo spazio finisca, la conversazione viene riassunta da sola")
+            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+            .help("Contesto usato: \(Int(f * 100))%. Prima che finisca, la conversazione viene riassunta da sola.")
+            .accessibilityLabel("Contesto usato").accessibilityValue("\(Int(f * 100))%")
         }
     }
 }
 
 private struct Composer: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.colorScheme) private var scheme
     @FocusState private var focused: Bool
     /// How many messages have left, to move the button.
     @State private var sent = 0
@@ -166,6 +231,7 @@ private struct Composer: View {
     var body: some View {
         @Bindable var model = model
         let engine = model.engine
+        let project = model.current?.project
         let busyHere = engine.activeConversation != nil && engine.activeConversation == model.selection
         VStack(alignment: .leading, spacing: 8) {
             ServerBanner()
@@ -198,43 +264,50 @@ private struct Composer: View {
                 }
                 .scrollIndicators(.never)
             }
-            HStack(alignment: .bottom, spacing: 10) {
-                Button("Allega file", jelly: .attach, plain: true) { model.chooseFiles() }
-                    .labelStyle(.iconOnly).buttonStyle(.plain).padding(.bottom, 5)
+            if let p = model.dictation.problem {
+                HStack(alignment: .firstTextBaseline) {
+                    Label(p, jelly: .warning).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("Chiudi avviso", jelly: .close, plain: true, size: 12) { model.dictation.problem = nil }.labelStyle(.iconOnly).buttonStyle(.plain)
+                }
+                .font(.callout)
+            }
+            HStack(alignment: .bottom, spacing: 6) {
+                Button("Allega file", jelly: .plus, plain: true, size: 18) { model.chooseFiles() }
+                    .labelStyle(.iconOnly).buttonStyle(.plain).frame(width: 28, height: 28)
                     .help("Allega testi o immagini")
-                TextField(busyHere ? "Scrivi intanto: lo invio appena finisce" : "Scrivi un messaggio",
+                TextField(model.dictation.state == .listening ? "Ti ascolto…" : busyHere ? "Scrivi intanto: lo invio appena finisce" : "Scrivi un messaggio",
                           text: $model.draft, axis: .vertical)
-                    .textFieldStyle(.plain).lineLimit(1...10).font(.body)
+                    .textFieldStyle(.plain).lineLimit(1...10).font(.system(size: 14))
                     .focused($focused)
                     .onSubmit { send(); focused = true }
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 5.5)
                     .help("Invio per spedire, Opzione-Invio per andare a capo")
-                if model.current?.messages.isEmpty == true {
-                    ProjectPicker()
-                    Picker("Ragionamento", selection: Binding { model.current?.effort ?? .low } set: { model.setEffort($0) }) {
-                        ForEach(Effort.allCases, id: \.self) { Text($0.label).tag($0) }
-                    }
-                    .labelsHidden().fixedSize()
-                    .help("Quanto ragiona prima di rispondere. Resta fisso per tutta la chat.")
-                }
+                DictationButton()
                 if busyHere {
-                    Button("Interrompi", jelly: .stop, size: 26) { engine.stop() }
+                    Button("Interrompi", jelly: .stop, size: 28) { engine.stop() }
                         .labelStyle(.iconOnly).buttonStyle(.plain).help("Interrompi (⌘.)")
                 }
                 let empty = model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.attachments.isEmpty
-                Button { send() } label: { MovingIcon(jelly: .send, size: 26, plays: sent) }
+                Button { send() } label: { MovingIcon(jelly: .send, size: 28, plays: sent) }
                     .buttonStyle(.plain).help("Invia").accessibilityLabel("Invia")
                     .opacity(empty ? 0.35 : 1).disabled(empty)
                     .animation(.easeOut(duration: 0.25).delay(empty ? 0.3 : 0), value: empty)
             }
-            .padding(10)
-            .background(.background.secondary, in: .rect(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.separator))
+            .padding(9)
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(scheme == .dark ? Color(white: 0.17) : .white)
+                    .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
+            }
+            .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator) }
+            ComposerFooter()
         }
+        .task(id: project) { if let project { await model.setup.refresh(project) } }
+        .onChange(of: engine.activity) { _, a in if a == .idle, let project { Task { await model.setup.refresh(project) } } }
         .frame(maxWidth: 800)
-        .padding(.horizontal, 20).padding(.vertical, 12)
+        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 10)
         .onAppear { focused = true }
-        .onChange(of: model.selection) { focused = true }
+        .onChange(of: model.selection) { focused = true; model.dictation.stop() }
     }
 }
 

@@ -70,17 +70,21 @@ private struct TabButton: View {
 struct ConfirmationMenu: View {
     @Environment(AppModel.self) private var model
     let project: String
+    var short = false
 
     var body: some View {
         let all = model.settings(project).confirmsEverything
-        Menu(all ? "Conferma ogni comando" : "Conferma ai confini", jelly: all ? .approval : .agent, plain: true) {
+        let title = all ? "Conferma ogni comando" : "Conferma ai confini", icon = all ? Jelly.approval : .agent
+        Menu {
             Picker("Conferme", selection: Binding { all } set: { v in model.change(project) { $0.confirmsEverything = v } }) {
                 Text("Ai confini: chiede solo per siti nuovi e invii").tag(false)
                 Text("Ogni comando: chiede sempre prima di eseguire").tag(true)
             }
             .pickerStyle(.inline).labelsHidden()
+        } label: {
+            if short { Image(jelly: icon, plain: true) } else { Label(title, jelly: icon, plain: true).labelStyle(.titleAndIcon) }
         }
-        .fixedSize()
+        .fixedSize().accessibilityLabel(title)
         .help(all ? "Ogni comando aspetta il tuo sì" : "I comandi girano da soli nel workshop isolato. Prima di ogni richiesta l'app salva una copia dei file.")
     }
 }
