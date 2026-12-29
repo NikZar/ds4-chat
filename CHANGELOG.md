@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
 ### Added
 - Notifications while you are in another app: when the agent waits for your answer and when it has finished. A click opens the chat. Each can be turned off in the settings.
 
