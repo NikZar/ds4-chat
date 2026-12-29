@@ -15,7 +15,7 @@ one for new features, the first for changes that break something you rely on. Th
 ### Changed
 - The settings open in the main window: the sidebar lists the pages, and "Back to the chats" or Esc returns to where you were.
 - Changing how much a chat reasons counts only for that chat. New ones start from the level in the settings.
-- The chat has wider margins at its sides, and the messages are a little narrower than the message bar.
+- The chat has wider margins at its sides, and the messages are narrower than the message bar. The space on their left and right is the same even when the Mac always shows the scroll bars.
 
 ## [0.15.0] - 2026-12-29
 

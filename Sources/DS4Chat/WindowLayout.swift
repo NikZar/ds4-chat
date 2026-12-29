@@ -11,6 +11,12 @@ enum WindowLayout {
     static let buttons = 84.0
     /// From the sides of the chat's card to the message bar.
     static let chatMargin = 28.0
+    /// From the same sides to the messages.
+    static let messageMargin = 64.0
+    /// What a scroll bar that is always there takes on the right: part of the margin, not more of it.
+    @MainActor static var scrollBar: Double {
+        NSScroller.preferredScrollerStyle == .legacy ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
+    }
 }
 
 /// An empty toolbar, only to have macOS place its three buttons lower, in line
@@ -92,8 +98,7 @@ struct SteadyScroll<Content: View>: View {
 
     var body: some View {
         GeometryReader { g in
-            let bar = NSScroller.preferredScrollerStyle == .legacy ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
-            ScrollView { content.frame(width: max(0, g.size.width - bar)).frame(maxWidth: .infinity, alignment: .leading) }
+            ScrollView { content.frame(width: max(0, g.size.width - WindowLayout.scrollBar)).frame(maxWidth: .infinity, alignment: .leading) }
         }
     }
 }
