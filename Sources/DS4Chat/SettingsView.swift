@@ -1,7 +1,7 @@
 import DS4ChatCore
 import SwiftUI
 
-enum SettingsPage { case general, space }
+enum SettingsPage { case general, space, phone }
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
@@ -11,6 +11,7 @@ struct SettingsView: View {
         TabView(selection: $model.settingsPage) {
             Tab("General", systemImage: "gearshape", value: SettingsPage.general) { GeneralSettings() }
             Tab("Project space", systemImage: "internaldrive", value: SettingsPage.space) { SpaceSettings() }
+            Tab("iPhone", systemImage: "iphone", value: SettingsPage.phone) { PhoneSettings() }
         }
     }
 }

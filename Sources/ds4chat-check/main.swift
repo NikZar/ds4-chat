@@ -5,6 +5,7 @@
 //        ds4chat-check - voice [en_US|it_IT]  (dictation, from a voice of macOS)
 //        ds4chat-check - delete               (makes and deletes the project "test-delete")
 //        ds4chat-check - space                (makes a VM, changes its space and deletes it)
+//        ds4chat-check - phone                (a trial Mac for the iPhone app: the model is a stand-in and nothing runs)
 //        ds4chat-check - git                  (repositories, in the project "test-git")
 import DS4ChatCore
 import Foundation
@@ -35,6 +36,11 @@ import Foundation
     }
 
     if arguments.count == 3, arguments[2] == "icon" { return try drawIcon(URL(filePath: "icon")) }
+    if arguments.count == 3, arguments[2] == "phone" {
+        try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+        try await servePhone(tmp)
+        return 0
+    }
     if arguments.count >= 3 {
         let w = Workshop(scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"))
         if arguments[2] == "voice" {

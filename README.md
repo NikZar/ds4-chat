@@ -69,6 +69,20 @@ appears in the chat and runs in the workshop.
 | "Lima is not installed" | `brew install lima` |
 | The environment is off, for example after restarting the Mac | "Prepare the environment", in the project |
 
+### 4. From an iPhone
+
+The app for the iPhone is in this repository and is not in the App Store: you install it from Xcode, with
+your Apple Account. With a free account it stops opening after 7 days, until you install it again.
+
+1. Open `iphone/DS4 Chat.xcodeproj`, connect the iPhone and choose it at the top.
+2. In "Signing & Capabilities" choose your team and, if Xcode asks, another bundle identifier. To keep them out
+   of Git, write them in `iphone/Local.xcconfig` instead: `iphone/Signing.xcconfig` says how.
+3. Press Run. The iPhone may ask to turn on Developer Mode and to trust you as a developer.
+4. On the Mac: settings (⌘,), "iPhone", "Allow control from an iPhone", "Pair an iPhone…". Frame the code with the app.
+
+macOS and iOS ask to use the local network: allow it on both. If the firewall of the Mac asks about incoming
+connections, allow them for DS4 Chat. How it works is in [From an iPhone](#from-an-iphone).
+
 To delete one project: right click on it, "Delete the project…". Its environment, files, copies, chats, sites and
 keys go for good; a repository on the Internet stays as it is.
 
@@ -115,7 +129,7 @@ uses English if that is not among these. In the settings, "Appearance", "Languag
 another one: it applies the next time the app opens. Dates, times and numbers always follow the region
 of the Mac.
 
-The texts are in `translations/Localizable.xcstrings`, Apple's standard format: it opens with Xcode.
+The texts of the iPhone app are in `iphone/Localizable.xcstrings`. Those of the Mac are in `translations/Localizable.xcstrings`, Apple's standard format: it opens with Xcode.
 **To add a language**, just add it there (in Xcode, "+" at the bottom) and in `InfoPlist.xcstrings`,
 then run `./build.sh`: it appears by itself in the settings and in the dictation too.
 
@@ -150,6 +164,7 @@ through a point that the user controls.
 
 ```mermaid
 flowchart TB
+    phone["DS4 Chat on your iPhone"]
     subgraph mac["Mac"]
         user(["You"])
         app["DS4 Chat"]
@@ -169,6 +184,7 @@ flowchart TB
     end
     internet(("Internet"))
     user <-->|"messages and confirmations"| app
+    phone <-->|"same network or your VPN, encrypted:<br/>chats, messages, one yes at a time"| app
     app <-->|"text"| model
     files <-->|"only copies, started by you"| app
     app -->|"commands and copies"| ca
@@ -187,6 +203,66 @@ flowchart TB
 
 The model runs nothing: it proposes text. The workshops see neither the Mac nor each other. The
 guardian is in the VM but outside the workshops, so the agent cannot change it.
+
+### From an iPhone
+
+A paired iPhone is a second remote control for the same app. The two talk directly, on the local network
+or through a VPN of yours: there is no account and no server. It is off until you turn it on in the settings.
+
+```mermaid
+sequenceDiagram
+    participant U as You
+    participant P as iPhone
+    participant A as DS4 Chat on the Mac
+    U->>A: Pair an iPhone
+    A-->>U: a code on the screen, for two minutes
+    U->>P: frames it
+    P->>P: makes two keys in the Secure Enclave
+    P->>A: proves it has seen the code, gives the public keys
+    A-->>P: a secret for this iPhone only. The code is now worth nothing
+    Note over P,A: From now on
+    P->>A: opens an encrypted connection with the secret
+    A->>P: a random challenge
+    P->>A: the challenge, signed with the first key
+    A-->>P: chats, and what the agent asks
+    U->>P: Run
+    P->>U: Face ID or passcode
+    P->>A: yes to this exact question, signed with the second key
+    A->>A: is it what I am asking now?
+    A-->>P: the result
+```
+
+| An iPhone can | It cannot |
+| --- | --- |
+| Read the chats, without the reasoning; files show only their names | See the keys, or the files of the projects |
+| Write in a chat, or start one, also in a project that exists | Make or delete projects, delete chats |
+| Stop the reply | Change settings, confirmations or the choice for the web |
+| Allow one command, or one site once, with Face ID or the passcode | Allow a site for good, or block it |
+| Decline | Go back to a version, send code to a repository |
+
+The Mac enforces the list: a request for anything else does not exist in the protocol (`Wire.swift`).
+In a project that "Works on its own" a message is enough to make commands run, as on the Mac: an unlocked
+iPhone can do that without Face ID. "Asks every time" asks for each command.
+
+| Attempt to get in | What happens |
+| --- | --- |
+| Somebody on the same Wi-Fi network | Without the secret the connection does not open, nor can they pretend to be the Mac. Each connection has its own keys, so traffic recorded today stays closed even if the secret leaks later |
+| A photo of the code | It works once, for two minutes, while it is on screen. The Mac shows who has paired |
+| A copy of the data of the iPhone app | The private keys cannot leave the Secure Enclave of that iPhone |
+| An old yes, or a yes for another command | The signature covers the whole question and a random number used once |
+| A lost iPhone | "Remove" on the Mac closes its connection and forgets it. Until then the passcode of the iPhone protects it |
+
+**VPN.** If your VPN lets the iPhone reach the Mac, it works from anywhere. The addresses the Mac has while the
+code is shown, and at every connection, are remembered, the VPN's too. Otherwise write the Mac's address in the
+settings of the iPhone app; the port is 47474. Do not open that port on the router.
+
+**Limits.** The Mac must be awake with DS4 Chat open: "Keep the Mac awake" helps, but not with the lid closed.
+While control from an iPhone is on, closing the window does not quit the app. With the iPhone app closed there are no
+notifications, because they would need Apple's servers. Only the latest 80 messages of a chat are shown, and
+files cannot be attached. If the environment of a project is off, prepare it on the Mac.
+
+To try the iPhone app without the model: `swift run ds4chat-check - phone`. In the simulator there are no camera
+and no Secure Enclave: paste the code that it prints. After adding a file to the iPhone app, run `xcodegen` in `iphone`.
 
 ### Space for the projects
 
@@ -351,6 +427,8 @@ be closed.
 | Repository, with Git's copy | Mac, `Repositories` in the data folder | Only the code |
 | Keys | The Mac's Keychain | No, only a placeholder |
 | Project choices, and how often you allowed a site once | Mac, app preferences | No |
+| Paired iPhones: names, public keys and the secret of each connection | Mac, `phones.json` in the data folder, readable only by the user | No |
+| What the iPhones did, without texts | Mac, `phones-log.json` in the data folder, the latest 200 | No |
 | Log of web accesses | VM, `/var/lib/ds4-proxy/log/NAME.jsonl`, about 10 MB per project at most | No |
 
 The log contains time, site, page address and outcome, of blocked requests too.
@@ -431,6 +509,10 @@ go back to an earlier version, the undone changes disappear.
 | File | Task |
 | --- | --- |
 | `Sources/DS4ChatCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
+| `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. The only part that runs on both |
+| `Sources/DS4ChatCore/RemoteHost.swift`, `Sources/DS4ChatCore/RemoteDesk.swift`, `Sources/DS4ChatCore/RemoteStore.swift` | The Mac's side: who comes in, what they see and do, what is remembered |
+| `Sources/DS4Chat/Remote.swift` | Settings of the iPhones, the code, the sign that one is connected |
+| `iphone/` | The iPhone app |
 | `Sources/DS4ChatCore/ContextUse.swift`, `Sources/DS4Chat/ContextPanel.swift` | What fills the context, by kind. The total comes from the model, the split is an estimate |
 | `Sources/DS4ChatCore/IdleTimer.swift` | When the unused model leaves the memory |
 | `Sources/DS4ChatCore/Workshop.swift` | Runs and stops commands in the workshop |

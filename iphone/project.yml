@@ -1,0 +1,39 @@
+# Makes "DS4 Chat.xcodeproj": run "xcodegen" in this folder after adding a file.
+name: DS4 Chat
+options:
+  bundleIdPrefix: local.ds4chat
+  deploymentTarget: { iOS: "18.0" }
+  developmentLanguage: en
+  createIntermediateGroups: true
+packages:
+  DS4Chat: { path: .. }
+configFiles: { Debug: Signing.xcconfig, Release: Signing.xcconfig }
+targets:
+  DS4 Chat:
+    type: application
+    platform: iOS
+    sources: [App, Localizable.xcstrings, InfoPlist.xcstrings, ../icon/AppIcon.icon]
+    dependencies: [{ package: DS4Chat, product: DS4Link }]
+    settings:
+      SWIFT_VERSION: "6.0"
+      TARGETED_DEVICE_FAMILY: "1"
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      MARKETING_VERSION: "0.1.0"
+      CURRENT_PROJECT_VERSION: "1"
+      SWIFT_EMIT_LOC_STRINGS: YES
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: DS4 Chat
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, es, fr, it, de]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: To frame the code on your Mac's screen.
+        NSFaceIDUsageDescription: To allow a command on your Mac.
+        NSLocalNetworkUsageDescription: To talk to DS4 Chat on your Mac.
+        NSBonjourServices: [_ds4chat._tcp]
+schemes:
+  DS4 Chat:
+    build: { targets: { DS4 Chat: all } }
