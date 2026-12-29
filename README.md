@@ -228,6 +228,20 @@ tab of the project shows and changes the list. An allowed site covers its subsit
 services where anybody can open a subsite, like `github.io` (from the Public Suffix List). "Allow once" lasts until the end of the command, which can ask
 5 questions at most. While the app waits for the answer, the 2 minute limit stands still.
 
+Under the message, each project can also be given a wider web. The guardian keeps the choice; no project
+starts with it:
+
+| Web | Reading | Sending |
+| --- | --- | --- |
+| **Only chosen sites** (default) | The sites on the list; asks for the others | Asks, unless allowed for that site |
+| **Reads the whole web** | Every public site, with the 4 KB limit on each read | Asks, unless allowed for that site |
+| **Open web, not safe** | Every public site, without the limit | Every public site, without asking |
+
+Even the open web goes through the guardian. Without it a workshop could reach the Mac and the local
+network, the accesses would not be recorded, and the keys could not be used. So only public sites are
+reachable, on the ordinary ports of the web, and websockets are not. With the open web nothing holds
+data back: a page with hidden instructions could make the agent send out the project's files.
+
 | Attempt to get around it | What happens |
 | --- | --- |
 | Fake hosts file, IP address written by hand | The guardian looks up the name of the site, outside the workshop, and verifies the site's certificate |
@@ -271,7 +285,7 @@ Each project has its own choice, saved on the Mac:
 
 | Choice | The app asks |
 | --- | --- |
-| **Works on its own** (default) | For a new site or for sending. Commands run on their own |
+| **Works on its own** (default) | For the web only, as chosen for the project. Commands run on their own |
 | **Asks every time** | Before every command too |
 
 Either way the agent is isolated from the Mac. On its own, it also asks when it cannot copy the files, and every 25 commands of the same request

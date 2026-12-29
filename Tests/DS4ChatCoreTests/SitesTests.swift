@@ -22,6 +22,11 @@ import Testing
     #expect(n.contains("Read-only: example.net.") && n.contains("Read and send: api.example.org.") && !n.contains("pypi.org"))
     #expect(Site.note([Site(host: "a.org", level: .read, subsites: true), Site(host: "b.org", level: .read, subsites: false)]).contains("Read-only: a.org and *.a.org, b.org."))
     #expect(Site.note(packages).contains("not chosen any") && !n.contains("\n"))
+    let wide = Site.note(packages + [Site(host: "api.example.org", level: .send)], mode: .read), open = Site.note(packages, mode: .open)
+    #expect(wide.contains("read every public site") && wide.contains("api.example.org") && wide.contains("still asks") && !open.contains("still asks"))
+    #expect(Set([n, wide, open]).count == 3 && !wide.contains("\n") && !open.contains("\n"))
+    var w = Message(role: .user, text: "w"); w.note = open
+    #expect(Site.lastNote([w]) == open)
     var a = Message(role: .user, text: "a"), b = Message(role: .user, text: "b")
     a.note = "[Other]\n\n" + n; b.note = "[Other]"
     #expect(Site.lastNote([a, b]) == n && Site.lastNote([b]) == nil)

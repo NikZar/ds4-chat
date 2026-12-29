@@ -67,11 +67,11 @@ public protocol CommandRunner: Sendable {
     /// The files now, against a copy.
     func changes(since snapshot: String, in project: String) async throws -> FileChanges
     /// What the project may reach right now, for the model to know.
-    func sites(in project: String) async throws -> [Site]
+    func web(in project: String) async throws -> WebRules
 }
 
 extension CommandRunner {
-    public func sites(in _: String) async throws -> [Site] { [] }
+    public func web(in _: String) async throws -> WebRules { WebRules() }
 }
 
 /// Runs commands in the workshop of one project, inside the VM. There is no

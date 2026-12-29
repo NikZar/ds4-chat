@@ -20157,74 +20157,6 @@
         }
       }
     },
-    "Runs commands and changes the project's files without asking. Asks you only for new sites and for sending data." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Runs commands and changes the project's files without asking. Asks you only for new sites and for sending data."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esegue comandi e modifica i file del progetto senza chiedere. Ti chiede solo per siti nuovi e invio di dati."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ejecuta comandos y modifica los archivos del proyecto sin preguntar. Solo te pregunta por sitios nuevos y por el envío de datos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exécute des commandes et modifie les fichiers du projet sans demander. Ne vous demande que pour les nouveaux sites et l'envoi de données."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Führt Befehle aus und ändert die Projektdateien, ohne zu fragen. Fragt dich nur bei neuen Websites und beim Senden von Daten."
-          }
-        }
-      }
-    },
-    "Waits for your yes before every command, even just to read a file. The same rules hold for sites." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waits for your yes before every command, even just to read a file. The same rules hold for sites."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aspetta il tuo sì prima di ogni comando, anche solo per leggere un file. Per i siti valgono le stesse regole."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Espera tu sí antes de cada comando, incluso para leer un archivo. Para los sitios valen las mismas reglas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attend votre accord avant chaque commande, même pour lire un fichier. Les mêmes règles valent pour les sites."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wartet vor jedem Befehl auf dein Ja, auch nur zum Lesen einer Datei. Für Websites gelten dieselben Regeln."
-          }
-        }
-      }
-    },
     "Either way the agent is isolated from the Mac: it works only in the project's environment. It never touches the Mac's files, and sees only the copies you give it." : {
       "localizations" : {
         "en" : {
@@ -20735,40 +20667,6 @@
         }
       }
     },
-    "The same in both" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The same in both"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uguale in entrambi"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Igual en ambos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Identique dans les deux cas"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In beiden Fällen gleich"
-          }
-        }
-      }
-    },
     "Isolated from the Mac" : {
       "localizations" : {
         "en" : {
@@ -20837,40 +20735,6 @@
         }
       }
     },
-    "It asks for new sites and before sending data, unless you have already allowed it. Even just reading a page can carry data out, in its address: allow only sites you trust." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It asks for new sites and before sending data, unless you have already allowed it. Even just reading a page can carry data out, in its address: allow only sites you trust."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiede per i siti nuovi e prima di inviare dati, se non l'hai già permesso. Anche la sola lettura di una pagina può portare fuori dati, nel suo indirizzo: permetti solo siti di cui ti fidi."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pregunta por los sitios nuevos y antes de enviar datos, salvo que ya lo hayas permitido. Incluso leer una página puede sacar datos, en su dirección: permite solo sitios de confianza."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il demande pour les nouveaux sites et avant d'envoyer des données, sauf si vous l'avez déjà autorisé. Même la simple lecture d'une page peut faire sortir des données, dans son adresse : n'autorisez que des sites de confiance."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Er fragt bei neuen Websites und vor dem Senden von Daten, sofern du es nicht schon erlaubt hast. Schon das Lesen einer Seite kann Daten hinaustragen, in ihrer Adresse: Erlaube nur Websites, denen du vertraust."
-          }
-        }
-      }
-    },
     "Going back" : {
       "localizations" : {
         "en" : {
@@ -20935,6 +20799,1060 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vor jeder Anfrage mit Befehlen kopiert die App die Projektdateien. Die Kopie enthält keine im System installierten Programme."
+          }
+        }
+      }
+    },
+    "A site you allow can receive data even from a simple read, in the address: allow only sites you trust." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A site you allow can receive data even from a simple read, in the address: allow only sites you trust."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un sito permesso può ricevere dati anche da una semplice lettura, nell'indirizzo: permetti solo siti di cui ti fidi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un sitio permitido puede recibir datos incluso de una simple lectura, en la dirección: permite solo sitios de confianza."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un site autorisé peut recevoir des données même par une simple lecture, dans l'adresse : n'autorisez que des sites de confiance."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine erlaubte Website kann schon durch einfaches Lesen Daten erhalten, in der Adresse: Erlaube nur Websites, denen du vertraust."
+          }
+        }
+      }
+    },
+    "Always true" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always true"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sempre valido"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siempre válido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours valable"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt immer"
+          }
+        }
+      }
+    },
+    "Asks you, unless you have allowed that site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks you, unless you have allowed that site."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te lo chiede, se non l'hai già permesso per quel sito."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te pregunta, salvo que ya lo hayas permitido para ese sitio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous demande, sauf si vous l'avez déjà autorisé pour ce site."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt dich, sofern du es für diese Website nicht schon erlaubt hast."
+          }
+        }
+      }
+    },
+    "Each read carries at most 4 KB, but many reads together can carry data out, to any site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each read carries at most 4 KB, but many reads together can carry data out, to any site."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni lettura porta al massimo 4 KB, ma tante letture insieme possono portare fuori dati, verso qualsiasi sito."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada lectura lleva como máximo 4 KB, pero muchas lecturas juntas pueden sacar datos, hacia cualquier sitio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque lecture transporte au plus 4 Ko, mais beaucoup de lectures peuvent faire sortir des données, vers n'importe quel site."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Lesezugriff trägt höchstens 4 KB, aber viele zusammen können Daten hinaustragen, zu jeder Website."
+          }
+        }
+      }
+    },
+    "Every public site." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every public site."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i siti pubblici."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los sitios públicos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les sites publics."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle öffentlichen Websites."
+          }
+        }
+      }
+    },
+    "How far the project reaches into the web" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How far the project reaches into the web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin dove arriva il progetto sul web"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta dónde llega el proyecto en la web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu'où le projet va sur le web"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie weit das Projekt ins Web reicht"
+          }
+        }
+      }
+    },
+    "In every case the Mac and your local network stay out of reach, and the app records every access." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In every case the Mac and your local network stay out of reach, and the app records every access."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ogni caso il Mac e la tua rete locale restano irraggiungibili e l'app registra ogni accesso."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En todos los casos el Mac y tu red local quedan fuera de alcance, y la app registra cada acceso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans tous les cas, le Mac et votre réseau local restent hors d'atteinte, et l'app enregistre chaque accès."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In jedem Fall bleiben der Mac und dein lokales Netzwerk unerreichbar, und die App zeichnet jeden Zugriff auf."
+          }
+        }
+      }
+    },
+    "It reaches only public sites, never the Mac or the devices at home. Every access is in the activity panel, and your keys go only to their own sites." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It reaches only public sites, never the Mac or the devices at home. Every access is in the activity panel, and your keys go only to their own sites."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raggiunge solo siti pubblici, mai il Mac o i dispositivi di casa. Ogni accesso è nel pannello attività, e le tue chiavi vanno solo ai loro siti."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo llega a sitios públicos, nunca al Mac ni a los dispositivos de casa. Cada acceso está en el panel de actividad, y tus claves van solo a sus propios sitios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n'atteint que des sites publics, jamais le Mac ni les appareils de la maison. Chaque accès figure dans le panneau d'activité, et vos clés ne vont qu'à leurs propres sites."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er erreicht nur öffentliche Websites, nie den Mac oder die Geräte zu Hause. Jeder Zugriff steht im Aktivitätsbereich, und deine Schlüssel gehen nur an ihre eigenen Websites."
+          }
+        }
+      }
+    },
+    "Never asks." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never asks."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non chiede mai."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca pregunta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne demande jamais."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nie."
+          }
+        }
+      }
+    },
+    "Never the local network" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never the local network"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mai la rete locale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca la red local"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jamais le réseau local"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie das lokale Netzwerk"
+          }
+        }
+      }
+    },
+    "Nothing is held back. A page with hidden instructions could make the agent send out the project's files." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is held back. A page with hidden instructions could make the agent send out the project's files."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente viene fermato. Una pagina con istruzioni nascoste potrebbe far spedire all'agente i file del progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada se detiene. Una página con instrucciones ocultas podría hacer que el agente envíe los archivos del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n'est retenu. Une page contenant des instructions cachées pourrait amener l'agent à envoyer les fichiers du projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts wird zurückgehalten. Eine Seite mit versteckten Anweisungen könnte den Agenten dazu bringen, Projektdateien zu versenden."
+          }
+        }
+      }
+    },
+    "On the web" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul web"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le web"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Web"
+          }
+        }
+      }
+    },
+    "Only chosen sites" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only chosen sites"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo siti scelti"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo sitios elegidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sites choisis seulement"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur gewählte Websites"
+          }
+        }
+      }
+    },
+    "Open the web" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri il web"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir la web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir le web"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web öffnen"
+          }
+        }
+      }
+    },
+    "Open the whole web to this project?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the whole web to this project?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprire tutto il web a questo progetto?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Abrir toda la web a este proyecto?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir tout le web à ce projet ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesem Projekt das ganze Web öffnen?"
+          }
+        }
+      }
+    },
+    "Open web, not safe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open web, not safe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web libero, non sicuro"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web libre, no segura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web libre, non sûr"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offenes Web, nicht sicher"
+          }
+        }
+      }
+    },
+    "Reading" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettura"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lesen"
+          }
+        }
+      }
+    },
+    "Reads any public site and sends data to it without asking. The project's files can leave without you noticing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads any public site and sends data to it without asking. The project's files can leave without you noticing."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge qualsiasi sito pubblico e gli invia dati senza chiedere. I file del progetto possono uscire senza che te ne accorga."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee cualquier sitio público y le envía datos sin preguntar. Los archivos del proyecto pueden salir sin que lo notes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit n'importe quel site public et lui envoie des données sans demander. Les fichiers du projet peuvent sortir sans que vous le remarquiez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest jede öffentliche Website und sendet ihr Daten, ohne zu fragen. Projektdateien können unbemerkt nach außen gelangen."
+          }
+        }
+      }
+    },
+    "Reads any public site without asking. Still asks before sending data, and stops reads with too long an address." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads any public site without asking. Still asks before sending data, and stops reads with too long an address."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge qualsiasi sito pubblico senza chiedere. Chiede ancora prima di inviare dati e blocca le letture con un indirizzo troppo lungo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee cualquier sitio público sin preguntar. Sigue preguntando antes de enviar datos y bloquea las lecturas con una dirección demasiado larga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit n'importe quel site public sans demander. Demande toujours avant d'envoyer des données et bloque les lectures dont l'adresse est trop longue."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest jede öffentliche Website, ohne zu fragen. Fragt weiter vor dem Senden von Daten und stoppt Lesezugriffe mit zu langer Adresse."
+          }
+        }
+      }
+    },
+    "Reads the sites you allow. Asks you for every new site and before sending data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads the sites you allow. Asks you for every new site and before sending data."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge i siti che permetti. Ti chiede per ogni sito nuovo e prima di inviare dati."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee los sitios que permites. Te pregunta por cada sitio nuevo y antes de enviar datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit les sites que vous autorisez. Vous demande pour chaque nouveau site et avant d'envoyer des données."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest die Websites, die du erlaubst. Fragt dich bei jeder neuen Website und vor dem Senden von Daten."
+          }
+        }
+      }
+    },
+    "Reads the whole web" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads the whole web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge tutto il web"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee toda la web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit tout le web"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest das ganze Web"
+          }
+        }
+      }
+    },
+    "Research, in projects without secrets." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Research, in projects without secrets."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerche, in progetti senza segreti."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Investigación, en proyectos sin secretos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des recherches, dans des projets sans secrets."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche, in Projekten ohne Geheimnisse."
+          }
+        }
+      }
+    },
+    "Runs commands and changes the project's files without asking. For the web, the choice beside this one holds." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs commands and changes the project's files without asking. For the web, the choice beside this one holds."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esegue comandi e modifica i file del progetto senza chiedere. Per il web vale la scelta qui accanto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta comandos y modifica los archivos del proyecto sin preguntar. Para la web vale la opción de al lado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute des commandes et modifie les fichiers du projet sans demander. Pour le web, c'est le choix d'à côté qui vaut."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt Befehle aus und ändert die Projektdateien, ohne zu fragen. Fürs Web gilt die Auswahl daneben."
+          }
+        }
+      }
+    },
+    "Runs commands and changes the project's files without asking. It still asks for new sites and before sending data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs commands and changes the project's files without asking. It still asks for new sites and before sending data."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esegue comandi e modifica i file del progetto senza chiedere. Chiede ancora per i siti nuovi e prima di inviare dati."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta comandos y modifica los archivos del proyecto sin preguntar. Sigue preguntando por los sitios nuevos y antes de enviar datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute des commandes et modifie les fichiers du projet sans demander. Demande toujours pour les nouveaux sites et avant d'envoyer des données."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt Befehle aus und ändert die Projektdateien, ohne zu fragen. Fragt weiter bei neuen Websites und vor dem Senden von Daten."
+          }
+        }
+      }
+    },
+    "Sending data" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending data"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invio di dati"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envío de datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoi de données"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten senden"
+          }
+        }
+      }
+    },
+    "The agent will be able to send anything it finds in the project to any site, without asking. A page it reads could trick it into doing so. Use it only for projects without private data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent will be able to send anything it finds in the project to any site, without asking. A page it reads could trick it into doing so. Use it only for projects without private data."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente potrà inviare a qualsiasi sito tutto ciò che trova nel progetto, senza chiedere. Una pagina che legge potrebbe indurlo a farlo con l'inganno. Usalo solo per progetti senza dati privati."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente podrá enviar a cualquier sitio todo lo que encuentre en el proyecto, sin preguntar. Una página que lea podría engañarlo para que lo haga. Úsalo solo en proyectos sin datos privados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent pourra envoyer à n'importe quel site tout ce qu'il trouve dans le projet, sans demander. Une page qu'il lit pourrait l'y pousser par la ruse. À n'utiliser que pour des projets sans données privées."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent kann alles, was er im Projekt findet, an jede Website senden, ohne zu fragen. Eine gelesene Seite könnte ihn dazu verleiten. Nutze das nur für Projekte ohne private Daten."
+          }
+        }
+      }
+    },
+    "The project reads every public site and sends to it. This list matters again when you go back to a safer choice." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project reads every public site and sends to it. This list matters again when you go back to a safer choice."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto legge tutti i siti pubblici e può inviare loro dati. Questo elenco torna a contare quando scegli un'opzione più sicura."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto lee todos los sitios públicos y les envía datos. Esta lista vuelve a contar cuando elijas una opción más segura."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet lit tous les sites publics et leur envoie des données. Cette liste compte à nouveau quand vous revenez à un choix plus sûr."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt liest alle öffentlichen Websites und sendet ihnen Daten. Diese Liste zählt wieder, wenn du eine sicherere Option wählst."
+          }
+        }
+      }
+    },
+    "The project reads every public site. This list matters only for sending: “Read and send” lets it send without asking." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project reads every public site. This list matters only for sending: “Read and send” lets it send without asking."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto legge tutti i siti pubblici. Questo elenco conta solo per l'invio: «Lettura e invio» gli permette di inviare senza chiedere."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto lee todos los sitios públicos. Esta lista solo cuenta para el envío: «Lectura y envío» le permite enviar sin preguntar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet lit tous les sites publics. Cette liste ne compte que pour l'envoi : « Lecture et envoi » lui permet d'envoyer sans demander."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt liest alle öffentlichen Websites. Diese Liste zählt nur fürs Senden: „Lesen und senden“ erlaubt das Senden ohne Nachfrage."
+          }
+        }
+      }
+    },
+    "The sites you allow. It asks for the others." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sites you allow. It asks for the others."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I siti che permetti. Per gli altri chiede."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los sitios que permites. Por los demás pregunta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sites que vous autorisez. Il demande pour les autres."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Websites, die du erlaubst. Bei den anderen fragt er."
+          }
+        }
+      }
+    },
+    "Trials, in projects without private data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trials, in projects without private data."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prove, in progetti senza dati privati."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pruebas, en proyectos sin datos privados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des essais, dans des projets sans données privées."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche, in Projekten ohne private Daten."
+          }
+        }
+      }
+    },
+    "Waits for your yes before every command, even just to read a file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waits for your yes before every command, even just to read a file."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspetta il tuo sì prima di ogni comando, anche solo per leggere un file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera tu sí antes de cada comando, incluso para leer un archivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attend votre accord avant chaque commande, même pour lire un fichier."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet vor jedem Befehl auf dein Ja, auch nur zum Lesen einer Datei."
           }
         }
       }

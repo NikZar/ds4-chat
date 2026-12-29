@@ -226,9 +226,9 @@ public final class ChatEngine {
         save(id)
         // The list may have changed since the last message. Without the VM
         // there is nothing to say: the first command will explain.
-        if let runner, let project = c.project, let sites = try? await runner.sites(in: project) {
-            let known = Site.lastNote(c.messages[(c.compaction?.tailStart ?? 0)...]), now = Site.note(sites)
-            if now != known, known != nil || sites.contains(where: { !Site.packages.contains($0.host) }) {
+        if let runner, let project = c.project, let web = try? await runner.web(in: project) {
+            let known = Site.lastNote(c.messages[(c.compaction?.tailStart ?? 0)...]), now = Site.note(web.sites, mode: web.mode)
+            if now != known, known != nil || web.mode != .chosen || web.sites.contains(where: { !Site.packages.contains($0.host) }) {
                 message.note = [message.note, now].compactMap(\.self).joined(separator: "\n\n")
                 update(id) { $0.messages[$0.messages.count - 1].note = message.note }
                 save(id)

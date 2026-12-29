@@ -1,3 +1,4 @@
+import DS4ChatCore
 import SwiftUI
 
 /// What each way of working does, and what it cannot protect from.
@@ -13,7 +14,7 @@ struct AutonomyGuide: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Grid(alignment: .topLeading, horizontalSpacing: 18, verticalSpacing: 10) {
                         GridRow {
-                            Color.clear.frame(width: 120, height: 1)
+                            Color.clear.frame(width: 100, height: 1)
                             Label("Works on its own", jelly: .agent)
                             Label("Asks every time", jelly: .approval)
                         }
@@ -23,26 +24,37 @@ struct AutonomyGuide: View {
                         row("Limits", "You may notice a mistake only after it is made.", "It is slower, and the commands are technical: a yes given without reading protects little.")
                         row("Good for", "Everyday work.", "Delicate projects, or to see how it works.")
                     }
+                    Text("On the web").font(.headline)
+                    Grid(alignment: .topLeading, horizontalSpacing: 18, verticalSpacing: 10) {
+                        GridRow {
+                            Color.clear.frame(width: 100, height: 1)
+                            ForEach(WebMode.allCases, id: \.self) { Label($0.title, jelly: $0.jelly).fixedSize(horizontal: false, vertical: true) }
+                        }
+                        .fontWeight(.semibold)
+                        row("Reading", "The sites you allow. It asks for the others.", "Every public site.", "Every public site.")
+                        row("Sending data", "Asks you, unless you have allowed that site.", "Asks you, unless you have allowed that site.", "Never asks.")
+                        row("Limits", "A site you allow can receive data even from a simple read, in the address: allow only sites you trust.", "Each read carries at most 4 KB, but many reads together can carry data out, to any site.", "Nothing is held back. A page with hidden instructions could make the agent send out the project's files.")
+                        row("Good for", "Everyday work.", "Research, in projects without secrets.", "Trials, in projects without private data.")
+                    }
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("The same in both").font(.headline)
+                        Text("Always true").font(.headline)
                         fact(.package, "Isolated from the Mac", "It works in the project's environment. It never touches the Mac's files, and sees only the copies you give it.")
-                        fact(.globe, "Sites", "It asks for new sites and before sending data, unless you have already allowed it. Even just reading a page can carry data out, in its address: allow only sites you trust.")
+                        fact(.globe, "Never the local network", "It reaches only public sites, never the Mac or the devices at home. Every access is in the activity panel, and your keys go only to their own sites.")
                         fact(.history, "Going back", "Before each request that uses commands, the app copies the project's files. The copy does not include programs installed in the system.")
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.trailing, 14)
             }
             HStack { Spacer(); Button("Close") { dismiss() }.keyboardShortcut(.cancelAction) }
         }
-        .padding(20).frame(width: 640, height: 580)
+        .padding(20).frame(width: 720, height: 640)
     }
 
-    @ViewBuilder private func row(_ title: LocalizedStringResource, _ alone: LocalizedStringResource, _ asks: LocalizedStringResource) -> some View {
+    @ViewBuilder private func row(_ title: LocalizedStringResource, _ cells: LocalizedStringResource...) -> some View {
         Divider()
         GridRow {
-            Text(title).fontWeight(.medium).frame(width: 120, alignment: .leading)
-            cell(alone)
-            cell(asks)
+            Text(title).fontWeight(.medium).frame(width: 100, alignment: .leading)
+            ForEach(cells.indices, id: \.self) { cell(cells[$0]) }
         }
     }
 

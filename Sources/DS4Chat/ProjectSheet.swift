@@ -117,50 +117,60 @@ struct AutonomyChoice: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Option(title: "Works on its own", detail: "Runs commands and changes the project's files without asking. Asks you only for new sites and for sending data.",
+            ChoiceRow(title: "Works on its own", detail: "Runs commands and changes the project's files without asking. For the web, the choice beside this one holds.",
                    jelly: .agent, isChosen: !asksAlways) { choose(false) }
-            Option(title: "Asks every time", detail: "Waits for your yes before every command, even just to read a file. The same rules hold for sites.",
+            ChoiceRow(title: "Asks every time", detail: "Waits for your yes before every command, even just to read a file.",
                    jelly: .approval, isChosen: asksAlways) { choose(true) }
             Divider().padding(.vertical, 4)
-            HStack(alignment: .top, spacing: 10) {
-                Image(jelly: .package, size: 18).frame(width: 20)
-                Text("Either way the agent is isolated from the Mac: it works only in the project's environment. It never touches the Mac's files, and sees only the copies you give it.")
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Button(action: explain) { Image(systemName: "info.circle").font(.system(size: 16)).contentShape(.rect) }
-                    .buttonStyle(.plain).foregroundStyle(.secondary)
-                    .help("How it works and what the limits are").accessibilityLabel("How it works and what the limits are")
-            }
-            .padding(.horizontal, 10).padding(.bottom, 6)
+            ChoiceFooter(text: "Either way the agent is isolated from the Mac: it works only in the project's environment. It never touches the Mac's files, and sees only the copies you give it.", explain: explain)
         }
         .padding(8).frame(width: 360)
     }
+}
 
-    private struct Option: View {
-        let title: LocalizedStringResource
-        let detail: LocalizedStringResource
-        let jelly: Jelly
-        let isChosen: Bool
-        let action: () -> Void
-        @State private var isOver = false
+/// What holds whatever the user picks, and the way to the full explanation.
+struct ChoiceFooter: View {
+    let text: LocalizedStringResource
+    let explain: () -> Void
 
-        var body: some View {
-            Button(action: action) {
-                HStack(alignment: .top, spacing: 10) {
-                    Image(jelly: jelly, size: 18).frame(width: 20)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title).fontWeight(.medium)
-                        Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 4)
-                    Image(systemName: "checkmark").fontWeight(.semibold).opacity(isChosen ? 1 : 0).accessibilityHidden(true)
-                }
-                .padding(10).contentShape(.rect)
-                .background(.primary.opacity(isOver ? 0.08 : 0), in: .rect(cornerRadius: 10))
-            }
-            .buttonStyle(.plain).onHover { isOver = $0 }
-            .accessibilityAddTraits(isChosen ? .isSelected : [])
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(jelly: .package, size: 18).frame(width: 20)
+            Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button(action: explain) { Image(systemName: "info.circle").font(.system(size: 16)).contentShape(.rect) }
+                .buttonStyle(.plain).foregroundStyle(.secondary)
+                .help("How it works and what the limits are").accessibilityLabel("How it works and what the limits are")
         }
+        .padding(.horizontal, 10).padding(.bottom, 6)
+    }
+}
+
+/// One choice, with what it means under its name.
+struct ChoiceRow: View {
+    let title: LocalizedStringResource
+    let detail: LocalizedStringResource
+    let jelly: Jelly
+    let isChosen: Bool
+    let action: () -> Void
+    @State private var isOver = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(jelly: jelly, size: 18).frame(width: 20)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).fontWeight(.medium)
+                    Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "checkmark").fontWeight(.semibold).opacity(isChosen ? 1 : 0).accessibilityHidden(true)
+            }
+            .padding(10).contentShape(.rect)
+            .background(.primary.opacity(isOver ? 0.08 : 0), in: .rect(cornerRadius: 10))
+        }
+        .buttonStyle(.plain).onHover { isOver = $0 }
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }
 

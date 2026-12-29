@@ -55,7 +55,7 @@ struct SettingsView: View {
                     Text("Asks every time").tag(true)
                 } label: {
                     Text("Confirmations")
-                    Text(model.newConfirmsEverything ? "Waits for your yes before every command, even just to read a file. The same rules hold for sites." : "Runs commands and changes the project's files without asking. Asks you only for new sites and for sending data.")
+                    Text(model.newConfirmsEverything ? "Waits for your yes before every command, even just to read a file." : "Runs commands and changes the project's files without asking. It still asks for new sites and before sending data.")
                 }
                 Toggle(isOn: $model.newAllowsPackages) {
                     Text("Allow package sites")
