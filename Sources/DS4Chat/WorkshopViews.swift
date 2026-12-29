@@ -143,41 +143,56 @@ struct ProjectPicker: View {
     }
 }
 
+/// What the project's environment needs, in its own box above the field.
 struct WorkshopBanner: View {
     @Environment(AppModel.self) private var model
     @State private var creating = false
 
     var body: some View {
         if let p = model.current?.project {
-            Group {
-                switch model.setup.state(p) {
-                case .unknown: Text("Checking the isolated environment…").foregroundStyle(.secondary)
-                case .ready:
-                    if model.downloading.contains(p) { HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Downloading the code…").foregroundStyle(.secondary) } }
-                    else if let why = model.repositoryProblems[p] { Label("Code not downloaded", jelly: .warning).foregroundStyle(.orange).help(why) }
-                case .preparing(let step):
-                    HStack(spacing: 8) { ProgressView().controlSize(.small); Text(step + "…").foregroundStyle(.secondary) }
-                case .missingVM(let why):
-                    HStack(alignment: .firstTextBaseline) {
-                        Label(why, jelly: .shieldAlert)
-                        Spacer()
-                        Button("Create the virtual machine…") { creating = true }.disabled(model.setup.isPreparing)
-                    }
-                    .confirmationDialog("Create the virtual machine?", isPresented: $creating) {
-                        Button("Create") { model.setup.prepare(p) }
-                    } message: {
-                        Text("It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 4 GB of disk and can take several minutes.")
-                    }
-                case .off(let why):
-                    HStack(alignment: .firstTextBaseline) {
-                        Label(why, jelly: .shieldAlert).textSelection(.enabled)
-                        Spacer()
-                        Button("Prepare the environment") { model.setup.prepare(p) }.disabled(model.setup.isPreparing)
-                            .help("Starts the virtual machine if needed and prepares the project's workshop")
-                    }
+            switch model.setup.state(p) {
+            case .unknown: Checking().id(p)
+            case .ready:
+                if model.downloading.contains(p) { progress(Text("Downloading the code…")) }
+                else if let why = model.repositoryProblems[p] { Label("Code not downloaded", jelly: .warning).help(why).barCard(.iconWaiting) }
+            case .preparing(let step): progress(Text(step + "…"))
+            case .missingVM(let why):
+                HStack {
+                    Label(why, jelly: .shieldAlert).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("Create the virtual machine…") { creating = true }.disabled(model.setup.isPreparing)
                 }
+                .barCard(.iconWaiting)
+                .confirmationDialog("Create the virtual machine?", isPresented: $creating) {
+                    Button("Create") { model.setup.prepare(p) }
+                } message: {
+                    Text("It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 4 GB of disk and can take several minutes.")
+                }
+            case .off(let why):
+                HStack {
+                    Label(why, jelly: .shieldAlert).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("Prepare the environment") { model.setup.prepare(p) }
+                        .help("Starts the virtual machine if needed and prepares the project's workshop")
+                }
+                .barCard(.iconWaiting)
             }
-            .font(.callout)
+        }
+    }
+
+    private func progress(_ t: Text) -> some View {
+        HStack(spacing: 8) { ProgressView().controlSize(.small); t }.barCard(.iconCommand)
+    }
+
+    /// The answer usually comes at once: a box that only flashes would disturb.
+    private struct Checking: View {
+        @State private var slow = false
+        var body: some View {
+            Group {
+                if slow { HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Checking the isolated environment…") }.barCard(.iconCommand) }
+                else { Color.clear.frame(height: 0).padding(.bottom, -8) }
+            }
+            .task { try? await Task.sleep(for: .seconds(1)); slow = !Task.isCancelled }
         }
     }
 }

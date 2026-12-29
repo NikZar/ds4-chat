@@ -81,7 +81,7 @@ private func executable(_ text: String, _ url: URL) throws {
         if [ "$1" = list ]; then cat "$d/list"; exit; fi
         case "$*" in
             *"bash -s gone") cat > "$d/deleted"; echo "The workshop cannot be removed"; exit $(cat "$d/check") ;;
-            *"bash -s test "*) cat >/dev/null; [ -s "$d/check" ] && exit $(cat "$d/check"); echo /home/u/projects/test ;;
+            *"bash -s test"*) cat >/dev/null; [ -s "$d/check" ] && exit $(cat "$d/check"); echo "/home/u/projects/${@: -2:1}" ;;
             *"systemctl stop"*) touch "$d/stopped" ;;
             *systemd-run*) printf '%s\0' "$@" > "$d/args"; cat > "$d/stdin"; cat "$d/out"
                 if [ -e "$d/hang" ]; then while [ ! -e "$d/stopped" ]; do sleep .05; done; exit 0; fi; exit 7 ;;
@@ -168,6 +168,23 @@ private func executable(_ text: String, _ url: URL) throws {
             if prepared { #expect(s.state("test") == .ready) }
             else { #expect(s.state("test") == .missingVM("The virtual machine lab4 does not exist yet")) }
         }
+    }
+
+    /// Projects made one right after the other wait for their turn.
+    @Test(.timeLimit(.minutes(1))) @MainActor func preparationsFollowOneAnother() async throws {
+        let (w, d) = try make()
+        try executable("""
+            #!/bin/bash
+            cd "$(dirname "$0")"; mkdir busy || { echo "together" >> order; exit 1; }
+            sleep .15; echo "$2" >> order; rmdir busy; [ "$2" != test2 ]
+            """, d.appending(path: "prepare-environment.sh"))
+        let s = WorkshopSetup(w)
+        for p in ["test", "test2", "test3", "test"] { s.prepare(p) }
+        for _ in 0..<500 where s.isPreparing { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(try String(contentsOf: d.appending(path: "order"), encoding: .utf8) == "test\ntest2\ntest3\n")
+        // One that fails does not stop the next.
+        #expect(s.state("test") == .ready && s.state("test3") == .ready)
+        if case .off = s.state("test2") {} else { Issue.record("\(s.state("test2"))") }
     }
 
     /// An update of the app reaches a project that was ready, without a click.

@@ -11,6 +11,10 @@ one for new features, the first for changes that break something you rely on. Th
 
 ### Changed
 - Favorites are now called "Pinned", and new projects are pinned from the start.
+- Messages about the model and the environment have their own box above the field.
+
+### Fixed
+- Projects created one right after the other are all prepared, each in its turn: before, only the first was.
 
 ## [0.8.0] - 2026-12-29
 

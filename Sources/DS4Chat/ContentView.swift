@@ -258,12 +258,12 @@ private struct Composer: View {
                 .scrollIndicators(.never)
             }
             if let p = model.dictation.problem {
-                HStack(alignment: .firstTextBaseline) {
+                HStack {
                     Label(p, jelly: .warning).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button("Dismiss", jelly: .close, plain: true, size: 12) { model.dictation.problem = nil }.labelStyle(.iconOnly).buttonStyle(.plain)
                 }
-                .font(.callout)
+                .barCard(.iconWaiting)
             }
             // One field that never changes identity, or it would lose the cursor:
             // when the text wraps, it moves above the buttons.
@@ -325,20 +325,22 @@ private struct ServerBanner: View {
         case .starting:
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("Loading the model into memory. You can already write.").foregroundStyle(.secondary)
+                Text("Loading the model into memory. You can already write.")
             }
+            .barCard(.iconModel)
         case .stopping where model.isResting, .stopped where model.isResting:
-            Text("The model is resting and has freed the memory. It comes back when you return here.").foregroundStyle(.secondary)
-        case .stopping: Text("Closing the model…").foregroundStyle(.secondary)
+            Text("The model is resting and has freed the memory. It comes back when you return here.").barCard(.iconModel)
+        case .stopping: Text("Closing the model…").barCard(.iconModel)
         case .stopped:
-            HStack { Text("The model is not in memory."); Button("Start") { model.start() } }
+            HStack { Text("The model is not in memory."); Spacer(); Button("Start") { model.start() } }.barCard(.iconWaiting)
         case .failed(let why):
-            HStack(alignment: .firstTextBaseline) {
-                Label(why, jelly: .warning).textSelection(.enabled)
+            HStack {
+                Label(why, jelly: .warning).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button("Try again") { model.start() }
                 Button("Folder…") { model.chooseFolder() }
             }
+            .barCard(.iconWaiting)
         }
     }
 }
