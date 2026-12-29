@@ -6,7 +6,7 @@ options:
   developmentLanguage: en
   createIntermediateGroups: true
 packages:
-  DS4Chat: { path: .. }
+  Dwarfshell: { path: .. }
 configFiles: { Debug: Signing.xcconfig, Release: Signing.xcconfig }
 targets:
   Dwarfshell:
@@ -18,10 +18,10 @@ targets:
       - InfoPlist.xcstrings
       - ../icon/AppIcon.icon
       # The Mac's own icons: see VectorIcon.swift.
-      - { path: ../Sources/DS4Chat/JellyIcons.swift, group: Shared }
-      - { path: ../Sources/DS4Chat/JellyColor.swift, group: Shared }
+      - { path: ../Sources/DwarfshellMac/JellyIcons.swift, group: Shared }
+      - { path: ../Sources/DwarfshellMac/JellyColor.swift, group: Shared }
       - { path: ../licenses/Jelly.txt, group: Shared, buildPhase: resources }
-    dependencies: [{ package: DS4Chat, product: DS4Link }]
+    dependencies: [{ package: Dwarfshell, product: DS4Link }]
     settings:
       SWIFT_VERSION: "6.0"
       TARGETED_DEVICE_FAMILY: "1"
@@ -42,7 +42,7 @@ targets:
         NSCameraUsageDescription: To frame the code on your Mac's screen.
         NSFaceIDUsageDescription: To allow a command on your Mac.
         NSLocalNetworkUsageDescription: To talk to Dwarfshell on your Mac.
-        NSBonjourServices: [_ds4chat._tcp]
+        NSBonjourServices: [_dwarfshell._tcp]
 schemes:
   Dwarfshell:
     build: { targets: { Dwarfshell: all } }

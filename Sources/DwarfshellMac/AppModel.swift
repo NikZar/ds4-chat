@@ -1,0 +1,532 @@
+import AppKit
+import DwarfshellCore
+import Observation
+import UniformTypeIdentifiers
+
+enum Appearance: String, CaseIterable {
+    case system, light, dark
+    /// Up to version 0.1 the choice was saved in Italian.
+    init(saved s: String?) { self = Self(rawValue: s ?? "") ?? ["Chiaro": .light, "Scuro": .dark][s ?? ""] ?? .system }
+    var label: LocalizedStringResource {
+        switch self {
+        case .system: "Same as Mac"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+    var native: NSAppearance? {
+        switch self {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
+@MainActor @Observable
+final class AppModel {
+    let engine: ChatEngine
+    let setup: WorkshopSetup
+    let workshop: Workshop
+    let repository: Repository
+    let space: SpaceMonitor
+    /// The settings take the place of the chats while a page is open.
+    private(set) var settingsPage: SettingsPage? { didSet { markSeen() } }
+    @ObservationIgnored private var lastSettingsPage = SettingsPage.look
+    let remote: RemoteHost
+    /// Nil without a developer account: see build.sh.
+    let cloud = CloudNotices()
+    var notifiesPhones: Bool { didSet { defaults.set(notifiesPhones, forKey: "notifiesPhones") } }
+    private(set) var repositoryProblems: [String: String] = [:]
+    var selection: UUID? { didSet { settingsPage = nil } }
+    /// Chats that got an answer while the user was looking elsewhere.
+    private(set) var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
+    var draft = ""
+    var showsActivity = UserDefaults.standard.object(forKey: "showsActivity") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showsActivity, forKey: "showsActivity") }
+    }
+    let dictation = Dictation()
+    /// The project whose chats fill the sidebar.
+    var openProject: String?
+    var attachments: [Attachment] = []
+
+    var folder: String { didSet { defaults.set(folder, forKey: "folder") } }
+    var context: Int { didSet { defaults.set(context, forKey: "context") } }
+    var mtp: Bool { didSet { defaults.set(mtp, forKey: "mtp") } }
+    /// How new chats start. The empty chat on screen follows, unless it has a level of its own.
+    var newEffort: Effort {
+        didSet {
+            defaults.set(newEffort.rawValue, forKey: "effort")
+            if let current, current.messages.isEmpty, current.effort == oldValue { engine.setEffort(newEffort, for: current.id) }
+        }
+    }
+
+    var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance"); NSApp.appearance = appearance.native } }
+    var newProject: ProjectStart { didSet { defaults.set(try? JSONEncoder().encode(newProject), forKey: "newProject") } }
+    var commandsPerRequest: Int { didSet { defaults.set(commandsPerRequest, forKey: "commandsPerRequest"); engine.commandsPerRequest = commandsPerRequest } }
+
+    var notifiesQuestions: Bool { didSet { defaults.set(notifiesQuestions, forKey: "notifiesQuestions") } }
+    var notifiesEnd: Bool { didSet { defaults.set(notifiesEnd, forKey: "notifiesEnd") } }
+    /// Off until the user wants it.
+    var allowsPhones: Bool { didSet { defaults.set(allowsPhones, forKey: "allowsPhones"); applyRemote() } }
+    var staysAwake: Bool { didSet { defaults.set(staysAwake, forKey: "staysAwake"); applyRemote() } }
+    @ObservationIgnored var awake: (any NSObjectProtocol)?
+    /// A chat has nothing more to do.
+    @ObservationIgnored var onFinished: ((UUID) -> Void)?
+    @ObservationIgnored var onFinishedForPhones: ((UUID) -> Void)?
+    /// Minutes without use before the model leaves the memory. 0: never.
+    var unloadAfter: Double { didSet { defaults.set(unloadAfter, forKey: "unloadAfter"); idle.limit = Self.limit(unloadAfter); idle.used() } }
+    /// The model left the memory by itself, and comes back by itself.
+    private(set) var isResting = false
+    @ObservationIgnored private var idle: IdleTimer
+    @ObservationIgnored private var leaving: Task<Void, Never>?
+
+    private var addedProjects: [String] { didSet { defaults.set(addedProjects, forKey: "projects") } }
+
+    private var projectSettings: [String: ProjectSettings] {
+        didSet { defaults.set(try? JSONEncoder().encode(projectSettings), forKey: "projectSettings") }
+    }
+
+    @ObservationIgnored private let defaults = UserDefaults.standard
+    @ObservationIgnored private let support = URL.applicationSupportDirectory.appending(path: "Dwarfshell")
+
+    init() {
+        defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25, "unloadAfter": 5, "notifiesQuestions": true, "notifiesEnd": true, "notifiesPhones": true])
+        folder = defaults.string(forKey: "folder") ?? Self.findFolder() ?? ""
+        context = defaults.integer(forKey: "context")
+        mtp = defaults.bool(forKey: "mtp")
+        newEffort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
+        appearance = Appearance(saved: defaults.string(forKey: "appearance"))
+        if let d = defaults.data(forKey: "newProject"), let s = try? JSONDecoder().decode(ProjectStart.self, from: d) { newProject = s } else {
+            // Up to version 0.15 there were only these two.
+            var s = ProjectStart()
+            s.confirmsEverything = defaults.bool(forKey: "newConfirmsEverything")
+            s.allowsPackages = defaults.bool(forKey: "newAllowsPackages")
+            newProject = s
+        }
+        commandsPerRequest = max(1, defaults.integer(forKey: "commandsPerRequest"))
+        notifiesQuestions = defaults.bool(forKey: "notifiesQuestions")
+        notifiesEnd = defaults.bool(forKey: "notifiesEnd")
+        allowsPhones = defaults.bool(forKey: "allowsPhones")
+        notifiesPhones = defaults.bool(forKey: "notifiesPhones")
+        staysAwake = defaults.bool(forKey: "staysAwake")
+        remote = RemoteHost(folder: support)
+        let minutes = defaults.double(forKey: "unloadAfter")
+        unloadAfter = minutes
+        idle = IdleTimer(limit: Self.limit(minutes))
+        addedProjects = defaults.stringArray(forKey: "projects") ?? []
+        let settings = defaults.data(forKey: "projectSettings").flatMap { try? JSONDecoder().decode([String: ProjectSettings].self, from: $0) } ?? [:]
+        projectSettings = settings
+        pinned = defaults.stringArray(forKey: "pinned")
+            ?? settings.compactMap { p, s in s.favoriteSince.map { (p, $0) } }.sorted { $0.1 < $1.1 }.map(\.0)
+        unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
+        workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
+        setup = WorkshopSetup(workshop)
+        space = SpaceMonitor(workshop)
+        repository = Repository(workshop: workshop, folder: support.appending(path: "Repositories"))
+        do {
+            engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")), runner: workshop)
+        } catch {
+            fatalError("Cannot create the conversations folder: \(error)")
+        }
+        engine.commandsPerRequest = commandsPerRequest
+        engine.confirmsEverything = { [weak self] in self?.settings($0).confirmsEverything ?? true }
+        engine.keys = { [weak self] project in
+            guard let self else { return [] }
+            try await self.applyStart(project)
+            let wanted = await self.settings(project).keys
+            // macOS may ask the user, which must not block the window.
+            return try await Task.detached { try wanted.map { KeyGrant(key: $0, value: try KeyStore().value(project: project, name: $0.name)) } }.value
+        }
+        unread.formIntersection(engine.conversations.map(\.id))
+        engine.onAnswer = { [weak self] id in
+            guard let self else { return }
+            if !self.engine.queue.contains(where: { $0.conversation == id }) { self.onFinished?(id); self.onFinishedForPhones?(id) }
+            guard !(NSApp.isActive && self.selection == id && self.settingsPage == nil) else { return }
+            self.unread.insert(id)
+        }
+        newChat()
+    }
+
+    /// Look for a ds4 checkout next to any folder that contains the app.
+    private static func findFolder() -> String? {
+        var u = Bundle.main.bundleURL
+        while u.path != "/" {
+            u.deleteLastPathComponent()
+            let f = u.appending(path: "ds4")
+            if FileManager.default.isExecutableFile(atPath: f.appending(path: "ds4-server").path) { return f.path }
+        }
+        return nil
+    }
+
+    /// The chat on screen is read, if the app is in front.
+    func markSeen() {
+        guard settingsPage == nil, let selection, unread.contains(selection), NSApp?.isActive == true else { return }
+        unread.remove(selection)
+    }
+
+    // MARK: Settings
+
+    /// Without a page, the last one the user saw.
+    func openSettings(_ page: SettingsPage? = nil) {
+        if settingsPage == nil { dictation.stop() }
+        lastSettingsPage = page ?? lastSettingsPage
+        settingsPage = lastSettingsPage
+    }
+
+    /// Back to the chat and the project of before: they never changed.
+    func closeSettings() { settingsPage = nil }
+
+    var iconState: IconState {
+        IconState(server: engine.server.state, activity: engine.activity, waiting: engine.waitsForUser, unread: !unread.isEmpty)
+    }
+
+    // MARK: Model
+
+    func start() {
+        isResting = false
+        idle.used()
+        guard !folder.isEmpty else { chooseFolder(); return }
+        engine.server.start(ServerConfig(folder: URL(filePath: folder), context: context, mtp: mtp,
+                                         cache: support.appending(path: "Cache")))
+    }
+
+    func restart() {
+        engine.stop()
+        Task { await engine.server.stop(); start() }
+    }
+
+    private static func limit(_ minutes: Double) -> Duration? { minutes > 0 ? .seconds(minutes * 60) : nil }
+
+    /// Frees the memory when nobody uses the app. Runs as long as the app does.
+    func watchIdle() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: min(.seconds(15), (Self.limit(unloadAfter) ?? .seconds(60)) / 4), tolerance: .seconds(2))
+            let busy = engine.activity != .idle || !engine.queue.isEmpty || dictation.state != .idle
+            guard case .ready = engine.server.state, idle.isOver(busy: busy) else { continue }
+            isResting = true
+            leaving = Task { await engine.server.stop() }
+        }
+    }
+
+    /// The user is here: if the model was resting, it comes back.
+    func used() {
+        idle.used()
+        guard isResting else { return }
+        isResting = false
+        Task {
+            await leaving?.value
+            // Something else may have been asked in the meantime.
+            if engine.server.state == .stopped { start() }
+        }
+    }
+
+    func unload() {
+        isResting = false
+        engine.stop()
+        Task { await engine.server.stop() }
+    }
+
+    func chooseFolder() {
+        let p = NSOpenPanel()
+        p.canChooseDirectories = true
+        p.canChooseFiles = false
+        p.message = String(localized: "Choose the folder that contains ds4-server")
+        guard p.runModal() == .OK, let u = p.url else { return }
+        folder = u.path
+        restart()
+    }
+
+    // MARK: Chats
+
+    var current: Conversation? { engine.conversation(selection) }
+
+    /// Reuse an empty chat instead of piling them up.
+    func newChat() {
+        if let c = engine.conversations.first(where: \.messages.isEmpty),
+           !engine.queue.contains(where: { $0.conversation == c.id }) {
+            engine.delete(c.id)
+        }
+        selection = engine.newConversation(effort: newEffort)
+        if let openProject { setProject(openProject) }
+    }
+
+    func delete(_ id: UUID) {
+        engine.delete(id)
+        unread.remove(id)
+        if selection == id { newChat() }
+    }
+
+    /// Only for the open chat: how the new ones start is in the settings.
+    func setEffort(_ e: Effort) {
+        if let selection { engine.setEffort(e, for: selection) }
+    }
+
+    var projects: [String] { Set(addedProjects + engine.conversations.compactMap(\.project)).sorted { title($0).localizedStandardCompare(title($1)) == .orderedAscending } }
+
+    /// On top of the sidebar, in the order the user gave them.
+    private(set) var pinned: [String] { didSet { defaults.set(pinned, forKey: "pinned") } }
+
+    func pin(_ project: String, _ on: Bool) {
+        pinned.removeAll { $0 == project }
+        if on { pinned.append(project) }
+    }
+    func pin(_ project: String, at i: Int) { pinned.move(project, to: i) }
+
+    func showAllChats() { openProject = nil; closeSettings() }
+
+    /// Goes straight to the latest chat of the project.
+    func open(_ project: String) {
+        openProject = project
+        if let c = engine.conversations.filter({ $0.project == project && !$0.messages.isEmpty }).max(by: { $0.updatedAt < $1.updatedAt }) {
+            selection = c.id
+        } else { newChat() }
+    }
+
+    /// Shows a chat wherever it is.
+    func show(_ id: UUID) {
+        guard let c = engine.conversation(id) else { return }
+        if openProject != nil, openProject != c.project { openProject = c.project }
+        selection = id
+    }
+
+    /// The chats in the sidebar, latest first. One without messages is "Nuova chat".
+    var listed: [Conversation] {
+        engine.conversations.filter { !$0.messages.isEmpty && (openProject == nil || $0.project == openProject) }.sorted { $0.updatedAt > $1.updatedAt }
+    }
+
+    func step(_ by: Int) {
+        closeSettings()
+        let l = listed
+        guard let i = l.firstIndex(where: { $0.id == selection }) else { selection = l.first?.id; return }
+        if l.indices.contains(i + by) { selection = l[i + by].id }
+    }
+
+    func settings(_ project: String) -> ProjectSettings { projectSettings[project] ?? ProjectSettings() }
+    func look(_ project: String) -> ProjectLook { settings(project).look(project) }
+    func title(_ project: String) -> String { settings(project).title ?? project }
+    /// Two projects with the same name would be hard to tell apart.
+    func isTaken(_ title: String, except project: String? = nil) -> Bool {
+        projects.contains { $0 != project && self.title($0).localizedCaseInsensitiveCompare(title) == .orderedSame }
+    }
+    /// What the sidebar is changing the look of.
+    var customizing: ChosenProject?
+    /// What the user has asked to delete, before the confirmation.
+    var deletingProject: ChosenProject?
+    /// Avoids also the projects whose chats are gone.
+    func slug(for title: String) -> String { Workshop.slug(for: title, avoiding: Set(projects).union(projectSettings.keys)) }
+    func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
+
+    func answer(_ r: SiteRequest, _ a: SiteRequest.Answer) {
+        // It may have gone away while the user was clicking.
+        guard engine.siteRequests.contains(r) else { return }
+        let chat = engine.conversations.first { $0.id == engine.proposal?.conversation }
+        change(r.project) { $0.learn(r, a, message: chat?.messages.last { $0.role == .user }?.id) }
+        engine.answer(r.id, a)
+    }
+
+    /// What the guardian says about each project's web.
+    private(set) var webModes: [String: WebMode] = [:]
+
+    func readWebMode(_ project: String) async {
+        try? await applyStart(project)
+        if let m = try? await workshop.web(in: project).mode { webModes[project] = m }
+    }
+
+    func setWebMode(_ m: WebMode, _ project: String) async {
+        // The user's choice comes after the starting one, and replaces it.
+        _ = try? await starting[project]?.value
+        if settings(project).startsReading { change(project) { $0.startsReading = false } }
+        do { webModes[project] = try await workshop.setWeb(m, in: project) } catch {
+            engine.alert = error.localizedDescription
+            await readWebMode(project)
+        }
+    }
+
+    @ObservationIgnored private var starting: [String: Task<Void, Error>] = [:]
+
+    /// Gives a new project its starting values. Tried when it is ready, and again
+    /// before any command: until the package sites are closed, nothing runs.
+    private func applyStart(_ project: String) async throws {
+        if let t = starting[project] { return try await t.value }
+        let s = settings(project)
+        guard s.closesPackages || s.startsReading || !s.startingPacks.isEmpty else { return }
+        let t = Task {
+            if s.closesPackages {
+                try await workshop.closePackages(in: project)
+                change(project) { $0.closesPackages = false }
+            }
+            if s.startsReading {
+                guard let m = try? await workshop.setWeb(.read, in: project) else { return }
+                webModes[project] = m
+                change(project) { $0.startsReading = false }
+            }
+            for p in s.startingPacks {
+                guard (try? await workshop.add(p, in: project)) != nil else { return }
+                change(project) { $0.startingPacks.removeAll { $0 == p } }
+            }
+        }
+        starting[project] = t
+        defer { starting[project] = nil }
+        try await t.value
+    }
+
+    func setKey(_ k: ProjectKey, value: String, project: String) throws {
+        try KeyStore().set(value, project: project, name: k.name)
+        change(project) { $0.keys = ($0.keys.filter { $0.name != k.name } + [k]).sorted { $0.name < $1.name } }
+    }
+
+    func removeKey(_ k: ProjectKey, project: String) throws {
+        try KeyStore().remove(project: project, name: k.name)
+        change(project) { $0.keys.removeAll { $0.name == k.name } }
+    }
+
+    func restore(_ snapshot: String, project: String) {
+        guard let c = current?.project == project ? selection : engine.conversations.first(where: { $0.project == project })?.id else { return }
+        engine.restore(snapshot, project: project, from: c)
+    }
+
+    func setProject(_ name: String?) {
+        guard let selection else { return }
+        if let name {
+            guard Workshop.isValidName(name) else { return }
+            if !projects.contains(name) {
+                change(name) { $0.take(newProject) }
+            }
+            if !addedProjects.contains(name) { addedProjects.append(name) }
+        }
+        engine.setProject(name, for: selection)
+        if openProject != nil, openProject != name { openProject = name }
+    }
+
+    /// `opens` when the user is not already choosing a project for a new chat.
+    func createProject(_ look: ProjectLook, repository url: String? = nil, opens: Bool = false) {
+        guard !look.cleanTitle.isEmpty else { return }
+        // A chat that has started keeps its project.
+        if current?.messages.isEmpty != true { newChat() }
+        let name = slug(for: look.cleanTitle)
+        setProject(name)
+        change(name) { $0.take(look) }
+        if newProject.pins { pin(name, true) }
+        if opens { openProject = name }
+        if let url { change(name) { $0.repository = RepositoryLink(url: url) } }
+        Task {
+            await setup.prepareNew(name)
+            guard await setup.isReady(afterPreparing: name) else { return }
+            try? await applyStart(name)
+            guard let url else { return }
+            downloading.insert(name)
+            await download(url, project: name)
+            downloading.remove(name)
+        }
+    }
+
+    /// Everything the app and the VM have of a project. The VM comes first: if it
+    /// fails, the project is still there and the user can try again.
+    func deleteProject(_ project: String) async throws {
+        guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
+        guard !downloading.contains(project) else { throw ChatError("The code is still being downloaded: try again when it has finished") }
+        await engine.settle()
+        try await setup.delete(project)
+        try repository.forget(project)
+        for k in settings(project).keys { try KeyStore().remove(project: project, name: k.name) }
+        for c in engine.conversations where c.project == project { engine.delete(c.id); unread.remove(c.id) }
+        addedProjects.removeAll { $0 == project }
+        projectSettings[project] = nil
+        pin(project, false)
+        repositoryProblems[project] = nil
+        if openProject == project { openProject = nil }
+        if current == nil { newChat() }
+    }
+
+    /// May restart the VM, so nothing may be at work in any project.
+    func resizeSpace(to new: SpaceSize) async throws {
+        guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
+        guard downloading.isEmpty else { throw ChatError("The code is still being downloaded: try again when it has finished") }
+        await engine.settle()
+        guard await Workshop.isQuiet(), engine.isAtRest else { throw ChatError("A project is being used: try again when it has finished") }
+        defer { Task { await space.measure() } }
+        try await setup.hold { try await space.resize(to: new) }
+    }
+
+    /// Bytes of the model in the ds4 folder, or 0.
+    var modelBytes: Int {
+        let f = URL(filePath: folder).appending(path: "ds4flash.gguf").resolvingSymlinksInPath()
+        return (try? f.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+    }
+
+    /// Projects whose code is on its way.
+    private(set) var downloading: Set<String> = []
+
+    func download(_ url: String, project: String) async {
+        repositoryProblems[project] = nil
+        do {
+            let link = try await repository.start(RepositoryLink(url: url), project: project)
+            change(project) { $0.repository = link }
+        } catch { repositoryProblems[project] = error.localizedDescription }
+    }
+
+    func send() {
+        guard let selection else { return }
+        dictation.cancel()
+        engine.send(draft, attachments: attachments, to: selection)
+        draft = ""
+        attachments = []
+    }
+
+    func editQueued(_ id: UUID) {
+        guard let q = engine.unqueue(id) else { return }
+        draft = [q.text, draft].filter { !$0.isEmpty }.joined(separator: "\n")
+        attachments = q.attachments + attachments
+    }
+
+    // MARK: Attachments
+
+    func chooseFiles() {
+        let p = NSOpenPanel()
+        p.allowsMultipleSelection = true
+        if p.runModal() == .OK { attach(p.urls) }
+    }
+
+    func attach(_ urls: [URL]) {
+        for u in urls {
+            do { attachments.append(try load(u)) }
+            catch { engine.alert = "\(u.lastPathComponent): \(error.localizedDescription)" }
+        }
+    }
+
+    private func load(_ u: URL) throws -> Attachment {
+        let name = u.lastPathComponent
+        if UTType(filenameExtension: u.pathExtension)?.conforms(to: .image) == true {
+            guard let i = NSImage(contentsOf: u), let a = Self.encode(i, name: name)
+            else { throw ChatError("the image cannot be read") }
+            return a
+        }
+        // ds4-agent also bounds what a single read can add to the context.
+        let limit = min(128 * 1024, context * 3 / 2)
+        let size = try u.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+        guard size <= limit else {
+            throw ChatError("the file is \(size / 1024) KB; with this context the maximum is \(limit / 1024) KB")
+        }
+        guard let s = String(data: try Data(contentsOf: u), encoding: .utf8), !s.contains("\0")
+        else { throw ChatError("it is neither a UTF-8 text file nor an image") }
+        return Attachment(name: name, text: s)
+    }
+
+    /// The encoder reads 28 pixel squares: 1120 pixels cost at most 1600 tokens.
+    private static func encode(_ image: NSImage, name: String) -> Attachment? {
+        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        let scale = min(1, 1120 / Double(max(cg.width, cg.height)))
+        let w = max(1, Int(Double(cg.width) * scale)), h = max(1, Int(Double(cg.height) * scale))
+        guard let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        c.setFillColor(.white)
+        c.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        c.interpolationQuality = .high
+        c.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let out = c.makeImage(),
+              let data = NSBitmapImageRep(cgImage: out).representation(using: .png, properties: [:]) else { return nil }
+        return Attachment(name: name, image: data, mime: "image/png", tokens: (w / 28 + 1) * (h / 28 + 1))
+    }
+}

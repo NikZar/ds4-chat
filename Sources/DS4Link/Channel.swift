@@ -17,7 +17,7 @@ public struct LinkError: Error, Equatable { public let why: String }
 /// the Mac to the phone, and each connection has keys of its own (ECDHE).
 public final class Channel: Sendable {
     private let connection: NWConnection
-    private let queue = DispatchQueue(label: "ds4chat.link")
+    private let queue = DispatchQueue(label: "dwarfshell.link")
     private let limit: Int
 
     public static func parameters(_ keys: [ChannelKey]) -> NWParameters {

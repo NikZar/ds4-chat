@@ -5,14 +5,14 @@ cd "$(dirname "$0")"
 version=$(cat VERSION)
 texts="$PWD/.build/texts"
 mkdir -p "$texts"
-swift build -c release --product DS4Chat -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$texts"
+swift build -c release --product DwarfshellMac -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$texts"
 # New texts of the app enter the catalog, still to be translated: "swift test" lists them.
 set --
 for f in "$texts"/*.stringsdata; do set -- "$@" --stringsdata "$f"; done
 xcrun xcstringstool sync translations/Localizable.xcstrings "$@"
 app="build/Dwarfshell.app"
 mkdir -p "$app/Contents/MacOS"
-cp "$(swift build -c release --show-bin-path)/DS4Chat" "$app/Contents/MacOS/Dwarfshell"
+cp "$(swift build -c release --show-bin-path)/DwarfshellMac" "$app/Contents/MacOS/Dwarfshell"
 rm -rf "$app/Contents/Resources/workshop"
 mkdir -p "$app/Contents/Resources"
 cp -R workshop "$app/Contents/Resources/workshop"
@@ -46,7 +46,7 @@ cat > "$app/Contents/Info.plist" <<P
 <key>NSHighResolutionCapable</key><true/>
 <key>NSMicrophoneUsageDescription</key><string>To dictate messages. The audio stays on this Mac and is not saved.</string>
 <key>NSLocalNetworkUsageDescription</key><string>To let your paired iPhone find this Mac. The two talk directly.</string>
-<key>NSBonjourServices</key><array><string>_ds4chat._tcp</string></array>
+<key>NSBonjourServices</key><array><string>_dwarfshell._tcp</string></array>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 P

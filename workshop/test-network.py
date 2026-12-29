@@ -1,5 +1,5 @@
 """Tries to get around the guardian. Run it as root INSIDE a workshop that has
-the default sites: every line must say ok. Used by ds4chat-check."""
+the default sites: every line must say ok. Used by dwarfshell-check."""
 import base64, os, re, socket, ssl, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 

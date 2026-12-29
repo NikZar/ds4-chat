@@ -8,7 +8,7 @@ extension Data {
 /// What the code on the Mac's screen holds. It works once, and for a short time.
 public struct PairingCode: Codable, Sendable, Equatable {
     public static let lifetime = 120.0
-    static let prefix = "ds4chat1:"
+    static let prefix = "dwarfshell1:"
     public var mac: UUID
     public var name: String
     public var secret: Data
@@ -30,7 +30,7 @@ public struct PairingCode: Codable, Sendable, Equatable {
     }
 
     private func derive(_ use: String) -> SymmetricKey {
-        HKDF<SHA256>.deriveKey(inputKeyMaterial: SymmetricKey(data: secret), info: Data("ds4-chat \(use) v1".utf8), outputByteCount: 32)
+        HKDF<SHA256>.deriveKey(inputKeyMaterial: SymmetricKey(data: secret), info: Data("dwarfshell \(use) v1".utf8), outputByteCount: 32)
     }
     /// Opens the encrypted connection, only to pair.
     public var channelKey: ChannelKey { ChannelKey(identity: "pair", key: derive("pairing channel").withUnsafeBytes { Data($0) }) }
@@ -61,7 +61,7 @@ struct Statement {
     let data: Data
     init(_ purpose: String, _ parts: [Data]) {
         var d = Data()
-        for p in [Data("ds4-chat \(purpose) v1".utf8)] + parts {
+        for p in [Data("dwarfshell \(purpose) v1".utf8)] + parts {
             withUnsafeBytes(of: UInt32(p.count).bigEndian) { d.append(contentsOf: $0) }
             d.append(p)
         }

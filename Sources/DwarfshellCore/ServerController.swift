@@ -1,0 +1,186 @@
+import Foundation
+import Observation
+
+public struct ServerConfig: Sendable, Equatable {
+    public var folder: URL
+    public var context: Int
+    public var mtp: Bool
+    public var cache: URL
+    public var cacheMB: Int
+
+    public init(folder: URL, context: Int, mtp: Bool, cache: URL, cacheMB: Int = 4096) {
+        self.folder = folder; self.context = context; self.mtp = mtp
+        self.cache = cache; self.cacheMB = cacheMB
+    }
+}
+
+@MainActor @Observable
+public final class ServerController {
+    public enum State: Equatable, Sendable {
+        case stopped, starting, ready(context: Int), stopping, failed(String)
+    }
+
+    public private(set) var state = State.stopped
+    /// Read from the server log: the HTTP stream carries only keepalives.
+    public private(set) var prefill: Double?
+    public private(set) var log: [String] = []
+    @ObservationIgnored public private(set) var client: ChatClient?
+    @ObservationIgnored public var onReady: (@MainActor () -> Void)?
+
+    @ObservationIgnored private var process: Process?
+    @ObservationIgnored private var lifeline: Pipe?
+    @ObservationIgnored private var generation = 0
+
+    public init() {}
+
+    /// The server holds 32 GiB, so it must not outlive the app. The shell keeps
+    /// reading our pipe and stops the server when the pipe closes, which also
+    /// happens if the app crashes.
+    private static let supervisor = """
+        exec 3<&0
+        "$@" 3<&- </dev/null & p=$!
+        ( read x <&3; kill $p; i=0
+          while kill -0 $p && [ $i -lt 100 ]; do sleep .1; i=$((i+1)); done
+          kill -9 $p ) >/dev/null 2>&1 & w=$!
+        wait $p; s=$?
+        kill $w 2>/dev/null
+        exit $s
+        """
+
+    public func start(_ c: ServerConfig) {
+        guard process == nil else { return }
+        let binary = c.folder.appending(path: "ds4-server")
+        guard FileManager.default.isExecutableFile(atPath: binary.path) else {
+            state = .failed(String(localized: "ds4-server was not found in \(c.folder.path). Choose the ds4 folder in the settings."))
+            return
+        }
+        guard let port = Self.freePort() else {
+            state = .failed(String(localized: "No free local port"))
+            return
+        }
+        generation += 1
+        let run = generation
+        log = []
+        prefill = nil
+        state = .starting
+
+        let p = Process(), input = Pipe(), output = Pipe()
+        p.executableURL = URL(filePath: "/bin/sh")
+        p.currentDirectoryURL = c.folder
+        p.arguments = ["-c", Self.supervisor, "dwarfshell", binary.path,
+                       "--host", "127.0.0.1", "--port", "\(port)", "--ctx", "\(c.context)",
+                       "--kv-disk-dir", c.cache.path, "--kv-disk-space-mb", "\(c.cacheMB)",
+                       "--kv-cache-continued-interval-tokens", "4096"] + (c.mtp ? ["--mtp"] : [])
+        p.standardInput = input
+        p.standardOutput = output
+        p.standardError = output
+        let lines = LineBuffer()
+        output.fileHandleForReading.readabilityHandler = { [weak self] h in
+            let data = h.availableData
+            if data.isEmpty { h.readabilityHandler = nil; return }
+            let new = lines.append(data)
+            if !new.isEmpty { Task { @MainActor in self?.receive(new, run: run, port: port) } }
+        }
+        p.terminationHandler = { [weak self] p in
+            let status = p.terminationStatus
+            Task { @MainActor in self?.ended(status, run: run) }
+        }
+        do {
+            try FileManager.default.createDirectory(at: c.cache, withIntermediateDirectories: true,
+                                                    attributes: [.posixPermissions: 0o700])
+            try p.run()
+            process = p
+            lifeline = input
+        } catch {
+            state = .failed(error.localizedDescription)
+        }
+    }
+
+    public func stop() async {
+        guard process != nil else { state = .stopped; return }
+        state = .stopping
+        client = nil
+        try? lifeline?.fileHandleForWriting.close()
+        lifeline = nil
+        for _ in 0..<150 where process != nil { try? await Task.sleep(for: .milliseconds(100)) }
+    }
+
+    private func receive(_ new: [String], run: Int, port: Int) {
+        guard run == generation else { return }
+        log.append(contentsOf: new)
+        if log.count > 400 { log.removeFirst(log.count - 400) }
+        for l in new {
+            if let f = Self.prefillFraction(l) { prefill = f }
+            if l.contains(" prompt done ") || l.contains(" finish=") { prefill = nil }
+            if l.contains("listening on http://"), state == .starting {
+                let c = ChatClient(port: port)
+                Task {
+                    do {
+                        let ctx = try await c.contextLength()
+                        guard run == self.generation, self.state == .starting else { return }
+                        self.client = c
+                        self.state = .ready(context: ctx)
+                        self.onReady?()
+                    } catch {
+                        guard run == self.generation else { return }
+                        await self.stop()
+                        self.state = .failed(error.localizedDescription)
+                    }
+                }
+            }
+        }
+    }
+
+    private func ended(_ status: Int32, run: Int) {
+        guard run == generation else { return }
+        let expected = state == .stopping
+        process = nil
+        lifeline = nil
+        client = nil
+        prefill = nil
+        if expected { state = .stopped; return }
+        if log.contains(where: { $0.contains("another ds4 process is already running") }) {
+            state = .failed(String(localized: "Another ds4 is already running. Quit it (/quit in the terminal), then restart the model."))
+        } else {
+            let last = log.last { !$0.isEmpty } ?? ""
+            state = .failed(String(localized: "ds4-server quit (code \(status)). \(last)"))
+        }
+    }
+
+    nonisolated static func prefillFraction(_ line: String) -> Double? {
+        guard let m = line.firstMatch(of: #/prefill chunk (\d+)/(\d+)\s/#),
+              let done = Double(m.1), let total = Double(m.2), total > 0 else { return nil }
+        return min(done / total, 1)
+    }
+
+    nonisolated static func freePort() -> Int? {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        var a = sockaddr_in()
+        a.sin_family = sa_family_t(AF_INET)
+        a.sin_addr.s_addr = inet_addr("127.0.0.1")
+        var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+        let ok = withUnsafeMutablePointer(to: &a) { p in
+            p.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                bind(fd, $0, len) == 0 && getsockname(fd, $0, &len) == 0
+            }
+        }
+        return ok ? Int(UInt16(bigEndian: a.sin_port)) : nil
+    }
+}
+
+private final class LineBuffer: @unchecked Sendable {
+    private let lock = NSLock()
+    private var data = Data()
+
+    func append(_ d: Data) -> [String] {
+        lock.withLock {
+            data.append(d)
+            guard let end = data.lastIndex(of: 10) else { return [] }
+            let text = String(decoding: data[data.startIndex..<end], as: UTF8.self)
+            data = Data(data[(end + 1)...])
+            return text.components(separatedBy: "\n")
+        }
+    }
+}

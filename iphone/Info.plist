@@ -32,7 +32,7 @@
 	<string>$(CLOUD_CONTAINER)</string>
 	<key>NSBonjourServices</key>
 	<array>
-		<string>_ds4chat._tcp</string>
+		<string>_dwarfshell._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>To frame the code on your Mac's screen.</string>

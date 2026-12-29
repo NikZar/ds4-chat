@@ -17,7 +17,7 @@ one for new features, the first for changes that break something you rely on. Th
 - The language of dictation is in the settings too.
 
 ### Changed
-- The app is now called Dwarfshell. Chats, projects, keys and settings stay. macOS asks again for its permissions, and a paired iPhone needs the new app and a new pairing.
+- The app is now called Dwarfshell, and so are its repository, code and data folder. It starts anew: chats, settings and keys of DS4 Chat are not carried over, and stay in `~/Library/Application Support/DS4 Chat`, in the old preferences and in the Keychain until you delete them. macOS asks again for its permissions, and a paired iPhone needs the new app and a new pairing.
 - The settings open in the main window: the sidebar lists the pages, and "Back to the chats" or Esc returns to where you were.
 - Changing how much a chat reasons counts only for that chat. New ones start from the level in the settings.
 - The chat has wider margins at its sides, and the messages are narrower than the message bar. The space on their left and right is the same even when the Mac always shows the scroll bars.

@@ -58,7 +58,7 @@ struct ScannerSheet: View {
             ZStack(alignment: .bottom) {
                 #if targetEnvironment(simulator)
                 TextField(text: $text) { Text(verbatim: "Code") }.textFieldStyle(.roundedBorder).padding().onSubmit { check(text) }
-                    // From the command line: simctl launch … -code "ds4chat1:…"
+                    // From the command line: simctl launch … -code "dwarfshell1:…"
                     .task { if let c = UserDefaults.standard.string(forKey: "code") { check(c) } }
                 #else
                 if allowed == true { CameraView(found: check).ignoresSafeArea(edges: .bottom) }

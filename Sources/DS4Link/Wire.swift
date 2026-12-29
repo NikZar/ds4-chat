@@ -2,7 +2,7 @@ import Foundation
 
 public enum Link {
     public static let version = 1
-    public static let service = "_ds4chat._tcp"
+    public static let service = "_dwarfshell._tcp"
     /// Always the same, so that an address written by hand keeps working.
     public static let port: UInt16 = 47_474
     /// What the Mac accepts from a phone, and a phone from its Mac.

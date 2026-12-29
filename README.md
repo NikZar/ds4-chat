@@ -1,7 +1,7 @@
 # Dwarfshell
 
 The shell around a dwarf star: an unofficial app for [ds4](https://github.com/antirez/ds4), not made or endorsed by its authors.
-Up to version 0.15 it was called DS4 Chat; the folder of its data and the repository keep that name.
+Up to version 0.15 it was called DS4 Chat.
 
 A native macOS chat that uses `ds4-server` locally. The app has no package dependencies; what it
 works with is listed in [CREDITS.md](CREDITS.md).
@@ -39,8 +39,8 @@ Read the model's license first: it is linked in [CREDITS.md](CREDITS.md).
 
 ```sh
 cd ~/ds4-stack
-git clone https://github.com/NikZar/ds4-chat.git
-cd ds4-chat
+git clone https://github.com/NikZar/dwarfshell.git
+cd dwarfshell
 ./build.sh
 open "build/Dwarfshell.app"
 ```
@@ -94,7 +94,7 @@ connections, allow them for Dwarfshell. How it works is in [From an iPhone](#fro
 To delete one project: right click on it, "Delete the project…". Its environment, files, copies, chats, sites and
 keys go for good; a repository on the Internet stays as it is.
 
-To remove everything: delete the two folders and `~/Library/Application Support/DS4 Chat`, then
+To remove everything: delete the two folders and `~/Library/Application Support/Dwarfshell`, then
 `limactl delete --force lab4`. This also deletes the files of the projects.
 
 ## How it starts
@@ -126,7 +126,7 @@ server puts the reasoning in the reply.
 
 ## Data
 
-Everything is in `~/Library/Application Support/DS4 Chat`, readable only by the user but not encrypted.
+Everything is in `~/Library/Application Support/Dwarfshell`, readable only by the user but not encrypted.
 `Cache` contains text of the chats and can be deleted while the app is closed. Deleting a chat does not
 empty the cache.
 
@@ -160,7 +160,7 @@ the colors change. The server does not say how far loading has gone, so the fire
 the model is ready.
 
 Drawing and rules are in `IconArt.swift` and `IconState.swift`. After a change,
-`swift run ds4chat-check - icon` draws the files in `icon` again; the one shown while the app is closed
+`swift run dwarfshell-check - icon` draws the files in `icon` again; the one shown while the app is closed
 also needs `iconutil -c icns icon/AppIcon.iconset -o icon/AppIcon.icns`.
 
 ## Architecture
@@ -300,7 +300,7 @@ sequenceDiagram
 The notice has no messages, commands or names, and allows nothing: a yes still needs the direct connection and Face
 ID. Apple may deliver it late or not at all. Each notice deletes the one before. Turn it off in "iPhone" on the Mac.
 
-To try the iPhone app without the model: `swift run ds4chat-check - phone`. In the simulator there are no camera
+To try the iPhone app without the model: `swift run dwarfshell-check - phone`. In the simulator there are no camera
 and no Secure Enclave: paste the code that it prints. After adding a file to the iPhone app, run `xcodegen` in `iphone`.
 
 ### Space for the projects
@@ -458,7 +458,7 @@ be closed.
 
 | Data | Where | Can the agent see it? |
 | --- | --- | --- |
-| Chats | Mac, `~/Library/Application Support/DS4 Chat` | Only the current chat |
+| Chats | Mac, `~/Library/Application Support/Dwarfshell` | Only the current chat |
 | Project files | VM, `~/projects/NAME` | Yes, only of its own project |
 | Allowed sites | VM, `/var/lib/ds4-proxy/projects.json` | No |
 | Blocked sites and the public list | VM, `/var/lib/ds4-proxy/blocked.json` and `dangerous.txt` | No |
@@ -561,39 +561,38 @@ go back to an earlier version, the undone changes disappear.
 
 | File | Task |
 | --- | --- |
-| `Sources/DS4Chat/SettingsSidebar.swift`, `Sources/DS4Chat/SettingsView.swift` | The settings, page by page |
-| `Sources/DS4ChatCore/ProjectSettings.swift` | What the Mac remembers of a project, and how new ones start |
-| `Sources/DS4ChatCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
+| `Sources/DwarfshellMac/SettingsSidebar.swift`, `Sources/DwarfshellMac/SettingsView.swift` | The settings, page by page |
+| `Sources/DwarfshellCore/ProjectSettings.swift` | What the Mac remembers of a project, and how new ones start |
+| `Sources/DwarfshellCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
 | `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. The only part that runs on both |
-| `Sources/DS4ChatCore/RemoteHost.swift`, `Sources/DS4ChatCore/RemoteDesk.swift`, `Sources/DS4ChatCore/RemoteStore.swift` | The Mac's side: who comes in, what they see and do, what is remembered |
-| `Sources/DS4Chat/Remote.swift` | Settings of the iPhones, the code, the sign that one is connected |
+| `Sources/DwarfshellCore/RemoteHost.swift`, `Sources/DwarfshellCore/RemoteDesk.swift`, `Sources/DwarfshellCore/RemoteStore.swift` | The Mac's side: who comes in, what they see and do, what is remembered |
+| `Sources/DwarfshellMac/Remote.swift` | Settings of the iPhones, the code, the sign that one is connected |
 | `Sources/DS4Link/VectorIcon.swift` | Draws the Mac's icons on the iPhone, which cannot read them. A test compares each with the Mac's |
 | `Sources/DS4Link/Notice.swift` | The little that goes to iCloud |
-| `Sources/DS4Chat/PhoneNotices.swift`, `CloudNotices.swift` | When to tell an iPhone through iCloud, and how |
-| `Sources/DS4Chat/FormerName.swift` | Brings the preferences from DS4 Chat |
+| `Sources/DwarfshellMac/PhoneNotices.swift`, `CloudNotices.swift` | When to tell an iPhone through iCloud, and how |
 | `iphone/` | The iPhone app |
-| `Sources/DS4ChatCore/ContextUse.swift`, `Sources/DS4Chat/ContextPanel.swift` | What fills the context, by kind. The total comes from the model, the split is an estimate |
-| `Sources/DS4ChatCore/IdleTimer.swift` | When the unused model leaves the memory |
-| `Sources/DS4ChatCore/Workshop.swift` | Runs and stops commands in the workshop |
-| `Sources/DS4ChatCore/ProjectFiles.swift` | Copies between Mac and project |
-| `Sources/DS4ChatCore/Sites.swift` | Talks to the guardian |
-| `Sources/DS4ChatCore/SitePacks.swift` | The packs of sites by theme |
-| `Sources/DS4ChatCore/Space.swift`, `Sources/DS4Chat/SpaceViews.swift`, `workshop/usage.py` | How full the VM is, and how it grows |
-| `Sources/DS4ChatCore/Snapshots.swift`, `workshop/copies.py` | Copies and restoring |
-| `Sources/DS4ChatCore/Repository.swift` | Clone, changes and sending |
-| `Sources/DS4ChatCore/Keys.swift` | Keys and Keychain |
-| `Sources/DS4ChatCore/Monitor.swift`, `Sources/DS4ChatCore/FileChanges.swift` | Activity: commands, network, files. Version of the environment |
-| `Sources/DS4ChatCore/IconState.swift`, `Sources/DS4ChatCore/IconArt.swift`, `Sources/DS4Chat/DockIcon.swift` | The icon: rules, drawing and Dock. Inspired by the logo of ds4 |
-| `Sources/DS4Chat/IconGuide.swift` | The page that explains the icon |
-| `Sources/DS4Chat/PinnedProjects.swift`, `Sources/DS4ChatCore/PinnedOrder.swift` | Pinned projects, their order and the button for a new one |
-| `Sources/DS4Chat/ProjectLook.swift` | Name, color and icon of a project |
-| `Sources/DS4Chat/DeleteProjectSheet.swift`, `workshop/delete-project.sh` | Deletes a project for good, after its slug has been typed |
-| `Sources/DS4Chat/JellyIcons.swift` | [Jelly](https://madeofjelly.com) icons |
-| `translations/*.xcstrings`, `Sources/DS4Chat/AppLanguage.swift` | Texts in the various languages and choice of the language |
-| `Sources/DS4ChatCore/ScriptText.swift` | Translates the sentences that come from the VM's scripts |
-| `Sources/DS4Chat/Notifier.swift` | Notifications: only the chat's name, because they show on the locked screen too. Commands are approved only in the window, where they are seen in full |
-| `Sources/DS4ChatCore/Voice.swift`, `Sources/DS4Chat/Dictation.swift` | Dictation |
-| `Sources/DS4Chat/About.swift`, `VERSION`, `CREDITS.md`, `licenses/` | Version and credits |
+| `Sources/DwarfshellCore/ContextUse.swift`, `Sources/DwarfshellMac/ContextPanel.swift` | What fills the context, by kind. The total comes from the model, the split is an estimate |
+| `Sources/DwarfshellCore/IdleTimer.swift` | When the unused model leaves the memory |
+| `Sources/DwarfshellCore/Workshop.swift` | Runs and stops commands in the workshop |
+| `Sources/DwarfshellCore/ProjectFiles.swift` | Copies between Mac and project |
+| `Sources/DwarfshellCore/Sites.swift` | Talks to the guardian |
+| `Sources/DwarfshellCore/SitePacks.swift` | The packs of sites by theme |
+| `Sources/DwarfshellCore/Space.swift`, `Sources/DwarfshellMac/SpaceViews.swift`, `workshop/usage.py` | How full the VM is, and how it grows |
+| `Sources/DwarfshellCore/Snapshots.swift`, `workshop/copies.py` | Copies and restoring |
+| `Sources/DwarfshellCore/Repository.swift` | Clone, changes and sending |
+| `Sources/DwarfshellCore/Keys.swift` | Keys and Keychain |
+| `Sources/DwarfshellCore/Monitor.swift`, `Sources/DwarfshellCore/FileChanges.swift` | Activity: commands, network, files. Version of the environment |
+| `Sources/DwarfshellCore/IconState.swift`, `Sources/DwarfshellCore/IconArt.swift`, `Sources/DwarfshellMac/DockIcon.swift` | The icon: rules, drawing and Dock. Inspired by the logo of ds4 |
+| `Sources/DwarfshellMac/IconGuide.swift` | The page that explains the icon |
+| `Sources/DwarfshellMac/PinnedProjects.swift`, `Sources/DwarfshellCore/PinnedOrder.swift` | Pinned projects, their order and the button for a new one |
+| `Sources/DwarfshellMac/ProjectLook.swift` | Name, color and icon of a project |
+| `Sources/DwarfshellMac/DeleteProjectSheet.swift`, `workshop/delete-project.sh` | Deletes a project for good, after its slug has been typed |
+| `Sources/DwarfshellMac/JellyIcons.swift` | [Jelly](https://madeofjelly.com) icons |
+| `translations/*.xcstrings`, `Sources/DwarfshellMac/AppLanguage.swift` | Texts in the various languages and choice of the language |
+| `Sources/DwarfshellCore/ScriptText.swift` | Translates the sentences that come from the VM's scripts |
+| `Sources/DwarfshellMac/Notifier.swift` | Notifications: only the chat's name, because they show on the locked screen too. Commands are approved only in the window, where they are seen in full |
+| `Sources/DwarfshellCore/Voice.swift`, `Sources/DwarfshellMac/Dictation.swift` | Dictation |
+| `Sources/DwarfshellMac/About.swift`, `VERSION`, `CREDITS.md`, `licenses/` | Version and credits |
 | `workshop/prepare-*.sh` | Prepare VM, network rules and workshop |
 | `workshop/migrate.sh` | Updates a VM prepared by version 0.1 |
 | `workshop/check.sh` | Verifies the environment before every command |
@@ -664,13 +663,13 @@ The same steps from the terminal: `workshop/prepare-environment.sh lab4 NAME`.
 
 ```sh
 swift test
-swift run ds4chat-check ../ds4         # with the real model, about a minute
-swift run ds4chat-check ../ds4 test    # real commands in the project "test", approved automatically
-swift run ds4chat-check - test         # only the workshop, without a model
-swift run ds4chat-check - voice        # dictation, from a synthetic macOS voice (it_IT for Italian)
-swift run ds4chat-check - delete       # makes the project test-delete and deletes it
-swift run ds4chat-check - space        # makes a VM of its own, changes its space and deletes it
-swift run ds4chat-check - git          # repositories, with a fake GitHub on disk; empties the project test-git
+swift run dwarfshell-check ../ds4         # with the real model, about a minute
+swift run dwarfshell-check ../ds4 test    # real commands in the project "test", approved automatically
+swift run dwarfshell-check - test         # only the workshop, without a model
+swift run dwarfshell-check - voice        # dictation, from a synthetic macOS voice (it_IT for Italian)
+swift run dwarfshell-check - delete       # makes the project test-delete and deletes it
+swift run dwarfshell-check - space        # makes a VM of its own, changes its space and deletes it
+swift run dwarfshell-check - git          # repositories, with a fake GitHub on disk; empties the project test-git
 ```
 
 The project `test` must have been prepared first, from the app or with `prepare-environment.sh`.
