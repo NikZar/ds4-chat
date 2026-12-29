@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-29
+
 ### Changed
 - The confirmations of a project are now called "Works on its own" and "Asks every time", each with what it means, and the menu says that the agent is always isolated from the Mac. Its (i) opens a table with the limits of both.
 
