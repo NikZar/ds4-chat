@@ -323,24 +323,24 @@ private struct ServerBanner: View {
         switch model.engine.server.state {
         case .ready: EmptyView()
         case .starting:
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                Text("Loading the model into memory. You can already write.")
-            }
-            .barCard(.iconModel)
+            StatusCard(title: String(localized: "Loading the model…"),
+                       detail: String(localized: "You can already write: the message leaves on its own when the model is ready."), color: .iconModel)
         case .stopping where model.isResting, .stopped where model.isResting:
-            Text("The model is resting and has freed the memory. It comes back when you return here.").barCard(.iconModel)
-        case .stopping: Text("Closing the model…").barCard(.iconModel)
+            StatusCard(title: String(localized: "The model is resting"),
+                       detail: String(localized: "It has freed the Mac's memory. It comes back on its own when you return here."), jelly: .clock, color: .iconModel)
+        case .stopping: StatusCard(title: String(localized: "Closing the model…"), color: .iconModel)
         case .stopped:
-            HStack { Text("The model is not in memory."); Spacer(); Button("Start") { model.start() } }.barCard(.iconWaiting)
-        case .failed(let why):
-            HStack {
-                Label(why, jelly: .warning).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-                Spacer()
-                Button("Try again") { model.start() }
-                Button("Folder…") { model.chooseFolder() }
+            StatusCard(title: String(localized: "The model is off"),
+                       detail: String(localized: "You can write, but the messages wait until you start it."), jelly: .warning, color: .iconWaiting) {
+                Button("Start") { model.start() }
             }
-            .barCard(.iconWaiting)
+        case .failed(let why):
+            StatusCard(title: why, detail: String(localized: "You can write, but the messages wait until the model starts."), jelly: .warning, color: .iconWaiting) {
+                HStack {
+                    Button("Folder…") { model.chooseFolder() }
+                    Button("Try again") { model.start() }
+                }
+            }
         }
     }
 }

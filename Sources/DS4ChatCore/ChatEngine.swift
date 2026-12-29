@@ -411,7 +411,7 @@ public final class ChatEngine {
             }
         }
         if Task.isCancelled { fail(id, nil); return false }
-        if let problem { fail(id, String(localized: "\(problem). The command was not run.")); return false }
+        if let problem { fail(id, String(localized: "The command was not run, neither in the project nor on the Mac. \(problem). When this is solved, ask again.")); return false }
         return true
     }
 

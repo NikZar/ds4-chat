@@ -180,10 +180,11 @@ private func executable(_ text: String, _ url: URL) throws {
             """, d.appending(path: "prepare-environment.sh"))
         let s = WorkshopSetup(w)
         for p in ["test", "test2", "test3", "test"] { s.prepare(p) }
+        #expect(s.state("test2") == .queued && s.state("test3") == .queued)
         for _ in 0..<500 where s.isPreparing { try await Task.sleep(for: .milliseconds(20)) }
         #expect(try String(contentsOf: d.appending(path: "order"), encoding: .utf8) == "test\ntest2\ntest3\n")
         // One that fails does not stop the next.
-        #expect(s.state("test") == .ready && s.state("test3") == .ready)
+        #expect(s.state("test") == .ready && s.state("test3") == .ready && s.fresh == ["test", "test3"])
         if case .off = s.state("test2") {} else { Issue.record("\(s.state("test2"))") }
     }
 

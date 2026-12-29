@@ -43,20 +43,24 @@ struct ProjectSheet: View {
                 }
             }
             Group {
-                switch tab {
+                // The address of the code and the keys stay on the Mac: they can be changed at any time.
+                if tab != .repository, tab != .keys, !works { EnvironmentCard(project: project) } else { switch tab {
                 case .files: ProjectFilesView(project: project)
                 case .sites: SitesView(project: project)
                 case .versions: VersionsView(project: project)
                 case .repository: RepositoryView(project: project)
                 case .keys: KeysView(project: project)
-                }
+                } }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             HStack { Spacer(); Button("Close") { dismiss() }.keyboardShortcut(.cancelAction) }
         }
         .padding(20)
         .frame(width: 620, height: 560)
+        .task { await model.setup.refresh(project) }
     }
+
+    private var works: Bool { [.ready, .unknown].contains(model.setup.state(project)) }
 }
 
 private struct TabButton: View {

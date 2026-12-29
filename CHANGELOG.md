@@ -5,6 +5,10 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Changed
+- Every state of the model and of a project's environment now says what works meanwhile and what does not, and the app tells when an environment has become ready.
+- The project window explains why files, sites and versions are missing when the environment is not ready, instead of showing an error.
+
 ## [0.9.0] - 2026-12-29
 
 ### Added

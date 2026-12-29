@@ -143,45 +143,32 @@ struct ProjectPicker: View {
     }
 }
 
-/// What the project's environment needs, in its own box above the field.
+/// The state of the project's environment and what works meanwhile, in its own box above the field.
 struct WorkshopBanner: View {
     @Environment(AppModel.self) private var model
-    @State private var creating = false
+    @State private var showsRepository = false
 
     var body: some View {
         if let p = model.current?.project {
-            switch model.setup.state(p) {
-            case .unknown: Checking().id(p)
-            case .ready:
-                if model.downloading.contains(p) { progress(Text("Downloading the code…")) }
-                else if let why = model.repositoryProblems[p] { Label("Code not downloaded", jelly: .warning).help(why).barCard(.iconWaiting) }
-            case .preparing(let step): progress(Text(step + "…"))
-            case .missingVM(let why):
-                HStack {
-                    Label(why, jelly: .shieldAlert).fixedSize(horizontal: false, vertical: true)
-                    Spacer()
-                    Button("Create the virtual machine…") { creating = true }.disabled(model.setup.isPreparing)
+            Group {
+                switch model.setup.state(p) {
+                case .unknown: Checking().id(p)
+                case .ready:
+                    if model.downloading.contains(p) {
+                        StatusCard(title: String(localized: "Downloading the code…"), detail: String(localized: "You can chat already. The agent sees the code when the download ends."), color: .iconCommand)
+                    } else if let why = model.repositoryProblems[p] {
+                        StatusCard(title: String(localized: "The code was not downloaded"), detail: why, jelly: .warning, color: .iconWaiting) {
+                            Button("Repository…") { showsRepository = true }
+                        }
+                    } else if model.setup.fresh.contains(p) {
+                        StatusCard(title: String(localized: "The environment is ready"), detail: String(localized: "The agent can now run commands, work on files and use the web."), jelly: .check, color: .iconUnread)
+                            .task { do { try await Task.sleep(for: .seconds(6)); model.setup.seen(p) } catch {} }
+                    }
+                default: EnvironmentCard(project: p, chatting: model.engine.server.client != nil)
                 }
-                .barCard(.iconWaiting)
-                .confirmationDialog("Create the virtual machine?", isPresented: $creating) {
-                    Button("Create") { model.setup.prepare(p) }
-                } message: {
-                    Text("It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 4 GB of disk and can take several minutes.")
-                }
-            case .off(let why):
-                HStack {
-                    Label(why, jelly: .shieldAlert).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-                    Spacer()
-                    Button("Prepare the environment") { model.setup.prepare(p) }
-                        .help("Starts the virtual machine if needed and prepares the project's workshop")
-                }
-                .barCard(.iconWaiting)
             }
+            .sheet(isPresented: $showsRepository) { ProjectSheet(project: p, tab: .repository) }
         }
-    }
-
-    private func progress(_ t: Text) -> some View {
-        HStack(spacing: 8) { ProgressView().controlSize(.small); t }.barCard(.iconCommand)
     }
 
     /// The answer usually comes at once: a box that only flashes would disturb.
@@ -189,10 +176,51 @@ struct WorkshopBanner: View {
         @State private var slow = false
         var body: some View {
             Group {
-                if slow { HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Checking the isolated environment…") }.barCard(.iconCommand) }
+                if slow { StatusCard(title: String(localized: "Checking the isolated environment…"), color: .iconCommand) }
                 else { Color.clear.frame(height: 0).padding(.bottom, -8) }
             }
             .task { try? await Task.sleep(for: .seconds(1)); slow = !Task.isCancelled }
+        }
+    }
+}
+
+/// An environment that is not ready: why, what still works and what to do.
+struct EnvironmentCard: View {
+    @Environment(AppModel.self) private var model
+    let project: String
+    /// The chat works meanwhile, and it is worth saying.
+    var chatting = false
+    @State private var creating = false
+
+    private var later: String {
+        chatting ? String(localized: "You can chat already. Commands, files and the web come when the environment is ready.")
+            : String(localized: "Commands, files and the web come when the environment is ready.")
+    }
+    private var without: String {
+        chatting ? String(localized: "You can chat, but the agent cannot run commands, work on files or use the web.")
+            : String(localized: "For now the agent cannot run commands, work on files or use the web.")
+    }
+
+    var body: some View {
+        switch model.setup.state(project) {
+        case .unknown, .ready: EmptyView()
+        case .queued: StatusCard(title: String(localized: "In line: another project is being prepared"), detail: later, jelly: .clock, color: .iconCommand)
+        case .preparing(let step): StatusCard(title: step + "…", detail: later, color: .iconCommand)
+        case .deleting: StatusCard(title: String(localized: "Deleting the project…"), color: .iconCommand)
+        case .missingVM(let why):
+            StatusCard(title: why, detail: without, jelly: .shieldAlert, color: .iconWaiting) {
+                Button("Create the virtual machine…") { creating = true }.disabled(model.setup.isPreparing)
+            }
+            .confirmationDialog("Create the virtual machine?", isPresented: $creating) {
+                Button("Create") { model.setup.prepare(project) }
+            } message: {
+                Text("It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 4 GB of disk and can take several minutes.")
+            }
+        case .off(let why):
+            StatusCard(title: why, detail: without, jelly: .shieldAlert, color: .iconWaiting) {
+                Button("Prepare the environment") { model.setup.prepare(project) }
+                    .help("Starts the virtual machine if needed and prepares the project's workshop")
+            }
         }
     }
 }

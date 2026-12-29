@@ -69,40 +69,6 @@
         }
       }
     },
-    "%@. The command was not run." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. The command was not run."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. Il comando non è stato eseguito."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. El comando no se ha ejecutado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. La commande n'a pas été exécutée."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. Der Befehl wurde nicht ausgeführt."
-          }
-        }
-      }
-    },
     "%@. You will not be able to go back." : {
       "localizations" : {
         "en" : {
@@ -3071,40 +3037,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Code"
-          }
-        }
-      }
-    },
-    "Code not downloaded" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Code not downloaded"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Codice non scaricato"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Código no descargado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Code non téléchargé"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Code nicht geladen"
           }
         }
       }
@@ -6973,40 +6905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lädt"
-          }
-        }
-      }
-    },
-    "Loading the model into memory. You can already write." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading the model into memory. You can already write."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carico il modello in memoria. Puoi già scrivere."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cargando el modelo en memoria. Ya puedes escribir."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chargement du modèle en mémoire. Vous pouvez déjà écrire."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Modell wird in den Speicher geladen. Du kannst schon schreiben."
           }
         }
       }
@@ -12827,40 +12725,6 @@
         }
       }
     },
-    "The model is not in memory." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The model is not in memory."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il modello non è in memoria."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El modelo no está en memoria."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le modèle n'est pas en mémoire."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Modell ist nicht im Speicher."
-          }
-        }
-      }
-    },
     "The model is reading, reasoning or answering. The outer fire, blue, lights up too." : {
       "localizations" : {
         "en" : {
@@ -14795,40 +14659,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warmweiß, nahe der Temperatur der Sonne."
-          }
-        }
-      }
-    },
-    "Web access is not available right now" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Web access is not available right now"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accessi al web non disponibili ora"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los accesos a la web no están disponibles ahora"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les accès au web ne sont pas disponibles pour le moment"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Webzugriffe sind gerade nicht verfügbar"
           }
         }
       }
@@ -17025,40 +16855,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se nessuno usa l'app, il modello esce dalla memoria. Torna quando riporti in primo piano la finestra."
-          }
-        }
-      }
-    },
-    "The model is resting and has freed the memory. It comes back when you return here." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Modell ruht und hat den Speicher freigegeben. Es kommt zurück, sobald du hierher zurückkehrst."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The model is resting and has freed the memory. It comes back when you return here."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El modelo está en reposo y ha liberado la memoria. Vuelve cuando regresas aquí."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le modèle est au repos et a libéré la mémoire. Il revient quand vous retournez ici."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il modello è a riposo e ha liberato la memoria. Torna quando riprendi a usare l'app."
           }
         }
       }
@@ -19307,40 +19103,6 @@
         }
       }
     },
-    "Deleting the project" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deleting the project"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminazione del progetto"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminando el proyecto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suppression du projet"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projekt wird gelöscht"
-          }
-        }
-      }
-    },
     "Deleting the project…" : {
       "localizations" : {
         "en" : {
@@ -19953,36 +19715,682 @@
         }
       }
     },
-    "Waiting for another project to be ready" : {
+    "Commands, files and the web come when the environment is ready." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for another project to be ready"
+            "value" : "Commands, files and the web come when the environment is ready."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In attesa che un altro progetto sia pronto"
+            "value" : "Comandi, file e web arrivano quando l'ambiente è pronto."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esperando a que otro proyecto esté listo"
+            "value" : "Los comandos, los archivos y la web llegan cuando el entorno esté listo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En attente qu'un autre projet soit prêt"
+            "value" : "Les commandes, les fichiers et le web arrivent quand l'environnement est prêt."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warten, bis ein anderes Projekt bereit ist"
+            "value" : "Befehle, Dateien und Web kommen, sobald die Umgebung bereit ist."
+          }
+        }
+      }
+    },
+    "In line: another project is being prepared" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In line: another project is being prepared"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In coda: si sta preparando un altro progetto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cola: se está preparando otro proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente : un autre projet est en préparation"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Warteschlange: Ein anderes Projekt wird vorbereitet"
+          }
+        }
+      }
+    },
+    "It has freed the Mac's memory. It comes back on its own when you return here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has freed the Mac's memory. It comes back on its own when you return here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha liberato la memoria del Mac. Torna da solo quando riprendi a usare l'app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha liberado la memoria del Mac. Vuelve solo cuando regreses aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il a libéré la mémoire du Mac. Il revient tout seul quand vous revenez ici."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es hat den Speicher des Mac freigegeben. Es kommt von selbst zurück, wenn du hierher zurückkehrst."
+          }
+        }
+      }
+    },
+    "Loading the model…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the model…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carico il modello…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando el modelo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement du modèle…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell wird geladen…"
+          }
+        }
+      }
+    },
+    "Repository…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repositorio…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépôt…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository…"
+          }
+        }
+      }
+    },
+    "The agent can now run commands, work on files and use the web." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent can now run commands, work on files and use the web."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora l'agente può eseguire comandi, lavorare sui file e usare il web."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora el agente puede ejecutar comandos, trabajar con archivos y usar la web."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent peut maintenant exécuter des commandes, travailler sur les fichiers et utiliser le web."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent kann jetzt Befehle ausführen, an Dateien arbeiten und das Web nutzen."
+          }
+        }
+      }
+    },
+    "The code was not downloaded" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The code was not downloaded"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il codice non è stato scaricato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código no se ha descargado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le code n'a pas été téléchargé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Code wurde nicht geladen"
+          }
+        }
+      }
+    },
+    "The command was not run, neither in the project nor on the Mac. %@. When this is solved, ask again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The command was not run, neither in the project nor on the Mac. %@. When this is solved, ask again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il comando non è stato eseguito, né nel progetto né sul Mac. %@. Quando è risolto, chiedilo di nuovo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El comando no se ha ejecutado, ni en el proyecto ni en el Mac. %@. Cuando esté resuelto, vuelve a pedirlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La commande n'a pas été exécutée, ni dans le projet ni sur le Mac. %@. Une fois le problème résolu, redemandez-la."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Befehl wurde nicht ausgeführt, weder im Projekt noch auf dem Mac. %@. Wenn das gelöst ist, frag noch einmal."
+          }
+        }
+      }
+    },
+    "The environment is ready" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The environment is ready"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ambiente è pronto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El entorno está listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'environnement est prêt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Umgebung ist bereit"
+          }
+        }
+      }
+    },
+    "The list of visited sites cannot be read right now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list of visited sites cannot be read right now"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non riesco a leggere ora l'elenco dei siti visitati"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no se puede leer la lista de sitios visitados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste des sites visités est illisible pour le moment"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Liste der besuchten Websites lässt sich gerade nicht lesen"
+          }
+        }
+      }
+    },
+    "The model is off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model is off"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello è spento"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo está apagado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle est arrêté"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell ist aus"
+          }
+        }
+      }
+    },
+    "The model is resting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model is resting"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello è a riposo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo está en reposo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle est au repos"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell ruht"
+          }
+        }
+      }
+    },
+    "The web comes when the environment is ready" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The web comes when the environment is ready"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il web arriva quando l'ambiente è pronto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La web llega cuando el entorno esté listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le web arrive quand l'environnement est prêt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Web kommt, sobald die Umgebung bereit ist"
+          }
+        }
+      }
+    },
+    "For now the agent cannot run commands, work on files or use the web." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For now the agent cannot run commands, work on files or use the web."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per ora l'agente non può eseguire comandi, lavorare sui file o usare il web."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por ahora el agente no puede ejecutar comandos, trabajar con archivos ni usar la web."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour l'instant, l'agent ne peut ni exécuter de commandes, ni travailler sur les fichiers, ni utiliser le web."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorerst kann der Agent keine Befehle ausführen, nicht an Dateien arbeiten und das Web nicht nutzen."
+          }
+        }
+      }
+    },
+    "You can already write: the message leaves on its own when the model is ready." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can already write: the message leaves on its own when the model is ready."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi già scrivere: il messaggio parte da solo quando il modello è pronto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya puedes escribir: el mensaje sale solo cuando el modelo esté listo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez déjà écrire : le message part tout seul quand le modèle est prêt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst schon schreiben: Die Nachricht geht von selbst raus, sobald das Modell bereit ist."
+          }
+        }
+      }
+    },
+    "You can chat already. Commands, files and the web come when the environment is ready." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can chat already. Commands, files and the web come when the environment is ready."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi già chattare. Comandi, file e web arrivano quando l'ambiente è pronto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya puedes chatear. Los comandos, los archivos y la web llegan cuando el entorno esté listo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez déjà discuter. Les commandes, les fichiers et le web arrivent quand l'environnement est prêt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst schon chatten. Befehle, Dateien und Web kommen, sobald die Umgebung bereit ist."
+          }
+        }
+      }
+    },
+    "You can chat already. The agent sees the code when the download ends." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can chat already. The agent sees the code when the download ends."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi già chattare. L'agente vede il codice quando lo scaricamento finisce."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya puedes chatear. El agente verá el código cuando termine la descarga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez déjà discuter. L'agent verra le code à la fin du téléchargement."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst schon chatten. Der Agent sieht den Code, wenn der Download fertig ist."
+          }
+        }
+      }
+    },
+    "You can chat, but the agent cannot run commands, work on files or use the web." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can chat, but the agent cannot run commands, work on files or use the web."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi chattare, ma l'agente non può eseguire comandi, lavorare sui file o usare il web."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes chatear, pero el agente no puede ejecutar comandos, trabajar con archivos ni usar la web."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez discuter, mais l'agent ne peut ni exécuter de commandes, ni travailler sur les fichiers, ni utiliser le web."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst chatten, aber der Agent kann keine Befehle ausführen, nicht an Dateien arbeiten und das Web nicht nutzen."
+          }
+        }
+      }
+    },
+    "You can write, but the messages wait until the model starts." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can write, but the messages wait until the model starts."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi scrivere, ma i messaggi aspettano che il modello parta."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes escribir, pero los mensajes esperan a que arranque el modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez écrire, mais les messages attendent que le modèle démarre."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst schreiben, aber die Nachrichten warten, bis das Modell startet."
+          }
+        }
+      }
+    },
+    "You can write, but the messages wait until you start it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can write, but the messages wait until you start it."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi scrivere, ma i messaggi aspettano che tu lo avvii."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes escribir, pero los mensajes esperan a que lo inicies."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez écrire, mais les messages attendent que vous le démarriez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst schreiben, aber die Nachrichten warten, bis du es startest."
           }
         }
       }
