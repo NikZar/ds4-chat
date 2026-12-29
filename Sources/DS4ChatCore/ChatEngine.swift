@@ -45,6 +45,7 @@ public final class ChatEngine {
     /// A chat has something new to read. Not called when the user stopped it.
     @ObservationIgnored public var onAnswer: (@MainActor (UUID) -> Void)?
     @ObservationIgnored private var request = Request()
+    @ObservationIgnored private var tracking: Task<Void, Never>?
 
     @ObservationIgnored private let store: ConversationStore
     @ObservationIgnored private var turn: Task<Void, Never>?
@@ -184,6 +185,7 @@ public final class ChatEngine {
         request = Request()
         turn = Task {
             await work()
+            if self.request.commands > 0 { self.track(id) }
             self.activity = .idle
             self.activeConversation = nil
             self.turn = nil
@@ -379,10 +381,27 @@ public final class ChatEngine {
         return true
     }
 
+    /// Notes what the request changed, without making the user wait. The next
+    /// copy waits for it, so that later commands are not counted here.
+    private func track(_ id: UUID) {
+        guard let runner, let c = conversation(id), let project = c.project,
+              let m = c.messages.last(where: { $0.role == .user }), let s = m.snapshot else { return }
+        let before = tracking
+        tracking = Task {
+            await before?.value
+            guard let found = try? await runner.changes(since: s, in: project) else { return }
+            self.update(id) { c in
+                if let i = c.messages.firstIndex(where: { $0.id == m.id }) { c.messages[i].changes = found }
+            }
+            self.store(id)
+        }
+    }
+
     /// Copies the project before the first command of a request. Returns why it could not.
     private func save(_ project: String, _ id: UUID, _ runner: any CommandRunner) async -> String? {
         activity = .saving
         request.saved = true
+        await tracking?.value
         do {
             let s = try await runner.snapshot(project)
             update(id) { c in
@@ -401,9 +420,17 @@ public final class ChatEngine {
         begin(id) {
             self.activity = .restoring
             do {
+                await self.tracking?.value
                 _ = try await runner.restore(snapshot, in: project)
                 for c in self.conversations where c.project == project && !c.messages.isEmpty {
-                    self.update(c.id) { $0.pendingNote = "[The user has put the files of /project back to an earlier copy. Look at them again before relying on earlier results.]" }
+                    self.update(c.id) {
+                        $0.pendingNote = "[The user has put the files of /project back to an earlier copy. Look at them again before relying on earlier results.]"
+                        // Copies are named by their time.
+                        for i in $0.messages.indices where $0.messages[i].changes != nil {
+                            let later = ($0.messages[i].snapshot ?? "") >= snapshot
+                            $0.messages[i].changes?.undone = later
+                        }
+                    }
                     self.store(c.id)
                 }
                 self.alert = "I file del progetto sono tornati com'erano. La versione di prima è in «Progetto», «Versioni»."

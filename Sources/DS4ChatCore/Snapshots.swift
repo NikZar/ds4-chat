@@ -26,7 +26,7 @@ extension Workshop {
         return try await copies(A.self, "ripristina", project, [id]).id
     }
 
-    private func copies<T: Decodable>(_: T.Type, _ op: String, _ project: String, _ more: [String] = []) async throws -> T {
+    func copies<T: Decodable>(_: T.Type, _ op: String, _ project: String, _ more: [String] = []) async throws -> T {
         _ = try await folder(of: project)
         let script = try Data(contentsOf: scripts.appending(path: "copie.py"))
         let r = await Subprocess(limactl, inVM + ["python3", "-I", "-", op, project] + more, input: script).finish(within: .seconds(400))

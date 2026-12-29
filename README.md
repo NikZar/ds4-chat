@@ -230,9 +230,18 @@ password di database e firme calcolate dal programma, come quelle di AWS.
 
 ### Attività
 
-«Attività» elenca i comandi di un progetto con i siti che ciascuno ha raggiunto o
-tentato. Gli accessi vengono dal registro del guardiano, che l'agente non può
-modificare. I comandi vengono dalle chat: eliminando una chat spariscono dall'elenco.
+Il pannello a destra (⌥⌘A) riassume cosa ha fatto l'agente, in questa chat o in tutto il
+progetto. Un clic su un comando mostra i dettagli e i siti che ha raggiunto o tentato.
+
+| Sezione | Da dove vengono i dati |
+| --- | --- |
+| Comandi | Dalle chat: eliminando una chat spariscono |
+| Rete | Dal registro del guardiano, che l'agente non può modificare |
+| File cambiati | Dal confronto, fatto nella VM, tra il progetto e la copia presa prima della richiesta |
+
+I file si aggiornano alla fine di ogni richiesta. Comprendono anche ciò che cambi tu nel
+frattempo; non dicono quali file l'agente ha solo letto. Pacchetti installati e cache sono
+contati, non elencati. Se torni a una versione precedente, i cambiamenti annullati spariscono.
 
 ### I file
 
@@ -245,7 +254,7 @@ modificare. I comandi vengono dalle chat: eliminando una chat spariscono dall'el
 | `Sources/DS4ChatCore/Snapshots.swift`, `workshop/copie.py` | Copie e ripristino |
 | `Sources/DS4ChatCore/Repository.swift` | Clone, modifiche e invio |
 | `Sources/DS4ChatCore/Keys.swift` | Chiavi e Portachiavi |
-| `Sources/DS4ChatCore/Monitor.swift` | Attività e versione dell'ambiente |
+| `Sources/DS4ChatCore/Monitor.swift`, `Sources/DS4ChatCore/FileChanges.swift` | Attività: comandi, rete, file. Versione dell'ambiente |
 | `Sources/DS4ChatCore/IconState.swift`, `Sources/DS4ChatCore/IconArt.swift`, `Sources/DS4Chat/DockIcon.swift` | L'icona: regole, disegno e Dock. Ispirata al logo di ds4, licenza MIT |
 | `Sources/DS4Chat/IconGuide.swift` | La pagina che spiega l'icona |
 | `Sources/DS4Chat/JellyIcons.swift`, `licenses/Jelly.txt` | Icone [Jelly](https://madeofjelly.com) di Minwook Shin, licenza MIT |

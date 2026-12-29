@@ -69,6 +69,8 @@ public struct Message: Codable, Identifiable, Sendable, Equatable {
     public var record: CommandRecord?
     /// For a user's message: the project as it was before the first command.
     public var snapshot: String?
+    /// For a user's message: what the request did to the files.
+    public var changes: FileChanges?
     /// Text for the model that follows the user's own words.
     public var note: String?
     public var interrupted = false
