@@ -11,6 +11,8 @@ extension Color {
     static let iconCommand = Color(red: 0.96, green: 0.76, blue: 0.3)
     /// The outer fire, while the model works.
     static let iconModel = Color(red: 0.2, green: 0.61, blue: 1)
+    /// The same, dark enough for white words on it.
+    static let iconModelButton = Color(red: 0.07, green: 0.45, blue: 0.84)
     /// The lit monolith when there is an answer to read.
     static let iconUnread = Color(red: 0.31, green: 0.77, blue: 0.57)
 }
