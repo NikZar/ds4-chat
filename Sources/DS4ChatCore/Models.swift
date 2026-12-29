@@ -36,7 +36,8 @@ public struct ToolCall: Codable, Sendable, Equatable {
     public var command: String? {
         guard name == Self.name,
               let o = try? JSONSerialization.jsonObject(with: Data(arguments.utf8)) as? [String: Any],
-              o.count == 1, let c = o["command"] as? String,
+              // The model sometimes adds a time limit. The app has its own.
+              Set(o.keys).subtracting(["timeout"]) == ["command"], let c = o["command"] as? String,
               !c.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               c.utf8.count <= 64 * 1024, !c.contains("\0") else { return nil }
         return c
@@ -160,8 +161,11 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             the files of the project "\(project!)". It never runs on the Mac, and you cannot see \
             the Mac's files. Commands reach the web only through a gatekeeper that knows the \
             sites allowed for this project. Those of the Ubuntu, Python and JavaScript packages are \
-            normally allowed from the start, read-only. For another site, or to send data, just run the command: \
-            it waits while the app asks the user. If the answer says "Blocked by DS4 Chat", tell the user \
+            normally allowed from the start, read-only. A note after the user's message lists the sites the user has allowed: \
+            when the request needs the web, look there first, and turn to search engines or other sites only if that is not enough. \
+            For another site, or to send data, just run the command: \
+            it waits while the app asks the user. That wait counts for the time limits of the command itself, so do not use \
+            curl's --max-time; --connect-timeout is fine. If the answer says "Blocked by DS4 Chat", tell the user \
             which site was blocked and do not look for a way around it. DNS and ping do not work. \
             An environment variable whose value starts with ds4key_ stands for a key of the user: use it \
             as if it were the key, in a request header to its own site. The real value is added outside, \

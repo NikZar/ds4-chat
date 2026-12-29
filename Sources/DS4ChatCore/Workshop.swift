@@ -13,6 +13,8 @@ public struct CommandRecord: Codable, Sendable, Equatable {
     public var seconds: Double?
     /// Ties the command to the guardian's log.
     public var runID: String?
+    /// Sites the app was still asking about when the command ended.
+    public var unanswered: [String]?
 }
 
 /// Told apart because an update may follow by itself.
@@ -64,6 +66,12 @@ public protocol CommandRunner: Sendable {
     func restore(_ id: String, in project: String) async throws -> String
     /// The files now, against a copy.
     func changes(since snapshot: String, in project: String) async throws -> FileChanges
+    /// What the project may reach right now, for the model to know.
+    func sites(in project: String) async throws -> [Site]
+}
+
+extension CommandRunner {
+    public func sites(in _: String) async throws -> [Site] { [] }
 }
 
 /// Runs commands in the workshop of one project, inside the VM. There is no

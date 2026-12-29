@@ -2,7 +2,7 @@
 
 Runs in the VM, outside every workshop, as its own user. Each project has a
 password and a list of sites, each "read" (GET and HEAD) or "send" (any
-method). Anything else waits for the user's answer while the app is listening,
+method). The subsites of a site can be read too, unless the user says no. Anything else waits for the user's answer while the app is listening,
 and is refused when it is not. Nothing is contacted before that.
 """
 import asyncio, json, os, re, secrets, time
@@ -10,6 +10,8 @@ from base64 import b64decode, b64encode
 from hmac import compare_digest
 
 from mitmproxy import ctx, http
+try: from publicsuffix2 import get_sld   # comes with mitmproxy
+except ImportError: get_sld = None
 
 HOME = os.environ.get("DS4_STATE", "/var/lib/ds4-proxy")
 SOCKET = os.environ.get("DS4_SOCKET", "/run/ds4-proxy/control.sock")
@@ -29,6 +31,19 @@ def clean(host):
     """A public host name, or None."""
     h = (host or "").lower().rstrip(".")
     return h if HOST.fullmatch(h) and not h.endswith(LOCAL) else None
+
+
+def owner(host):
+    """The part of a name that one owner registers: example.co.uk, but also
+    someone.github.io, because anybody can open a site under github.io."""
+    try: return get_sld(host, strict=True)
+    except Exception: return None
+
+
+def widens(site):
+    """Whether everything under this site belongs to who owns the site."""
+    o = owner(site)
+    return bool(o) and site not in DEFAULT and owner("x." + site) == o
 
 
 class Guardian:
@@ -69,7 +84,12 @@ class Guardian:
 
     def allowed(self, project, host, level):
         have = max(RANK.get(self.projects[project]["sites"].get(host), 0), RANK.get(self.once.get(project, {}).get(host), 0))
-        return have >= RANK[level]
+        return have >= RANK[level] or level == "read" and self.under(project, host)
+
+    def under(self, project, host):
+        """A subsite of an allowed site: only to read, and with the same owner."""
+        p, o = self.projects[project], owner(host)
+        return any(host.endswith("." + s) and widens(s) and owner(s) == o for s in p["sites"] if s not in p.get("exact", ()))
 
     async def permission(self, project, host, level, method, path):
         if self.allowed(project, host, level): return "allowed"
@@ -120,7 +140,7 @@ class Guardian:
             flow.metadata["why"] = why
             flow.response = http.Response.make(403, (
                 f"Blocked by DS4 Chat ({why}): {r.method} {host or 'this address'}. Only the user can allow a site"
-                f"{' to receive data' if level == 'invia' else ''}, in the app. Do not look for a way around it.\n").encode(),
+                f"{' to receive data' if level == 'send' else ''}, in the app. Do not look for a way around it.\n").encode(),
                 {"Content-Type": "text/plain; charset=utf-8", "Connection": "close"})
             self.log(flow)
             return
@@ -247,9 +267,13 @@ class Guardian:
 
     def command(self, name, o):
         sites = self.projects[name]["sites"]
+        exact = self.projects[name].setdefault("exact", [])
         if o["op"] == "set":
             host, level = clean(o["host"]), o["level"]
             if not host or level not in (None, *RANK): raise ValueError("host")
+            if "subsites" in o or not level:
+                if host in exact: exact.remove(host)
+                if level and o["subsites"] is False: exact.append(host)
             if level: sites[host] = level
             else: sites.pop(host, None); self.once.get(name, {}).pop(host, None)
             self.save()
@@ -262,7 +286,7 @@ class Guardian:
             for l in RANK:
                 if self.allowed(name, host, l) or l == level: self.settle((name, host, l))
         elif o["op"] != "list": raise ValueError("op")
-        return {"sites": sites}
+        return {"sites": sites, "subsites": {h: h not in exact for h in sites if widens(h)}}
 
     async def listen(self, name, reader, writer, o):
         """One command: "once" and "no" last until the app stops listening."""

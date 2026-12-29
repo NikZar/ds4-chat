@@ -93,7 +93,8 @@ struct CommandResultView: View {
 
 extension CommandRecord {
     var label: (String, Jelly) {
-        switch outcome {
+        if let unanswered { return (String(localized: "Permission not given in time: \(unanswered.joined(separator: ", "))"), .clock) }
+        return switch outcome {
         case .finished: exitCode == 0 ? (String(localized: "Ran"), Jelly.check) : (String(localized: "Finished with error \(exitCode ?? -1)"), .circleAlert)
         case .refused: (String(localized: "Declined"), .block)
         case .stopped: (String(localized: "Stopped"), .stop)

@@ -17,6 +17,8 @@ struct SiteCard: View {
                 .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
             Text(sends ? "It will be able to send any project file to this site." : "It will be able to download, but not to send files or forms.")
                 .font(.callout).foregroundStyle(.secondary)
+            Text("“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("No") { model.engine.answer(request.id, .no) }
                 Spacer()
@@ -46,6 +48,11 @@ struct SitesView: View {
                 HStack {
                     Text(verbatim: s.host).lineLimit(1).truncationMode(.middle)
                     Spacer()
+                    if let all = s.subsites {
+                        Toggle("Subsites too", isOn: Binding { all } set: { set(s.host, s.level, subsites: $0) })
+                            .toggleStyle(.checkbox).font(.callout).fixedSize()
+                            .help("Also read the sites under this one, like www.\(s.host). Sending always needs its own permission.")
+                    }
                     Picker("Permission for \(s.host)", selection: Binding { s.level } set: { set(s.host, $0) }) {
                         Text("Read only").tag(Site.Level.read)
                         Text("Read and send").tag(Site.Level.send)
@@ -75,8 +82,8 @@ struct SitesView: View {
         set(h, .read)
     }
 
-    private func set(_ host: String, _ level: Site.Level?) {
-        Task { await run { try await model.workshop.setSite(host, level, in: project) } }
+    private func set(_ host: String, _ level: Site.Level?, subsites: Bool? = nil) {
+        Task { await run { try await model.workshop.setSite(host, level, subsites: subsites, in: project) } }
     }
 
     private func run(_ job: @escaping () async throws -> [Site]) async {

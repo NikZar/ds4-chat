@@ -16,6 +16,31 @@ import Testing
 }
 
 /// Asks about two sites, then ends.
+@Test func theModelLearnsTheAllowedSites() {
+    let packages = Site.packages.map { Site(host: $0, level: .read) }
+    let n = Site.note(packages + [Site(host: "example.net", level: .read), Site(host: "api.example.org", level: .send)])
+    #expect(n.contains("Read-only: example.net.") && n.contains("Read and send: api.example.org.") && !n.contains("pypi.org"))
+    #expect(Site.note([Site(host: "a.org", level: .read, subsites: true), Site(host: "b.org", level: .read, subsites: false)]).contains("Read-only: a.org and *.a.org, b.org."))
+    #expect(Site.note(packages).contains("not chosen any") && !n.contains("\n"))
+    var a = Message(role: .user, text: "a"), b = Message(role: .user, text: "b")
+    a.note = "[Other]\n\n" + n; b.note = "[Other]"
+    #expect(Site.lastNote([a, b]) == n && Site.lastNote([b]) == nil)
+}
+
+/// Like curl with a time limit: it ends while the user is still deciding.
+final class HastyRunner: CommandRunner, @unchecked Sendable {
+    func check(_: String) async throws {}
+    func snapshot(_: String) async throws -> String { "copy" }
+    func restore(_: String, in _: String) async throws -> String { "before" }
+    func changes(since _: String, in _: String) async throws -> FileChanges { FileChanges(listed: [], others: 0) }
+    func run(_ j: CommandJob, question: SiteQuestion?) async -> CommandResult {
+        let t = Task { await question?(SiteRequest(project: j.project, host: "late.com", level: .read, method: "GET", path: "/")) }
+        try? await Task.sleep(for: .milliseconds(200))
+        t.cancel()
+        return CommandResult(outcome: .finished, exitCode: 28, output: "")
+    }
+}
+
 final class AskingRunner: CommandRunner, @unchecked Sendable {
     let lock = NSLock()
     private var got: [SiteRequest.Answer?] = []

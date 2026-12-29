@@ -18,6 +18,7 @@ public final class ChatEngine {
     /// What one message of the user has led to so far.
     private struct Request {
         var commands = 0, sites = 0, saved = false
+        var asking: [String] = []
         var problem: String?
     }
     static let sitesPerRequest = 10
@@ -207,7 +208,7 @@ public final class ChatEngine {
         var message = message
         message.note = c.pendingNote
         update(id) { $0.pendingNote = nil }
-        let ctx = contextSize, size = message.estimatedTokens
+        let ctx = contextSize
         update(id) {
             $0.messages.append(message)
             if $0.title.isEmpty {
@@ -216,6 +217,18 @@ public final class ChatEngine {
             }
         }
         save(id)
+        // The list may have changed since the last message. Without the VM
+        // there is nothing to say: the first command will explain.
+        if let runner, let project = c.project, let sites = try? await runner.sites(in: project) {
+            let known = Site.lastNote(c.messages[(c.compaction?.tailStart ?? 0)...]), now = Site.note(sites)
+            if now != known, known != nil || sites.contains(where: { !Site.packages.contains($0.host) }) {
+                message.note = [message.note, now].compactMap(\.self).joined(separator: "\n\n")
+                update(id) { $0.messages[$0.messages.count - 1].note = message.note }
+                save(id)
+            }
+        }
+        if Task.isCancelled { fail(id, nil); return }
+        let size = message.estimatedTokens
         if size > ctx - Tokens.estimate(c.systemPrompt) - Compactor.reserve(ctx) - 256 {
             fail(id, String(localized: "The message is too long for a context of \(ctx) tokens."))
             return
@@ -277,6 +290,7 @@ public final class ChatEngine {
 
     public func answer(_ r: SiteRequest.ID, _ a: SiteRequest.Answer?) {
         siteRequests.removeAll { $0.id == r }
+        if a != nil, let host = r.split(separator: " ").last { request.asking.removeAll { $0 == host } }
         siteAnswers.removeValue(forKey: r)?.resume(returning: a)
     }
 
@@ -284,6 +298,7 @@ public final class ChatEngine {
         guard siteAnswers[r.id] == nil, !Task.isCancelled else { return nil }
         request.sites += 1
         guard request.sites <= Self.sitesPerRequest else { return .no }
+        if !request.asking.contains(r.host) { request.asking.append(r.host) }
         return await withTaskCancellationHandler {
             await withCheckedContinuation {
                 siteAnswers[r.id] = $0
@@ -299,11 +314,12 @@ public final class ChatEngine {
         defer { proposal = nil }
         var skip = false, problem: String?
         for call in calls {
-            var started: Date?, job: CommandJob?
+            var started: Date?, job: CommandJob?, unanswered: [String] = []
             func add(_ outcome: CommandRecord.Outcome, _ text: String, exit: Int? = nil) {
                 var m = Message(role: .tool, text: text)
                 m.record = CommandRecord(callID: call.id, command: call.command ?? call.arguments, outcome: outcome, exitCode: exit,
-                                         startedAt: started ?? Date(), seconds: started.map { Date().timeIntervalSince($0) }, runID: job?.id)
+                                         startedAt: started ?? Date(), seconds: started.map { Date().timeIntervalSince($0) }, runID: job?.id,
+                                         unanswered: unanswered.isEmpty ? nil : unanswered)
                 update(id) { $0.messages.append(m); $0.contextUsed += m.estimatedTokens }
                 save(id)
             }
@@ -360,11 +376,15 @@ public final class ChatEngine {
                     continue
                 }
                 job = j
+                request.asking = []
                 let r = await runner.run(j) {
                     await self.ask(about: $0)
                 }
                 proposal = nil
-                let output = "output:\n" + (r.output.isEmpty ? "(empty)" : r.output)
+                let late = r.outcome == .finished || r.outcome == .timedOut ? request.asking : []
+                unanswered = late
+                let output = (late.isEmpty ? "" : "The command ended while the app was still asking the user about \(late.joined(separator: ", ")). " +
+                              "The site did not fail and was not refused: the permission did not come in time. Tell the user, who can answer if you try again.\n") + "output:\n" + (r.output.isEmpty ? "(empty)" : r.output)
                 let doubt = r.stopConfirmed ? "" : " The stop could not be confirmed: it may still be running."
                 switch r.outcome {
                 // ssh reports a lost connection as 255.

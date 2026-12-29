@@ -17028,6 +17028,142 @@
           }
         }
       }
+    },
+    "“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Sempre” permette al progetto di leggere anche i sottositi. Puoi cambiarlo nella scheda “Siti” del progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Siempre» también permite al proyecto leer sus subsitios. Puedes cambiarlo en la pestaña «Sitios» del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Toujours » permet aussi au projet de lire ses sous-sites. Vous pouvez le changer dans l’onglet « Sites » du projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Immer“ erlaubt dem Projekt auch, die Untersites zu lesen. Du kannst das im Tab „Websites“ des Projekts ändern."
+          }
+        }
+      }
+    },
+    "Subsites too" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subsites too"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche i sottositi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También los subsitios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussi les sous-sites"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch Untersites"
+          }
+        }
+      }
+    },
+    "Also read the sites under this one, like www.%@. Sending always needs its own permission." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also read the sites under this one, like www.%@. Sending always needs its own permission."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge anche i siti sotto questo, come www.%@. Per inviare serve sempre un permesso a parte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee también los sitios bajo este, como www.%@. Enviar siempre necesita su propio permiso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit aussi les sites placés sous celui-ci, comme www.%@. L’envoi demande toujours sa propre autorisation."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest auch die Websites unter dieser, wie www.%@. Senden braucht immer eine eigene Erlaubnis."
+          }
+        }
+      }
+    },
+    "Permission not given in time: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permission not given in time: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permesso non dato in tempo: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permiso no dado a tiempo: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisation non donnée à temps : %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaubnis nicht rechtzeitig erteilt: %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

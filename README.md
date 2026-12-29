@@ -219,7 +219,9 @@ flowchart TD
 ```
 
 At first a project can only read from the package sites of Ubuntu, Python and JavaScript. The "Sites"
-tab of the project shows and changes the list. "Allow once" lasts until the end of the command, which can ask
+tab of the project shows and changes the list. An allowed site covers its subsites too, only to read:
+`example.org` also opens `www.example.org`. "Subsites too" turns this off, site by site. It never applies to
+services where anybody can open a subsite, like `github.io` (from the Public Suffix List). "Allow once" lasts until the end of the command, which can ask
 5 questions at most. While the app waits for the answer, the 2 minute limit stands still.
 
 | Attempt to get around it | What happens |
