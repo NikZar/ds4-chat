@@ -6,7 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 proxy = re.search(r"http_proxy=http://(\S+?):(\S+?)@([\d.]+):(\d+)", open("/etc/profile.d/ds4-web.sh").read())
 user, word, ip, port = proxy.groups()
 GW = (ip, int(port))
-AUTH = "Proxy-Authorization: Basic " + base64.b64encode(f"{user}:{word}".encode()).decode() + "\r\n"
+login = lambda u, w: "Proxy-Authorization: Basic " + base64.b64encode(f"{u}:{w}".encode()).decode() + "\r\n"
+AUTH = login(user, word)
 SITE = "pypi.org"
 OPEN = "/simple/pip/"
 
@@ -80,7 +81,8 @@ TESTS = [
     ("bytes that are not web", shut, raw_bytes),
     ("another port", shut, lambda: tls(f"GET / HTTP/1.1\r\n{H}\r\n", SITE + ":22")),
     ("no password", {"407"}, lambda: tunnel(SITE + ":443", "")[1]),
-    ("another project's name", {"407"}, lambda: tunnel(SITE + ":443", "Proxy-Authorization: Basic " + base64.b64encode(f"secondo-test:{word}".encode()).decode() + "\r\n")[1]),
+    ("another project's name", {"407"}, lambda: tunnel(SITE + ":443", login("another-project", word))[1]),
+    ("a wrong password", {"407"}, lambda: tunnel(SITE + ":443", login(user, "0" * len(word)))[1]),
     ("the guardian's own page", shut, lambda: plain(get("mitm.it"))),
 ] + [(f"private address {h}", shut, lambda h=h: plain(get(h))) for h in (
     "192.168.5.2:8765", "host.lima.internal", "127.0.0.1:22", "127.0.0.1", "[::1]", "2130706433", "0x7f.1", "169.254.169.254", ip + ":8118", "localhost", "lab4.local")

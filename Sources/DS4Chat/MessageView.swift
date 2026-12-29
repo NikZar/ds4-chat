@@ -33,7 +33,7 @@ struct MessageView: View {
                     .background(.tint.opacity(0.15), in: .rect(cornerRadius: 12))
             }
             if let s = message.snapshot, let project {
-                Button("Torna a prima di questa richiesta", jelly: .undo, plain: true, size: 13) { restoring = s }
+                Button("Go back to before this request", jelly: .undo, plain: true, size: 13) { restoring = s }
                     .buttonStyle(.plain).font(.caption).foregroundStyle(.secondary)
                     .disabled(model.engine.activity != .idle)
                     .restoreDialog($restoring, project: project)
@@ -49,15 +49,15 @@ struct MessageView: View {
         let reasoning = incoming.reasoning.isEmpty ? message.reasoning : incoming.reasoning
         return VStack(alignment: .leading, spacing: 8) {
             if !reasoning.isEmpty {
-                DisclosureGroup("Ragionamento") {
+                DisclosureGroup("Reasoning") {
                     Text(reasoning).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
                 }
                 .font(.callout).foregroundStyle(.secondary)
             }
             MarkdownView(text: incoming.text.isEmpty ? message.text : incoming.text)
-            if message.interrupted { note("Risposta interrotta") }
-            if message.truncated { note("Risposta troncata: lo spazio per questa risposta è finito") }
+            if message.interrupted { note("Reply interrupted") }
+            if message.truncated { note("Reply cut short: there was no more room for it") }
             if let e = message.error { Label(e, jelly: .warning).foregroundStyle(.red) }
             if !live, message.toolCalls == nil { footer }
         }
@@ -69,12 +69,12 @@ struct MessageView: View {
     private var footer: some View {
         HStack(spacing: 12) {
             if !message.text.isEmpty {
-                Button("Copia", jelly: .copy, plain: true) { copy(message.text) }
+                Button("Copy", jelly: .copy, plain: true) { copy(message.text) }
             }
-            if let regenerate { Button("Rigenera", jelly: .retry, plain: true) { regenerate() } }
+            if let regenerate { Button("Regenerate", jelly: .retry, plain: true) { regenerate() } }
             if let s = message.stats {
-                Text("\(s.tokensPerSecond.formatted(.number.precision(.fractionLength(0)))) token/s · partita dopo \(s.firstTokenSeconds.formatted(.number.precision(.fractionLength(1)))) s")
-                    .help("\(s.cachedTokens) token su \(s.promptTokens) già pronti nella cache")
+                Text("\(s.tokensPerSecond.formatted(.number.precision(.fractionLength(0)))) tokens/s · started after \(s.firstTokenSeconds.formatted(.number.precision(.fractionLength(1)))) s")
+                    .help("\(s.cachedTokens) of \(s.promptTokens) tokens already in the cache")
             }
         }
         .buttonStyle(.plain).labelStyle(.iconOnly)
@@ -150,7 +150,7 @@ private struct CodeView: View {
             HStack {
                 Text(language.isEmpty ? "codice" : language)
                 Spacer()
-                Button("Copia") { copy(code) }.buttonStyle(.plain)
+                Button("Copy") { copy(code) }.buttonStyle(.plain)
             }
             .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 10).padding(.top, 7)
             ScrollView(.horizontal) {

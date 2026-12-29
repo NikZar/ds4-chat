@@ -4,12 +4,14 @@ import Observation
 import UniformTypeIdentifiers
 
 enum Appearance: String, CaseIterable {
-    case system = "Come il Mac", light = "Chiaro", dark = "Scuro"
+    case system, light, dark
+    /// Up to version 0.1 the choice was saved in Italian.
+    init(saved s: String?) { self = Self(rawValue: s ?? "") ?? ["Chiaro": .light, "Scuro": .dark][s ?? ""] ?? .system }
     var label: LocalizedStringResource {
         switch self {
-        case .system: "Come il Mac"
-        case .light: "Chiaro"
-        case .dark: "Scuro"
+        case .system: "Same as Mac"
+        case .light: "Light"
+        case .dark: "Dark"
         }
     }
     var native: NSAppearance? {
@@ -66,7 +68,7 @@ final class AppModel {
         context = defaults.integer(forKey: "context")
         mtp = defaults.bool(forKey: "mtp")
         effort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
-        appearance = Appearance(rawValue: defaults.string(forKey: "appearance") ?? "") ?? .system
+        appearance = Appearance(saved: defaults.string(forKey: "appearance"))
         newConfirmsEverything = defaults.bool(forKey: "newConfirmsEverything")
         newAllowsPackages = defaults.bool(forKey: "newAllowsPackages")
         commandsPerRequest = max(1, defaults.integer(forKey: "commandsPerRequest"))
@@ -141,7 +143,7 @@ final class AppModel {
         let p = NSOpenPanel()
         p.canChooseDirectories = true
         p.canChooseFiles = false
-        p.message = String(localized: "Scegli la cartella che contiene ds4-server")
+        p.message = String(localized: "Choose the folder that contains ds4-server")
         guard p.runModal() == .OK, let u = p.url else { return }
         folder = u.path
         restart()
@@ -295,17 +297,17 @@ final class AppModel {
         let name = u.lastPathComponent
         if UTType(filenameExtension: u.pathExtension)?.conforms(to: .image) == true {
             guard let i = NSImage(contentsOf: u), let a = Self.encode(i, name: name)
-            else { throw ChatError("immagine non leggibile") }
+            else { throw ChatError("the image cannot be read") }
             return a
         }
         // ds4-agent also bounds what a single read can add to the context.
         let limit = min(128 * 1024, context * 3 / 2)
         let size = try u.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         guard size <= limit else {
-            throw ChatError("il file è di \(size / 1024) KB, con questo contesto il massimo è \(limit / 1024) KB")
+            throw ChatError("the file is \(size / 1024) KB; with this context the maximum is \(limit / 1024) KB")
         }
         guard let s = String(data: try Data(contentsOf: u), encoding: .utf8), !s.contains("\0")
-        else { throw ChatError("non è un file di testo UTF-8 né un'immagine") }
+        else { throw ChatError("it is neither a UTF-8 text file nor an image") }
         return Attachment(name: name, text: s)
     }
 

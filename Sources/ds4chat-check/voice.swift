@@ -9,7 +9,7 @@ import Foundation
     let text = italian ? "Crea una pagina con tre sezioni e un menu in alto." : "Create a page with three sections and a menu at the top."
     let model = await Voice.model(for: language)
     guard model == .ready, #available(macOS 26, *) else { check("the \(language) model is on this Mac", false, "\(model)"); return }
-    let file = tmp.appending(path: "voce.aiff"), say = Process()
+    let file = tmp.appending(path: "voice.aiff"), say = Process()
     say.executableURL = URL(filePath: "/usr/bin/say"); say.arguments = ["-v", italian ? "Alice" : "Samantha", "-o", file.path, text]
     do {
         try say.run(); say.waitUntilExit()

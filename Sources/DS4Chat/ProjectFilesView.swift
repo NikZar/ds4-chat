@@ -15,17 +15,17 @@ struct ProjectFilesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Sono copie: il progetto non vede le cartelle del Mac. L'agente può leggere quello che aggiungi e usare i siti consentiti al progetto.").font(.callout).foregroundStyle(.secondary)
+            Text("These are copies: the project cannot see the Mac's folders. The agent can read what you add and use the sites allowed for the project.").font(.callout).foregroundStyle(.secondary)
             List(items, selection: $selection) { i in
                 HStack {
                     Label(i.name, jelly: i.isFolder ? .folder : .file).lineLimit(1).truncationMode(.middle)
                     Spacer()
-                    Text(i.isFolder ? String(localized: "Cartella") : i.size.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
+                    Text(i.isFolder ? String(localized: "Folder") : i.size.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
                 }
             }
             .overlay {
                 if items.isEmpty, work == nil {
-                    ContentUnavailableView("Nessun file", jelly: .folder, description: Text("Trascina qui file o cartelle dal Mac."))
+                    ContentUnavailableView("No files", jelly: .folder, description: Text("Drag files or folders here from the Mac."))
                 }
             }
             .dropDestination(for: URL.self) { urls, _ in
@@ -37,22 +37,22 @@ struct ProjectFilesView: View {
             if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).textSelection(.enabled) }
             else if let status { Text(status).foregroundStyle(.secondary) }
             HStack {
-                Button("Aggiungi dal Mac…") { choose() }.disabled(work != nil)
-                Button("Salva sul Mac…") { save() }.disabled(work != nil || selection.isEmpty)
+                Button("Add from the Mac…") { choose() }.disabled(work != nil)
+                Button("Save to the Mac…") { save() }.disabled(work != nil || selection.isEmpty)
                 if work != nil {
                     ProgressView().controlSize(.small)
-                    Button("Annulla") { work?.cancel() }
+                    Button("Cancel") { work?.cancel() }
                 }
                 Spacer()
             }
         }
         .onAppear { run(nil) {} }
         .onDisappear { work?.cancel() }
-        .alert("Sostituire?", isPresented: Binding { conflict != nil } set: { if !$0 { conflict = nil } }, presenting: conflict) { c in
-            Button("Sostituisci", role: .destructive) { add(c.urls, replacing: true) }
-            Button("Annulla", role: .cancel) {}
+        .alert("Replace?", isPresented: Binding { conflict != nil } set: { if !$0 { conflict = nil } }, presenting: conflict) { c in
+            Button("Replace", role: .destructive) { add(c.urls, replacing: true) }
+            Button("Cancel", role: .cancel) {}
         } message: { c in
-            Text("Nel progetto c'è già: \(c.names.joined(separator: ", ")). La versione nel progetto andrà persa.")
+            Text("Already in the project: \(c.names.joined(separator: ", ")). The version in the project will be lost.")
         }
     }
 
@@ -66,7 +66,7 @@ struct ProjectFilesView: View {
                 try await job()
                 items = try await model.workshop.files(in: project)
                 selection.formIntersection(items.map(\.id))
-            } catch is CancellationError { status = String(localized: "Annullato") } catch let c as NameConflict {
+            } catch is CancellationError { status = String(localized: "Cancelled") } catch let c as NameConflict {
                 conflict = (c.names, pendingURLs)
                 status = nil
             } catch { problem = error.localizedDescription }
@@ -80,16 +80,16 @@ struct ProjectFilesView: View {
         let p = NSOpenPanel()
         p.allowsMultipleSelection = true
         p.canChooseDirectories = true
-        p.message = String(localized: "Verranno copiati nel progetto")
-        p.prompt = String(localized: "Copia nel progetto")
+        p.message = String(localized: "They will be copied to the project")
+        p.prompt = String(localized: "Copy to Project")
         if p.runModal() == .OK { add(p.urls, replacing: false) }
     }
 
     private func add(_ urls: [URL], replacing: Bool) {
         pendingURLs = urls
-        run("Copio nel progetto…") {
+        run("Copying to the project…") {
             try await model.workshop.add(urls, to: project, replacing: replacing)
-            status = urls.count == 1 ? String(localized: "Copiato nel progetto: \(urls[0].lastPathComponent)") : String(localized: "Copiati nel progetto \(urls.count) elementi")
+            status = urls.count == 1 ? String(localized: "Copied to the project: \(urls[0].lastPathComponent)") : String(localized: "\(urls.count) items copied to the project")
         }
     }
 
@@ -98,14 +98,14 @@ struct ProjectFilesView: View {
         p.canChooseFiles = false
         p.canChooseDirectories = true
         p.canCreateDirectories = true
-        p.message = String(localized: "Scegli dove salvare le copie. I file già presenti non vengono sostituiti.")
-        p.prompt = String(localized: "Salva qui")
+        p.message = String(localized: "Choose where to save the copies. Files already there are not replaced.")
+        p.prompt = String(localized: "Save Here")
         guard p.runModal() == .OK, let folder = p.url else { return }
         let chosen = items.filter { selection.contains($0.id) }
-        run("Salvo sul Mac…") {
+        run("Saving to the Mac…") {
             let r = try await model.workshop.save(chosen, from: project, to: folder)
-            status = [String(localized: "Salvati in \(folder.lastPathComponent): \(r.saved.count)."),
-                      r.skipped > 0 ? String(localized: "Lasciati fuori \(r.skipped) collegamenti o file speciali.") : nil].compactMap(\.self).joined(separator: " ")
+            status = [String(localized: "\(r.saved.count) saved in \(folder.lastPathComponent)."),
+                      r.skipped > 0 ? String(localized: "\(r.skipped) links or special files left out.") : nil].compactMap(\.self).joined(separator: " ")
             if !r.saved.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(r.saved) }
         }
     }

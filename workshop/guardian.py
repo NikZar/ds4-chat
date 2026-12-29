@@ -1,7 +1,7 @@
 """mitmproxy addon: the only way out of the workshops.
 
 Runs in the VM, outside every workshop, as its own user. Each project has a
-password and a list of sites, each "leggi" (GET and HEAD) or "invia" (any
+password and a list of sites, each "read" (GET and HEAD) or "send" (any
 method). Anything else waits for the user's answer while the app is listening,
 and is refused when it is not. Nothing is contacted before that.
 """
@@ -12,8 +12,8 @@ from hmac import compare_digest
 from mitmproxy import ctx, http
 
 HOME = os.environ.get("DS4_STATE", "/var/lib/ds4-proxy")
-SOCKET = os.environ.get("DS4_SOCKET", "/run/ds4-proxy/controllo.sock")
-RANK = {"leggi": 1, "invia": 2}
+SOCKET = os.environ.get("DS4_SOCKET", "/run/ds4-proxy/control.sock")
+RANK = {"read": 1, "send": 2}
 DEFAULT = ["ports.ubuntu.com", "archive.ubuntu.com", "security.ubuntu.com",
            "pypi.org", "files.pythonhosted.org", "registry.npmjs.org"]
 PROJECT = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
@@ -33,7 +33,7 @@ def clean(host):
 
 class Guardian:
     def __init__(self):
-        self.path = os.path.join(HOME, "progetti.json")
+        self.path = os.path.join(HOME, "projects.json")
         try:
             with open(self.path) as f: self.projects = json.load(f)
         except FileNotFoundError: self.projects = {}
@@ -68,16 +68,16 @@ class Guardian:
     # What it may do
 
     def allowed(self, project, host, level):
-        have = max(RANK.get(self.projects[project]["siti"].get(host), 0), RANK.get(self.once.get(project, {}).get(host), 0))
+        have = max(RANK.get(self.projects[project]["sites"].get(host), 0), RANK.get(self.once.get(project, {}).get(host), 0))
         return have >= RANK[level]
 
     async def permission(self, project, host, level, method, path):
-        if self.allowed(project, host, level): return "consentito"
-        if (host, level) in self.no.get(project, ()): return "negato"
-        if project not in self.listeners: return "nessuna risposta"
+        if self.allowed(project, host, level): return "allowed"
+        if (host, level) in self.no.get(project, ()): return "denied"
+        if project not in self.listeners: return "no answer"
         key = (project, host, level)
         if key not in self.waiting:
-            if self.asked.get(project, 0) >= QUESTIONS: return "troppe domande"
+            if self.asked.get(project, 0) >= QUESTIONS: return "too many questions"
             self.asked[project] = self.asked.get(project, 0) + 1
             self.waiting[key] = asyncio.get_running_loop().create_future()
             self.tell(project, {"host": host, "level": level, "method": method, "path": path[:500]})
@@ -85,7 +85,7 @@ class Guardian:
         except asyncio.TimeoutError:
             self.settle(key)
             self.tell(project, {"expired": host, "level": level})
-        return "consentito" if self.allowed(project, host, level) else "negato" if (host, level) in self.no.get(project, ()) else "nessuna risposta"
+        return "allowed" if self.allowed(project, host, level) else "denied" if (host, level) in self.no.get(project, ()) else "no answer"
 
     def settle(self, key):
         f = self.waiting.pop(key, None)
@@ -101,21 +101,21 @@ class Guardian:
         if not project:
             flow.response = http.Response.make(407, b"", {"Proxy-Authenticate": 'Basic realm="ds4"'}); return
         r.headers.pop("proxy-authorization", None); r.headers.pop("proxy-connection", None)
-        host, level = clean(r.host), "leggi" if r.method in ("GET", "HEAD") else "invia"
-        flow.metadata.update(project=project, comando=self.commands.get(project), host=host or r.host, level=level, path=r.path)
+        host, level = clean(r.host), "read" if r.method in ("GET", "HEAD") else "send"
+        flow.metadata.update(project=project, command=self.commands.get(project), host=host or r.host, level=level, path=r.path)
         named = [clean(h.rsplit(":", 1)[0] if re.search(r":\d+$", h) else h) for h in r.headers.get_all("host")]
         why = None
-        if not host: why = "indirizzo non pubblico"
-        elif (r.scheme, r.port) not in (("https", 443), ("http", 80)): why = "porta non consentita"
-        elif any(n != host for n in named) or len(named) > 1 or (r.scheme == "https" and clean(flow.client_conn.sni) != host): why = "nomi del sito diversi"
-        elif "upgrade" in r.headers or any("method" in k.lower() and "override" in k.lower() for k in r.headers): why = "richiesta non consentita"
-        elif level == "leggi" and ("transfer-encoding" in r.headers or r.headers.get("content-length", "0").strip() != "0"): why = "lettura con dati da inviare"
+        if not host: why = "address not public"
+        elif (r.scheme, r.port) not in (("https", 443), ("http", 80)): why = "port not allowed"
+        elif any(n != host for n in named) or len(named) > 1 or (r.scheme == "https" and clean(flow.client_conn.sni) != host): why = "site names do not match"
+        elif "upgrade" in r.headers or any("method" in k.lower() and "override" in k.lower() for k in r.headers): why = "request not allowed"
+        elif level == "read" and ("transfer-encoding" in r.headers or r.headers.get("content-length", "0").strip() != "0"): why = "read with data to send"
         if not why:
             answer = await self.permission(project, host, level, r.method, r.path)
-            if answer != "consentito": why = answer
+            if answer != "allowed": why = answer
             # Sending is a wider permission, so the size matters only without it.
-            elif not self.allowed(project, host, "invia") and len(r.path) + sum(len(k) + len(v) for k, v in r.headers.fields) > READ_LIMIT:
-                why = "indirizzo troppo lungo per una lettura"
+            elif not self.allowed(project, host, "send") and len(r.path) + sum(len(k) + len(v) for k, v in r.headers.fields) > READ_LIMIT:
+                why = "address too long for a read"
         if why:
             flow.metadata["why"] = why
             flow.response = http.Response.make(403, (
@@ -126,7 +126,7 @@ class Guardian:
             return
         self.fill(flow)
         self.passed.setdefault(flow.client_conn.id, set()).add((host, r.port))
-        r.stream = level == "invia"
+        r.stream = level == "send"
 
     def fill(self, flow):
         """Puts the real keys in place of what stands for them: only in the
@@ -134,7 +134,7 @@ class Guardian:
         m, r, used = flow.metadata, flow.request, []
         for k in self.keys.get(m["project"], []) if r.scheme == "https" else []:
             if k["host"] != m["host"]: continue
-            fake, real = k["segnaposto"].encode(), k["valore"].encode()
+            fake, real = k["placeholder"].encode(), k["value"].encode()
             fields = []
             for name, value in r.headers.fields:
                 if KEY_HEADER.search(name.decode("latin1")):
@@ -169,7 +169,7 @@ class Guardian:
     def server_connect(self, data):
         """A second lock: no connection without a request that has passed."""
         a = data.server.address
-        if not a or (clean(a[0]), a[1]) not in self.passed.get(data.client.id, ()): data.server.error = "non consentito"
+        if not a or (clean(a[0]), a[1]) not in self.passed.get(data.client.id, ()): data.server.error = "not allowed"
 
     def responseheaders(self, flow):
         if "why" in flow.metadata: return
@@ -180,7 +180,7 @@ class Guardian:
                 return v
             coding = flow.response.headers.get("content-encoding", "identity").strip().lower()
             if coding not in ("", "identity"):
-                text = b"DS4: risposta compressa, non mostrata per proteggere la chiave\n"
+                text = b"DS4: compressed answer, not shown to protect the key\n"
                 flow.response.status_code, flow.response.reason = 502, "Bad Gateway"
                 flow.response.headers = http.Headers(content_type="text/plain; charset=utf-8")
                 flow.response.stream = lambda chunk: [] if chunk else [text]
@@ -201,16 +201,16 @@ class Guardian:
     def log(self, flow, status=None):
         m = flow.metadata
         if "project" not in m: return
-        p = os.path.join(HOME, "registro", m["project"] + ".jsonl")
+        p = os.path.join(HOME, "log", m["project"] + ".jsonl")
         os.makedirs(os.path.dirname(p), mode=0o700, exist_ok=True)
         if os.path.exists(p) and os.path.getsize(p) > 5 << 20: os.replace(p, p + ".1")
         with open(p, "a") as f:
             f.write(json.dumps({"t": round(time.time(), 1), "host": m["host"], "method": flow.request.method, "path": m["path"][:500],
-                                "esito": m.get("why", "consentito"), "status": status, "comando": m["comando"]}) + "\n")
+                                "outcome": m.get("why", "allowed"), "status": status, "command": m["command"]}) + "\n")
 
     def recent(self, name, most=400):
         try:
-            with open(os.path.join(HOME, "registro", name + ".jsonl"), "rb") as f:
+            with open(os.path.join(HOME, "log", name + ".jsonl"), "rb") as f:
                 f.seek(max(0, os.path.getsize(f.name) - (1 << 20)))
                 rows = f.read().split(b"\n")
         except FileNotFoundError: return []
@@ -232,12 +232,12 @@ class Guardian:
             o = json.loads(await reader.readline())
             name = o["project"]
             if not PROJECT.fullmatch(name): raise ValueError("project")
-            if o["op"] == "parola":
-                p = self.projects.setdefault(name, {"word": secrets.token_hex(24), "siti": {h: "leggi" for h in DEFAULT}})
+            if o["op"] == "word":
+                p = self.projects.setdefault(name, {"word": secrets.token_hex(24), "sites": {h: "read" for h in DEFAULT}})
                 self.save(); out = {"word": p["word"]}
             elif name not in self.projects: raise ValueError("unknown project")
-            elif o["op"] == "ascolta": await self.listen(name, reader, writer, o); return
-            elif o["op"] == "registro": out = {"voci": self.recent(name)}
+            elif o["op"] == "listen": await self.listen(name, reader, writer, o); return
+            elif o["op"] == "log": out = {"entries": self.recent(name)}
             else: out = self.command(name, o)
             writer.write(json.dumps(out).encode() + b"\n"); await writer.drain()
         except (ValueError, KeyError, TypeError) as e:
@@ -246,32 +246,32 @@ class Guardian:
         finally: writer.close()
 
     def command(self, name, o):
-        sites = self.projects[name]["siti"]
-        if o["op"] == "imposta":
+        sites = self.projects[name]["sites"]
+        if o["op"] == "set":
             host, level = clean(o["host"]), o["level"]
             if not host or level not in (None, *RANK): raise ValueError("host")
             if level: sites[host] = level
             else: sites.pop(host, None); self.once.get(name, {}).pop(host, None)
             self.save()
-        elif o["op"] == "rispondi":
+        elif o["op"] == "answer":
             host, level, choice = clean(o["host"]), o["level"], o["choice"]
-            if not host or level not in RANK or choice not in ("no", "ora", "sempre"): raise ValueError("choice")
+            if not host or level not in RANK or choice not in ("no", "once", "always"): raise ValueError("choice")
             if choice == "no": self.no.setdefault(name, set()).add((host, level))
-            elif choice == "ora": self.once.setdefault(name, {})[host] = level
+            elif choice == "once": self.once.setdefault(name, {})[host] = level
             else: sites[host] = level; self.save()
             for l in RANK:
                 if self.allowed(name, host, l) or l == level: self.settle((name, host, l))
-        elif o["op"] != "elenco": raise ValueError("op")
-        return {"siti": sites}
+        elif o["op"] != "list": raise ValueError("op")
+        return {"sites": sites}
 
     async def listen(self, name, reader, writer, o):
         """One command: "once" and "no" last until the app stops listening."""
         self.listeners[name] = writer
         self.asked[name] = 0
-        self.commands[name] = str(o.get("comando", ""))[:64]
-        self.keys[name] = [k for k in o.get("chiavi", []) if clean(k["host"]) == k["host"] and len(k["segnaposto"]) > 30 and re.fullmatch(r"[!-~]{8,4096}", k["valore"])]
+        self.commands[name] = str(o.get("command", ""))[:64]
+        self.keys[name] = [k for k in o.get("keys", []) if clean(k["host"]) == k["host"] and len(k["placeholder"]) > 30 and re.fullmatch(r"[!-~]{8,4096}", k["value"])]
         self.once.pop(name, None); self.no.pop(name, None)
-        writer.write(b'{"pronto": true}\n')
+        writer.write(b'{"ready": true}\n')
         try: await reader.read()
         finally:
             if self.listeners.get(name) is writer:

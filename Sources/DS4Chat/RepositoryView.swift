@@ -13,22 +13,22 @@ struct NewProjectSheet: View {
         let taken = model.projects.contains(name)
         let problem = fromRepository && !address.isEmpty ? Repository.problem(with: address) : nil
         VStack(alignment: .leading, spacing: 14) {
-            Text("Nuovo progetto").font(.title2.bold())
-            Picker("Partenza", selection: $fromRepository) { Text("Vuoto").tag(false); Text("Da un repository").tag(true) }
+            Text("New project").font(.title2.bold())
+            Picker("Start from", selection: $fromRepository) { Text("Empty").tag(false); Text("From a repository").tag(true) }
                 .pickerStyle(.segmented).labelsHidden()
             if fromRepository {
-                TextField("https://github.com/nome/progetto", text: $url)
+                TextField("https://github.com/name/project", text: $url)
                     .onChange(of: url) { if name.isEmpty || !Workshop.isValidName(name) { name = Self.name(from: url) } }
-                Text(problem ?? String(localized: "Il Mac scarica il codice con il tuo accesso, che non entra nel progetto. Le modifiche le invii tu, quando vuoi."))
+                Text(problem ?? String(localized: "The Mac downloads the code with your sign-in, which never enters the project. You send the changes yourself, whenever you want."))
                     .font(.callout).foregroundStyle(problem == nil ? Color.secondary : .red).fixedSize(horizontal: false, vertical: true)
             }
-            TextField("nome-progetto", text: $name)
-            Text(taken ? "Esiste già un progetto con questo nome" : "Lettere minuscole, cifre e trattini.")
+            TextField("project-name", text: $name)
+            Text(taken ? "A project with this name already exists" : "Lowercase letters, digits and hyphens.")
                 .font(.callout).foregroundStyle(taken ? Color.red : .secondary)
             HStack {
                 Spacer()
-                Button("Annulla", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Crea") { model.createProject(name, repository: fromRepository ? address : nil); dismiss() }
+                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Create") { model.createProject(name, repository: fromRepository ? address : nil); dismiss() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!Workshop.isValidName(name) || taken || (fromRepository && (address.isEmpty || problem != nil)))
             }
@@ -59,14 +59,14 @@ struct RepositoryView: View {
         VStack(alignment: .leading, spacing: 12) {
             if let link, link.base != nil { review(link) }
             else if let link {
-                Text("Il codice di \(link.url) non è ancora nel progetto.").textSelection(.enabled)
-                Button("Scarica il codice") { download(link.url) }.disabled(working != nil)
-                Button("Scollega il repository") { model.change(project) { $0.repository = nil } }.buttonStyle(.link).disabled(working != nil)
+                Text("The code of \(link.url) is not in the project yet.").textSelection(.enabled)
+                Button("Download the code") { download(link.url) }.disabled(working != nil)
+                Button("Disconnect the repository") { model.change(project) { $0.repository = nil } }.buttonStyle(.link).disabled(working != nil)
             } else {
-                Text("Collega un repository a questo progetto. Deve essere vuoto.").foregroundStyle(.secondary)
+                Text("Connect a repository to this project. The project must be empty.").foregroundStyle(.secondary)
                 HStack {
-                    TextField("https://github.com/nome/progetto", text: $url)
-                    Button("Scarica il codice") { download(url.trimmingCharacters(in: .whitespacesAndNewlines)) }.disabled(url.isEmpty || working != nil)
+                    TextField("https://github.com/name/project", text: $url)
+                    Button("Download the code") { download(url.trimmingCharacters(in: .whitespacesAndNewlines)) }.disabled(url.isEmpty || working != nil)
                 }
             }
             if let working { HStack(spacing: 8) { ProgressView().controlSize(.small); Text(working).foregroundStyle(.secondary) } }
@@ -81,19 +81,19 @@ struct RepositoryView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: link.url).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
-                Text("Le modifiche vanno sul ramo «\(Repository.branch(for: project))», mai su «\(link.branch ?? "")».").font(.callout).foregroundStyle(.secondary)
+                Text("Changes go to the branch “\(Repository.branch(for: project))”, never to “\(link.branch ?? "")”.").font(.callout).foregroundStyle(.secondary)
             }
             Spacer()
-            if link.sent != nil, let u = Repository.page(for: link, project: project) { Link("Apri su GitHub", destination: u) }
-            Button("Rileggi", jelly: .retry, plain: true) { Task { await read() } }.labelStyle(.iconOnly).disabled(working != nil)
+            if link.sent != nil, let u = Repository.page(for: link, project: project) { Link("Open on GitHub", destination: u) }
+            Button("Read again", jelly: .retry, plain: true) { Task { await read() } }.labelStyle(.iconOnly).disabled(working != nil)
         }
         if let c = changes {
             if c.files.isEmpty {
-                ContentUnavailableView(link.sent == nil ? "Nessuna modifica" : "Tutto inviato", jelly: .check)
+                ContentUnavailableView(link.sent == nil ? "No changes" : "Everything sent", jelly: .check)
             } else {
                 let risky = c.files.filter(\.needsCare)
                 if !risky.isEmpty {
-                    Label("Guarda bene \(risky.map(\.shown).joined(separator: ", ")): questi file possono far eseguire comandi su altri computer, con accesso al repository.",
+                    Label("Look closely at \(risky.map(\.shown).joined(separator: ", ")): these files can make other computers run commands, with access to the repository.",
                           jelly: .warning).font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                 }
                 ScrollView {
@@ -104,7 +104,7 @@ struct RepositoryView: View {
                                 Spacer()
                                 if let a = f.added, let r = f.removed {
                                     Text("+\(a)").foregroundStyle(.green); Text("−\(r)").foregroundStyle(.red)
-                                } else { Text("non è testo").foregroundStyle(.secondary) }
+                                } else { Text("not text").foregroundStyle(.secondary) }
                             }
                             .font(.callout)
                         }
@@ -117,30 +117,30 @@ struct RepositoryView: View {
                     .frame(maxWidth: .infinity, alignment: .leading).padding(10)
                 }
                 .background(.background.secondary, in: .rect(cornerRadius: 8))
-                if c.isPartial { Text("Le modifiche sono molte: qui ne vedi solo l'inizio e la fine, ma verranno inviate tutte.").font(.callout).foregroundStyle(.orange) }
+                if c.isPartial { Text("There are many changes: here you see only the beginning and the end, but all of them will be sent.").font(.callout).foregroundStyle(.orange) }
                 HStack {
-                    TextField("Che cosa è cambiato?", text: $message)
-                    Button("Invia…") { confirming = true }.buttonStyle(.borderedProminent)
+                    TextField("What has changed?", text: $message)
+                    Button("Send…") { confirming = true }.buttonStyle(.borderedProminent)
                         .disabled(working != nil || message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
-                .confirmationDialog("Inviare \(c.files.count) file sul ramo «\(Repository.branch(for: project))»?", isPresented: $confirming) {
-                    Button("Invia") { send(c, link) }
-                    Button("Annulla", role: .cancel) {}
-                } message: { Text("Le modifiche che hai letto saranno visibili a chi può vedere \(link.url), con il tuo nome.") }
+                .confirmationDialog("Send \(c.files.count) files to the branch “\(Repository.branch(for: project))”?", isPresented: $confirming) {
+                    Button("Send") { send(c, link) }
+                    Button("Cancel", role: .cancel) {}
+                } message: { Text("The changes you have read will be visible to anyone who can see \(link.url), under your name.") }
             }
         }
     }
 
     private func read() async {
         guard working == nil, let link = model.settings(project).repository else { return }
-        working = String(localized: "Leggo le modifiche…"); problem = nil
+        working = String(localized: "Reading the changes…"); problem = nil
         do { changes = try await model.repository.changes(link, project: project) } catch { problem = error.localizedDescription; changes = nil }
         working = nil
     }
 
     private func download(_ url: String) {
         if let p = Repository.problem(with: url) { problem = p; return }
-        working = String(localized: "Scarico il codice…"); problem = nil
+        working = String(localized: "Downloading the code…"); problem = nil
         Task {
             await model.download(url, project: project)
             working = nil
@@ -150,7 +150,7 @@ struct RepositoryView: View {
 
     private func send(_ c: Changes, _ link: RepositoryLink) {
         guard working == nil else { return }
-        working = String(localized: "Invio…"); problem = nil
+        working = String(localized: "Sending…"); problem = nil
         Task {
             do {
                 let new = try await model.repository.send(c, message: message, link, project: project)

@@ -38,7 +38,7 @@ struct ContentView: View {
         .ignoresSafeArea(.container, edges: .top)
         .background(TallTitleBar())
         .frame(minWidth: (showsSidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
-        .navigationTitle(model.current.map { $0.title.isEmpty ? String(localized: "Nuova chat") : $0.title } ?? "DS4 Chat")
+        .navigationTitle(model.current.map { $0.title.isEmpty ? String(localized: "New chat") : $0.title } ?? "DS4 Chat")
         .alert("DS4 Chat", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
             Button("OK") {}
         } message: { Text(engine.alert ?? "") }
@@ -54,17 +54,17 @@ private struct ChatBar: View {
         let title = model.current?.title ?? ""
         HStack(spacing: 8) {
             if !showsSidebar {
-                BarButton(title: "Mostra la barra laterale", icon: .sidebar) { showsSidebar = true }
+                BarButton(title: "Show Sidebar", icon: .sidebar) { showsSidebar = true }
                     .padding(.leading, WindowLayout.buttons - WindowLayout.gap)
             }
-            Text(title.isEmpty ? String(localized: "Nuova chat") : title).font(.headline).lineLimit(1).allowsHitTesting(false)
+            Text(title.isEmpty ? String(localized: "New chat") : title).font(.headline).lineLimit(1).allowsHitTesting(false)
             Spacer(minLength: 8)
             // The sidebar has its own, and an empty chat is already new.
             if !showsSidebar, model.current?.messages.isEmpty == false {
-                BarButton(title: "Nuova chat", icon: .newChat, help: "Nuova chat (⌘N)") { model.newChat() }
+                BarButton(title: "New chat", icon: .newChat, help: "New chat (⌘N)") { model.newChat() }
             }
             if model.current?.project != nil {
-                BarButton(title: model.showsActivity ? "Nascondi Attività" : "Mostra Attività", icon: .activity, help: "Attività: comandi, rete e file (⌥⌘A)", colored: model.showsActivity) {
+                BarButton(title: model.showsActivity ? "Hide Activity" : "Show Activity", icon: .activity, help: "Activity: commands, network and files (⌥⌘A)", colored: model.showsActivity) {
                     model.showsActivity.toggle()
                 }
                 .keyboardShortcut("a", modifiers: [.command, .option])
@@ -106,8 +106,8 @@ private struct Transcript: View {
             .defaultScrollAnchor(.bottom)
             .id(c.id)
         } else {
-            ContentUnavailableView("Di cosa parliamo?", jelly: .thread,
-                                   description: Text("Tutto resta su questo Mac. Puoi trascinare qui testi e immagini."))
+            ContentUnavailableView("What shall we talk about?", jelly: .thread,
+                                   description: Text("Everything stays on this Mac. You can drag text files and images here."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -119,12 +119,12 @@ private struct ActivityLine: View {
     var body: some View {
         let text: String? = switch model.engine.activity {
         case .idle, .answering, .confirming, .running: nil
-        case .saving: String(localized: "Salvo una copia del progetto…")
-        case .restoring: String(localized: "Riporto i file del progetto alla copia scelta…")
+        case .saving: String(localized: "Saving a copy of the project…")
+        case .restoring: String(localized: "Restoring the project files to the chosen copy…")
         case .reading:
-            model.engine.server.prefill.map { String(localized: "Leggo il contesto… \(Int($0 * 100))%") } ?? String(localized: "Leggo il contesto…")
-        case .thinking: String(localized: "Sto ragionando…")
-        case .compacting: String(localized: "Riassumo la conversazione per liberare spazio…")
+            model.engine.server.prefill.map { String(localized: "Reading the context… \(Int($0 * 100))%") } ?? String(localized: "Reading the context…")
+        case .thinking: String(localized: "Reasoning…")
+        case .compacting: String(localized: "Summarizing the conversation to free up space…")
         }
         if let text {
             HStack(spacing: 8) { ProgressView().controlSize(.small); Text(text).foregroundStyle(.secondary) }
@@ -135,7 +135,7 @@ private struct ActivityLine: View {
 private struct CompactionMark: View {
     let summary: String
     var body: some View {
-        DisclosureGroup("I messaggi precedenti sono stati riassunti per il modello") {
+        DisclosureGroup("Earlier messages have been summarized for the model") {
             Text(summary).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
         }
         .font(.callout).foregroundStyle(.secondary)
@@ -185,14 +185,14 @@ private struct EffortMenu: View {
             let text = Text("DS4  ") + Text(c.effort.label).foregroundStyle(.secondary)
             if c.messages.isEmpty {
                 Menu {
-                    Picker("Ragionamento", selection: Binding { c.effort } set: { model.setEffort($0) }) {
+                    Picker("Reasoning", selection: Binding { c.effort } set: { model.setEffort($0) }) {
                         ForEach(Effort.allCases, id: \.self) { Text($0.label).tag($0) }
                     }
                     .pickerStyle(.inline)
                 } label: { text }
                 .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-                .help("Quanto ragiona prima di rispondere. Resta fisso per tutta la chat.")
-            } else { text.fixedSize().help("Quanto ragiona. Si sceglie prima del primo messaggio.") }
+                .help("How much it reasons before answering. It stays the same for the whole chat.")
+            } else { text.fixedSize().help("How much it reasons. Choose it before the first message.") }
         }
     }
 }
@@ -205,9 +205,9 @@ private struct ContextGauge: View {
         if let c = model.current, ctx > 0, c.contextUsed > 0 {
             let f = min(Double(c.contextUsed) / Double(ctx), 1)
             Menu {
-                Text("Contesto usato: \(Int(f * 100))%")
-                Text("\(c.contextUsed) token su \(ctx)")
-                Button("Compatta adesso") { model.engine.compactNow(c.id) }
+                Text("Context used: \(Int(f * 100))%")
+                Text("\(c.contextUsed) of \(ctx) tokens")
+                Button("Compact now") { model.engine.compactNow(c.id) }
                     .disabled(model.engine.activity != .idle)
             } label: {
                 Capsule().fill(.primary.opacity(0.1)).frame(width: 32, height: 12)
@@ -217,8 +217,8 @@ private struct ContextGauge: View {
                     .contentShape(.rect)
             }
             .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-            .help("Contesto usato: \(Int(f * 100))%. Prima che finisca, la conversazione viene riassunta da sola.")
-            .accessibilityLabel("Contesto usato").accessibilityValue("\(Int(f * 100))%")
+            .help("Context used: \(Int(f * 100))%. Before it runs out, the conversation is summarized automatically.")
+            .accessibilityLabel("Context used").accessibilityValue("\(Int(f * 100))%")
         }
     }
 }
@@ -247,9 +247,9 @@ private struct Composer: View {
             WorkshopBanner()
             ForEach(engine.queue.filter { $0.conversation == model.selection }) { q in
                 HStack {
-                    Label(q.text.isEmpty ? String(localized: "Allegato") : q.text, jelly: .clock, plain: true).lineLimit(1)
+                    Label(q.text.isEmpty ? String(localized: "Attachment") : q.text, jelly: .clock, plain: true).lineLimit(1)
                     Spacer()
-                    Button("Modifica") { model.editQueued(q.id) }.buttonStyle(.link)
+                    Button("Edit") { model.editQueued(q.id) }.buttonStyle(.link)
                 }
                 .font(.callout).foregroundStyle(.secondary)
             }
@@ -260,7 +260,7 @@ private struct Composer: View {
                             HStack(spacing: 4) {
                                 Image(jelly: a.kind == .image ? .image : .file)
                                 Text(a.name).lineLimit(1)
-                                Button("Rimuovi \(a.name)", jelly: .close, plain: true) {
+                                Button("Remove \(a.name)", jelly: .close, plain: true) {
                                     model.attachments.removeAll { $0.id == a.id }
                                 }
                                 .labelStyle(.iconOnly).buttonStyle(.plain)
@@ -277,14 +277,14 @@ private struct Composer: View {
                 HStack(alignment: .firstTextBaseline) {
                     Label(p, jelly: .warning).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button("Chiudi avviso", jelly: .close, plain: true, size: 12) { model.dictation.problem = nil }.labelStyle(.iconOnly).buttonStyle(.plain)
+                    Button("Dismiss", jelly: .close, plain: true, size: 12) { model.dictation.problem = nil }.labelStyle(.iconOnly).buttonStyle(.plain)
                 }
                 .font(.callout)
             }
             // One field that never changes identity, or it would lose the cursor:
             // when the text wraps, it moves above the buttons.
             ZStack(alignment: .bottom) {
-                TextField(model.dictation.state == .listening ? "Ti ascolto…" : busyHere ? "Scrivi intanto: lo invio appena finisce" : "Scrivi un messaggio",
+                TextField(model.dictation.state == .listening ? "Listening…" : busyHere ? "Keep writing: it will be sent when this one ends" : "Write a message",
                           text: $model.draft, axis: .vertical)
                     .textFieldStyle(.plain).lineLimit(1...12).font(.system(size: 14))
                     .focused($focused)
@@ -294,20 +294,20 @@ private struct Composer: View {
                     .padding(.vertical, 5.5)
                     .padding(.leading, tall ? 6 : 34).padding(.trailing, tall ? 6 : busyHere ? 102 : 68)
                     .padding(.bottom, tall ? 34 : 0)
-                    .help("Invio per spedire, Opzione-Invio per andare a capo")
+                    .help("Return to send, Option-Return for a new line")
                 HStack(spacing: 6) {
-                    Button("Allega file", jelly: .attach, plain: true, size: 18) { model.chooseFiles() }
+                    Button("Attach files", jelly: .attach, plain: true, size: 18) { model.chooseFiles() }
                         .labelStyle(.iconOnly).buttonStyle(.plain).frame(width: 28, height: 28)
-                        .help("Allega testi o immagini")
+                        .help("Attach text or images")
                     Spacer(minLength: 0)
                     DictationButton()
                     if busyHere {
-                        Button("Interrompi", jelly: .stop, size: 28) { engine.stop() }
-                            .labelStyle(.iconOnly).buttonStyle(.plain).help("Interrompi (⌘.)")
+                        Button("Stop", jelly: .stop, size: 28) { engine.stop() }
+                            .labelStyle(.iconOnly).buttonStyle(.plain).help("Stop (⌘.)")
                     }
                     let empty = model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.attachments.isEmpty
                     Button { send() } label: { MovingIcon(jelly: .send, size: 28, plays: sent) }
-                        .buttonStyle(.plain).help("Invia").accessibilityLabel("Invia")
+                        .buttonStyle(.plain).help("Send").accessibilityLabel("Send")
                         .opacity(empty ? 0.35 : 1).disabled(empty)
                         .animation(.easeOut(duration: 0.25).delay(empty ? 0.3 : 0), value: empty)
                 }
@@ -337,17 +337,17 @@ private struct ServerBanner: View {
         case .starting:
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("Carico il modello in memoria. Puoi già scrivere.").foregroundStyle(.secondary)
+                Text("Loading the model into memory. You can already write.").foregroundStyle(.secondary)
             }
-        case .stopping: Text("Chiudo il modello…").foregroundStyle(.secondary)
+        case .stopping: Text("Closing the model…").foregroundStyle(.secondary)
         case .stopped:
-            HStack { Text("Il modello non è in memoria."); Button("Avvia") { model.start() } }
+            HStack { Text("The model is not in memory."); Button("Start") { model.start() } }
         case .failed(let why):
             HStack(alignment: .firstTextBaseline) {
                 Label(why, jelly: .warning).textSelection(.enabled)
                 Spacer()
-                Button("Riprova") { model.start() }
-                Button("Cartella…") { model.chooseFolder() }
+                Button("Try again") { model.start() }
+                Button("Folder…") { model.chooseFolder() }
             }
         }
     }
@@ -356,9 +356,9 @@ private struct ServerBanner: View {
 extension Effort {
     var label: String {
         switch self {
-        case .low: String(localized: "Rapido")
-        case .high: String(localized: "Approfondito")
-        case .max: String(localized: "Massimo")
+        case .low: String(localized: "Quick")
+        case .high: String(localized: "Thorough")
+        case .max: String(localized: "Maximum")
         }
     }
 }

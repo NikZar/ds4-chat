@@ -63,7 +63,7 @@ public struct ChatClient: Sendable {
         let root = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         guard let models = root?["data"] as? [[String: Any]],
               let ctx = models.first?["context_length"] as? Int
-        else { throw ChatError("Risposta inattesa da ds4-server") }
+        else { throw ChatError("Unexpected answer from ds4-server") }
         return ctx
     }
 
@@ -92,7 +92,7 @@ public struct ChatClient: Sendable {
                     guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                         var body = ""
                         for try await l in bytes.lines { body += l }
-                        throw ChatError(Self.errorMessage(Data(body.utf8)) ?? String(localized: "Errore di ds4-server"))
+                        throw ChatError(Self.errorMessage(Data(body.utf8)) ?? String(localized: "ds4-server error"))
                     }
                     var done = false
                     for try await line in bytes.lines {
@@ -100,7 +100,7 @@ public struct ChatClient: Sendable {
                         for e in try Self.parse(line) { out.yield(e) }
                     }
                     try Task.checkCancellation()
-                    if !done { throw ChatError("ds4-server ha chiuso la connessione") }
+                    if !done { throw ChatError("ds4-server closed the connection") }
                     out.finish()
                 } catch {
                     out.finish(throwing: error)

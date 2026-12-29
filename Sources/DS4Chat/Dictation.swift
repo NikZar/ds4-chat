@@ -44,7 +44,7 @@ final class Dictation {
                 try await Voice.install(language) { p in Task { @MainActor in if case .downloading = self.state { self.state = .downloading(p) } } }
                 state = .idle
                 await start(model)
-            } catch { state = .idle; problem = String(localized: "La lingua non è stata scaricata: \(error.localizedDescription)") }
+            } catch { state = .idle; problem = String(localized: "The language was not downloaded: \(error.localizedDescription)") }
         }
     }
 
@@ -53,13 +53,13 @@ final class Dictation {
         let mine = turn
         state = .starting
         switch await Voice.model(for: language) {
-        case .unavailable: state = .idle; problem = String(localized: "La dettatura richiede macOS 26 o successivo"); return
+        case .unavailable: state = .idle; problem = String(localized: "Dictation requires macOS 26 or later"); return
         case .missing: state = .idle; asksForModel = true; return
         case .ready: break
         }
         guard await AVCaptureDevice.requestAccess(for: .audio) else {
             state = .idle
-            problem = String(localized: "DS4 Chat non può usare il microfono. Lo consenti in Impostazioni di Sistema, Privacy e sicurezza, Microfono.")
+            problem = String(localized: "DS4 Chat cannot use the microphone. Allow it in System Settings, Privacy & Security, Microphone.")
             return
         }
         guard mine == turn, #available(macOS 26, *) else { return }
@@ -84,7 +84,7 @@ final class Dictation {
                         model.draft = written
                     }
                 }
-            } catch { if mine == turn { problem = String(localized: "La dettatura si è fermata: \(error.localizedDescription)") } }
+            } catch { if mine == turn { problem = String(localized: "Dictation stopped: \(error.localizedDescription)") } }
             if mine == turn { close() }
         } catch { if mine == turn { close(); problem = error.localizedDescription } }
     }
@@ -133,14 +133,14 @@ struct DictationButton: View {
         }
         .buttonStyle(.plain)
         .keyboardShortcut("d", modifiers: [.command, .shift])
-        .help(on ? "Ferma la dettatura (⇧⌘D)" : "Detta il messaggio (⇧⌘D). L'audio resta su questo Mac.")
-        .accessibilityLabel(on ? "Ferma la dettatura" : "Detta il messaggio")
+        .help(on ? "Stop dictation (⇧⌘D)" : "Dictate the message (⇧⌘D). The audio stays on this Mac.")
+        .accessibilityLabel(on ? "Stop dictation" : "Dictate the message")
         .contextMenu {
-            Picker("Lingua", selection: $d.language) { ForEach(Dictation.languages, id: \.0) { Text($0.1).tag($0.0) } }.pickerStyle(.inline)
+            Picker("Language", selection: $d.language) { ForEach(Dictation.languages, id: \.0) { Text($0.1).tag($0.0) } }.pickerStyle(.inline)
         }
-        .confirmationDialog("Scaricare il modello vocale?", isPresented: $d.asksForModel) {
-            Button("Scarica") { d.download(model) }
-            Button("Annulla", role: .cancel) {}
-        } message: { Text("Lo scarica macOS da Apple, una volta sola, e resta a disposizione di tutte le app. Poi la dettatura funziona su questo Mac, anche senza Internet.") }
+        .confirmationDialog("Download the speech model?", isPresented: $d.asksForModel) {
+            Button("Download") { d.download(model) }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("macOS downloads it from Apple, only once, and every app can use it. After that, dictation works on this Mac, even without Internet.") }
     }
 }

@@ -2,9 +2,9 @@
 import socket, sys, threading
 line = sys.stdin.buffer.readline()
 s = socket.socket(socket.AF_UNIX)
-s.connect("/run/ds4-proxy/controllo.sock")
+s.connect("/run/ds4-proxy/control.sock")
 s.sendall(line)
-if b'"ascolta"' in line:
+if b'"listen"' in line:
     # Listening ends when the app closes our input.
     def wait():
         sys.stdin.buffer.read()

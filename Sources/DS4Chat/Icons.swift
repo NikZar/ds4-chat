@@ -6,9 +6,9 @@ import SwiftUI
 extension Jelly {
     /// What the user can give to a project.
     static let forProjects: [(Jelly, LocalizedStringResource)] = [
-        (.palette, "Tavolozza"), (.globe, "Sito"), (.smartphone, "App"), (.code, "Codice"), (.lineChart, "Dati"), (.test, "Esperimento"),
-        (.edit, "Testi"), (.presentation, "Presentazione"), (.camera, "Foto"), (.music, "Musica"), (.shoppingBag, "Negozio"), (.map, "Mappa"),
-        (.knowledge, "Ricerca"), (.tools, "Strumenti"), (.rocket, "Lancio"), (.sprout, "Crescita"), (.lightbulb, "Idea"), (.gem, "Gemma"),
+        (.palette, "Palette"), (.globe, "Site"), (.smartphone, "App"), (.code, "Code"), (.lineChart, "Data"), (.test, "Experiment"),
+        (.edit, "Writing"), (.presentation, "Presentation"), (.camera, "Photo"), (.music, "Music"), (.shoppingBag, "Shop"), (.map, "Map"),
+        (.knowledge, "Research"), (.tools, "Tools"), (.rocket, "Launch"), (.sprout, "Growth"), (.lightbulb, "Idea"), (.gem, "Gem"),
     ]
 
     static func chosen(_ setting: String?) -> Jelly? { forProjects.first { "jelly:\($0.0)" == setting }?.0 }

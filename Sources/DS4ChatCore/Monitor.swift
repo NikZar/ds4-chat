@@ -7,11 +7,11 @@ public struct WebAccess: Decodable, Sendable, Equatable {
     public var host: String
     public var method: String
     public var path: String
-    public var esito: String
+    public var outcome: String
     public var status: Int?
-    public var comando: String?
+    public var command: String?
     public var date: Date { Date(timeIntervalSince1970: t) }
-    public var allowed: Bool { esito == "consentito" }
+    public var allowed: Bool { outcome == "allowed" }
 }
 
 /// What the agent did in one project: its commands, each with the web accesses
@@ -25,7 +25,7 @@ public struct ActivityEntry: Identifiable, Sendable, Equatable {
     public var blocked: Bool { web.contains { !$0.allowed } || record?.outcome == .refused }
 
     public static func entries(project: String, conversations: [Conversation], web: [WebAccess]) -> [ActivityEntry] {
-        var byCommand = Dictionary(grouping: web) { $0.comando ?? "" }
+        var byCommand = Dictionary(grouping: web) { $0.command ?? "" }
         var out: [ActivityEntry] = []
         for c in conversations where c.project == project {
             for m in c.messages {
@@ -43,8 +43,8 @@ public struct ActivityEntry: Identifiable, Sendable, Equatable {
 }
 
 extension Workshop {
-    /// The files that prepare a project, in the order prepara-ambiente.sh uses.
-    static let versionedFiles = ["guardiano.py", "controllo.py", "avvia-guardiano.sh", "prepara-vm.sh", "prepara-progetto.sh"]
+    /// The files that prepare a project, in the order prepare-environment.sh uses.
+    static let versionedFiles = ["guardian.py", "control.py", "start-guardian.sh", "prepare-vm.sh", "prepare-project.sh"]
 
     /// Changes whenever an update must reach the VM.
     func version() throws -> String {
@@ -54,10 +54,10 @@ extension Workshop {
     }
 
     public func accesses(in project: String) async throws -> [WebAccess] {
-        struct Answer: Decodable { var voci: [WebAccess] }
-        guard let a = try? JSONDecoder().decode(Answer.self, from: Data(try await tell(project, ["op": "registro"], limit: 4 << 20).utf8)) else {
-            throw ChatError("Il registro degli accessi non è leggibile")
+        struct Answer: Decodable { var entries: [WebAccess] }
+        guard let a = try? JSONDecoder().decode(Answer.self, from: Data(try await tell(project, ["op": "log"], limit: 4 << 20).utf8)) else {
+            throw ChatError("The access log cannot be read")
         }
-        return a.voci
+        return a.entries
     }
 }

@@ -11,7 +11,7 @@ public struct ProjectItem: Identifiable, Hashable, Sendable {
 
 public struct NameConflict: LocalizedError, Equatable {
     public let names: [String]
-    public var errorDescription: String? { String(localized: "Nel progetto c'è già: \(names.joined(separator: ", "))") }
+    public var errorDescription: String? { String(localized: "Already in the project: \(names.joined(separator: ", "))") }
 }
 
 /// Files are copied, never shared: the workshop must not see any Mac folder.
@@ -29,7 +29,7 @@ extension Workshop {
         let out = t.url.appending(path: "list")
         let find = #"cd /project && find . -mindepth 1 -maxdepth 1 \( -type f -o -type d \) ! -name '.ds4-import.*' -printf '%y %s %f\0'"#
         let r = try await transfer(limactl, script(find, project), output: out, limit: 4 << 20)
-        guard r.status == 0 else { throw ChatError("Non riesco a leggere i file del progetto") }
+        guard r.status == 0 else { throw ChatError("The project files cannot be read") }
         return try Data(contentsOf: out).split(separator: 0).compactMap { row in
             let p = row.split(separator: 32, maxSplits: 2, omittingEmptySubsequences: false)
             guard p.count == 3, !p[2].isEmpty, !Self.reserved.contains(String(decoding: p[2], as: UTF8.self)) else { return nil }
@@ -44,9 +44,9 @@ extension Workshop {
     public func add(_ urls: [URL], to project: String, replacing: Bool) async throws {
         let names = urls.map(\.lastPathComponent)
         guard !urls.isEmpty else { return }
-        guard Set(names).count == names.count else { throw ChatError("Hai scelto due elementi con lo stesso nome") }
+        guard Set(names).count == names.count else { throw ChatError("You chose two items with the same name") }
         if let n = names.first(where: { Self.reserved.contains($0) || $0.hasPrefix(".ds4-import.") }) {
-            throw ChatError("«\(n)» è un nome riservato all'ambiente isolato")
+            throw ChatError("“\(n)” is a name reserved for the isolated environment")
         }
         let t = try TemporaryFolder()
         let archive = t.url.appending(path: "in.tar"), out = t.url.appending(path: "out")
@@ -55,9 +55,9 @@ extension Workshop {
             urls.flatMap { ["-C", $0.deletingLastPathComponent().path, "./" + $0.lastPathComponent] }
         let packed = try await transfer("/usr/bin/tar", arguments, output: archive, limit: Self.transferLimit)
         if packed.message.contains("Operation not permitted") || packed.message.contains("Permission denied") {
-            throw ChatError("macOS non permette a DS4 Chat di leggere questi file. Puoi consentirlo in Impostazioni di Sistema, Privacy e sicurezza, File e cartelle")
+            throw ChatError("macOS does not let DS4 Chat read these files. You can allow it in System Settings, Privacy & Security, Files & Folders")
         }
-        guard packed.status == 0 else { throw ChatError("Non riesco a leggere i file scelti. \(packed.message)") }
+        guard packed.status == 0 else { throw ChatError("The chosen files cannot be read. \(packed.message)") }
 
         // macOS often stores "è" as two characters. Linux compares names byte by
         // byte, so the agent would not find the file by typing its name.
@@ -81,7 +81,7 @@ extension Workshop {
         if r.status == 17 {
             throw NameConflict(names: try Data(contentsOf: out).split(separator: 0).map { Self.visible(String(decoding: $0, as: UTF8.self)) })
         }
-        guard r.status == 0 else { throw ChatError("Copia nel progetto non riuscita. \(r.message)") }
+        guard r.status == 0 else { throw ChatError("Copying into the project failed. \(r.message)") }
     }
 
     /// Copies items to a Mac folder without replacing anything there. The agent
@@ -93,7 +93,7 @@ extension Workshop {
         try Data(items.flatMap { Data("./".utf8) + $0.id + [0] }).write(to: list)
         let pack = "cd /project && exec tar -c -f - --format=gnu --hard-dereference --null --verbatim-files-from --files-from=-"
         let r = try await transfer(limactl, script(pack, project), input: list, output: archive, limit: Self.transferLimit)
-        guard r.status == 0 else { throw ChatError("Copia dal progetto non riuscita. \(r.message)") }
+        guard r.status == 0 else { throw ChatError("Copying from the project failed. \(r.message)") }
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
         let skipped = try await Task.detached { try Untar.extract(archive, to: staging) }.value
         var saved: [URL] = []
@@ -138,12 +138,12 @@ extension Workshop {
         var problem: Error?
         while p.isRunning, problem == nil {
             if Task.isCancelled { problem = CancellationError() }
-            else if size(output) > limit || size(errors) > 4 << 20 { problem = ChatError("Troppi dati: il massimo per volta è 1 GB") }
-            else if clock.now > end { problem = ChatError("La copia richiede troppo tempo") }
+            else if size(output) > limit || size(errors) > 4 << 20 { problem = ChatError("Too much data: the maximum at a time is 1 GB") }
+            else if clock.now > end { problem = ChatError("Copying is taking too long") }
             else { try? await Task.sleep(for: .milliseconds(30)) }
         }
         if p.isRunning { p.terminate(); p.waitUntilExit() }
-        if problem == nil, size(output) > limit { problem = ChatError("Troppi dati: il massimo per volta è 1 GB") }
+        if problem == nil, size(output) > limit { problem = ChatError("Too much data: the maximum at a time is 1 GB") }
         if let problem { throw problem }
         let text = String(decoding: (try? Data(contentsOf: errors)) ?? Data(), as: UTF8.self)
         return (Int(p.terminationStatus), Self.visible(String((text.split(separator: "\n").last ?? "").prefix(300))))
@@ -164,7 +164,7 @@ final class TemporaryFolder {
 enum Untar {
     /// Returns how many entries were left out.
     static func extract(_ archive: URL, to root: URL) throws -> Int {
-        let bad = ChatError("L'archivio ricevuto dal progetto non è valido")
+        let bad = ChatError("The archive received from the project is not valid")
         let f = try FileHandle(forReadingFrom: archive)
         defer { try? f.close() }
         func read(_ n: Int) throws -> Data {
@@ -179,7 +179,7 @@ enum Untar {
             let h = try read(512)
             if h.allSatisfy({ $0 == 0 }) { break }
             entries += 1
-            guard entries <= 200_000 else { throw ChatError("Troppi file: il massimo per volta è 200.000") }
+            guard entries <= 200_000 else { throw ChatError("Too many files: the maximum at a time is 200,000") }
             let sum = h.enumerated().reduce(0) { $0 + ((148..<156).contains($1.offset) ? 32 : Int($1.element)) }
             guard octal(h[148..<156]) == sum, let size = octal(h[124..<136]), let mode = octal(h[100..<108]) else { throw bad }
             let padding = (512 - size % 512) % 512

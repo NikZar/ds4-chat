@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// A text without a translation would appear in Italian to everybody.
+/// A text without a translation would appear in English to everybody.
 @Suite struct TranslationTests {
     struct Catalog: Decodable {
         struct Entry: Decodable { var extractionState: String?; var localizations: [String: Text]? }
@@ -13,7 +13,7 @@ import Testing
         }
         let strings: [String: Entry]
         init(_ name: String) throws {
-            let folder = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../traduzioni")
+            let folder = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../translations")
             self = try JSONDecoder().decode(Self.self, from: Data(contentsOf: folder.appending(path: name)))
         }
         var languages: Set<String> { Set(strings.values.flatMap { ($0.localizations ?? [:]).keys }) }
@@ -35,6 +35,8 @@ import Testing
         for (key, e) in c.strings {
             #expect(e.extractionState != "stale", "No longer used: \(key)")
             for l in c.languages {
+                // English is the source: there it is the key itself, unless it has plurals.
+                if l == "en", e.localizations?[l] == nil { continue }
                 let units = e.localizations?[l]?.units ?? []
                 #expect(!units.isEmpty && units.allSatisfy { $0.state == "translated" && !$0.value.isEmpty }, "\(l) is missing: \(key)")
             }
@@ -44,7 +46,7 @@ import Testing
     @Test func translationsKeepArgumentsAndPlurals() throws {
         let c = try Catalog("Localizable.xcstrings")
         for (key, e) in c.strings {
-            let plural = e.localizations?["it"]?.variations != nil
+            let plural = e.localizations?["en"]?.variations != nil
             for (l, t) in e.localizations ?? [:] {
                 #expect((t.variations != nil) == plural, "\(l), plural: \(key)")
                 if let p = t.variations?.plural { #expect(p["one"] != nil && p["other"] != nil, "\(l): \(key)") }

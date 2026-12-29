@@ -13,38 +13,38 @@ struct KeysView: View {
     var body: some View {
         let keys = model.settings(project).keys
         VStack(alignment: .leading, spacing: 12) {
-            Text("L'agente trova una variabile d'ambiente con un segnaposto. La chiave vera viene aggiunta fuori dal progetto, solo verso il suo sito. Può comunque usarla per tutto ciò che la chiave permette: creane una con pochi permessi.")
+            Text("The agent finds an environment variable with a placeholder. The real key is added outside the project, only towards its own site. The agent can still use it for everything the key allows: create one with few permissions.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             List(keys) { k in
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: k.name).font(.system(.body, design: .monospaced))
-                        Text("solo per \(k.host)").font(.caption).foregroundStyle(.secondary)
+                        Text("only for \(k.host)").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Elimina \(k.name)", jelly: .trash, plain: true) { remove(k) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+                    Button("Delete \(k.name)", jelly: .trash, plain: true) { remove(k) }.labelStyle(.iconOnly).buttonStyle(.borderless)
                 }
             }
-            .overlay { if keys.isEmpty { ContentUnavailableView("Nessuna chiave", jelly: .key) } }
+            .overlay { if keys.isEmpty { ContentUnavailableView("No keys", jelly: .key) } }
             Grid(alignment: .leading, verticalSpacing: 8) {
-                GridRow { Text("Nome"); TextField("FIGMA_TOKEN", text: $name) }
-                GridRow { Text("Sito"); TextField("api.figma.com", text: $host) }
-                GridRow { Text("Chiave"); SecureField("Resta nel Portachiavi del Mac", text: $value) }
+                GridRow { Text("Name"); TextField("FIGMA_TOKEN", text: $name) }
+                GridRow { Text("Site"); TextField("api.figma.com", text: $host) }
+                GridRow { Text("Key"); SecureField("Stays in the Mac's keychain", text: $value) }
             }
             if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             HStack {
-                Text("Il sito va consentito a parte, quando l'app lo chiede.").font(.callout).foregroundStyle(.secondary)
+                Text("The site must be allowed separately, when the app asks.").font(.callout).foregroundStyle(.secondary)
                 Spacer()
-                Button("Aggiungi") { add() }.disabled(name.isEmpty || host.isEmpty || value.isEmpty)
+                Button("Add") { add() }.disabled(name.isEmpty || host.isEmpty || value.isEmpty)
             }
         }
     }
 
     private func add() {
         let n = name.trimmingCharacters(in: .whitespaces).uppercased(), v = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard ProjectKey.isValidName(n) else { problem = String(localized: "Il nome usa lettere maiuscole, cifre e _, e non può essere uno di quelli del sistema"); return }
-        guard let h = Site.host(from: host) else { problem = String(localized: "Scrivi il sito come api.esempio.com"); return }
-        guard ProjectKey.isValidValue(v) else { problem = String(localized: "La chiave deve avere almeno 8 caratteri, senza spazi né lettere accentate"); return }
+        guard ProjectKey.isValidName(n) else { problem = String(localized: "The name uses capital letters, digits and _, and cannot be one of the system's"); return }
+        guard let h = Site.host(from: host) else { problem = String(localized: "Write the site like api.example.com"); return }
+        guard ProjectKey.isValidValue(v) else { problem = String(localized: "The key must have at least 8 characters, without spaces or accented letters"); return }
         do {
             try model.setKey(ProjectKey(name: n, host: h), value: v, project: project)
             name = ""; host = ""; value = ""; problem = nil

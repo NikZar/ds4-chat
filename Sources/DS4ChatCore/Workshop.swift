@@ -17,13 +17,13 @@ public struct CommandRecord: Codable, Sendable, Equatable {
 
 /// Told apart because an update may follow by itself.
 public struct OutdatedEnvironment: LocalizedError {
-    public var errorDescription: String? { String(localized: "L'ambiente isolato va aggiornato") }
+    public var errorDescription: String? { String(localized: "The isolated environment needs an update") }
 }
 
 /// Told apart from the rest because creating a VM downloads a lot.
 public struct MissingVM: LocalizedError {
     let name: String
-    public var errorDescription: String? { String(localized: "La macchina virtuale \(name) non esiste ancora") }
+    public var errorDescription: String? { String(localized: "The virtual machine \(name) does not exist yet") }
 }
 
 public struct CommandResult: Sendable, Equatable {
@@ -91,27 +91,27 @@ public struct Workshop: CommandRunner {
 
     /// The project's folder in the VM.
     func folder(of project: String) async throws -> String {
-        guard Self.isValidName(project), Self.isValidName(vm) else { throw ChatError("Nome del progetto o della VM non valido") }
-        guard FileManager.default.isExecutableFile(atPath: limactl) else { throw ChatError("Lima non è installato (manca \(limactl))") }
+        guard Self.isValidName(project), Self.isValidName(vm) else { throw ChatError("Invalid project or VM name") }
+        guard FileManager.default.isExecutableFile(atPath: limactl) else { throw ChatError("Lima is not installed (\(limactl) is missing)") }
         let list = await Subprocess(limactl, ["list", "--format", "{{.Name}} {{.Status}} {{len .Config.Mounts}}"]).finish(within: .seconds(15))
         let row = list.output.split(separator: "\n").map { $0.split(separator: " ") }.first { $0.first.map(String.init) == vm }
-        guard list.status == 0 else { throw ChatError("Lima non risponde") }
+        guard list.status == 0 else { throw ChatError("Lima does not answer") }
         guard let row, row.count == 3 else { throw MissingVM(name: vm) }
-        guard row[1] == "Running" else { throw ChatError("La macchina virtuale \(vm) è spenta") }
-        guard row[2] == "0" else { throw ChatError("La macchina virtuale \(vm) può leggere cartelle del Mac: non la uso") }
-        let script = try Data(contentsOf: scripts.appending(path: "controlla.sh"))
+        guard row[1] == "Running" else { throw ChatError("The virtual machine \(vm) is off") }
+        guard row[2] == "0" else { throw ChatError("The virtual machine \(vm) can read folders of the Mac: it will not be used") }
+        let script = try Data(contentsOf: scripts.appending(path: "check.sh"))
         let r = await Subprocess(limactl, inVM + ["bash", "-s", project, try version()], input: script).finish(within: .seconds(20))
         switch r.status {
         case 0:
             let dir = r.output.split(separator: "\n").last.map(String.init) ?? ""
-            guard dir.hasPrefix("/"), dir.hasSuffix("/progetti/\(project)") else { throw ChatError("Risposta inattesa dalla macchina virtuale") }
+            guard dir.hasPrefix("/"), dir.hasSuffix("/projects/\(project)") else { throw ChatError("Unexpected answer from the virtual machine") }
             return dir
-        case 21: throw ChatError("Le regole che isolano la rete non sono attive")
-        case 22: throw ChatError("L'ambiente del progetto \(project) non è ancora stato preparato")
-        case 23: throw ChatError("Il workshop del progetto \(project) è spento")
+        case 21: throw ChatError("The rules that isolate the network are not active")
+        case 22: throw ChatError("The environment of the project \(project) has not been prepared yet")
+        case 23: throw ChatError("The workshop of the project \(project) is off")
         case 25: throw OutdatedEnvironment()
-        case 24: throw ChatError("Il controllo dei siti non è pronto per il progetto \(project)")
-        default: throw ChatError("La macchina virtuale \(vm) non risponde")
+        case 24: throw ChatError("The site control is not ready for the project \(project)")
+        default: throw ChatError("The virtual machine \(vm) does not answer")
         }
     }
 
@@ -144,7 +144,7 @@ public struct Workshop: CommandRunner {
             listener = try? Listener(self, job, question ?? { _ in .no })
             guard await listener?.ready() == true else {
                 listener?.close()
-                return CommandResult(outcome: Task.isCancelled ? .stopped : .notRun, output: String(localized: "Il controllo dei siti non risponde"))
+                return CommandResult(outcome: Task.isCancelled ? .stopped : .notRun, output: String(localized: "The site control does not answer"))
             }
         }
         defer { listener?.close() }
@@ -183,14 +183,14 @@ public struct Workshop: CommandRunner {
 
     /// Creates or starts whatever is missing. Only a button calls this.
     public func prepare(_ project: String, progress: @escaping @Sendable (String) -> Void) async throws {
-        let p = Subprocess("/bin/bash", [scripts.appending(path: "prepara-ambiente.sh").path, vm, project],
+        let p = Subprocess("/bin/bash", [scripts.appending(path: "prepare-environment.sh").path, vm, project],
                            limit: 20_000, environment: ["LIMACTL": limactl]) { line in
             if line.hasPrefix("==> ") { progress(ScriptText.shown(String(line.dropFirst(4)))) }
         }
         let r = await p.finish(within: .seconds(1800))
         guard r.status == 0 else {
             let last = r.output.split(separator: "\n").last { !$0.isEmpty }.map(String.init) ?? ""
-            throw ChatError("Preparazione non riuscita. \(ScriptText.shown(last))")
+            throw ChatError("Preparation failed. \(ScriptText.shown(last))")
         }
         try await check(project)
     }
@@ -338,7 +338,7 @@ public final class WorkshopSetup {
     /// Creates the VM too, if there is none.
     public func prepare(_ project: String) {
         guard !isPreparing else { return }
-        states[project] = .preparing(String(localized: "Preparo l'ambiente isolato"))
+        states[project] = .preparing(String(localized: "Preparing the isolated environment"))
         Task {
             do {
                 try await workshop.prepare(project) { s in

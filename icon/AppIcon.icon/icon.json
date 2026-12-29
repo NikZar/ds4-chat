@@ -6,10 +6,10 @@
         {
           "glass" : false,
           "image-name-specializations" : [
-            { "value" : "chiaro.png" },
-            { "appearance" : "dark", "value" : "scuro.png" }
+            { "value" : "light.png" },
+            { "appearance" : "dark", "value" : "dark.png" }
           ],
-          "name" : "icona"
+          "name" : "icon"
         }
       ],
       "shadow" : { "kind" : "none", "opacity" : 0 },

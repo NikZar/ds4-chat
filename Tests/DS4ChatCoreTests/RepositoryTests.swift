@@ -15,9 +15,9 @@ import Testing
 
     @Test func pullRequestPage() {
         var l = RepositoryLink(url: "git@github.com:a/b.git"); l.branch = "main"
-        #expect(Repository.page(for: l, project: "sito")?.absoluteString == "https://github.com/a/b/compare/main...ds4/sito?expand=1")
+        #expect(Repository.page(for: l, project: "site")?.absoluteString == "https://github.com/a/b/compare/main...ds4/site?expand=1")
         l.url = "https://gitlab.com/a/b"
-        #expect(Repository.page(for: l, project: "sito") == nil)
+        #expect(Repository.page(for: l, project: "site") == nil)
     }
 
     @Test func someFilesNeedCare() {

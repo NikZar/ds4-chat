@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct MonitorTests {
     @Test func accessesGoUnderTheirCommand() throws {
-        let json = #"[{"t":10,"host":"a.com","method":"GET","path":"/","esito":"consentito","status":200,"comando":"r1"},{"t":20,"host":"b.com","method":"POST","path":"/x","esito":"negato","status":null,"comando":null}]"#
+        let json = #"[{"t":10,"host":"a.com","method":"GET","path":"/","outcome":"allowed","status":200,"command":"r1"},{"t":20,"host":"b.com","method":"POST","path":"/x","outcome":"denied","status":null,"command":null}]"#
         let web = try JSONDecoder().decode([WebAccess].self, from: Data(json.utf8))
         var c = Conversation(systemPrompt: "s", effort: .low)
         c.project = "p"

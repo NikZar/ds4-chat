@@ -2,13 +2,13 @@ import Foundation
 
 /// What a project may do on one site. The guardian in the VM enforces it.
 public struct Site: Identifiable, Sendable, Equatable {
-    public enum Level: String, Sendable, CaseIterable { case read = "leggi", send = "invia" }
+    public enum Level: String, Sendable, CaseIterable { case read, send }
     public var host: String
     public var level: Level
     public var id: String { host }
     public init(host: String, level: Level) { self.host = host; self.level = level }
 
-    /// What the guardian lets every new project read: DEFAULT in guardiano.py.
+    /// What the guardian lets every new project read: DEFAULT in guardian.py.
     static let packages = ["ports.ubuntu.com", "archive.ubuntu.com", "security.ubuntu.com",
                            "pypi.org", "files.pythonhosted.org", "registry.npmjs.org"]
 
@@ -23,7 +23,7 @@ public struct Site: Identifiable, Sendable, Equatable {
 
 /// A running command wants something that its project may not do yet.
 public struct SiteRequest: Identifiable, Sendable, Equatable {
-    public enum Answer: String, Sendable { case no, once = "ora", always = "sempre" }
+    public enum Answer: String, Sendable { case no, once, always }
     public var project: String
     public var host: String
     public var level: Site.Level
@@ -36,37 +36,37 @@ public struct SiteRequest: Identifiable, Sendable, Equatable {
 public typealias SiteQuestion = @Sendable (SiteRequest) async -> SiteRequest.Answer?
 
 extension Workshop {
-    private static let control = ["sudo", "python3", "/usr/local/lib/ds4-proxy/controllo.py"]
+    private static let control = ["sudo", "python3", "/usr/local/lib/ds4-proxy/control.py"]
 
-    public func sites(in project: String) async throws -> [Site] { try await guardian(project, ["op": "elenco"]) }
+    public func sites(in project: String) async throws -> [Site] { try await guardian(project, ["op": "list"]) }
 
     /// A nil level removes the site.
     public func setSite(_ host: String, _ level: Site.Level?, in project: String) async throws -> [Site] {
-        try await guardian(project, ["op": "imposta", "host": host, "level": level?.rawValue as Any? ?? NSNull()])
+        try await guardian(project, ["op": "set", "host": host, "level": level?.rawValue as Any? ?? NSNull()])
     }
 
     /// From now on the project asks for the package sites too.
     public func closePackages(in project: String) async throws {
         var left: [Site] = []
         for h in Site.packages { left = try await setSite(h, nil, in: project) }
-        guard !left.contains(where: { Site.packages.contains($0.host) }) else { throw ChatError("Non riesco a togliere i siti dei pacchetti") }
+        guard !left.contains(where: { Site.packages.contains($0.host) }) else { throw ChatError("The package sites cannot be removed") }
     }
 
     @discardableResult
     func answer(_ r: SiteRequest, _ a: SiteRequest.Answer) async throws -> [Site] {
-        try await guardian(r.project, ["op": "rispondi", "host": r.host, "level": r.level.rawValue, "choice": a.rawValue])
+        try await guardian(r.project, ["op": "answer", "host": r.host, "level": r.level.rawValue, "choice": a.rawValue])
     }
 
     private func guardian(_ project: String, _ request: [String: Any]) async throws -> [Site] {
-        guard let o = Self.object(try await tell(project, request)), let all = o["siti"] as? [String: String] else {
-            throw ChatError("Il controllo dei siti non risponde")
+        guard let o = Self.object(try await tell(project, request)), let all = o["sites"] as? [String: String] else {
+            throw ChatError("The site control does not answer")
         }
         return all.compactMap { h, l in Site.Level(rawValue: l).map { Site(host: h, level: $0) } }.sorted { $0.host < $1.host }
     }
 
     func tell(_ project: String, _ request: [String: Any], limit: Int = 100_000) async throws -> String {
         let r = await Subprocess(limactl, inVM + Self.control, input: try Self.line(project, request), limit: limit).finish(within: .seconds(20))
-        guard r.status == 0 else { throw ChatError("Il controllo dei siti non risponde") }
+        guard r.status == 0 else { throw ChatError("The site control does not answer") }
         return r.output
     }
 
@@ -90,8 +90,8 @@ extension Workshop {
         init(_ w: Workshop, _ job: CommandJob, _ question: @escaping SiteQuestion) throws {
             workshop = w; project = job.project; self.question = question
             let input = try Workshop.line(job.project, [
-                "op": "ascolta", "comando": job.id,
-                "chiavi": job.keys.map { ["host": $0.key.host, "segnaposto": job.placeholder($0.key), "valore": $0.value] },
+                "op": "listen", "command": job.id,
+                "keys": job.keys.map { ["host": $0.key.host, "placeholder": job.placeholder($0.key), "value": $0.value] },
             ])
             let p = Subprocess(w.limactl, w.inVM + Workshop.control, input: input, keepsInputOpen: true) { [weak self] in self?.receive($0) }
             lock.withLock { process = p }
@@ -118,7 +118,7 @@ extension Workshop {
 
         private func receive(_ line: String) {
             guard let o = Workshop.object(line) else { return }
-            if o["pronto"] != nil { lock.withLock { isReady = true }; return }
+            if o["ready"] != nil { lock.withLock { isReady = true }; return }
             guard let host = (o["host"] ?? o["expired"]) as? String, Site.host(from: host) == host,
                   let level = (o["level"] as? String).flatMap(Site.Level.init) else { return }
             let r = SiteRequest(project: project, host: host, level: level, method: o["method"] as? String ?? "", path: o["path"] as? String ?? "")

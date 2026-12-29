@@ -9,12 +9,12 @@ private func message(_ r: Message.Role, tokens: Int) -> Message {
 @Suite struct CoreTests {
     @Test func loops() {
         #expect(LoopDetector.period(Array(String(repeating: "wait, again. ", count: 200).utf8)) == 13)
-        let long = (0..<300).map { "frase \($0 * 7919 % 1000)" }.joined(separator: " ")
+        let long = (0..<300).map { "sentence \($0 * 7919 % 1000)" }.joined(separator: " ")
         #expect(LoopDetector.period(Array((long + long).utf8)) == nil)
         #expect(LoopDetector.period(Array(("x" + long + long + long).utf8)) == long.utf8.count)
         #expect(LoopDetector.period(Array((0..<4000).map { "\($0)" }.joined(separator: " ").utf8)) == nil)
         var d = LoopDetector(), found = false
-        for _ in 0..<400 where !found { found = d.append("ancora e ancora ") }
+        for _ in 0..<400 where !found { found = d.append("again and again ") }
         #expect(found)
     }
 
@@ -51,12 +51,12 @@ private func message(_ r: Message.Role, tokens: Int) -> Message {
 
     @Test func historyIsAppendOnlyAndHidesReasoning() {
         var c = Conversation(systemPrompt: "s", effort: .low)
-        c.messages = [Message(role: .user, text: "uno"), Message(role: .assistant, text: "due")]
-        c.messages[1].reasoning = "SEGRETO"
+        c.messages = [Message(role: .user, text: "one"), Message(role: .assistant, text: "two")]
+        c.messages[1].reasoning = "SECRET"
         let before = c.wireMessages()
-        c.messages.append(Message(role: .user, text: "tre"))
+        c.messages.append(Message(role: .user, text: "three"))
         #expect(Array(c.wireMessages().prefix(before.count)) == before)
-        #expect(!c.wireMessages().contains { $0.text.contains("SEGRETO") })
+        #expect(!c.wireMessages().contains { $0.text.contains("SECRET") })
         c.compaction = Compaction(summary: "R", tailStart: 2)
         #expect(c.wireMessages().map(\.role) == ["system", "user", "user"])
         #expect(c.wireMessages()[1].text.contains("R"))
@@ -64,8 +64,8 @@ private func message(_ r: Message.Role, tokens: Int) -> Message {
 
     @Test func failedQuestionsAreNotSent() {
         var c = Conversation(systemPrompt: "s", effort: .low)
-        c.messages = [Message(role: .user, text: "enorme"), Message(role: .assistant, text: ""), Message(role: .user, text: "ok")]
-        c.messages[1].error = "troppo lungo"
+        c.messages = [Message(role: .user, text: "huge"), Message(role: .assistant, text: ""), Message(role: .user, text: "ok")]
+        c.messages[1].error = "too long"
         #expect(c.wireMessages().map(\.text) == ["s", "ok"])
         c.messages[1].error = nil
         c.messages[1].interrupted = true
@@ -73,10 +73,10 @@ private func message(_ r: Message.Role, tokens: Int) -> Message {
     }
 
     @Test func markdown() {
-        let b = MarkdownBlock.parse("# T\nuno\ndue\n- a\n  1. b\n```c\nint x;\n\n```\n> q\n| A | B |\n|---|---|\n| 1 | 2 |\n---\n```\naperto")
-        #expect(b == [.heading(1, "T"), .paragraph("uno\ndue"), .item(marker: "•", indent: 0, "a"),
+        let b = MarkdownBlock.parse("# T\none\ntwo\n- a\n  1. b\n```c\nint x;\n\n```\n> q\n| A | B |\n|---|---|\n| 1 | 2 |\n---\n```\nopen")
+        #expect(b == [.heading(1, "T"), .paragraph("one\ntwo"), .item(marker: "•", indent: 0, "a"),
                       .item(marker: "1.", indent: 1, "b"), .code(language: "c", "int x;\n"), .quote("q"),
-                      .table([["A", "B"], ["1", "2"]]), .rule, .code(language: "", "aperto")])
+                      .table([["A", "B"], ["1", "2"]]), .rule, .code(language: "", "open")])
     }
 
     @Test func storeRoundTrip() throws {
@@ -84,9 +84,9 @@ private func message(_ r: Message.Role, tokens: Int) -> Message {
         defer { try? FileManager.default.removeItem(at: dir) }
         let s = try ConversationStore(folder: dir)
         var c = Conversation(systemPrompt: "s", effort: .high)
-        c.messages = [Message(role: .user, text: "ciao", attachments: [Attachment(name: "a", image: Data([1, 2]), mime: "image/png", tokens: 5)])]
+        c.messages = [Message(role: .user, text: "hello", attachments: [Attachment(name: "a", image: Data([1, 2]), mime: "image/png", tokens: 5)])]
         try s.save(c)
-        try Data("rotto".utf8).write(to: dir.appending(path: "x.json"))
+        try Data("broken".utf8).write(to: dir.appending(path: "x.json"))
         let (all, bad) = try s.load()
         #expect(all.map(\.messages) == [c.messages] && bad == ["x.json"])
         try s.delete(c.id)

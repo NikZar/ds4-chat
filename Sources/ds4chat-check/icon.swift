@@ -6,7 +6,7 @@ func drawIcon(_ folder: URL) throws -> Int32 {
     func write(_ image: CGImage?, _ path: String) throws {
         let to = folder.appending(path: path)
         try FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
-        guard let image, let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { throw ChatError("Disegno non riuscito") }
+        guard let image, let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { throw ChatError("The drawing failed") }
         try png.write(to: to)
     }
     let off = IconPose(IconState(fire: .off))
@@ -14,8 +14,8 @@ func drawIcon(_ folder: URL) throws -> Int32 {
         try write(IconArt.image(off, dark: false, pixels: size), "AppIcon.iconset/icon_\(size)x\(size).png")
         try write(IconArt.image(off, dark: false, pixels: size * 2), "AppIcon.iconset/icon_\(size)x\(size)@2x.png")
     }
-    try write(IconArt.image(off, dark: false, pixels: 1024, rounded: false), "AppIcon.icon/Assets/chiaro.png")
-    try write(IconArt.image(off, dark: true, pixels: 1024, rounded: false), "AppIcon.icon/Assets/scuro.png")
+    try write(IconArt.image(off, dark: false, pixels: 1024, rounded: false), "AppIcon.icon/Assets/light.png")
+    try write(IconArt.image(off, dark: true, pixels: 1024, rounded: false), "AppIcon.icon/Assets/dark.png")
 
     let states: [IconState] = [.init(fire: .off), .init(fire: .loading), .init(fire: .ready), .init(fire: .inference), .init(fire: .command),
                                .init(fire: .ready, light: .unread), .init(fire: .inference, light: .unread), .init(fire: .ready, light: .waiting)]
@@ -31,7 +31,7 @@ func drawIcon(_ folder: URL) throws -> Int32 {
             }
         }
     }
-    try write(c.makeImage(), "stati.png")
+    try write(c.makeImage(), "states.png")
     print(folder.path)
     return 0
 }

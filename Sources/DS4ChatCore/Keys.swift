@@ -65,6 +65,6 @@ public struct KeyStore: Sendable {
     }
 
     private func problem(_ s: OSStatus) -> ChatError {
-        ChatError("Il Portachiavi non ha dato la chiave: \(SecCopyErrorMessageString(s, nil) as String? ?? String(localized: "errore \(s)"))")
+        ChatError("The keychain did not give the key: \(SecCopyErrorMessageString(s, nil) as String? ?? String(localized: "error \(s)"))")
     }
 }

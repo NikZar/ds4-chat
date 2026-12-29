@@ -51,8 +51,8 @@ public struct Repository: Sendable {
     public static func problem(with url: String) -> String? {
         if url.wholeMatch(of: #/git@[A-Za-z0-9][A-Za-z0-9.\-]*:[A-Za-z0-9._~\/\-]+/#) != nil { return nil }
         guard let u = URLComponents(string: url), let s = u.scheme?.lowercased(), ["https", "ssh"].contains(s), u.host?.isEmpty == false, u.path.count > 1,
-              !url.contains(where: { $0.isWhitespace || $0.isNewline }) else { return String(localized: "Usa un indirizzo come https://github.com/nome/progetto") }
-        if u.password != nil || (s == "https" && u.user != nil) { return String(localized: "Togli nome utente e password dall'indirizzo: l'app usa l'accesso già salvato sul Mac") }
+              !url.contains(where: { $0.isWhitespace || $0.isNewline }) else { return String(localized: "Use an address like https://github.com/name/project") }
+        if u.password != nil || (s == "https" && u.user != nil) { return String(localized: "Remove the user name and password from the address: the app uses the sign-in already saved on the Mac") }
         return nil
     }
 
@@ -72,7 +72,7 @@ public struct Repository: Sendable {
             "PATH": "/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin",
         ]).finish(within: .seconds(seconds))
         guard r.status == 0 else {
-            let why = r.output.split(separator: "\n").first { $0.contains("rejected") } ?? r.output.split(separator: "\n").last { $0.contains("fatal:") || $0.contains("error:") } ?? Substring(String(localized: "non risponde"))
+            let why = r.output.split(separator: "\n").first { $0.contains("rejected") } ?? r.output.split(separator: "\n").last { $0.contains("fatal:") || $0.contains("error:") } ?? Substring(String(localized: "not responding"))
             throw ChatError("Git: \(Workshop.visible(String(why.prefix(300))))")
         }
         return r.output
@@ -91,12 +91,12 @@ public struct Repository: Sendable {
         _ = try await git(["clone", "--quiet", "--bare", "--single-branch", "--no-tags", "--", link.url, fresh.path], protocols: protocols, seconds: 900)
         var link = link
         let b = try await line(["-C", fresh.path, "symbolic-ref", "--short", "HEAD"])
-        guard b.wholeMatch(of: #/[A-Za-z0-9_][A-Za-z0-9._\/\-]*/#) != nil else { throw ChatError("Il ramo principale ha un nome che non so usare") }
-        guard let base = try? await line(["-C", fresh.path, "rev-parse", "--verify", "HEAD^{commit}"]) else { throw ChatError("Il repository è vuoto") }
+        guard b.wholeMatch(of: #/[A-Za-z0-9_][A-Za-z0-9._\/\-]*/#) != nil else { throw ChatError("The main branch has a name that cannot be used") }
+        guard let base = try? await line(["-C", fresh.path, "rev-parse", "--verify", "HEAD^{commit}"]) else { throw ChatError("The repository is empty") }
         let bundle = t.url.appending(path: "in.bundle"), out = t.url.appending(path: "out")
         _ = try await git(["-C", fresh.path, "bundle", "create", "--quiet", bundle.path, "refs/heads/\(b)"], seconds: 600)
         let size = (try FileManager.default.attributesOfItem(atPath: bundle.path)[.size] as? Int) ?? 0
-        guard size <= Workshop.transferLimit else { throw ChatError("Il repository supera 1 GB") }
+        guard size <= Workshop.transferLimit else { throw ChatError("The repository is larger than 1 GB") }
         let unpack = #"""
             set -e; shopt -s dotglob nullglob; cd /project
             for f in ./*; do case $f in ./.workshop|./.workshop.lock) ;; *) exit 18 ;; esac; done
@@ -106,15 +106,15 @@ public struct Repository: Sendable {
             [ ! -e "$t/r/.workshop" ] && [ ! -e "$t/r/.workshop.lock" ] || exit 19
             cd "$t/r"; git remote remove origin
             printf '%s\n' /.workshop /.workshop.lock '/.ds4-*' >> .git/info/exclude
-            git config user.name 'Agente DS4'; git config user.email agente@ds4.invalid
+            git config user.name 'DS4 Agent'; git config user.email agent@ds4.invalid
             cd /project; for f in "$t/r"/*; do mv -T -- "$f" "./${f##*/}"; done
             """#
         let r = try await workshop.transfer(workshop.limactl, workshop.script(unpack, project, [b]), input: bundle, output: out, limit: 1 << 20)
         switch r.status {
         case 0: break
-        case 18: throw ChatError("Il progetto contiene già dei file: per un repository serve un progetto vuoto")
-        case 19: throw ChatError("Il repository contiene una cartella .workshop, riservata all'ambiente isolato")
-        default: throw ChatError("Non riesco a mettere il codice nel progetto. \(r.message)")
+        case 18: throw ChatError("The project already contains files: a repository needs an empty project")
+        case 19: throw ChatError("The repository contains a .workshop folder, reserved for the isolated environment")
+        default: throw ChatError("The code cannot be put into the project. \(r.message)")
         }
         try? FileManager.default.removeItem(at: m)
         try FileManager.default.moveItem(at: fresh, to: m)
@@ -124,23 +124,23 @@ public struct Repository: Sendable {
 
     /// Brings out the files as they are now, committed or not.
     public func changes(_ link: RepositoryLink, project: String) async throws -> Changes {
-        guard let base = link.base else { throw ChatError("Il codice non è ancora nel progetto") }
+        guard let base = link.base else { throw ChatError("The code is not in the project yet") }
         let m = mirror(project).path, t = try TemporaryFolder(), bundle = t.url.appending(path: "out.bundle")
         let pack = #"""
             set -e; cd /project; d=$(mktemp -d /tmp/ds4-index.XXXXXX); trap 'rm -rf "$d"' EXIT; export GIT_INDEX_FILE=$d/index
-            printf '%s\n' /.workshop /.workshop.lock '/.ds4-*' > "$d/fuori"
-            git -c core.excludesFile="$d/fuori" -c advice.addEmbeddedRepo=false add -A
-            export GIT_AUTHOR_NAME=ds4 GIT_AUTHOR_EMAIL=agente@ds4.invalid GIT_COMMITTER_NAME=ds4 GIT_COMMITTER_EMAIL=agente@ds4.invalid
+            printf '%s\n' /.workshop /.workshop.lock '/.ds4-*' > "$d/excluded"
+            git -c core.excludesFile="$d/excluded" -c advice.addEmbeddedRepo=false add -A
+            export GIT_AUTHOR_NAME=ds4 GIT_AUTHOR_EMAIL=agent@ds4.invalid GIT_COMMITTER_NAME=ds4 GIT_COMMITTER_EMAIL=agent@ds4.invalid
             c=$(git commit-tree "$(git write-tree)" -m ds4 </dev/null)
-            git update-ref refs/ds4/invio "$c"
+            git update-ref refs/ds4/outgoing "$c"
             old=; if git cat-file -e "$1^{commit}" 2>/dev/null; then old="^$1"; fi
-            git bundle create -q - refs/ds4/invio $old
+            git bundle create -q - refs/ds4/outgoing $old
             """#
         let r = try await workshop.transfer(workshop.limactl, workshop.script(pack, project, [base]), output: bundle, limit: Workshop.transferLimit)
-        guard r.status == 0 else { throw ChatError("Non riesco a leggere le modifiche. \(r.message)") }
+        guard r.status == 0 else { throw ChatError("The changes cannot be read. \(r.message)") }
         _ = try await git(["-C", m, "-c", "fetch.fsckObjects=true", "-c", "gc.auto=0", "fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules",
-                           bundle.path, "+refs/ds4/invio:refs/ds4/arrivo"], protocols: "file", seconds: 300)
-        let tree = try await line(["-C", m, "rev-parse", "--verify", "refs/ds4/arrivo^{tree}"]), parent = link.sent ?? base
+                           bundle.path, "+refs/ds4/outgoing:refs/ds4/incoming"], protocols: "file", seconds: 300)
+        let tree = try await line(["-C", m, "rev-parse", "--verify", "refs/ds4/incoming^{tree}"]), parent = link.sent ?? base
         let diff = ["-C", m, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--no-color"]
         let stats = try await git(diff + ["--numstat", "-z", parent, tree, "--"], limit: 4 << 20)
         let files = stats.split(separator: "\0").compactMap { row -> ChangedFile? in
@@ -155,22 +155,22 @@ public struct Repository: Sendable {
     /// Sends what was looked at, as one commit by the user, to the project's
     /// own branch. Only a button calls this.
     public func send(_ c: Changes, message: String, _ link: RepositoryLink, project: String) async throws -> RepositoryLink {
-        guard c.parent == link.sent ?? link.base, !c.files.isEmpty else { throw ChatError("Le modifiche vanno rilette prima di inviarle") }
+        guard c.parent == link.sent ?? link.base, !c.files.isEmpty else { throw ChatError("The changes must be read again before sending them") }
         let m = mirror(project).path, name = "refs/heads/" + Self.branch(for: project)
         let commit = try await git(["-C", m, "commit-tree", c.tree, "-p", c.parent, "-F", "-"], input: Data(message.utf8))
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard commit.wholeMatch(of: #/[0-9a-f]{40,64}/#) != nil else { throw ChatError("Git: imposta nome ed email di Git sul Mac") }
+        guard commit.wholeMatch(of: #/[0-9a-f]{40,64}/#) != nil else { throw ChatError("Git: set your Git name and email on the Mac") }
         // Refused if someone else has written to that branch. It may also be
         // gone, as after a pull request: then it is made again.
         let there = try await git(["-C", m, "ls-remote", "--", link.url, name], protocols: protocols)
         let expected = there.contains(name) ? link.sent ?? "" : ""
         do { _ = try await git(["-C", m, "push", "--quiet", "--force-with-lease=\(name):\(expected)", "--", link.url, "\(commit):\(name)"], protocols: protocols, seconds: 300) }
         catch let e as ChatError where e.localizedDescription.contains("rejected") {
-            throw ChatError("Non inviato: sul ramo «\(Self.branch(for: project))» c'è già altro lavoro, oppure il repository non lo permette")
+            throw ChatError("Not sent: the branch “\(Self.branch(for: project))” already has other work, or the repository does not allow it")
         }
         var link = link
         link.sent = commit
-        _ = try? await git(["-C", m, "update-ref", "refs/ds4/inviato", commit])
+        _ = try? await git(["-C", m, "update-ref", "refs/ds4/sent", commit])
         return link
     }
 }
