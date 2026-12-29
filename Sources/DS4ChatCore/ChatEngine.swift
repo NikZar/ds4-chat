@@ -44,6 +44,10 @@ public final class ChatEngine {
     @ObservationIgnored public var keys: @Sendable (String) async throws -> [KeyGrant] = { _ in [] }
     /// A chat has something new to read. Not called when the user stopped it.
     @ObservationIgnored public var onAnswer: (@MainActor (UUID) -> Void)?
+    /// The reply on its way. Apart from the conversations, which half the window
+    /// and the menus depend on: they would be rebuilt at every word.
+    public struct Incoming: Sendable, Equatable { public var reasoning = "", text = ""; public init() {} }
+    public private(set) var incoming = Incoming()
     @ObservationIgnored private var request = Request()
     @ObservationIgnored private var tracking: Task<Void, Never>?
 
@@ -520,13 +524,14 @@ public final class ChatEngine {
         let clock = ContinuousClock(), start = clock.now
         var firstToken: ContinuousClock.Instant?, shown = start
         var loops = LoopDetector()
-        func show() {
+        func show() { incoming.reasoning = r.reasoning; incoming.text = r.content }
+        defer {
             update(id) {
                 $0.messages[$0.messages.count - 1].reasoning = r.reasoning
                 $0.messages[$0.messages.count - 1].text = r.content
             }
+            incoming = Incoming()
         }
-        defer { show() }
         events: for try await e in stream {
             var changed = false
             switch e {
@@ -550,8 +555,10 @@ public final class ChatEngine {
                 r.stats.completionTokens = n
             }
             if firstToken == nil, !(r.reasoning.isEmpty && r.content.isEmpty) { firstToken = clock.now }
-            // Fifteen redraws a second are enough to look continuous.
-            if changed || clock.now - shown > .milliseconds(66) { show(); shown = clock.now }
+            // Fifteen redraws a second are enough to look continuous. A long text
+            // takes longer to lay out: fewer leave time for what the user types.
+            let pause = min(66 + (r.reasoning.utf8.count + r.content.utf8.count) / 100, 250)
+            if changed || clock.now - shown > .milliseconds(pause) { show(); shown = clock.now }
         }
         try Task.checkCancellation()
         if let firstToken {

@@ -44,15 +44,18 @@ struct MessageView: View {
     }
 
     private var assistant: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if !message.reasoning.isEmpty {
+        // Only the reply on its way follows every word.
+        let incoming = live ? model.engine.incoming : ChatEngine.Incoming()
+        let reasoning = incoming.reasoning.isEmpty ? message.reasoning : incoming.reasoning
+        return VStack(alignment: .leading, spacing: 8) {
+            if !reasoning.isEmpty {
                 DisclosureGroup("Ragionamento") {
-                    Text(message.reasoning).textSelection(.enabled)
+                    Text(reasoning).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
                 }
                 .font(.callout).foregroundStyle(.secondary)
             }
-            MarkdownView(text: message.text)
+            MarkdownView(text: incoming.text.isEmpty ? message.text : incoming.text)
             if message.interrupted { note("Risposta interrotta") }
             if message.truncated { note("Risposta troncata: lo spazio per questa risposta è finito") }
             if let e = message.error { Label(e, jelly: .warning).foregroundStyle(.red) }
@@ -90,14 +93,21 @@ struct MarkdownView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             ForEach(Array(MarkdownBlock.parse(text).enumerated()), id: \.offset) { _, b in
-                block(b)
+                BlockView(block: b).equatable()
             }
         }
         .textSelection(.enabled)
     }
+}
 
-    @ViewBuilder private func block(_ b: MarkdownBlock) -> some View {
-        switch b {
+/// While a reply arrives only its last block changes: the others stay as drawn.
+private struct BlockView: View, Equatable {
+    let block: MarkdownBlock
+
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.block == b.block }
+
+    var body: some View {
+        switch block {
         case .paragraph(let s): inline(s)
         case .heading(let n, let s): inline(s).font(n == 1 ? .title2 : n == 2 ? .title3 : .headline).bold()
         case .item(let marker, let indent, let s):

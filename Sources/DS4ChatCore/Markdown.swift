@@ -33,7 +33,7 @@ public enum MarkdownBlock: Equatable, Sendable {
                 flush()
             } else if t == "---" || t == "***" {
                 flush(); out.append(.rule)
-            } else if let m = t.wholeMatch(of: #/(#{1,6})\s+(.+)/#) {
+            } else if t.hasPrefix("#"), let m = t.wholeMatch(of: #/(#{1,6})\s+(.+)/#) {
                 flush(); out.append(.heading(m.1.count, String(m.2)))
             } else if t.hasPrefix("|"), i < lines.count, isSeparator(lines[i]) {
                 flush()
@@ -43,7 +43,7 @@ public enum MarkdownBlock: Equatable, Sendable {
                     rows.append(cells(lines[i])); i += 1
                 }
                 out.append(.table(rows))
-            } else if let m = t.wholeMatch(of: #/([-*+]|\d{1,3}[.)])\s+(.+)/#) {
+            } else if let f = t.unicodeScalars.first, "-*+0123456789".unicodeScalars.contains(f), let m = t.wholeMatch(of: #/([-*+]|\d{1,3}[.)])\s+(.+)/#) {
                 flush()
                 let indent = line.prefix { $0 == " " }.count / 2
                 out.append(.item(marker: "-*+".contains(m.1) ? "•" : String(m.1), indent: indent, String(m.2)))
