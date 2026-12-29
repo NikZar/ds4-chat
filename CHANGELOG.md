@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
 ### Added
 - "Delete the project…", with a right click on a project: it deletes environment, files, copies, chats, sites and keys, after you type its slug.
 
