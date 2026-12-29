@@ -37,7 +37,7 @@ class Guardian:
             with open(self.path) as f: self.projects = json.load(f)
         except FileNotFoundError: self.projects = {}
         self.who, self.passed = {}, {}
-        self.once, self.no, self.waiting, self.listeners, self.asked = {}, {}, {}, {}, {}
+        self.once, self.no, self.waiting, self.listeners, self.asked, self.commands = {}, {}, {}, {}, {}, {}
 
     def save(self):
         t = self.path + ".new"
@@ -101,7 +101,7 @@ class Guardian:
             flow.response = http.Response.make(407, b"", {"Proxy-Authenticate": 'Basic realm="ds4"'}); return
         r.headers.pop("proxy-authorization", None); r.headers.pop("proxy-connection", None)
         host, level = clean(r.host), "leggi" if r.method in ("GET", "HEAD") else "invia"
-        flow.metadata.update(project=project, host=host or r.host, level=level, path=r.path)
+        flow.metadata.update(project=project, comando=self.commands.get(project), host=host or r.host, level=level, path=r.path)
         named = [clean(h.rsplit(":", 1)[0] if re.search(r":\d+$", h) else h) for h in r.headers.get_all("host")]
         why = None
         if not host: why = "indirizzo non pubblico"
@@ -152,7 +152,19 @@ class Guardian:
         if os.path.exists(p) and os.path.getsize(p) > 5 << 20: os.replace(p, p + ".1")
         with open(p, "a") as f:
             f.write(json.dumps({"t": round(time.time(), 1), "host": m["host"], "method": flow.request.method, "path": m["path"][:500],
-                                "esito": m.get("why", "consentito"), "status": status}) + "\n")
+                                "esito": m.get("why", "consentito"), "status": status, "comando": m["comando"]}) + "\n")
+
+    def recent(self, name, most=400):
+        try:
+            with open(os.path.join(HOME, "registro", name + ".jsonl"), "rb") as f:
+                f.seek(max(0, os.path.getsize(f.name) - (1 << 20)))
+                rows = f.read().split(b"\n")
+        except FileNotFoundError: return []
+        out = []
+        for r in rows[-most - 1:]:
+            try: out.append(json.loads(r))
+            except ValueError: pass
+        return out
 
     # The app, through a socket that only root can open
 
@@ -170,7 +182,8 @@ class Guardian:
                 p = self.projects.setdefault(name, {"word": secrets.token_hex(24), "siti": {h: "leggi" for h in DEFAULT}})
                 self.save(); out = {"word": p["word"]}
             elif name not in self.projects: raise ValueError("unknown project")
-            elif o["op"] == "ascolta": await self.listen(name, reader, writer); return
+            elif o["op"] == "ascolta": await self.listen(name, reader, writer, o); return
+            elif o["op"] == "registro": out = {"voci": self.recent(name)}
             else: out = self.command(name, o)
             writer.write(json.dumps(out).encode() + b"\n"); await writer.drain()
         except (ValueError, KeyError, TypeError) as e:
@@ -197,16 +210,17 @@ class Guardian:
         elif o["op"] != "elenco": raise ValueError("op")
         return {"siti": sites}
 
-    async def listen(self, name, reader, writer):
+    async def listen(self, name, reader, writer, o):
         """One command: "once" and "no" last until the app stops listening."""
         self.listeners[name] = writer
         self.asked[name] = 0
+        self.commands[name] = str(o.get("comando", ""))[:64]
         self.once.pop(name, None); self.no.pop(name, None)
         writer.write(b'{"pronto": true}\n')
         try: await reader.read()
         finally:
             if self.listeners.get(name) is writer:
-                del self.listeners[name]
+                del self.listeners[name], self.commands[name]
                 self.once.pop(name, None); self.no.pop(name, None)
                 for k in [k for k in self.waiting if k[0] == name]: self.settle(k)
 

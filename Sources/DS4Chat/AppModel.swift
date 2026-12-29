@@ -10,6 +10,7 @@ final class AppModel {
     let workshop: Workshop
     var selection: UUID?
     var draft = ""
+    var showsActivity = false
     var attachments: [Attachment] = []
 
     var folder: String { didSet { defaults.set(folder, forKey: "folder") } }

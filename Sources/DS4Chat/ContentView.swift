@@ -38,6 +38,9 @@ struct ContentView: View {
                 }
             }
             .dropDestination(for: URL.self) { urls, _ in model.attach(urls); return true }
+            .inspector(isPresented: Binding { model.showsActivity && model.current?.project != nil } set: { model.showsActivity = $0 }) {
+                if let p = model.current?.project { ActivityPanel(project: p).inspectorColumnWidth(min: 260, ideal: 340, max: 560) }
+            }
         }
         .confirmationDialog("Eliminare questa chat? Non si può annullare.",
                             isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } }) {

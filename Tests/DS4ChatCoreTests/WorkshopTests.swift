@@ -68,7 +68,7 @@ private func executable(_ text: String, _ url: URL) throws {
         d=$(dirname "$0")
         if [ "$1" = list ]; then cat "$d/list"; exit; fi
         case "$*" in
-            *"bash -s prova") cat >/dev/null; [ -s "$d/check" ] && exit $(cat "$d/check"); echo /home/u/progetti/prova ;;
+            *"bash -s prova "*) cat >/dev/null; [ -s "$d/check" ] && exit $(cat "$d/check"); echo /home/u/progetti/prova ;;
             *"systemctl stop"*) touch "$d/stopped" ;;
             *systemd-run*) printf '%s\0' "$@" > "$d/args"; cat > "$d/stdin"; cat "$d/out"
                 if [ -e "$d/hang" ]; then while [ ! -e "$d/stopped" ]; do sleep .05; done; exit 0; fi; exit 7 ;;
@@ -81,6 +81,7 @@ private func executable(_ text: String, _ url: URL) throws {
         for (n, t) in ["list": list, "out": "ciao\n", "controlla.sh": "#", "check": ""] {
             try t.write(to: d.appending(path: n), atomically: true, encoding: .utf8)
         }
+        for f in Workshop.versionedFiles { try "x".write(to: d.appending(path: f), atomically: true, encoding: .utf8) }
         return (Workshop(limactl: d.appending(path: "limactl").path, scripts: d, timeout: timeout), d)
     }
 
@@ -136,6 +137,17 @@ private func executable(_ text: String, _ url: URL) throws {
         }
     }
 
+    /// An update of the app reaches a project that was ready, without a click.
+    @Test(.timeLimit(.minutes(1))) @MainActor func outdatedProjectsPrepareThemselves() async throws {
+        let (w, d) = try make()
+        try "25".write(to: d.appending(path: "check"), atomically: true, encoding: .utf8)
+        try executable("#!/bin/bash\n: > \"$(dirname \"$0\")/check\"\n", d.appending(path: "prepara-ambiente.sh"))
+        let s = WorkshopSetup(w)
+        await s.refresh("prova")
+        for _ in 0..<300 where s.isPreparing { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(s.state("prova") == .ready)
+    }
+
     @Test func longOutputKeepsBothEnds() async throws {
         let (w, d) = try make()
         try ("INIZIO" + String(repeating: "è", count: 500_000) + "FINE").write(to: d.appending(path: "out"), atomically: true, encoding: .utf8)
@@ -153,8 +165,8 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     init(_ r: CommandResult = CommandResult(outcome: .finished, exitCode: 0, output: "ok"), hangs: Bool = false) { result = r; self.hangs = hangs }
     var commands: [String] { lock.withLock { ran } }
     func check(_: String) async throws {}
-    func run(_ c: String, in _: String, limit _: Int, question _: SiteQuestion?) async -> CommandResult {
-        lock.withLock { ran.append(c) }
+    func run(_ j: CommandJob, question _: SiteQuestion?) async -> CommandResult {
+        lock.withLock { ran.append(j.command) }
         guard hangs else { return result }
         while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
         return CommandResult(outcome: .stopped, output: "")

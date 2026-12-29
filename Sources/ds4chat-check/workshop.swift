@@ -114,6 +114,10 @@ private actor Questions {
         check("no more than five questions for one command", many.1.count == 5, "\(many.1.count)")
         let gone = try await w.setSite(site, nil, in: project)
         check("a site can be removed", !gone.contains { $0.host == site }, "")
+        let job = CommandJob(code, in: project, limit: 2000)
+        _ = await w.run(job) { _ in .no }
+        let log = try await w.accesses(in: project).filter { $0.comando == job.id }
+        check("the log knows the command", log.count == 1 && log[0].host == site && log[0].esito == "negato", "\(log)")
         let stopping = Task { await ask(code, w, wait: 30, .once) }
         try? await Task.sleep(for: .seconds(2))
         stopping.cancel()

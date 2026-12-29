@@ -9,6 +9,15 @@ public struct CommandRecord: Codable, Sendable, Equatable {
     public var command: String
     public var outcome: Outcome
     public var exitCode: Int?
+    public var startedAt: Date?
+    public var seconds: Double?
+    /// Ties the command to the guardian's log.
+    public var runID: String?
+}
+
+/// Told apart because an update may follow by itself.
+public struct OutdatedEnvironment: LocalizedError {
+    public var errorDescription: String? { "L'ambiente isolato va aggiornato" }
 }
 
 /// Told apart from the rest because creating a VM downloads a lot.
@@ -28,13 +37,25 @@ public struct CommandResult: Sendable, Equatable {
     }
 }
 
+/// One approved command.
+public struct CommandJob: Sendable {
+    public var id = UUID().uuidString.lowercased()
+    public var command: String
+    public var project: String
+    /// Bytes of output to keep.
+    public var limit: Int
+    public init(_ command: String, in project: String, limit: Int) {
+        self.command = command; self.project = project; self.limit = limit
+    }
+}
+
 public protocol CommandRunner: Sendable {
     /// Throws, with a message for the user, unless the project's workshop can
     /// run a command right now. Never starts anything.
     func check(_ project: String) async throws
     /// Cancelling the task stops the command. Without a question, sites that
     /// are not allowed yet are simply refused.
-    func run(_ command: String, in project: String, limit: Int, question: SiteQuestion?) async -> CommandResult
+    func run(_ job: CommandJob, question: SiteQuestion?) async -> CommandResult
 }
 
 /// Runs commands in the workshop of one project, inside the VM. There is no
@@ -71,7 +92,7 @@ public struct Workshop: CommandRunner {
         guard row[1] == "Running" else { throw ChatError("La macchina virtuale \(vm) è spenta") }
         guard row[2] == "0" else { throw ChatError("La macchina virtuale \(vm) può leggere cartelle del Mac: non la uso") }
         let script = try Data(contentsOf: scripts.appending(path: "controlla.sh"))
-        let r = await Subprocess(limactl, inVM + ["bash", "-s", project], input: script).finish(within: .seconds(20))
+        let r = await Subprocess(limactl, inVM + ["bash", "-s", project, try version()], input: script).finish(within: .seconds(20))
         switch r.status {
         case 0:
             let dir = r.output.split(separator: "\n").last.map(String.init) ?? ""
@@ -80,6 +101,7 @@ public struct Workshop: CommandRunner {
         case 21: throw ChatError("Le regole che isolano la rete non sono attive")
         case 22: throw ChatError("L'ambiente del progetto \(project) non è ancora stato preparato")
         case 23: throw ChatError("Il workshop del progetto \(project) è spento")
+        case 25: throw OutdatedEnvironment()
         case 24: throw ChatError("Il controllo dei siti non è pronto per il progetto \(project)")
         default: throw ChatError("La macchina virtuale \(vm) non risponde")
         }
@@ -99,6 +121,11 @@ public struct Workshop: CommandRunner {
     }
 
     public func run(_ command: String, in project: String, limit: Int, question: SiteQuestion? = nil) async -> CommandResult {
+        await run(CommandJob(command, in: project, limit: limit), question: question)
+    }
+
+    public func run(_ job: CommandJob, question: SiteQuestion?) async -> CommandResult {
+        let project = job.project
         let dir: String
         do { dir = try await folder(of: project) } catch {
             return CommandResult(outcome: .notRun, output: error.localizedDescription)
@@ -106,7 +133,7 @@ public struct Workshop: CommandRunner {
         guard !Task.isCancelled else { return CommandResult(outcome: .stopped, output: "") }
         var listener: Listener?
         if let question {
-            listener = try? Listener(self, project, question)
+            listener = try? Listener(self, job, question)
             guard await listener?.ready() == true else {
                 listener?.close()
                 return CommandResult(outcome: Task.isCancelled ? .stopped : .notRun, output: "Il controllo dei siti non risponde")
@@ -114,12 +141,12 @@ public struct Workshop: CommandRunner {
         }
         defer { listener?.close() }
         guard !Task.isCancelled else { return CommandResult(outcome: .stopped, output: "") }
-        let unit = "ds4-" + UUID().uuidString.lowercased()
+        let unit = "ds4-" + job.id
         let clock = ContinuousClock()
         var spent = Duration.zero, waited = Duration.zero, before = clock.now
         // The limit inside the VM only matters if this app dies.
         let p = Subprocess(limactl, inVM + Self.arguments(dir: dir, unit: unit, seconds: Int((timeout + Self.patience) / .seconds(1)) + 30),
-                           input: Data(command.utf8), limit: limit)
+                           input: Data(job.command.utf8), limit: job.limit)
         var reason: CommandRecord.Outcome?
         while !p.ended, reason == nil {
             if Task.isCancelled { reason = .stopped }
@@ -273,7 +300,11 @@ public final class WorkshopSetup {
     public func refresh(_ project: String) async {
         if case .preparing = state(project) { return }
         let new: State
-        do { try await workshop.check(project); new = .ready } catch { new = Self.problem(error) }
+        do { try await workshop.check(project); new = .ready } catch {
+            // The project was ready before the app changed: no click needed.
+            if error is OutdatedEnvironment, !isPreparing { prepare(project); return }
+            new = Self.problem(error)
+        }
         if case .preparing = state(project) { return }
         states[project] = new
     }
