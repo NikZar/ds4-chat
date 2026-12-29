@@ -56,4 +56,7 @@ if [ -f signing/embedded.provisionprofile ]; then
   cp signing/embedded.provisionprofile "$app/Contents/"
   codesign --force --sign "$(cat signing/identity)" --entitlements signing/Mac.entitlements "$app"
 else codesign --force --sign - "$app"; fi
+# macOS reads the Info.plist again only if the app itself looks newer. Otherwise it may
+# refuse what has changed there, such as the service the iPhone looks for.
+touch "$app"
 echo "$app"
