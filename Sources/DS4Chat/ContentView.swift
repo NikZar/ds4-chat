@@ -119,8 +119,8 @@ private struct Transcript: View {
                         if let r = engine.siteRequests.first { SiteCard(request: r) }
                     }
                 }
-                // As wide as the message bar.
-                .padding(.horizontal, 14).padding(.vertical, 20)
+                // A little narrower than the message bar.
+                .padding(.horizontal, WindowLayout.chatMargin + 12).padding(.vertical, 20)
                 .frame(maxWidth: .infinity)
             }
             .defaultScrollAnchor(.bottom)
@@ -323,7 +323,7 @@ private struct Composer: View {
         }
         .task(id: project) { if let project { await model.setup.refresh(project) } }
         .onChange(of: engine.activity) { _, a in if a == .idle, let project { Task { await model.setup.refresh(project) } } }
-        .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 10)
+        .padding(.horizontal, WindowLayout.chatMargin).padding(.top, 10).padding(.bottom, 10)
         .onAppear { focused = true }
         .onChange(of: model.selection) { focused = true; model.dictation.stop() }
         .onChange(of: model.settingsPage == nil) { _, back in focused = back }
