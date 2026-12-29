@@ -148,7 +148,9 @@ class Guardian:
                 fields.append((name, value))
             r.headers.fields = tuple(fields)
         if used:
+            # A compressed or partial answer could carry the key unrecognized.
             r.headers["accept-encoding"] = "identity"
+            for h in ("range", "if-range"): r.headers.pop(h, None)
             m["used"] = sorted(set(used), key=len, reverse=True)
 
     def mask(self, used):
@@ -176,6 +178,13 @@ class Guardian:
             def hide(v):
                 for s in used: v = v.replace(s, b"*" * len(s))
                 return v
+            coding = flow.response.headers.get("content-encoding", "identity").strip().lower()
+            if coding not in ("", "identity"):
+                text = b"DS4: risposta compressa, non mostrata per proteggere la chiave\n"
+                flow.response.status_code, flow.response.reason = 502, "Bad Gateway"
+                flow.response.headers = http.Headers(content_type="text/plain; charset=utf-8")
+                flow.response.stream = lambda chunk: [] if chunk else [text]
+                return
             flow.response.headers.fields = tuple((hide(k), hide(v)) for k, v in flow.response.headers.fields)
         flow.response.stream = self.mask(used) if used else True
 

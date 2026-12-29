@@ -62,6 +62,12 @@ let repositoryProject = "prova-git"
         link = try await repo.send(again, message: "Secondo", link, project: p)
         let two = mac(#"cd "$1"; git rev-list --count principale..ds4/prova-git; git show ds4/prova-git:uno.txt"#)
         check("a second time, on top of the first", two == "2\ntardi\n", two)
+        // As GitHub does when a pull request is merged and its branch deleted.
+        _ = mac(#"cd "$1"; git branch -D ds4/prova-git"#)
+        _ = await sh("echo sei > sei")
+        link = try await repo.send(try await repo.changes(link, project: p), message: "Dopo", link, project: p)
+        let after = mac(#"cd "$1"; git log -1 --format=%s ds4/prova-git"#)
+        check("a deleted branch is made again", after == "Dopo\n", after)
         _ = mac(#"cd "$2"; git fetch -q "$1" ds4/prova-git; git checkout -q FETCH_HEAD; git -c user.name=b -c user.email=b@c.invalid commit -q --allow-empty -m altri; git push -q "$1" HEAD:ds4/prova-git"#)
         _ = await sh("echo cinque > cinque")
         let third = try await repo.changes(link, project: p)
@@ -69,6 +75,11 @@ let repositoryProject = "prova-git"
         catch { check("someone else's work is not overwritten", mac(#"cd "$1"; git log -1 --format=%s ds4/prova-git"#) == "altri\n", "\(error)") }
         _ = await sh("printf '[submodule \"x\"]\\n\\tpath = x\\n\\turl = -uid\\n' > .gitmodules")
         do { _ = try await repo.changes(link, project: p); check("a malicious submodule is refused", false, "") } catch { check("a malicious submodule is refused", true, "\(error)") }
+        // The real way, over HTTPS, from a tiny public repository. Nothing is sent.
+        _ = await sh(empty)
+        let hello = try await Repository(workshop: w, folder: tmp.appending(path: "vero")).start(RepositoryLink(url: "https://github.com/octocat/Hello-World"), project: p)
+        let real = await sh("ls README && git remote")
+        check("a real clone from GitHub", hello.branch == "master" && real.output == "README\n", real.output)
     } catch { check("repository", false, "\(error)") }
     _ = await sh(empty)
 }
