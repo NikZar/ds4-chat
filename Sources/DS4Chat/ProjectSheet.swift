@@ -27,14 +27,7 @@ struct ProjectSheet: View {
             }
             HStack(spacing: 6) {
                 ForEach(Tab.allCases, id: \.self) { t in
-                    Button { tab = t } label: {
-                        VStack(spacing: 4) { Image(jelly: t.icon, size: 22); Text(t.rawValue).font(.callout) }
-                            .frame(maxWidth: .infinity).padding(.vertical, 8)
-                            .background(.primary.opacity(tab == t ? 0.08 : 0), in: .rect(cornerRadius: 10))
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain).foregroundStyle(tab == t ? .primary : .secondary)
-                    .accessibilityAddTraits(tab == t ? .isSelected : [])
+                    TabButton(tab: t, isSelected: tab == t) { tab = t }
                 }
             }
             Group {
@@ -51,6 +44,25 @@ struct ProjectSheet: View {
         }
         .padding(20)
         .frame(width: 620, height: 560)
+    }
+}
+
+private struct TabButton: View {
+    let tab: ProjectSheet.Tab
+    let isSelected: Bool
+    let action: () -> Void
+    @State private var plays = 0
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 4) { MovingIcon(jelly: tab.icon, size: 22, plays: plays); Text(tab.rawValue).font(.callout) }
+                .frame(maxWidth: .infinity).padding(.vertical, 8)
+                .background(.primary.opacity(isSelected ? 0.08 : 0), in: .rect(cornerRadius: 10))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain).foregroundStyle(isSelected ? .primary : .secondary)
+        .onHover { if $0 { plays += 1 } }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

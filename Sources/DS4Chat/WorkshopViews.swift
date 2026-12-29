@@ -81,7 +81,9 @@ struct CommandResultView: View {
                 .padding(.top, 6)
             } label: {
                 HStack(spacing: 8) {
-                    Label(title, jelly: icon)
+                    Label { Text(title) } icon: {
+                        ArrivingIcon(jelly: icon, since: r.outcome == .finished && r.exitCode == 0 ? r.startedAt?.addingTimeInterval(r.seconds ?? 0) : nil)
+                    }
                     Text(verbatim: Workshop.visible(r.command.split(separator: "\n").first.map(String.init) ?? ""))
                         .font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.tail)
                 }

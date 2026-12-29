@@ -7,6 +7,7 @@ struct Sidebar: View {
     @Environment(AppModel.self) private var model
     @AppStorage("showsSidebar") private var showsSidebar = true
     @State private var deleting: UUID?
+    @State private var newChatPlays = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -36,11 +37,12 @@ struct Sidebar: View {
                     }
                     ForEach(model.listed) { c in ChatRow(chat: c, showsProject: model.openProject == nil) { deleting = c.id } }
                     SidebarRow(isSelected: model.current?.messages.isEmpty == true) { model.newChat() } label: {
-                        Image(jelly: .plus, plain: true).frame(width: 20)
+                        MovingIcon(jelly: .plus, plain: true, plays: newChatPlays).frame(width: 20)
                         Text("Nuova chat")
                         Spacer(minLength: 0)
                     }
                     .foregroundStyle(.secondary)
+                    .onHover { if $0 { newChatPlays += 1 } }
                 }
                 .padding(.bottom, 10)
             }
@@ -158,12 +160,13 @@ private struct Waiting: View {
 private struct ProjectTile: View {
     @Environment(AppModel.self) private var model
     let project: String
+    @State private var plays = 0
 
     var body: some View {
         let isOpen = model.openProject == project
         let tint = Jelly.chosen(model.settings(project).emoji)?.tint ?? ProjectIcon.color(project)
         Button { model.open(project) } label: {
-            ProjectIcon(project: project, size: 22)
+            ProjectIcon(project: project, size: 22, plays: plays)
                 .frame(maxWidth: .infinity, minHeight: 42)
                 .background(isOpen ? AnyShapeStyle(tint.opacity(0.2)) : AnyShapeStyle(.primary.opacity(0.06)), in: .rect(cornerRadius: 11))
                 .overlay { if isOpen { RoundedRectangle(cornerRadius: 11).strokeBorder(tint.opacity(0.7), lineWidth: 1.5) } }
@@ -171,6 +174,7 @@ private struct ProjectTile: View {
                 .contentShape(.rect(cornerRadius: 11))
         }
         .buttonStyle(.plain)
+        .onHover { if $0 { plays += 1 } }
         .help(project)
         .accessibilityLabel("Progetto \(project)")
         .accessibilityAddTraits(isOpen ? .isSelected : [])
@@ -183,10 +187,12 @@ struct ProjectIcon: View {
     @Environment(AppModel.self) private var model
     let project: String
     let size: Double
+    /// Grows when the icon should move.
+    var plays = 0
 
     var body: some View {
         let chosen = model.settings(project).emoji
-        if let j = Jelly.chosen(chosen) { Image(jelly: j, size: size * 1.15) }
+        if let j = Jelly.chosen(chosen) { MovingIcon(jelly: j, size: size * 1.15, plays: plays) }
         else if let e = chosen, !e.hasPrefix("jelly:") { Text(e).font(.system(size: size)) }
         else {
             Text(project.prefix(1).uppercased()).font(.system(size: size * 0.9, weight: .semibold, design: .rounded))
@@ -232,14 +238,14 @@ private struct ProjectActions: View {
 
     var body: some View {
         let s = model.settings(project)
-        Button(s.favoriteSince == nil ? "Aggiungi ai preferiti" : "Togli dai preferiti", jelly: .star, plain: s.favoriteSince != nil) {
+        Button(inMenu: s.favoriteSince == nil ? "Aggiungi ai preferiti" : "Togli dai preferiti", jelly: .star, plain: s.favoriteSince != nil) {
             model.change(project) { $0.favoriteSince = s.favoriteSince == nil ? Date() : nil }
         }
         Menu("Icona") {
             Button("Iniziale del nome") { model.change(project) { $0.emoji = nil } }
             Divider()
             ForEach(Jelly.forProjects, id: \.0) { icon, name in
-                Button(name, jelly: icon) { model.change(project) { $0.emoji = "jelly:\(icon)" } }
+                Button(inMenu: name, jelly: icon) { model.change(project) { $0.emoji = "jelly:\(icon)" } }
             }
         }
     }
