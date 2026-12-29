@@ -141,34 +141,6 @@
         }
       }
     },
-    "Choose a chat" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli una chat"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un chat"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez un chat"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle einen Chat"
-          }
-        }
-      }
-    },
     "Connected" : {
       "localizations" : {
         "it" : {
@@ -337,30 +309,30 @@
         }
       }
     },
-    "DS4 Chat from your iPhone" : {
+    "Dwarfshell from your iPhone" : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat dal tuo iPhone"
+            "value" : "Dwarfshell dal tuo iPhone"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat desde tu iPhone"
+            "value" : "Dwarfshell desde tu iPhone"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat depuis votre iPhone"
+            "value" : "Dwarfshell depuis votre iPhone"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat auf deinem iPhone"
+            "value" : "Dwarfshell auf deinem iPhone"
           }
         }
       }
@@ -477,30 +449,30 @@
         }
       }
     },
-    "It must be awake, with DS4 Chat open, on this Wi-Fi network or in your VPN." : {
+    "It must be awake, with Dwarfshell open, on this Wi-Fi network or in your VPN." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dev'essere sveglio, con DS4 Chat aperta, su questa rete Wi-Fi o nella tua VPN."
+            "value" : "Dev'essere sveglio, con Dwarfshell aperta, su questa rete Wi-Fi o nella tua VPN."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debe estar activo, con DS4 Chat abierta, en esta red Wi-Fi o en tu VPN."
+            "value" : "Debe estar activo, con Dwarfshell abierta, en esta red Wi-Fi o en tu VPN."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il doit être actif, avec DS4 Chat ouvert, sur ce réseau Wi-Fi ou dans votre VPN."
+            "value" : "Il doit être actif, avec Dwarfshell ouvert, sur ce réseau Wi-Fi ou dans votre VPN."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er muss wach sein, mit geöffnetem DS4 Chat, in diesem WLAN oder in deinem VPN."
+            "value" : "Er muss wach sein, mit geöffnetem Dwarfshell, in diesem WLAN oder in deinem VPN."
           }
         }
       }
@@ -757,30 +729,30 @@
         }
       }
     },
-    "On the Mac, open the settings of DS4 Chat, choose “iPhone” and then “Pair an iPhone…”. Be on the same Wi-Fi network." : {
+    "On the Mac, open the settings of Dwarfshell, choose “iPhone” and then “Pair an iPhone…”. Be on the same Wi-Fi network." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sul Mac apri le impostazioni di DS4 Chat, scegli «iPhone» e poi «Abbina un iPhone…». Usa la stessa rete Wi-Fi."
+            "value" : "Sul Mac apri le impostazioni di Dwarfshell, scegli «iPhone» e poi «Abbina un iPhone…». Usa la stessa rete Wi-Fi."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En el Mac abre los ajustes de DS4 Chat, elige «iPhone» y luego «Enlazar un iPhone…». Usa la misma red Wi-Fi."
+            "value" : "En el Mac abre los ajustes de Dwarfshell, elige «iPhone» y luego «Enlazar un iPhone…». Usa la misma red Wi-Fi."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur le Mac, ouvrez les réglages de DS4 Chat, choisissez « iPhone » puis « Jumeler un iPhone… ». Utilisez le même réseau Wi-Fi."
+            "value" : "Sur le Mac, ouvrez les réglages de Dwarfshell, choisissez « iPhone » puis « Jumeler un iPhone… ». Utilisez le même réseau Wi-Fi."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne auf dem Mac die Einstellungen von DS4 Chat, wähle „iPhone“ und dann „iPhone koppeln …“. Nutze dasselbe WLAN."
+            "value" : "Öffne auf dem Mac die Einstellungen von Dwarfshell, wähle „iPhone“ und dann „iPhone koppeln …“. Nutze dasselbe WLAN."
           }
         }
       }
@@ -1401,58 +1373,58 @@
         }
       }
     },
-    "The Mac and the iPhone have different versions of DS4 Chat. Update both." : {
+    "The Mac and the iPhone have different versions of Dwarfshell. Update both." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il Mac e l'iPhone hanno versioni diverse di DS4 Chat. Aggiorna entrambi."
+            "value" : "Il Mac e l'iPhone hanno versioni diverse di Dwarfshell. Aggiorna entrambi."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Mac y el iPhone tienen versiones distintas de DS4 Chat. Actualiza ambos."
+            "value" : "El Mac y el iPhone tienen versiones distintas de Dwarfshell. Actualiza ambos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Mac et l'iPhone ont des versions différentes de DS4 Chat. Mettez les deux à jour."
+            "value" : "Le Mac et l'iPhone ont des versions différentes de Dwarfshell. Mettez les deux à jour."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac und iPhone haben verschiedene Versionen von DS4 Chat. Aktualisiere beide."
+            "value" : "Mac und iPhone haben verschiedene Versionen von Dwarfshell. Aktualisiere beide."
           }
         }
       }
     },
-    "The Mac cannot be reached. Check that both are on the same Wi-Fi network, and that DS4 Chat may use the local network in the settings of the iPhone." : {
+    "The Mac cannot be reached. Check that both are on the same Wi-Fi network, and that Dwarfshell may use the local network in the settings of the iPhone." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il Mac non è raggiungibile. Controlla che siano sulla stessa rete Wi-Fi e che DS4 Chat possa usare la rete locale nelle impostazioni dell'iPhone."
+            "value" : "Il Mac non è raggiungibile. Controlla che siano sulla stessa rete Wi-Fi e che Dwarfshell possa usare la rete locale nelle impostazioni dell'iPhone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se puede llegar al Mac. Comprueba que ambos estén en la misma red Wi-Fi y que DS4 Chat pueda usar la red local en los ajustes del iPhone."
+            "value" : "No se puede llegar al Mac. Comprueba que ambos estén en la misma red Wi-Fi y que Dwarfshell pueda usar la red local en los ajustes del iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Mac est injoignable. Vérifiez que les deux sont sur le même réseau Wi-Fi et que DS4 Chat peut utiliser le réseau local dans les réglages de l'iPhone."
+            "value" : "Le Mac est injoignable. Vérifiez que les deux sont sur le même réseau Wi-Fi et que Dwarfshell peut utiliser le réseau local dans les réglages de l'iPhone."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Mac ist nicht erreichbar. Prüfe, ob beide im selben WLAN sind und DS4 Chat in den iPhone-Einstellungen das lokale Netzwerk nutzen darf."
+            "value" : "Der Mac ist nicht erreichbar. Prüfe, ob beide im selben WLAN sind und Dwarfshell in den iPhone-Einstellungen das lokale Netzwerk nutzen darf."
           }
         }
       }
@@ -1597,34 +1569,6 @@
         }
       }
     },
-    "The two devices talk directly. There is no account and no server." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I due dispositivi si parlano direttamente. Non ci sono account né server."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los dos dispositivos se hablan directamente. No hay cuenta ni servidor."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les deux appareils se parlent directement. Il n'y a ni compte ni serveur."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die beiden Geräte sprechen direkt miteinander. Es gibt kein Konto und keinen Server."
-          }
-        }
-      }
-    },
     "Thinking" : {
       "localizations" : {
         "it" : {
@@ -1681,24 +1625,24 @@
         }
       }
     },
-    "This is not a DS4 Chat code" : {
+    "This is not a Dwarfshell code" : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non è un codice di DS4 Chat"
+            "value" : "Non è un codice di Dwarfshell"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No es un código de DS4 Chat"
+            "value" : "No es un código de Dwarfshell"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce n'est pas un code DS4 Chat"
+            "value" : "Ce n'est pas un code Dwarfshell"
           }
         },
         "de" : {
@@ -1877,31 +1821,31 @@
         }
       }
     },
-    "DS4 Chat needs it to read the code." : {
+    "Dwarfshell needs it to read the code." : {
       "extractionState" : "manual",
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat ne ha bisogno per leggere il codice."
+            "value" : "Dwarfshell ne ha bisogno per leggere il codice."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat la necesita para leer el código."
+            "value" : "Dwarfshell la necesita para leer el código."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat en a besoin pour lire le code."
+            "value" : "Dwarfshell en a besoin pour lire le code."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat braucht sie, um den Code zu lesen."
+            "value" : "Dwarfshell braucht sie, um den Code zu lesen."
           }
         }
       }
@@ -1989,6 +1933,1462 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf deinem Mac erlauben"
+          }
+        }
+      }
+    },
+    "Allow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti"
+          }
+        }
+      }
+    },
+    "Allowed in this project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Projekt erlaubt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitidos en este proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisés dans ce projet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentiti in questo progetto"
+          }
+        }
+      }
+    },
+    "Asking the Mac…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac wird gefragt …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntando al Mac…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande au Mac…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedo al Mac…"
+          }
+        }
+      }
+    },
+    "Asks every time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt jedes Mal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta cada vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande à chaque fois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiede ogni volta"
+          }
+        }
+      }
+    },
+    "Chat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        }
+      }
+    },
+    "Chat settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat-Einstellungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes del chat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages du chat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni della chat"
+          }
+        }
+      }
+    },
+    "Confirmations" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestätigungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmations"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conferme"
+          }
+        }
+      }
+    },
+    "Credits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danksagungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créditos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crédits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crediti"
+          }
+        }
+      }
+    },
+    "Every change asks for Face ID or the passcode." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Änderung verlangt Face ID oder den Code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada cambio pide Face ID o el código."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque changement demande Face ID ou le code."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni modifica chiede Face ID o il codice."
+          }
+        }
+      }
+    },
+    "From here a site can only be read. To let it receive data, use the Mac. Swipe a site to remove it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von hier aus kann eine Website nur gelesen werden. Damit sie Daten empfängt, nutze den Mac. Wische über eine Website, um sie zu entfernen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde aquí un sitio solo se puede leer. Para que reciba datos, usa el Mac. Desliza un sitio para quitarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'ici, un site peut seulement être lu. Pour qu'il reçoive des données, utilisez le Mac. Balayez un site pour le retirer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da qui un sito si può solo leggere. Per lasciargli ricevere dati usa il Mac. Scorri un sito di lato per rimuoverlo."
+          }
+        }
+      }
+    },
+    "How much it reasons before answering. It stays the same for the whole chat." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie lange es vor der Antwort überlegt. Gilt für den ganzen Chat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto razona antes de responder. No cambia durante todo el chat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combien il raisonne avant de répondre. Ce choix reste le même pendant tout le chat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto ragiona prima di rispondere. Resta fisso per tutta la chat."
+          }
+        }
+      }
+    },
+    "How much it reasons. Choose it before the first message." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie lange es überlegt. Wird vor der ersten Nachricht gewählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto razona. Se elige antes del primer mensaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combien il raisonne. À choisir avant le premier message."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto ragiona. Si sceglie prima del primo messaggio."
+          }
+        }
+      }
+    },
+    "iCloud does not answer. With the app closed they may not arrive." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud non risponde. Con l'app chiusa potrebbero non arrivare."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud no responde. Con la app cerrada podrían no llegar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud ne répond pas. Quand l'app est fermée, elles pourraient ne pas arriver."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud antwortet nicht. Bei geschlossener App kommen sie möglicherweise nicht an."
+          }
+        }
+      }
+    },
+    "Maximum" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máximo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Massimo"
+          }
+        }
+      }
+    },
+    "Notifications while you are in another app" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen, während du in einer anderen App bist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones mientras estás en otra app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications pendant que vous êtes dans une autre app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifiche mentre sei in un'altra app"
+          }
+        }
+      }
+    },
+    "Only chosen sites" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur gewählte Websites"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo sitios elegidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sites choisis seulement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo siti scelti"
+          }
+        }
+      }
+    },
+    "Open web, not safe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offenes Web, nicht sicher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web libre, no segura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web libre, non sûr"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web libero, non sicuro"
+          }
+        }
+      }
+    },
+    "Pinned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angeheftet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épinglés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinned"
+          }
+        }
+      }
+    },
+    "Project settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekteinstellungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes del proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages du projet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni del progetto"
+          }
+        }
+      }
+    },
+    "Projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyectos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projets"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetti"
+          }
+        }
+      }
+    },
+    "Quick" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rápido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapido"
+          }
+        }
+      }
+    },
+    "Read and send" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lesen und senden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lectura y envío"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture et envoi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettura e invio"
+          }
+        }
+      }
+    },
+    "Read only" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur lesen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture seule"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo lettura"
+          }
+        }
+      }
+    },
+    "Reads any public site and sends data to it without asking. It can be chosen only on the Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest jede öffentliche Website und sendet ihr Daten, ohne zu fragen. Nur auf dem Mac wählbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee cualquier sitio público y le envía datos sin preguntar. Solo se puede elegir en el Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit tout site public et lui envoie des données sans demander. Se choisit seulement sur le Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge qualsiasi sito pubblico e gli invia dati senza chiedere. Si può scegliere solo sul Mac."
+          }
+        }
+      }
+    },
+    "Reads any public site without asking. Still asks before sending data, and stops reads with too long an address." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest jede öffentliche Website, ohne zu fragen. Fragt weiter vor dem Senden von Daten und stoppt Lesezugriffe mit zu langer Adresse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee cualquier sitio público sin preguntar. Sigue preguntando antes de enviar datos y bloquea las lecturas con una dirección demasiado larga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit n'importe quel site public sans demander. Demande toujours avant d'envoyer des données et bloque les lectures dont l'adresse est trop longue."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge qualsiasi sito pubblico senza chiedere. Chiede ancora prima di inviare dati e blocca le letture con un indirizzo troppo lungo."
+          }
+        }
+      }
+    },
+    "Reads the sites you allow. Asks you for every new site and before sending data." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest die Websites, die du erlaubst. Fragt dich bei jeder neuen Website und vor dem Senden von Daten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee los sitios que permites. Te pregunta por cada sitio nuevo y antes de enviar datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit les sites que vous autorisez. Vous demande pour chaque nouveau site et avant d'envoyer des données."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge i siti che permetti. Ti chiede per ogni sito nuovo e prima di inviare dati."
+          }
+        }
+      }
+    },
+    "Reads the whole web" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest das ganze Web"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee toda la web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit tout le web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge tutto il web"
+          }
+        }
+      }
+    },
+    "Reasoning" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überlegung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Razonamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raisonnement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ragionamento"
+          }
+        }
+      }
+    },
+    "Recent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recientes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récents"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recenti"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi"
+          }
+        }
+      }
+    },
+    "Runs commands and changes the project's files without asking. For the web, the choice below holds." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt Befehle aus und ändert die Dateien des Projekts, ohne zu fragen. Für das Web gilt die Wahl unten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta comandos y cambia los archivos del proyecto sin preguntar. Para la web vale la opción de abajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute des commandes et change les fichiers du projet sans demander. Pour le web, le choix ci-dessous compte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esegue comandi e cambia i file del progetto senza chiedere. Per il web vale la scelta qui sotto."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud on this iPhone to receive them also with the app closed." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi a iCloud su questo iPhone per riceverle anche con l'app chiusa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión en iCloud en este iPhone para recibirlas también con la app cerrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous à iCloud sur cet iPhone pour les recevoir aussi quand l'app est fermée."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich auf diesem iPhone bei iCloud an, um sie auch bei geschlossener App zu erhalten."
+          }
+        }
+      }
+    },
+    "The agent has finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent ist fertig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente ha terminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent a terminé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente ha finito"
+          }
+        }
+      }
+    },
+    "The agent is waiting for your answer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent wartet auf deine Antwort"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente espera tu respuesta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent attend votre réponse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente aspetta una tua risposta"
+          }
+        }
+      }
+    },
+    "The Mac did not accept the change. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac hat die Änderung nicht angenommen. Versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac no aceptó el cambio. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac n'a pas accepté le changement. Réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Mac non ha accettato la modifica. Riprova."
+          }
+        }
+      }
+    },
+    "The Mac did not confirm. Check the values before trying again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac hat nicht bestätigt. Prüfe die Werte, bevor du es erneut versuchst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac no confirmó. Comprueba los valores antes de intentarlo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac n'a pas confirmé. Vérifiez les valeurs avant de réessayer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Mac non ha confermato. Controlla i valori prima di riprovare."
+          }
+        }
+      }
+    },
+    "The project's environment does not answer. The change is not confirmed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Umgebung des Projekts antwortet nicht. Die Änderung ist nicht bestätigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El entorno del proyecto no responde. El cambio no está confirmado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'environnement du projet ne répond pas. Le changement n'est pas confirmé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ambiente del progetto non risponde. La modifica non è confermata."
+          }
+        }
+      }
+    },
+    "The project's environment is off. Prepare it on the Mac to change the web and the sites." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Umgebung des Projekts ist aus. Bereite sie auf dem Mac vor, um das Web und die Websites zu ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El entorno del proyecto está apagado. Prepáralo en el Mac para cambiar la web y los sitios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'environnement du projet est éteint. Préparez-le sur le Mac pour changer le web et les sites."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ambiente del progetto è spento. Preparalo sul Mac per cambiare il web e i siti."
+          }
+        }
+      }
+    },
+    "The two devices talk directly, without a server. You do not need an account." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I due dispositivi si parlano direttamente, senza server. Non ti serve un account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dos dispositivos se comunican directamente, sin servidor. No necesitas una cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux appareils communiquent directement, sans serveur. Vous n'avez pas besoin de compte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die beiden Geräte sprechen direkt miteinander, ohne Server. Du brauchst kein Konto."
+          }
+        }
+      }
+    },
+    "They arrive also with the app closed, through your private iCloud, without messages, commands or names." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrivano anche con l'app chiusa, attraverso il tuo iCloud privato, senza messaggi, comandi o nomi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegan también con la app cerrada, a través de tu iCloud privado, sin mensajes, comandos ni nombres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles arrivent aussi quand l'app est fermée, par votre iCloud privé, sans messages, commandes ni noms."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie kommen auch bei geschlossener App an, über deine private iCloud, ohne Nachrichten, Befehle oder Namen."
+          }
+        }
+      }
+    },
+    "They arrive for about half a minute after you leave the app. Then iOS closes the connection to the Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie kommen etwa eine halbe Minute lang, nachdem du die App verlassen hast. Dann schließt iOS die Verbindung zum Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegan durante medio minuto más o menos tras salir de la app. Después iOS cierra la conexión con el Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles arrivent pendant environ une demi-minute après avoir quitté l'app. Ensuite iOS ferme la connexion au Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrivano per circa mezzo minuto dopo che lasci l'app. Poi iOS chiude il collegamento con il Mac."
+          }
+        }
+      }
+    },
+    "This site is on the list of dangerous sites. If you know it, allow it on the Mac." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Website steht auf der Liste gefährlicher Websites. Wenn du sie kennst, erlaube sie auf dem Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este sitio está en la lista de sitios peligrosos. Si lo conoces, permítelo en el Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce site est sur la liste des sites dangereux. Si vous le connaissez, autorisez-le sur le Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo sito è nella lista dei siti pericolosi. Se lo conosci, permettilo sul Mac."
+          }
+        }
+      }
+    },
+    "Thorough" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gründlich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profundo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approfondi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approfondito"
+          }
+        }
+      }
+    },
+    "Turn on the notifications in Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen in den Einstellungen aktivieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa las notificaciones en Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer les notifications dans Réglages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva le notifiche in Impostazioni"
+          }
+        }
+      }
+    },
+    "Waits for your yes before every command, even just to read a file." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet vor jedem Befehl auf dein Ja, auch nur zum Lesen einer Datei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera tu sí antes de cada comando, incluso para leer un archivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attend votre accord avant chaque commande, même pour lire un fichier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspetta il tuo sì prima di ogni comando, anche solo per leggere un file."
+          }
+        }
+      }
+    },
+    "Web" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web"
+          }
+        }
+      }
+    },
+    "When the agent has finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn der Agent fertig ist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando el agente ha terminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand l'agent a terminé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando l'agente ha finito"
+          }
+        }
+      }
+    },
+    "When the agent waits for your answer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn der Agent auf deine Antwort wartet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando el agente espera tu respuesta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand l'agent attend votre réponse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando l'agente aspetta una tua risposta"
+          }
+        }
+      }
+    },
+    "With the app closed they do not arrive: the Mac uses another Apple Account." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con l'app chiusa non arrivano: il Mac usa un altro Account Apple."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la app cerrada no llegan: el Mac usa otra cuenta de Apple."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand l'app est fermée, elles n'arrivent pas : le Mac utilise un autre compte Apple."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei geschlossener App kommen sie nicht an: Der Mac verwendet einen anderen Apple Account."
+          }
+        }
+      }
+    },
+    "Works on its own" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitet selbstständig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabaja solo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travaille seul"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavora da solo"
+          }
+        }
+      }
+    },
+    "Write a name like example.com" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen Namen wie beispiel.de ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un nombre como ejemplo.com"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrivez un nom comme exemple.com"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi un nome come esempio.com"
+          }
+        }
+      }
+    },
+    "You have blocked this site. Unblock it on the Mac first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diese Website blockiert. Hebe das zuerst auf dem Mac auf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has bloqueado este sitio. Desbloquéalo primero en el Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez bloqué ce site. Débloquez-le d'abord sur le Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai bloccato questo sito. Prima sbloccalo sul Mac."
           }
         }
       }

@@ -11,7 +11,8 @@ public enum Link {
 }
 
 /// All that a phone can ask. What is not here cannot be done from a phone:
-/// keys, permanent permissions, settings, deleting, sending code.
+/// keys, the settings of the app, deleting, sending code. For the settings of a
+/// project see `ProjectChange`.
 public enum PhoneRequest: Codable, Sendable, Equatable {
     /// Only while the Mac shows the code.
     case pair(Enrollment)
@@ -21,6 +22,9 @@ public enum PhoneRequest: Codable, Sendable, Equatable {
     case ask(Ask)
     case stop(UUID)
     case answer(Answer)
+    /// To see the settings of a project.
+    case settings(String)
+    case change(Change)
 
     public struct Ask: Codable, Sendable, Equatable {
         /// The same when the phone tries again, so that nothing is asked twice.
@@ -30,8 +34,21 @@ public enum PhoneRequest: Codable, Sendable, Equatable {
         /// For a new chat, one of the projects the Mac has.
         public var project: String?
         public var text: String
-        public init(id: UUID = UUID(), chat: UUID?, project: String? = nil, text: String) {
-            self.id = id; self.chat = chat; self.project = project; self.text = text
+        /// Only for a new chat: the first message fixes it.
+        public var reasoning: Reasoning?
+        public init(id: UUID = UUID(), chat: UUID?, project: String? = nil, text: String, reasoning: Reasoning? = nil) {
+            self.id = id; self.chat = chat; self.project = project; self.text = text; self.reasoning = reasoning
+        }
+    }
+
+    /// Always made after Face ID, also when it makes the project safer.
+    public struct Change: Codable, Sendable, Equatable {
+        public var id: UUID
+        public var project: String
+        public var change: ProjectChange
+        public var signature: Data
+        public init(id: UUID = UUID(), project: String, change: ProjectChange, signature: Data) {
+            self.id = id; self.project = project; self.change = change; self.signature = signature
         }
     }
 
@@ -58,6 +75,9 @@ public enum MacMessage: Codable, Sendable, Equatable {
     /// The message with this id is in the chat.
     case received(UUID, chat: UUID)
     case rejected(UUID)
+    /// Only to a phone that asked: one from before does not know these.
+    case settings(ProjectPage)
+    case changed(UUID, problem: ChangeProblem?)
 
     public enum Refusal: String, Codable, Sendable { case version, unknown, pairing }
 }
@@ -74,15 +94,19 @@ public struct MacState: Codable, Sendable, Equatable {
     public enum Activity: String, Codable, Sendable { case idle, reading, thinking, answering, compacting, confirming, saving, running, restoring }
 
     public struct Chat: Codable, Sendable, Equatable, Identifiable {
-        public var id: UUID, title: String, project: String?, updatedAt: Date
-        public init(id: UUID, title: String, project: String?, updatedAt: Date) {
-            self.id = id; self.title = title; self.project = project; self.updatedAt = updatedAt
+        public var id: UUID, title: String, project: String?, updatedAt: Date, reasoning: Reasoning?
+        public init(id: UUID, title: String, project: String?, updatedAt: Date, reasoning: Reasoning? = nil) {
+            self.id = id; self.title = title; self.project = project; self.updatedAt = updatedAt; self.reasoning = reasoning
         }
     }
     public struct Project: Codable, Sendable, Equatable, Identifiable {
         public var id: String, title: String, emoji: String?, color: String?
-        public init(id: String, title: String, emoji: String? = nil, color: String? = nil) {
-            self.id = id; self.title = title; self.emoji = emoji; self.color = color
+        /// "jelly:" and the name of an icon, instead of an emoji.
+        public var icon: String?
+        /// Pinned ones come first, in the user's order. Nil on a Mac from before.
+        public var pinned: Bool?
+        public init(id: String, title: String, emoji: String? = nil, color: String? = nil, icon: String? = nil, pinned: Bool? = nil) {
+            self.id = id; self.title = title; self.emoji = emoji; self.color = color; self.icon = icon; self.pinned = pinned
         }
     }
     public struct Waiting: Codable, Sendable, Equatable, Identifiable {
@@ -101,6 +125,10 @@ public struct MacState: Codable, Sendable, Equatable {
     public var question: MacQuestion?
     /// Where the Mac can be reached now, for the next time.
     public var hosts: [String] = []
+    /// How new chats start. Nil on a Mac from before, which has no settings for a phone.
+    public var newReasoning: Reasoning?
+    /// The user in iCloud, only for this app, when the Mac sends notices there.
+    public var cloudUser: String?
     public init() {}
 }
 

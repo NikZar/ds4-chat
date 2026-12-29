@@ -47,6 +47,10 @@ public final class RemoteHost {
         var pushing: Task<Void, Never>?
         var wake: (() -> Void)?
         var isStale = false
+        /// The settings on the phone's screen, until a change uses them.
+        var page: (project: String, challenge: Data)?
+        /// One at a time: each may wait for the guardian.
+        var isBusy = false
         init(_ c: Channel) { channel = c }
         func poke() { isStale = true; wake?(); wake = nil }
     }
@@ -284,7 +288,7 @@ public final class RemoteHost {
             if let done = asked[a.id] { try await s.channel.send(MacMessage.received(a.id, chat: done)); return }
             desk.remoteUsed()
             guard a.text.utf8.count <= Link.longestText, !a.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                  let chat = desk.remoteAsk(a.text, chat: a.chat, project: a.project) else {
+                  let chat = desk.remoteAsk(a.text, chat: a.chat, project: a.project, reasoning: a.reasoning) else {
                 try await s.channel.send(MacMessage.rejected(a.id)); return
             }
             asked[a.id] = chat; askedOrder.append(a.id)
@@ -299,6 +303,46 @@ public final class RemoteHost {
             desk.remoteUsed()
             answer(a, p)
             for s in sessions.values { s.poke() }
+        // Apart from the rest: "Stop" must not wait for the guardian.
+        case .settings(let project):
+            guard !s.isBusy else { return }
+            s.isBusy = true
+            Task { await showSettings(project, s) }
+        case .change(let c):
+            // Used, whatever happens next.
+            let page = s.page
+            s.page = nil
+            guard !s.isBusy, let page, page.project == c.project, c.change.isAllowed, let mac,
+                  Trust.verify(c.signature, Trust.change(c.change, project: c.project, challenge: page.challenge, mac: mac, device: p.id), key: p.approvalKey) else {
+                note(p.name, .rejected)
+                try await s.channel.send(MacMessage.changed(c.id, problem: .refused))
+                return
+            }
+            s.isBusy = true
+            Task {
+                let problem = await desk.remoteChange(c.change, in: c.project)
+                if problem == nil { note(p.name, c.change, in: c.project) }
+                await showSettings(c.project, s)
+                try? await s.channel.send(MacMessage.changed(c.id, problem: problem))
+            }
+        }
+    }
+
+    private func showSettings(_ project: String, _ s: Session) async {
+        let page = await desk?.remoteSettings(project)
+        // Before the phone has it, or what it does next could come too early.
+        s.isBusy = false
+        guard let p = page, isOpen(s) else { return }
+        s.page = (p.project, p.challenge)
+        try? await s.channel.send(MacMessage.settings(p))
+    }
+
+    private func note(_ phone: String, _ c: ProjectChange, in project: String) {
+        switch c {
+        case .asksEverything: note(phone, .changedConfirmations, project)
+        case .web: note(phone, .changedWeb, project)
+        case .allow(let h): note(phone, .addedSite, "\(h) · \(project)")
+        case .remove(let h): note(phone, .removedSite, "\(h) · \(project)")
         }
     }
 

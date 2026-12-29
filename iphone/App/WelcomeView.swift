@@ -14,8 +14,8 @@ struct WelcomeView: View {
         VStack(spacing: 20) {
             Spacer()
             Image(systemName: "laptopcomputer.and.iphone").font(.system(size: 64)).foregroundStyle(.accent).accessibilityHidden(true)
-            Text("DS4 Chat from your iPhone").font(.title.bold()).multilineTextAlignment(.center)
-            Text("On the Mac, open the settings of DS4 Chat, choose “iPhone” and then “Pair an iPhone…”. Be on the same Wi-Fi network.")
+            Text("Dwarfshell from your iPhone").font(.title.bold()).multilineTextAlignment(.center)
+            Text("On the Mac, open the settings of Dwarfshell, choose “iPhone” and then “Pair an iPhone…”. Be on the same Wi-Fi network.")
                 .multilineTextAlignment(.center).foregroundStyle(.secondary)
             if let problem { Text(verbatim: problem).multilineTextAlignment(.center).foregroundStyle(.waiting) }
             Spacer()
@@ -23,7 +23,7 @@ struct WelcomeView: View {
                 Button { problem = nil; scans = true } label: { Text("Frame the Code").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).controlSize(.large)
             }
-            Text("The two devices talk directly. There is no account and no server.").font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text("The two devices talk directly, without a server. You do not need an account.").font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .padding(24)
         .sheet(isPresented: $scans) {
@@ -37,8 +37,8 @@ struct WelcomeView: View {
         do { try await phone.pair(code) } catch {
             problem = switch (error as? LinkError)?.why {
             case "expired": String(localized: "This code has expired. Show a new one on the Mac.")
-            case "version": String(localized: "The Mac and the iPhone have different versions of DS4 Chat. Update both.")
-            case "unreachable": String(localized: "The Mac cannot be reached. Check that both are on the same Wi-Fi network, and that DS4 Chat may use the local network in the settings of the iPhone.")
+            case "version": String(localized: "The Mac and the iPhone have different versions of Dwarfshell. Update both.")
+            case "unreachable": String(localized: "The Mac cannot be reached. Check that both are on the same Wi-Fi network, and that Dwarfshell may use the local network in the settings of the iPhone.")
             case .some: String(localized: "The Mac did not accept the code. Show a new one.")
             case nil: (error as? LAError)?.code == .passcodeNotSet ? String(localized: "Set a passcode on this iPhone first: it protects what you allow.") : error.localizedDescription
             }
@@ -58,17 +58,19 @@ struct ScannerSheet: View {
             ZStack(alignment: .bottom) {
                 #if targetEnvironment(simulator)
                 TextField(text: $text) { Text(verbatim: "Code") }.textFieldStyle(.roundedBorder).padding().onSubmit { check(text) }
+                    // From the command line: simctl launch … -code "ds4chat1:…"
+                    .task { if let c = UserDefaults.standard.string(forKey: "code") { check(c) } }
                 #else
                 if allowed == true { CameraView(found: check).ignoresSafeArea(edges: .bottom) }
                 else if allowed == false {
                     ContentUnavailableView {
                         Label("The camera is off", systemImage: "camera")
-                    } description: { Text("DS4 Chat needs it to read the code.") } actions: {
+                    } description: { Text("Dwarfshell needs it to read the code.") } actions: {
                         Button("Open Settings") { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }
                     }
                 }
                 #endif
-                if isOther { Text("This is not a DS4 Chat code").padding(12).background(.regularMaterial, in: .capsule).padding(.bottom, 32) }
+                if isOther { Text("This is not a Dwarfshell code").padding(12).background(.regularMaterial, in: .capsule).padding(.bottom, 32) }
             }
             .navigationTitle("Frame the Code").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }

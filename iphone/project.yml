@@ -1,7 +1,7 @@
-# Makes "DS4 Chat.xcodeproj": run "xcodegen" in this folder after adding a file.
-name: DS4 Chat
+# Makes "Dwarfshell.xcodeproj": run "xcodegen" in this folder after adding a file.
+name: Dwarfshell
 options:
-  bundleIdPrefix: local.ds4chat
+  bundleIdPrefix: local.dwarfshell
   deploymentTarget: { iOS: "18.0" }
   developmentLanguage: en
   createIntermediateGroups: true
@@ -9,10 +9,18 @@ packages:
   DS4Chat: { path: .. }
 configFiles: { Debug: Signing.xcconfig, Release: Signing.xcconfig }
 targets:
-  DS4 Chat:
+  Dwarfshell:
     type: application
     platform: iOS
-    sources: [App, Localizable.xcstrings, InfoPlist.xcstrings, ../icon/AppIcon.icon]
+    sources:
+      - App
+      - Localizable.xcstrings
+      - InfoPlist.xcstrings
+      - ../icon/AppIcon.icon
+      # The Mac's own icons: see VectorIcon.swift.
+      - { path: ../Sources/DS4Chat/JellyIcons.swift, group: Shared }
+      - { path: ../Sources/DS4Chat/JellyColor.swift, group: Shared }
+      - { path: ../licenses/Jelly.txt, group: Shared, buildPhase: resources }
     dependencies: [{ package: DS4Chat, product: DS4Link }]
     settings:
       SWIFT_VERSION: "6.0"
@@ -24,16 +32,17 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: DS4 Chat
+        CFBundleDisplayName: Dwarfshell
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CloudContainer: $(CLOUD_CONTAINER)
         CFBundleLocalizations: [en, es, fr, it, de]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSCameraUsageDescription: To frame the code on your Mac's screen.
         NSFaceIDUsageDescription: To allow a command on your Mac.
-        NSLocalNetworkUsageDescription: To talk to DS4 Chat on your Mac.
+        NSLocalNetworkUsageDescription: To talk to Dwarfshell on your Mac.
         NSBonjourServices: [_ds4chat._tcp]
 schemes:
-  DS4 Chat:
-    build: { targets: { DS4 Chat: all } }
+  Dwarfshell:
+    build: { targets: { Dwarfshell: all } }

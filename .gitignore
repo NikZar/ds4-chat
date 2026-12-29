@@ -4,3 +4,4 @@ build/
 icon/AppIcon.iconset
 iphone/Local.xcconfig
 xcuserdata/
+signing/

@@ -216,7 +216,7 @@ private actor Questions {
 @MainActor func checkKeys(_ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
     let site = "httpbin.org", other = "postman-echo.com", value = "dummy-0123456789-abcdefghij"
     let stars = String(repeating: "*", count: value.count)
-    let store = KeyStore(service: "DS4 Chat (test)")
+    let store = KeyStore(service: "Dwarfshell (test)")
     do {
         try store.set(value, project: project, name: "TEST_KEY")
         let kept = try store.value(project: project, name: "TEST_KEY")

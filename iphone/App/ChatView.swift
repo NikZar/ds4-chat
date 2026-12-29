@@ -1,10 +1,14 @@
 import DS4Link
-import LocalAuthentication
 import SwiftUI
 
 struct ChatView: View {
     @Environment(MacClient.self) private var mac
-    @Binding var place: Place?
+    let place: Place
+    /// A new chat is on the Mac now.
+    let started: (UUID) -> Void
+    /// Nil until the user chooses: then the Mac's own holds.
+    @State private var reasoning: Reasoning?
+    @State private var showsSettings = false
 
     private var chat: UUID? { if case .chat(let id) = place { id } else { nil } }
     private var project: String? {
@@ -17,14 +21,22 @@ struct ChatView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 10) {
                     if let q = mac.state.question, q.chat == chat { QuestionCard(question: q, project: mac.state.projects.first { $0.id == q.project }?.title ?? q.project).id(q.id) }
-                    Composer(place: $place, chat: chat, project: project)
+                    Composer(chat: chat, project: project, reasoning: reasoning, started: started)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8).background(.bar)
             }
             .navigationTitle(title.map { Text(verbatim: $0) } ?? Text("New chat")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if let p = mac.state.projects.first(where: { $0.id == project }) {
-                    ToolbarItem(placement: .topBarTrailing) { Text(verbatim: p.emoji ?? p.title).lineLimit(1).font(.footnote).accessibilityLabel(Text(verbatim: p.title)) }
+                if let new = mac.state.newReasoning {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showsSettings = true } label: {
+                            if let p = mac.state.projects.first(where: { $0.id == project }) { ProjectMark(project: p) } else { Image(systemName: "slider.horizontal.3") }
+                        }
+                        .accessibilityLabel("Chat settings")
+                        .sheet(isPresented: $showsSettings) {
+                            ChatSettingsView(chat: chat, project: project, reasoning: chat == nil ? Binding { reasoning ?? new } set: { reasoning = $0 } : nil)
+                        }
+                    }
                 }
             }
     }
@@ -171,7 +183,7 @@ private struct QuestionCard: View {
             case .command(let c, let warning):
                 CommandQuestion(command: c, project: project, warning: warning, seen: $seen)
             case .site(let host, let sends, let method, let path):
-                Label { Text(sends ? "Send data to this site?" : "Read this site?") } icon: { Image(systemName: "globe") }.font(.headline)
+                Label { Text(sends ? "Send data to this site?" : "Read this site?") } icon: { Image(jelly: sends ? .upload : .globe) }.font(.headline)
                 Text(verbatim: VisibleText.of(host)).font(.title3.bold())
                 ScrollView { CodeText(text: "\(method) \(path)") }.frame(maxHeight: 120).fixedSize(horizontal: false, vertical: true)
                 Text("Only this time. To always allow it, answer on the Mac.").font(.footnote).foregroundStyle(.secondary)
@@ -195,8 +207,7 @@ private struct QuestionCard: View {
         Task {
             do { try await mac.answer(question, allows: yes) } catch {
                 answering = false
-                let cancelled = [.userCancel, .appCancel, .systemCancel].contains((error as? LAError)?.code) || (error as NSError).code == errSecUserCanceled
-                if !cancelled { problem = error is LinkError ? String(localized: "The Mac is no longer asking this.") : error.localizedDescription }
+                if !error.isCancelled { problem = error is LinkError ? String(localized: "The Mac is no longer asking this.") : error.localizedDescription }
                 return
             }
             // Normally the card goes away at once.
@@ -214,7 +225,7 @@ private struct CommandQuestion: View {
     @Binding var seen: Bool
 
     var body: some View {
-        Label("Run this command?", systemImage: "terminal").font(.headline)
+        Label { Text("Run this command?") } icon: { Image(jelly: .terminal) }.font(.headline)
         ScrollView { CodeText(text: command) }
             .frame(maxHeight: 220).fixedSize(horizontal: false, vertical: true)
             .onScrollGeometryChange(for: Bool.self) { $0.visibleRect.maxY >= $0.contentSize.height - 12 } action: { _, end in if end { seen = true } }
@@ -227,9 +238,10 @@ private struct CommandQuestion: View {
 
 private struct Composer: View {
     @Environment(MacClient.self) private var mac
-    @Binding var place: Place?
     let chat: UUID?
     let project: String?
+    let reasoning: Reasoning?
+    let started: (UUID) -> Void
     @State private var text = ""
     @State private var sending = false
     @State private var failed = false
@@ -257,12 +269,12 @@ private struct Composer: View {
     private func send() async {
         sending = true; failed = false
         defer { sending = false }
-        var a = PhoneRequest.Ask(chat: chat, project: chat == nil ? project : nil, text: text)
-        if let last, last.text == a.text, last.chat == a.chat { a = last }
+        var a = PhoneRequest.Ask(chat: chat, project: chat == nil ? project : nil, text: text, reasoning: chat == nil ? reasoning : nil)
+        if let last, last.text == a.text, last.chat == a.chat, last.reasoning == a.reasoning { a = last }
         last = a
         guard let id = await mac.ask(a) else { failed = true; return }
         last = nil
         if text == a.text { text = "" }
-        if chat == nil { place = .chat(id) }
+        if chat == nil { started(id) }
     }
 }

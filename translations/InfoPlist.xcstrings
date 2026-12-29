@@ -42,31 +42,31 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To let your paired iPhone find this Mac. Nothing leaves your network."
+            "value" : "To let your paired iPhone find this Mac. The two talk directly."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perché il tuo iPhone abbinato trovi questo Mac. Nulla esce dalla tua rete."
+            "value" : "Perché il tuo iPhone abbinato trovi questo Mac. I due si parlano direttamente."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para que tu iPhone enlazado encuentre este Mac. Nada sale de tu red."
+            "value" : "Para que tu iPhone enlazado encuentre este Mac. Los dos se comunican directamente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour que votre iPhone jumelé trouve ce Mac. Rien ne sort de votre réseau."
+            "value" : "Pour que votre iPhone jumelé trouve ce Mac. Les deux communiquent directement."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Damit dein gekoppeltes iPhone diesen Mac findet. Nichts verlässt dein Netzwerk."
+            "value" : "Damit dein gekoppeltes iPhone diesen Mac findet. Beide sprechen direkt miteinander."
           }
         }
       }

@@ -30,7 +30,18 @@ struct TestKeys: PhoneKeys {
     }
     func remoteChat(_ id: UUID) -> Conversation? { chats.first { $0.id == id } }
     func remoteLive() -> Live? { live }
-    func remoteAsk(_ text: String, chat: UUID?, project: String?) -> UUID? {
+    var changed: [ProjectChange] = []
+    var reasonings: [Reasoning?] = []
+    var slow = false
+    func remoteSettings(_ project: String) async -> ProjectPage? { project == "site" || project == "other" ? ProjectPage(project: project, asksEverything: !changed.contains(.asksEverything(false)), web: .chosen) : nil }
+    func remoteChange(_ c: ProjectChange, in project: String) async -> ChangeProblem? {
+        while slow { try? await Task.sleep(for: .milliseconds(10)) }
+        if c == .allow("bad.example") { return .dangerous }
+        changed.append(c)
+        return nil
+    }
+    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?) -> UUID? {
+        reasonings.append(reasoning)
         guard project == nil || project == "site" else { return nil }
         if let chat, remoteChat(chat) == nil { return nil }
         asked.append(text)
@@ -198,6 +209,91 @@ struct TestKeys: PhoneKeys {
         try await wait { d.stopped.count == 2 }
         #expect(d.answers == ["one true"])
         c.close(); h.stop()
+    }
+
+    @Test(.timeLimit(.minutes(1))) func changesAProjectAfterFaceID() async throws {
+        let p = Place(), d = Desk(), k = TestKeys()
+        let h = try await host(p, d), m = try await pair(h, k), c = try await connect(m, k)
+        c.showSettings(of: "unknown")
+        c.showSettings(of: "site")
+        try await wait { c.page?.project == "site" }
+        let first = c.page!
+        #expect(first.asksEverything)
+        #expect(try await c.change(.asksEverything(false), on: first) == nil)
+        #expect(d.changed == [.asksEverything(false)] && c.page?.asksEverything == false && c.page?.challenge != first.challenge)
+        // The page of before is worth nothing.
+        await #expect(throws: LinkError.self) { try await c.change(.web(.read), on: first) }
+        #expect(try await c.change(.allow("bad.example"), on: c.page!) == .dangerous)
+        #expect(try await c.change(.allow("example.org"), on: c.page!) == nil)
+        #expect(h.events.map(\.kind) == [.paired, .connected, .changedConfirmations, .addedSite])
+        // While the guardian thinks, "Stop" still works.
+        d.slow = true
+        let page = c.page!, job = Task { try await c.change(.web(.read), on: page) }
+        try await Task.sleep(for: .milliseconds(200))
+        c.stopReply(UUID())
+        try await wait { d.stopped.count == 1 }
+        #expect(d.changed.count == 2)
+        d.slow = false
+        let done = try await job.value
+        #expect(done == nil && d.changed.last == .web(.read))
+        _ = await c.ask(.init(chat: nil, text: "x", reasoning: .high))
+        #expect(d.reasonings == [.high])
+        c.stop(); h.stop()
+    }
+
+    @Test(.timeLimit(.minutes(1))) func refusesForgedAndOldChanges() async throws {
+        let p = Place(), d = Desk(), k = TestKeys()
+        let h = try await host(p, d), m = try await pair(h, k), me = m.membership.device
+        let (c, challenge) = try await raw(m, k)
+        try await c.send(PhoneRequest.hello(device: me, signature: try await k.signSession(Trust.session(mac: m.mac, device: me, challenge: challenge))))
+        func page() async throws -> ProjectPage {
+            try await c.send(PhoneRequest.settings("site"))
+            while true { if case .settings(let p) = try await c.receive(MacMessage.self) { return p } }
+        }
+        func result(_ x: ProjectChange, _ s: Data, project: String = "site") async throws -> ChangeProblem? {
+            try await c.send(PhoneRequest.change(.init(project: project, change: x, signature: s)))
+            while true { if case .changed(_, let r) = try await c.receive(MacMessage.self) { return r } }
+        }
+        let off = ProjectChange.asksEverything(false)
+        func text(_ x: ProjectChange, _ p: ProjectPage, project: String = "site", mac: UUID? = nil, device: UUID? = nil) -> Data {
+            Trust.change(x, project: project, challenge: p.challenge, mac: mac ?? m.mac, device: device ?? me)
+        }
+        // Without having asked for the page.
+        #expect(try await result(off, k.signApproval(text(off, ProjectPage(project: "site", asksEverything: true)))) == .refused)
+        let forged: [(ProjectPage) async throws -> Data] = [
+            { _ in Data() }, { try await k.signSession(text(off, $0)) }, { try await TestKeys().signApproval(text(off, $0)) },
+            { try await k.signApproval(text(.asksEverything(true), $0)) }, { try await k.signApproval(text(off, $0, project: "other")) },
+            { try await k.signApproval(text(off, $0, mac: UUID())) }, { try await k.signApproval(text(off, $0, device: UUID())) },
+            // A yes to a command with the same challenge.
+            { try await k.signApproval(Trust.approval(MacQuestion(challenge: $0.challenge, chat: UUID(), project: "site", subject: .command("borders", warning: nil)), mac: m.mac, device: me)) },
+        ]
+        for f in forged { #expect(try await result(off, f(page())) == .refused) }
+        // Signed well, but not for a phone; and a good one on another project's page.
+        for x in [ProjectChange.web(.open), .allow("localhost"), .allow("EXAMPLE.org"), .remove("a b")] {
+            let p = try await page()
+            #expect(try await result(x, k.signApproval(text(x, p))) == .refused)
+        }
+        var p1 = try await page()
+        #expect(try await result(off, k.signApproval(text(off, p1, project: "other")), project: "other") == .refused)
+        // A failed try uses the page up.
+        #expect(try await result(off, k.signApproval(text(off, p1))) == .refused)
+        #expect(d.changed.isEmpty)
+        p1 = try await page()
+        let good = try await k.signApproval(text(off, p1))
+        #expect(try await result(off, good) == nil)
+        #expect(try await result(off, good) == .refused)
+        #expect(d.changed == [off])
+        c.close(); h.stop()
+    }
+
+    /// The app of before must go on working with a new Mac, and the reverse.
+    @Test func understandsTheVersionBefore() throws {
+        var s = MacState(); s.chats = [.init(id: UUID(), title: "x", project: nil, updatedAt: Date())]
+        let old = String(decoding: try JSONEncoder().encode(s), as: UTF8.self)
+        #expect(!old.contains("easoning"))
+        #expect(try JSONDecoder().decode(MacState.self, from: Data(old.utf8)) == s)
+        let ask = String(decoding: try JSONEncoder().encode(PhoneRequest.Ask(chat: nil, text: "x")), as: UTF8.self)
+        #expect(!ask.contains("reasoning"))
     }
 
     @Test(.timeLimit(.minutes(1))) func strangersStayOut() async throws {
