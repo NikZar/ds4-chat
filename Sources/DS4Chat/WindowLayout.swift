@@ -61,14 +61,14 @@ struct WidthHandle: View {
 /// A borderless icon that lights up under the pointer.
 struct BarButton: View {
     let title: String
-    let icon: String
+    let icon: Jelly
     var help: String?
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: icon).font(.system(size: 14)).frame(width: 28, height: 26)
+            Image(jelly: icon, plain: true, size: 17).frame(width: 28, height: 26)
                 .background(.primary.opacity(hovering ? 0.08 : 0), in: .rect(cornerRadius: 7))
                 .contentShape(.rect)
         }

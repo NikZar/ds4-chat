@@ -54,13 +54,13 @@ private struct ChatBar: View {
         let title = model.current?.title ?? ""
         HStack(spacing: 8) {
             if !showsSidebar {
-                BarButton(title: "Mostra la barra laterale", icon: "sidebar.leading") { showsSidebar = true }
+                BarButton(title: "Mostra la barra laterale", icon: .sidebar) { showsSidebar = true }
                     .padding(.leading, WindowLayout.buttons - WindowLayout.gap)
             }
             Text(title.isEmpty ? "Nuova chat" : title).font(.headline).lineLimit(1)
             Spacer(minLength: 8)
             ContextGauge()
-            BarButton(title: "Nuova chat", icon: "square.and.pencil", help: "Nuova chat (⌘N)") { model.newChat() }
+            BarButton(title: "Nuova chat", icon: .newChat, help: "Nuova chat (⌘N)") { model.newChat() }
         }
         .padding(.leading, showsSidebar ? 16 : 0).padding(.trailing, 10)
         .frame(height: WindowLayout.bar - 2 * WindowLayout.gap)
@@ -98,7 +98,7 @@ private struct Transcript: View {
             .defaultScrollAnchor(.bottom)
             .id(c.id)
         } else {
-            ContentUnavailableView("Di cosa parliamo?", systemImage: "bubble.left.and.text.bubble.right",
+            ContentUnavailableView("Di cosa parliamo?", jelly: .thread,
                                    description: Text("Tutto resta su questo Mac. Puoi trascinare qui testi e immagini."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -165,7 +165,7 @@ private struct Composer: View {
             WorkshopBanner()
             ForEach(engine.queue.filter { $0.conversation == model.selection }) { q in
                 HStack {
-                    Label(q.text.isEmpty ? "Allegato" : q.text, systemImage: "clock").lineLimit(1)
+                    Label(q.text.isEmpty ? "Allegato" : q.text, jelly: .clock, plain: true).lineLimit(1)
                     Spacer()
                     Button("Modifica") { model.editQueued(q.id) }.buttonStyle(.link)
                 }
@@ -176,9 +176,9 @@ private struct Composer: View {
                     HStack {
                         ForEach(model.attachments) { a in
                             HStack(spacing: 4) {
-                                Image(systemName: a.kind == .image ? "photo" : "doc.text")
+                                Image(jelly: a.kind == .image ? .image : .file)
                                 Text(a.name).lineLimit(1)
-                                Button("Rimuovi \(a.name)", systemImage: "xmark") {
+                                Button("Rimuovi \(a.name)", jelly: .close, plain: true) {
                                     model.attachments.removeAll { $0.id == a.id }
                                 }
                                 .labelStyle(.iconOnly).buttonStyle(.plain)
@@ -192,7 +192,7 @@ private struct Composer: View {
                 .scrollIndicators(.never)
             }
             HStack(alignment: .bottom, spacing: 10) {
-                Button("Allega file", systemImage: "paperclip") { model.chooseFiles() }
+                Button("Allega file", jelly: .attach, plain: true) { model.chooseFiles() }
                     .labelStyle(.iconOnly).buttonStyle(.plain).padding(.bottom, 5)
                     .help("Allega testi o immagini")
                 TextField(busyHere ? "Scrivi intanto: lo invio appena finisce" : "Scrivi un messaggio",
@@ -211,12 +211,13 @@ private struct Composer: View {
                     .help("Quanto ragiona prima di rispondere. Resta fisso per tutta la chat.")
                 }
                 if busyHere {
-                    Button("Interrompi", systemImage: "stop.fill") { engine.stop() }
-                        .labelStyle(.iconOnly).help("Interrompi (⌘.)")
+                    Button("Interrompi", jelly: .stop, size: 26) { engine.stop() }
+                        .labelStyle(.iconOnly).buttonStyle(.plain).help("Interrompi (⌘.)")
                 }
-                Button("Invia", systemImage: "arrow.up") { model.send() }
-                    .labelStyle(.iconOnly).buttonStyle(.borderedProminent)
-                    .disabled(model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.attachments.isEmpty)
+                let empty = model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.attachments.isEmpty
+                Button("Invia", jelly: .send, size: 26) { model.send() }
+                    .labelStyle(.iconOnly).buttonStyle(.plain).help("Invia")
+                    .opacity(empty ? 0.35 : 1).disabled(empty)
             }
             .padding(10)
             .background(.background.secondary, in: .rect(cornerRadius: 12))
@@ -245,7 +246,7 @@ private struct ServerBanner: View {
             HStack { Text("Il modello non è in memoria."); Button("Avvia") { model.start() } }
         case .failed(let why):
             HStack(alignment: .firstTextBaseline) {
-                Label(why, systemImage: "exclamationmark.triangle").textSelection(.enabled)
+                Label(why, jelly: .warning).textSelection(.enabled)
                 Spacer()
                 Button("Riprova") { model.start() }
                 Button("Cartella…") { model.chooseFolder() }

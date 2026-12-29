@@ -71,7 +71,7 @@ struct RepositoryView: View {
             }
             if let working { HStack(spacing: 8) { ProgressView().controlSize(.small); Text(working).foregroundStyle(.secondary) } }
             if let p = problem ?? model.repositoryProblems[project] {
-                Label(p, systemImage: "exclamationmark.triangle").foregroundStyle(.red).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                Label(p, jelly: .warning).foregroundStyle(.red).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             }
         }
         .task { if link?.base != nil { await read() } }
@@ -85,16 +85,16 @@ struct RepositoryView: View {
             }
             Spacer()
             if link.sent != nil, let u = Repository.page(for: link, project: project) { Link("Apri su GitHub", destination: u) }
-            Button("Rileggi", systemImage: "arrow.clockwise") { Task { await read() } }.labelStyle(.iconOnly).disabled(working != nil)
+            Button("Rileggi", jelly: .retry, plain: true) { Task { await read() } }.labelStyle(.iconOnly).disabled(working != nil)
         }
         if let c = changes {
             if c.files.isEmpty {
-                ContentUnavailableView(link.sent == nil ? "Nessuna modifica" : "Tutto inviato", systemImage: "checkmark.circle")
+                ContentUnavailableView(link.sent == nil ? "Nessuna modifica" : "Tutto inviato", jelly: .check)
             } else {
                 let risky = c.files.filter(\.needsCare)
                 if !risky.isEmpty {
                     Label("Guarda bene \(risky.map(\.shown).joined(separator: ", ")): questi file possono far eseguire comandi su altri computer, con accesso al repository.",
-                          systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                          jelly: .warning).font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                 }
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 3) {
