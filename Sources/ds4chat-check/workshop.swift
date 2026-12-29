@@ -130,6 +130,35 @@ private actor Questions {
     } catch { check("sites", false, "\(error)") }
 }
 
+/// A made-up key, and a public site that repeats the headers it receives.
+@MainActor func checkKeys(_ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
+    let site = "httpbin.org", other = "postman-echo.com", value = "finta-0123456789-abcdefghij"
+    let stars = String(repeating: "*", count: value.count)
+    let store = KeyStore(service: "DS4 Chat (prova)")
+    do {
+        try store.set(value, project: project, name: "PROVA_KEY")
+        let kept = try store.value(project: project, name: "PROVA_KEY")
+        try store.remove(project: project, name: "PROVA_KEY")
+        check("the Keychain keeps a key", kept == value && (try? store.value(project: project, name: "PROVA_KEY")) == nil, "")
+    } catch { check("the Keychain keeps a key", false, "\(error)") }
+    func run(_ s: String) async -> String {
+        var j = CommandJob(s, in: project, limit: 6000)
+        j.keys = [KeyGrant(key: ProjectKey(name: "PROVA_KEY", host: site), value: value)]
+        return await w.run(j) { _ in .once }.output
+    }
+    async let a = run("echo \"$PROVA_KEY\"; curl -s -m 30 -H \"Authorization: Bearer $PROVA_KEY\" -H \"X-Altro: $PROVA_KEY\" https://\(site)/headers")
+    let first = await a
+    check("the command sees only a stand-in", first.hasPrefix("ds4key_PROVA_KEY_") && !first.contains(value), first)
+    check("the site gets the key, its answer is masked", first.contains("Bearer \(stars)"), first)
+    check("only in headers made for keys", first.contains("\"X-Altro\": \"ds4key_"), "")
+    let basic = await run("curl -s -m 30 --compressed -u \"io:$PROVA_KEY\" https://\(site)/headers")
+    check("also as a password", basic.contains("Basic ****") && !basic.contains(Data("io:\(value)".utf8).base64EncodedString()), basic)
+    let elsewhere = await run("curl -s -m 30 -H \"Authorization: Bearer $PROVA_KEY\" https://\(other)/headers; curl -s -m 30 -H \"Authorization: Bearer $PROVA_KEY\" http://\(site)/headers")
+    check("not to another site, nor unencrypted", elsewhere.components(separatedBy: "Bearer ds4key_").count == 3 && !elsewhere.contains(stars), elsewhere)
+    let old = await w.run("env | grep -c ds4key_", in: project, limit: 100)
+    check("gone after the command", old.output == "0\n", old.output)
+}
+
 /// Undo, with a project that holds links and odd names.
 @MainActor func checkSnapshots(_ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
     let d = "prova \(Int.random(in: 100_000...999_999))"

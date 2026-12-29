@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Everything about one project, in one place.
 struct ProjectSheet: View {
-    enum Tab: String, CaseIterable { case files = "File", sites = "Siti", versions = "Versioni", repository = "Repository" }
+    enum Tab: String, CaseIterable { case files = "File", sites = "Siti", versions = "Versioni", repository = "Repository", keys = "Chiavi" }
     @Environment(\.dismiss) private var dismiss
     let project: String
     @State var tab = Tab.files
@@ -23,6 +23,7 @@ struct ProjectSheet: View {
                 case .sites: SitesView(project: project)
                 case .versions: VersionsView(project: project)
                 case .repository: RepositoryView(project: project)
+                case .keys: KeysView(project: project)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

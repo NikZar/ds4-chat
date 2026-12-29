@@ -40,6 +40,8 @@ public final class ChatEngine {
     public let server = ServerController()
     /// Whether every command of a project needs a yes, or only what crosses its borders.
     @ObservationIgnored public var confirmsEverything: @MainActor (String) -> Bool = { _ in true }
+    /// The keys the user gave to a project.
+    @ObservationIgnored public var keys: @Sendable (String) async throws -> [KeyGrant] = { _ in [] }
     @ObservationIgnored private var request = Request()
 
     @ObservationIgnored private let store: ConversationStore
@@ -332,7 +334,13 @@ public final class ChatEngine {
             case .run:
                 activity = .running
                 started = Date()
-                let j = CommandJob(command, in: project, limit: min(9000, contextSize * 3 / 8) / calls.count)
+                var j = CommandJob(command, in: project, limit: min(9000, contextSize * 3 / 8) / calls.count)
+                do { j.keys = try await keys(project) } catch {
+                    add(.notRun, "Not executed: the keys of the project are not available.")
+                    problem = error.localizedDescription
+                    skip = true
+                    continue
+                }
                 job = j
                 let r = await runner.run(j) {
                     await self.ask(about: $0)

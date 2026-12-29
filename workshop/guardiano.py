@@ -5,8 +5,8 @@ password and a list of sites, each "leggi" (GET and HEAD) or "invia" (any
 method). Anything else waits for the user's answer while the app is listening,
 and is refused when it is not. Nothing is contacted before that.
 """
-import asyncio, ipaddress, json, os, re, secrets, time
-from base64 import b64decode
+import asyncio, json, os, re, secrets, time
+from base64 import b64decode, b64encode
 from hmac import compare_digest
 
 from mitmproxy import ctx, http
@@ -21,6 +21,7 @@ HOST = re.compile(r"(?=.{4,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9])?\.)+[a-z][
 LOCAL = (".local", ".localhost", ".internal", ".lan", ".home", ".wp", ".arpa", ".test", ".onion")
 READ_LIMIT = 4096   # address and headers together, so that a GET cannot carry much out
 WAIT = 300
+KEY_HEADER = re.compile(r"auth|key|token|secret", re.I)
 QUESTIONS = 5      # for one command, so that it cannot tire the user into a yes
 
 
@@ -37,7 +38,7 @@ class Guardian:
             with open(self.path) as f: self.projects = json.load(f)
         except FileNotFoundError: self.projects = {}
         self.who, self.passed = {}, {}
-        self.once, self.no, self.waiting, self.listeners, self.asked, self.commands = {}, {}, {}, {}, {}, {}
+        self.once, self.no, self.waiting, self.listeners, self.asked, self.commands, self.keys = {}, {}, {}, {}, {}, {}, {}
 
     def save(self):
         t = self.path + ".new"
@@ -123,8 +124,45 @@ class Guardian:
                 {"Content-Type": "text/plain; charset=utf-8", "Connection": "close"})
             self.log(flow)
             return
+        self.fill(flow)
         self.passed.setdefault(flow.client_conn.id, set()).add((host, r.port))
         r.stream = level == "invia"
+
+    def fill(self, flow):
+        """Puts the real keys in place of what stands for them: only in the
+        headers made for that, encrypted, and to the site of each key."""
+        m, r, used = flow.metadata, flow.request, []
+        for k in self.keys.get(m["project"], []) if r.scheme == "https" else []:
+            if k["host"] != m["host"]: continue
+            fake, real = k["segnaposto"].encode(), k["valore"].encode()
+            fields = []
+            for name, value in r.headers.fields:
+                if KEY_HEADER.search(name.decode("latin1")):
+                    if fake in value: value = value.replace(fake, real); used.append(real)
+                    elif value[:6].lower() == b"basic ":
+                        try: plain = b64decode(value[6:])
+                        except ValueError: plain = b""
+                        if fake in plain:
+                            coded = b64encode(plain.replace(fake, real))
+                            value = b"Basic " + coded; used += [real, coded]
+                fields.append((name, value))
+            r.headers.fields = tuple(fields)
+        if used:
+            r.headers["accept-encoding"] = "identity"
+            m["used"] = sorted(set(used), key=len, reverse=True)
+
+    def mask(self, used):
+        """Hides keys that a site repeats in its answer. Same length, so that
+        the declared size stays true."""
+        keep, tail = max(map(len, used)) - 1, b""
+        def f(chunk):
+            nonlocal tail
+            d = tail + chunk
+            for s in used: d = d.replace(s, b"*" * len(s))
+            cut = len(d) if not chunk else max(0, len(d) - keep)
+            tail = d[cut:]
+            return [d[:cut]] if cut else []
+        return f
 
     def server_connect(self, data):
         """A second lock: no connection without a request that has passed."""
@@ -132,7 +170,14 @@ class Guardian:
         if not a or (clean(a[0]), a[1]) not in self.passed.get(data.client.id, ()): data.server.error = "non consentito"
 
     def responseheaders(self, flow):
-        if "why" not in flow.metadata: flow.response.stream = True
+        if "why" in flow.metadata: return
+        used = flow.metadata.get("used")
+        if used:
+            def hide(v):
+                for s in used: v = v.replace(s, b"*" * len(s))
+                return v
+            flow.response.headers.fields = tuple((hide(k), hide(v)) for k, v in flow.response.headers.fields)
+        flow.response.stream = self.mask(used) if used else True
 
     def tcp_start(self, flow): flow.kill()
 
@@ -215,12 +260,13 @@ class Guardian:
         self.listeners[name] = writer
         self.asked[name] = 0
         self.commands[name] = str(o.get("comando", ""))[:64]
+        self.keys[name] = [k for k in o.get("chiavi", []) if clean(k["host"]) == k["host"] and len(k["segnaposto"]) > 30 and re.fullmatch(r"[!-~]{8,4096}", k["valore"])]
         self.once.pop(name, None); self.no.pop(name, None)
         writer.write(b'{"pronto": true}\n')
         try: await reader.read()
         finally:
             if self.listeners.get(name) is writer:
-                del self.listeners[name], self.commands[name]
+                del self.listeners[name], self.commands[name], self.keys[name]
                 self.once.pop(name, None); self.no.pop(name, None)
                 for k in [k for k in self.waiting if k[0] == name]: self.settle(k)
 

@@ -44,6 +44,9 @@ public struct CommandJob: Sendable {
     public var project: String
     /// Bytes of output to keep.
     public var limit: Int
+    public var keys: [KeyGrant] = []
+    /// What the command finds in place of a key. New every time, and worthless.
+    func placeholder(_ k: ProjectKey) -> String { "ds4key_\(k.name)_\(id.replacing("-", with: ""))" }
     public init(_ command: String, in project: String, limit: Int) {
         self.command = command; self.project = project; self.limit = limit
     }
@@ -112,10 +115,10 @@ public struct Workshop: CommandRunner {
 
     /// The command travels on stdin and becomes text only for the Bash inside
     /// the workshop. A named systemd unit lets us stop everything it started.
-    static func arguments(dir: String, unit: String, seconds: Int) -> [String] {
+    static func arguments(dir: String, unit: String, seconds: Int, environment: [String] = []) -> [String] {
         inside(dir) + ["systemd-run", "--quiet", "--pipe", "--wait", "--collect", "--unit=\(unit)",
                        "--uid=workshop", "--gid=workshop", "--working-directory=/project",
-                       "-p", "RuntimeMaxSec=\(seconds)", "-p", "TimeoutStopSec=2",
+                       "-p", "RuntimeMaxSec=\(seconds)", "-p", "TimeoutStopSec=2"] + environment.map { "--setenv=" + $0 } + [
                        "bash", "-c", #"c=$(cat); exec bash -lc "$c" </dev/null 2>&1"#]
     }
 
@@ -135,8 +138,8 @@ public struct Workshop: CommandRunner {
         }
         guard !Task.isCancelled else { return CommandResult(outcome: .stopped, output: "") }
         var listener: Listener?
-        if let question {
-            listener = try? Listener(self, job, question)
+        if question != nil || !job.keys.isEmpty {
+            listener = try? Listener(self, job, question ?? { _ in .no })
             guard await listener?.ready() == true else {
                 listener?.close()
                 return CommandResult(outcome: Task.isCancelled ? .stopped : .notRun, output: "Il controllo dei siti non risponde")
@@ -148,7 +151,8 @@ public struct Workshop: CommandRunner {
         let clock = ContinuousClock()
         var spent = Duration.zero, waited = Duration.zero, before = clock.now
         // The limit inside the VM only matters if this app dies.
-        let p = Subprocess(limactl, inVM + Self.arguments(dir: dir, unit: unit, seconds: Int((timeout + Self.patience) / .seconds(1)) + 30),
+        let p = Subprocess(limactl, inVM + Self.arguments(dir: dir, unit: unit, seconds: Int((timeout + Self.patience) / .seconds(1)) + 30,
+                                                                     environment: job.keys.map { "\($0.key.name)=\(job.placeholder($0.key))" }),
                            input: Data(job.command.utf8), limit: job.limit)
         var reason: CommandRecord.Outcome?
         while !p.ended, reason == nil {

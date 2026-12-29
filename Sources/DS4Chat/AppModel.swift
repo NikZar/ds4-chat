@@ -48,6 +48,12 @@ final class AppModel {
             fatalError("Cannot create the conversations folder: \(error)")
         }
         engine.confirmsEverything = { [weak self] in self?.settings($0).confirmsEverything ?? true }
+        engine.keys = { [weak self] project in
+            guard let self else { return [] }
+            let wanted = await self.settings(project).keys
+            // macOS may ask the user, which must not block the window.
+            return try await Task.detached { try wanted.map { KeyGrant(key: $0, value: try KeyStore().value(project: project, name: $0.name)) } }.value
+        }
         newChat()
     }
 
@@ -130,6 +136,16 @@ final class AppModel {
 
     func settings(_ project: String) -> ProjectSettings { projectSettings[project] ?? ProjectSettings() }
     func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
+
+    func setKey(_ k: ProjectKey, value: String, project: String) throws {
+        try KeyStore().set(value, project: project, name: k.name)
+        change(project) { $0.keys = ($0.keys.filter { $0.name != k.name } + [k]).sorted { $0.name < $1.name } }
+    }
+
+    func removeKey(_ k: ProjectKey, project: String) throws {
+        try KeyStore().remove(project: project, name: k.name)
+        change(project) { $0.keys.removeAll { $0.name == k.name } }
+    }
 
     func restore(_ snapshot: String, project: String) {
         guard let c = current?.project == project ? selection : engine.conversations.first(where: { $0.project == project })?.id else { return }
