@@ -335,25 +335,35 @@ final class Subprocess: @unchecked Sendable {
 /// What the window shows about the current project's workshop.
 @MainActor @Observable
 public final class WorkshopSetup {
-    public enum State: Equatable, Sendable { case unknown, ready, missingVM(String), off(String), preparing(String) }
+    public enum State: Equatable, Sendable { case unknown, ready, missingVM(String), off(String), queued, preparing(String), deleting }
     private var states: [String: State] = [:]
+    /// Prepared a moment ago: the window says so once.
+    public private(set) var fresh: Set<String> = []
     @ObservationIgnored private var waiting: [String] = []
     @ObservationIgnored private let workshop: Workshop
 
     public init(_ w: Workshop) { workshop = w }
 
     public func state(_ project: String) -> State { states[project] ?? .unknown }
-    public var isPreparing: Bool { states.values.contains { if case .preparing = $0 { true } else { false } } }
+    public var isPreparing: Bool { states.keys.contains(where: isBusy) }
+    public func seen(_ project: String) { fresh.remove(project) }
+
+    private func isBusy(_ project: String) -> Bool {
+        switch state(project) {
+        case .queued, .preparing, .deleting: true
+        case .unknown, .ready, .missingVM, .off: false
+        }
+    }
 
     public func refresh(_ project: String) async {
-        if case .preparing = state(project) { return }
+        if isBusy(project) { return }
         let new: State
         do { try await workshop.check(project); new = .ready } catch {
             // The project was ready before the app changed: no click needed.
             if error is OutdatedEnvironment { prepare(project); return }
             new = Self.problem(error)
         }
-        if case .preparing = state(project) { return }
+        if isBusy(project) { return }
         states[project] = new
     }
 
@@ -370,23 +380,23 @@ public final class WorkshopSetup {
 
     /// Waits for a preparation in progress. True when the project is ready.
     public func isReady(afterPreparing project: String) async -> Bool {
-        while case .preparing = state(project) { try? await Task.sleep(for: .milliseconds(200)) }
+        while isBusy(project) { try? await Task.sleep(for: .milliseconds(200)) }
         return state(project) == .ready
     }
 
     /// While this lasts, nothing can prepare the project again.
     public func delete(_ project: String) async throws {
         guard !isPreparing else { throw ChatError("An environment is being prepared: try again when it is ready") }
-        states[project] = .preparing(String(localized: "Deleting the project"))
+        states[project] = .deleting
         defer { states[project] = nil; next() }
         try await workshop.delete(project)
     }
 
     /// Creates the VM too, if there is none. One at a time: the others wait for their turn.
     public func prepare(_ project: String) {
-        if case .preparing = state(project) { return }
+        if isBusy(project) { return }
         guard !isPreparing else {
-            states[project] = .preparing(String(localized: "Waiting for another project to be ready"))
+            states[project] = .queued
             waiting.append(project)
             return
         }
@@ -401,6 +411,7 @@ public final class WorkshopSetup {
                     Task { @MainActor in if case .preparing = self.state(project) { self.states[project] = .preparing(s) } }
                 }
                 states[project] = .ready
+                fresh.insert(project)
             } catch { states[project] = Self.problem(error) }
             next()
         }

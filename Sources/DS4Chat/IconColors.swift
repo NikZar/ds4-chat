@@ -33,3 +33,33 @@ extension View {
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(color.opacity(strong ? 1 : 0.6), lineWidth: strong ? 1.5 : 1))
     }
 }
+
+/// One state of the system: what happens, and what can be done meanwhile.
+struct StatusCard<Actions: View>: View {
+    let title: String
+    var detail: String?
+    var jelly: Jelly?
+    let color: Color
+    @ViewBuilder var actions: Actions
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let jelly { Image(jelly: jelly, size: 20) } else { ProgressView().controlSize(.small).frame(width: 20) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: title).fontWeight(.medium)
+                if let detail { Text(verbatim: detail).foregroundStyle(.secondary) }
+            }
+            .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            actions.fixedSize()
+        }
+        .barCard(color)
+    }
+}
+
+extension StatusCard where Actions == EmptyView {
+    init(title: String, detail: String? = nil, jelly: Jelly? = nil, color: Color) {
+        self.init(title: title, detail: detail, jelly: jelly, color: color) {}
+    }
+}

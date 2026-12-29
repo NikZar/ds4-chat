@@ -28,12 +28,12 @@ struct ActivityPanel: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Picker("Show", selection: $whole) { Text("This chat").tag(false); Text("Whole project").tag(true) }
                         .pickerStyle(.segmented).labelsHidden()
-                    if let problem { Label(problem, jelly: .warning).font(.callout).foregroundStyle(.secondary) }
+                    if ready, let problem { Label(problem, jelly: .warning).font(.callout).foregroundStyle(.secondary) }
                     PanelSection(title: "Commands", jelly: .terminal, summary: commands(s), alarming: s.failed > 0, key: "commands",
                                  items: s.entries, empty: "No commands") { ActivityRow(entry: $0) }
                     Divider()
                     PanelSection(title: "Network", jelly: .globe, summary: network(s), alarming: s.blocked > 0, key: "network",
-                                 items: s.hosts, empty: "No access") { HostRow(host: $0) }
+                                 items: s.hosts, empty: ready ? "No access" : "The web comes when the environment is ready") { HostRow(host: $0) }
                     Divider()
                     PanelSection(title: "Changed files", jelly: .files, summary: files(s), key: "files",
                                  items: s.files.listed, empty: "No changed files") { FileRow(file: $0) }
@@ -45,15 +45,17 @@ struct ActivityPanel: View {
             }
         }
         .sheet(item: $showing) { ProjectSheet(project: project, tab: $0) }
-        .task(id: project) {
-            web = []
+        .task(id: [project, "\(ready)"]) {
+            web = []; problem = nil
             while !Task.isCancelled {
                 do { web = try await model.workshop.accesses(in: project); problem = nil }
-                catch { problem = String(localized: "Web access is not available right now") }
+                catch { problem = String(localized: "The list of visited sites cannot be read right now") }
                 try? await Task.sleep(for: .seconds(model.engine.activity == .running ? 2 : 10))
             }
         }
     }
+
+    private var ready: Bool { [.ready, .unknown].contains(model.setup.state(project)) }
 
     private func commands(_ s: ActivitySummary) -> String {
         guard s.commands > 0 else { return "" }
