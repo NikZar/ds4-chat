@@ -3,14 +3,76 @@
 A native macOS chat that uses `ds4-server` locally. The app has no package dependencies; what it
 works with is listed in [CREDITS.md](CREDITS.md).
 
-You need a Mac with Apple silicon, macOS 15 or later, Xcode, and [ds4](https://github.com/antirez/ds4)
-already built, with a model that fits in memory. Isolated projects also need [Lima](https://lima-vm.io);
-dictation needs macOS 26.
+## Getting started
+
+From a Mac with nothing installed to the first isolated project. DS4 Chat and ds4 are separate
+projects: you download each from its own repository, into two folders side by side.
+
+### What you need
+
+- A Mac with Apple silicon and macOS 15.6 or later, which Xcode asks for; dictation needs macOS 26.
+- Memory for the model. The smallest file of Mistral 5 Nano takes about 34 GiB: DS4 Chat is developed
+  on a Mac with 48 GB, while ds4 recommends 64 GB or more.
+- About 45 GB of free disk: the model, and about 5 GB for the virtual machine.
+- [Xcode](https://apps.apple.com/app/xcode/id497799835) 26 or later, opened once to finish its
+  installation, and [Homebrew](https://brew.sh).
+
+### 1. ds4 and the model
 
 ```sh
+mkdir -p ~/ds4-stack && cd ~/ds4-stack
+git clone https://github.com/antirez/ds4.git
+cd ds4
+make
+brew install hf
+./download_model.sh mistral5-nano-tq2
+```
+
+`hf` is the Hugging Face tool that the download uses. If the download stops, repeat the last command.
+With 64 GB of memory use `mistral5-nano-balanced` (46 GiB), with 128 GB `mistral5-nano-best` (55 GiB).
+Read the model's license first: it is linked in [CREDITS.md](CREDITS.md).
+
+### 2. DS4 Chat
+
+```sh
+cd ~/ds4-stack
+git clone https://github.com/NikZar/ds4-chat.git
+cd ds4-chat
 ./build.sh
 open "build/DS4 Chat.app"
 ```
+
+The app finds ds4 in the folder next to it and loads the model. When the icon turns white, write a
+message. For chats this is all.
+
+### 3. Isolated projects
+
+```sh
+brew install lima
+```
+
+In a new chat, open the menu under the message, choose "New project…" and give it a name. The first
+time, choose "Create the virtual machine…" and confirm. The app then installs the rest by itself,
+inside the virtual machine and not on the Mac: Ubuntu, LXD, Workshop and mitmproxy. It takes several
+minutes, only once.
+
+To check it, ask in the project: "Create a file hello.txt and show me what is in it". The command
+appears in the chat and runs in the workshop.
+
+### If something does not work
+
+| What you see | What to do |
+| --- | --- |
+| `make` or `./build.sh` cannot find the tools | `sudo xcode-select -s /Applications/Xcode.app`, then open Xcode once |
+| "ds4-server was not found" | Choose the ds4 folder in the settings (⌘,) |
+| The model does not start | Close other programs that use a lot of memory, and any other ds4; or choose a smaller context in the settings |
+| "Lima is not installed" | `brew install lima` |
+| The environment is off, for example after restarting the Mac | "Prepare the environment", in the project |
+
+To remove everything: delete the two folders and `~/Library/Application Support/DS4 Chat`, then
+`limactl delete --force lab4`. This also deletes the files of the projects.
+
+## How it starts
 
 The app looks for `ds4-server` in a `ds4` folder next to the project; otherwise you choose it in the
 settings. It starts the server on a free local port and closes it when it quits, even after a crash.

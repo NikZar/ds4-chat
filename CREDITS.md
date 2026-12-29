@@ -4,7 +4,7 @@ DS4 Chat is by Niko Zarzani, under the MIT License. It stands on the work of oth
 
 ## Inside the app
 
-- [ds4](https://github.com/antirez/ds4) by Salvatore Sanfilippo and the ds4.c authors, MIT. The app is a window onto its server. The icon takes after its logo; context and loops are handled the way ds4-agent does
+- [ds4](https://github.com/antirez/ds4) by Salvatore Sanfilippo and the ds4.c authors, MIT. The app is a window onto its server. The icon takes after its logo; context and loops are handled the way ds4-agent does. None of its code is here: it is downloaded from its own repository
 - [Jelly](https://madeofjelly.com) by Minwook Shin, MIT. The icons ([source](https://github.com/minwookshin/madeofjelly))
 
 ## Installed separately, not included
