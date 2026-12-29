@@ -160,7 +160,7 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             the files of the project "\(project!)". It never runs on the Mac, and you cannot see \
             the Mac's files. Commands reach the web only through a gatekeeper that knows the \
             sites allowed for this project. Those of the Ubuntu, Python and JavaScript packages are \
-            allowed from the start, read-only. For another site, or to send data, just run the command: \
+            normally allowed from the start, read-only. For another site, or to send data, just run the command: \
             it waits while the app asks the user. If the answer says "Blocked by DS4 Chat", tell the user \
             which site was blocked and do not look for a way around it. DNS and ping do not work. \
             An environment variable whose value starts with ds4key_ stands for a key of the user: use it \

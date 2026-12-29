@@ -341,6 +341,29 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         await e.shutdown()
     }
 
+    @Test(.timeLimit(.minutes(1))) func asksAfterTheChosenNumberOfCommands() async throws {
+        let r = FakeRunner()
+        let (e, _, _) = try start(r, "due")
+        e.confirmsEverything = { _ in false }
+        e.commandsPerRequest = 1
+        try await until { e.activity == .confirming }
+        #expect(r.commands == ["cmd0"] && e.proposal?.warning != nil)
+        e.approve(e.proposal!.id)
+        try await until { idle(e) }
+        #expect(r.commands == ["cmd0", "cmd1"])
+        await e.shutdown()
+    }
+
+    @Test(.timeLimit(.minutes(1))) func nothingRunsUntilTheSettingsApply() async throws {
+        let r = FakeRunner()
+        let (e, id, _) = try start(r, "vai")
+        e.confirmsEverything = { _ in false }
+        e.keys = { _ in throw ChatError("Non riesco") }
+        try await until { idle(e) }
+        #expect(r.commands.isEmpty && e.conversation(id)!.messages.last?.error?.contains("Non riesco") == true)
+        await e.shutdown()
+    }
+
     @Test(.timeLimit(.minutes(1))) func withoutACopyTheAppAsks() async throws {
         let r = FakeRunner()
         r.snapshotProblem = "Disco pieno"

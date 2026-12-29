@@ -20,7 +20,9 @@ public final class ChatEngine {
         var commands = 0, sites = 0, saved = false
         var problem: String?
     }
-    static let commandsPerRequest = 25, sitesPerRequest = 10
+    static let sitesPerRequest = 10
+    /// After these many commands the app asks whether to go on.
+    @ObservationIgnored public var commandsPerRequest = 25
 
     public struct Queued: Identifiable, Sendable, Equatable {
         public let id = UUID()
@@ -40,7 +42,8 @@ public final class ChatEngine {
     public let server = ServerController()
     /// Whether every command of a project needs a yes, or only what crosses its borders.
     @ObservationIgnored public var confirmsEverything: @MainActor (String) -> Bool = { _ in true }
-    /// The keys the user gave to a project.
+    /// The keys the user gave to a project. Asked before every command: when it
+    /// throws, the command does not run.
     @ObservationIgnored public var keys: @Sendable (String) async throws -> [KeyGrant] = { _ in [] }
     /// A chat has something new to read. Not called when the user stopped it.
     @ObservationIgnored public var onAnswer: (@MainActor (UUID) -> Void)?
@@ -326,7 +329,7 @@ public final class ChatEngine {
                 }
                 request.problem = why
             }
-            if request.commands >= Self.commandsPerRequest {
+            if request.commands >= commandsPerRequest {
                 p.warning = "Ha già eseguito \(request.commands) comandi per questa richiesta. Se dici sì, può continuare."
             } else if let why = request.problem { p.warning = "\(why). Non potrai tornare indietro." }
             let decided: Decision
@@ -335,7 +338,7 @@ public final class ChatEngine {
                 decided = Task.isCancelled ? .stop : .run
             } else {
                 decided = await ask(about: p)
-                if decided == .run, request.commands >= Self.commandsPerRequest { request.commands = 0 }
+                if decided == .run, request.commands >= commandsPerRequest { request.commands = 0 }
             }
             request.commands += 1
             switch decided {
@@ -351,7 +354,7 @@ public final class ChatEngine {
                 started = Date()
                 var j = CommandJob(command, in: project, limit: min(9000, contextSize * 3 / 8) / calls.count)
                 do { j.keys = try await keys(project) } catch {
-                    add(.notRun, "Not executed: the keys of the project are not available.")
+                    add(.notRun, "Not executed: the settings of the project could not be applied.")
                     problem = error.localizedDescription
                     skip = true
                     continue

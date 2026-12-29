@@ -7,7 +7,6 @@ struct Sidebar: View {
     @Environment(AppModel.self) private var model
     @AppStorage("showsSidebar") private var showsSidebar = true
     @State private var deleting: UUID?
-    @State private var newChatPlays = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -36,23 +35,50 @@ struct Sidebar: View {
                         SidebarTitle("Recenti")
                     }
                     ForEach(model.listed) { c in ChatRow(chat: c, showsProject: model.openProject == nil) { deleting = c.id } }
-                    SidebarRow(isSelected: model.current?.messages.isEmpty == true) { model.newChat() } label: {
-                        MovingIcon(jelly: .plus, plain: true, plays: newChatPlays).frame(width: 20)
-                        Text("Nuova chat")
-                        Spacer(minLength: 0)
-                    }
-                    .foregroundStyle(.secondary)
-                    .onHover { if $0 { newChatPlays += 1 } }
                 }
                 .padding(.bottom, 10)
             }
             .scrollIndicators(.never)
+            SidebarFooter()
         }
         .padding(.leading, 10)
         .confirmationDialog("Eliminare questa chat? Non si può annullare.",
                             isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } }) {
             Button("Elimina", role: .destructive) { if let deleting { model.delete(deleting) } }
         }
+    }
+}
+
+/// Always in reach, however long the list is.
+private struct SidebarFooter: View {
+    @Environment(AppModel.self) private var model
+    @State private var newChatPlays = 0
+    @State private var settingsPlays = 0
+    @State private var overSettings = false
+
+    var body: some View {
+        VStack(spacing: 8) {
+            // Edge to edge, past the sidebar's own margin.
+            Divider().padding(.leading, -10)
+            HStack(spacing: 4) {
+                SidebarRow(isSelected: model.current?.messages.isEmpty == true) { model.newChat() } label: {
+                    MovingIcon(jelly: .plus, plain: true, plays: newChatPlays).frame(width: 20)
+                    Text("Nuova chat").lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .onHover { if $0 { newChatPlays += 1 } }
+                .help("Nuova chat (⌘N)")
+                SettingsLink {
+                    MovingIcon(jelly: .settings, plain: true, size: 18, plays: settingsPlays).frame(width: 34, height: 34)
+                        .background(.primary.opacity(overSettings ? 0.08 : 0), in: .rect(cornerRadius: 9))
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain).foregroundStyle(.secondary)
+                .onHover { overSettings = $0; if $0 { settingsPlays += 1 } }
+                .help("Impostazioni (⌘,)").accessibilityLabel("Impostazioni")
+            }
+        }
+        .padding(.bottom, WindowLayout.gap)
     }
 }
 
