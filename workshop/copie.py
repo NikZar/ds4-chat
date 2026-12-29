@@ -2,9 +2,10 @@
 
 Runs in the VM as the ordinary user: python3 -I - OP PROJECT [ID] < copie.py
 A copy is a tar stream made and unpacked inside the workshop. Here it is only
-bytes, so nothing in it can lead this script anywhere.
+bytes, so nothing in it can lead this script anywhere. To compare two copies
+it reads their names and contents, and never writes a file out of them.
 """
-import fcntl, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
+import fcntl, hashlib, json, os, re, shutil, subprocess, sys, tarfile, tempfile, time
 from compression import zstd
 
 LIMIT, KEEP, TOTAL, FREE = 1 << 30, 20, 4 << 30, 3 << 30
@@ -24,12 +25,52 @@ def inside(*command):
 def copies(): return sorted(m[1] for f in os.listdir(here) if (m := ID.fullmatch(f)))
 def path(i): return os.path.join(here, i + ".tar.zst")
 
+TAR = ["tar", "-C", "/project", "-c", "-f", "-", "--format=gnu", "--sort=name", "--numeric-owner", *SKIP, "."]
+# Rebuilt by tools: counted, not listed.
+NOISE = {".git", "node_modules", ".venv", "venv", "__pycache__", ".cache", ".npm", ".next", ".pytest_cache"}
+
+class Limited:
+    def __init__(self, f): self.f, self.left = f, LIMIT
+    def read(self, n):
+        d = self.f.read(min(n, 1 << 20)); self.left -= len(d)
+        if self.left < 0: sys.exit("il progetto supera 1 GB")
+        return d
+
+def contents(stream):
+    """Path -> what it is, for everything but folders."""
+    out = {}
+    with tarfile.open(fileobj=Limited(stream), mode="r|", errorlevel=0) as t:
+        for m in t:
+            if m.isdir(): continue
+            if len(out) >= 200_000: sys.exit("il progetto ha troppi file")
+            h = hashlib.sha256(f"{m.type} {m.mode} {m.linkname}".encode("utf-8", "surrogateescape"))
+            if m.isreg():
+                f = t.extractfile(m)
+                while d := f.read(1 << 20): h.update(d)
+            out[m.name.removeprefix("./")] = (h.digest(), m.size)
+    return out
+
+def changes(i):
+    if i not in copies(): sys.exit("questa copia non c'è più")
+    with zstd.open(path(i), "rb") as f: old = contents(f)
+    p = subprocess.Popen(inside(*TAR), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    new = contents(p.stdout)
+    p.stdout.close()
+    if p.wait() not in (0, 1): sys.exit("non riesco a leggere i file")
+    listed, others = [], 0
+    for n in sorted(old.keys() | new.keys()):
+        if old.get(n) == new.get(n): continue
+        if len(listed) >= 300 or NOISE & set(n.split("/")): others += 1; continue
+        kind = "nuovo" if n not in old else "tolto" if n not in new else "modificato"
+        listed.append({"path": n.encode("utf-8", "surrogateescape").decode("utf-8", "replace")[:1000], "tipo": kind, "bytes": (new.get(n) or old[n])[1]})
+    return {"cambi": listed, "altri": others}
+
 def create():
     if shutil.disk_usage(here).free < FREE: sys.exit("nella VM resta poco spazio")
     h, size = hashlib.sha256(), 0
     fd, new = tempfile.mkstemp(dir=here, prefix=".nuova.")
     try:
-        p = subprocess.Popen(inside("tar", "-C", "/project", "-c", "-f", "-", "--format=gnu", "--sort=name", "--numeric-owner", *SKIP, "."),
+        p = subprocess.Popen(inside(*TAR),
                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         with zstd.open(os.fdopen(fd, "wb"), "wb", level=1) as out:
             while d := p.stdout.read(1 << 20):
@@ -73,6 +114,7 @@ with open(os.path.join(here, ".lock"), "w") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
     if op == "crea": out = {"id": create()}
     elif op == "ripristina": out = {"id": restore(sys.argv[3])}
+    elif op == "cambi": out = changes(sys.argv[3])
     elif op == "elenco": out = {"copie": [{"id": i, "bytes": os.path.getsize(path(i))} for i in copies()]}
     else: sys.exit("op")
 print(json.dumps(out))

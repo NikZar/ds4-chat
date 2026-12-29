@@ -63,13 +63,15 @@ struct BarButton: View {
     let title: String
     let icon: Jelly
     var help: String?
+    /// For a button that is on.
+    var colored = false
     let action: () -> Void
     @State private var hovering = false
     @State private var plays = 0
 
     var body: some View {
         Button(action: action) {
-            MovingIcon(jelly: icon, plain: true, size: 17, plays: plays).frame(width: 28, height: 26)
+            MovingIcon(jelly: icon, plain: !colored, size: 17, plays: plays).frame(width: 28, height: 26)
                 .background(.primary.opacity(hovering ? 0.08 : 0), in: .rect(cornerRadius: 7))
                 .contentShape(.rect)
         }

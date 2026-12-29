@@ -174,6 +174,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         return "copia"
     }
     func restore(_ s: String, in _: String) async throws -> String { lock.withLock { ran.append("ripristina " + s) }; return "prima" }
+    func changes(since s: String, in _: String) async throws -> FileChanges { FileChanges(cambi: [FileChange(path: "da " + s, tipo: .added, bytes: 1)], altri: 0) }
     func check(_: String) async throws {}
     func run(_ j: CommandJob, question _: SiteQuestion?) async -> CommandResult {
         lock.withLock { ran.append(j.command) }
@@ -244,6 +245,17 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     }
 
     private func idle(_ e: ChatEngine) -> Bool { e.queue.isEmpty && e.activity == .idle }
+
+    @Test(.timeLimit(.minutes(1))) func notesTheFilesOfEachRequest() async throws {
+        let (e, id, store) = try start(FakeRunner(), "vai")
+        e.confirmsEverything = { _ in false }
+        try await until { idle(e) && e.conversation(id)?.messages.first?.changes != nil }
+        #expect(e.conversation(id)?.messages.first?.changes?.cambi.map(\.path) == ["da copia"])
+        #expect(try store.load().conversations.first?.messages.first?.changes != nil)
+        e.restore("copia", project: "prova", from: id)
+        try await until { idle(e) }
+        #expect(e.conversation(id)?.messages.first?.changes?.undone == true)
+    }
 
     @Test(.timeLimit(.minutes(1))) func tellsAboutAnswersNotAboutStops() async throws {
         let (e, id, _) = try start(FakeRunner(), "vai")

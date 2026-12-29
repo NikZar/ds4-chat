@@ -1,39 +1,49 @@
 import DS4ChatCore
 import SwiftUI
 
-/// What the agent did in one project: commands and web accesses, newest first.
+/// What the agent did, at a glance: commands, network, files. Every section
+/// opens on the details.
 struct ActivityPanel: View {
-    enum Filter: String, CaseIterable { case all = "Tutto", web = "Web", blocked = "Bloccati" }
     @Environment(AppModel.self) private var model
     let project: String
+    let chat: UUID?
+    @AppStorage("activityWholeProject") private var whole = false
     @State private var web: [WebAccess] = []
     @State private var problem: String?
-    @State private var filter = Filter.all
+    @State private var showing: ProjectSheet.Tab?
 
     var body: some View {
-        let all = ActivityEntry.entries(project: project, conversations: model.engine.conversations, web: web)
-        let shown = all.filter { filter == .all || (filter == .web && !$0.web.isEmpty) || (filter == .blocked && $0.blocked) }
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Attività di «\(project)»").font(.headline).lineLimit(1)
-                Spacer()
-                BarButton(title: "Chiudi Attività", icon: .close) { model.showsActivity = false }
+        let s = ActivitySummary(project: project, chat: whole ? nil : chat, conversations: model.engine.conversations, web: web)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                ProjectIcon(project: project, size: 16)
+                Text(verbatim: project).font(.headline).lineLimit(1)
+                Spacer(minLength: 4)
+                BarButton(title: "File, siti, versioni, repository e chiavi", icon: .tools) { showing = .files }
+                BarButton(title: "Nascondi Attività", icon: .close) { model.showsActivity = false }
             }
-            Picker("Mostra", selection: $filter) { ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) } }
-                .pickerStyle(.segmented).labelsHidden()
-            if let problem { Label(problem, jelly: .warning).font(.callout).foregroundStyle(.secondary) }
-            if shown.isEmpty {
-                ContentUnavailableView("Ancora niente", jelly: .activity,
-                                       description: Text("Qui compaiono i comandi eseguiti e i siti raggiunti."))
-            } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 12) {
-                        ForEach(shown) { e in ActivityRow(entry: e); Divider() }
+            .frame(height: WindowLayout.bar - 2 * WindowLayout.gap).padding(.leading, 16).padding(.trailing, 10)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Picker("Mostra", selection: $whole) { Text("Questa chat").tag(false); Text("Tutto il progetto").tag(true) }
+                        .pickerStyle(.segmented).labelsHidden()
+                    if let problem { Label(problem, jelly: .warning).font(.callout).foregroundStyle(.secondary) }
+                    PanelSection(title: "Comandi", jelly: .terminal, summary: commands(s), alarming: s.failed > 0, key: "commands",
+                                 items: s.entries, empty: "Nessun comando") { ActivityRow(entry: $0) }
+                    Divider()
+                    PanelSection(title: "Rete", jelly: .globe, summary: network(s), alarming: s.blocked > 0, key: "network",
+                                 items: s.hosts, empty: "Nessun accesso") { HostRow(host: $0) }
+                    Divider()
+                    PanelSection(title: "File cambiati", jelly: .files, summary: files(s), key: "files",
+                                 items: s.files.cambi, empty: "Nessun file cambiato") { FileRow(file: $0) }
+                    if s.files.altri > 0 {
+                        Text("Più \(s.files.altri) tra pacchetti installati, cache e simili").font(.caption).foregroundStyle(.secondary)
                     }
                 }
+                .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 16)
             }
         }
-        .padding(14)
+        .sheet(item: $showing) { ProjectSheet(project: project, tab: $0) }
         .task(id: project) {
             web = []
             while !Task.isCancelled {
@@ -43,33 +53,148 @@ struct ActivityPanel: View {
             }
         }
     }
+
+    private func commands(_ s: ActivitySummary) -> String {
+        guard s.commands > 0 else { return "" }
+        let time = s.seconds < 1 ? "" : " · " + (s.seconds < 90 ? "\(Int(s.seconds)) s" : "\(Int(s.seconds / 60)) min")
+        return "\(s.commands)" + (s.failed > 0 ? " · \(s.failed) non riuscit\(s.failed == 1 ? "o" : "i")" : "") + time
+    }
+
+    private func network(_ s: ActivitySummary) -> String {
+        guard !s.hosts.isEmpty else { return "" }
+        let sends = s.hosts.reduce(0) { $0 + $1.sends }
+        return [s.hosts.count == 1 ? "1 sito" : "\(s.hosts.count) siti", sends > 0 ? (sends == 1 ? "1 invio" : "\(sends) invii") : nil, s.blocked > 0 ? (s.blocked == 1 ? "1 bloccato" : "\(s.blocked) bloccati") : nil]
+            .compactMap(\.self).joined(separator: " · ")
+    }
+
+    private func files(_ s: ActivitySummary) -> String {
+        func n(_ k: FileChange.Kind) -> Int { s.files.cambi.count { $0.tipo == k } }
+        return [("+", n(.added)), ("~", n(.changed)), ("−", n(.removed))].filter { $0.1 > 0 }.map { "\($0.0)\($0.1)" }.joined(separator: "  ")
+    }
+}
+
+/// A title with its figures. It shows a few items, and all of them on request.
+private struct PanelSection<Item: Identifiable, Row: View>: View {
+    let title: String
+    let jelly: Jelly
+    let summary: String
+    var alarming = false
+    let items: [Item]
+    let empty: String
+    let row: (Item) -> Row
+    @AppStorage private var isOpen: Bool
+    @State private var all = false
+    @State private var plays = 0
+
+    init(title: String, jelly: Jelly, summary: String, alarming: Bool = false, key: String, items: [Item], empty: String, @ViewBuilder row: @escaping (Item) -> Row) {
+        self.title = title; self.jelly = jelly; self.summary = summary; self.alarming = alarming
+        self.items = items; self.empty = empty; self.row = row
+        _isOpen = AppStorage(wrappedValue: true, "activity.\(key)")
+    }
+
+    private var shown: [Item] { all ? items : Array(items.prefix(5)) }
+    private var more: String { all ? "Mostra meno" : "Mostra tutti (\(items.count))" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button { isOpen.toggle() } label: {
+                HStack(spacing: 8) {
+                    MovingIcon(jelly: jelly, size: 18, plays: plays)
+                    Text(title).fontWeight(.medium)
+                    Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(.tertiary).rotationEffect(.degrees(isOpen ? 90 : 0))
+                    Spacer(minLength: 6)
+                    Text(summary).font(.callout.monospacedDigit()).foregroundStyle(alarming ? Color.orange : Color.secondary).lineLimit(1)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain).onHover { over in if over { plays += 1 } }
+            .accessibilityValue(isOpen ? "Aperto" : "Chiuso")
+            if isOpen {
+                if items.isEmpty { Text(empty).font(.callout).foregroundStyle(.tertiary).padding(.leading, 26) }
+                LazyVStack(alignment: .leading, spacing: 10) { ForEach(shown) { item in row(item) } }.padding(.leading, 26)
+                if items.count > 5 {
+                    Button { all.toggle() } label: { Text(verbatim: more) }.buttonStyle(.link).font(.callout).padding(.leading, 26)
+                }
+            }
+        }
+        .animation(.snappy(duration: 0.2), value: isOpen)
+    }
+}
+
+private struct HostRow: View {
+    let host: ActivitySummary.Host
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(jelly: host.blocked > 0 ? .block : host.sends > 0 ? .upload : .download, size: 14)
+            Text(verbatim: Workshop.visible(host.host)).font(.callout).lineLimit(1).truncationMode(.middle)
+            Spacer(minLength: 6)
+            Text([(host.reads, "letture", "lettura"), (host.sends, "invii", "invio"), (host.blocked, "bloccati", "bloccato")]
+                .filter { $0.0 > 0 }.map { "\($0.0) \($0.0 == 1 ? $0.2 : $0.1)" }.joined(separator: " · "))
+                .font(.caption.monospacedDigit()).foregroundStyle(.secondary).fixedSize()
+        }
+    }
+}
+
+private struct FileRow: View {
+    let file: FileChange
+
+    private var kind: (sign: String, color: Color, word: String) {
+        switch file.tipo {
+        case .added: ("+", .green, "Nuovo")
+        case .changed: ("~", .orange, "Modificato")
+        case .removed: ("−", .red, "Eliminato")
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(kind.sign).font(.system(.callout, design: .monospaced).bold()).foregroundStyle(kind.color).frame(width: 14).accessibilityLabel(kind.word)
+            Text(verbatim: file.name).font(.callout).lineLimit(1).truncationMode(.middle).strikethrough(file.tipo == .removed)
+            Text(verbatim: file.folder).font(.caption).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.head)
+            Spacer(minLength: 4)
+            if file.tipo != .removed { Text(Int64(file.bytes), format: .byteCount(style: .file)).font(.caption.monospacedDigit()).foregroundStyle(.secondary).fixedSize() }
+        }
+        .help("\(kind.word): \(Workshop.visible(file.path))")
+    }
 }
 
 private struct ActivityRow: View {
     let entry: ActivityEntry
+    @State private var isOpen = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline) {
-                if let r = entry.record {
-                    let (title, icon) = r.label
-                    Label(title, jelly: icon).foregroundStyle(r.outcome == .finished && r.exitCode == 0 ? Color.primary : .orange)
-                } else { Label("Web, fuori da un comando", jelly: .globe) }
-                Spacer()
-                if let s = entry.record?.seconds, s >= 1 { Text("\(Int(s)) s") }
-                if let d = entry.date { Text(d, format: .dateTime.day().month(.abbreviated).hour().minute()) }
+        VStack(alignment: .leading, spacing: 6) {
+            Button { isOpen.toggle() } label: {
+                HStack(spacing: 8) {
+                    Image(jelly: entry.record?.label.1 ?? .globe, size: 14).accessibilityLabel(entry.record?.label.0 ?? "Web, fuori da un comando")
+                    Text(verbatim: Workshop.visible(entry.record.map { $0.command.split(separator: "\n").first.map(String.init) ?? "" } ?? entry.web.first?.host ?? ""))
+                        .font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.tail)
+                    Spacer(minLength: 4)
+                    if let d = entry.date {
+                        Text(d, format: Calendar.current.isDateInToday(d) ? .dateTime.hour().minute() : .dateTime.day().month(.abbreviated))
+                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary).fixedSize()
+                    }
+                }
+                .contentShape(.rect)
             }
-            .font(.caption).foregroundStyle(.secondary)
+            .buttonStyle(.plain).help("Mostra o nascondi i dettagli")
+            if isOpen { details.padding(.leading, 22) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 6) {
             if let r = entry.record {
-                Text(verbatim: Workshop.visible(r.command)).font(.system(.callout, design: .monospaced))
-                    .lineLimit(4).textSelection(.enabled)
+                Text(verbatim: Workshop.visible(r.command)).font(.system(.caption, design: .monospaced)).lineLimit(12).textSelection(.enabled)
+                Text(r.label.0 + (r.seconds.map { $0 >= 1 ? " in \(Int($0)) s" : "" } ?? "")).font(.caption).foregroundStyle(.secondary)
             }
             let shown = entry.web.prefix(20)
             ForEach(Array(shown.enumerated()), id: \.offset) { _, a in WebRow(access: a) }
             if entry.web.count > shown.count { Text("e altri \(entry.web.count - shown.count) accessi").font(.caption).foregroundStyle(.secondary) }
             if let c = entry.chat, !c.isEmpty { Text(c).font(.caption).foregroundStyle(.tertiary).lineLimit(1) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

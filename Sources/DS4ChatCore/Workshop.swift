@@ -62,6 +62,8 @@ public protocol CommandRunner: Sendable {
     /// Copies the project's files, so that a request can be undone.
     func snapshot(_ project: String) async throws -> String
     func restore(_ id: String, in project: String) async throws -> String
+    /// The files now, against a copy.
+    func changes(since snapshot: String, in project: String) async throws -> FileChanges
 }
 
 /// Runs commands in the workshop of one project, inside the VM. There is no

@@ -27,7 +27,7 @@ struct ContentView: View {
             .padding(.vertical, WindowLayout.gap)
             if let activity {
                 WidthHandle(width: $activityWidth, range: 260...560, trailing: true)
-                ActivityPanel(project: activity).frame(maxHeight: .infinity, alignment: .top)
+                ActivityPanel(project: activity, chat: model.selection).frame(maxHeight: .infinity, alignment: .top)
                     .frame(width: activityWidth).card().padding(.vertical, WindowLayout.gap)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
@@ -60,6 +60,12 @@ private struct ChatBar: View {
             Text(title.isEmpty ? "Nuova chat" : title).font(.headline).lineLimit(1)
             Spacer(minLength: 8)
             BarButton(title: "Nuova chat", icon: .newChat, help: "Nuova chat (⌘N)") { model.newChat() }
+            if model.current?.project != nil {
+                BarButton(title: model.showsActivity ? "Nascondi Attività" : "Mostra Attività", icon: .activity, help: "Attività: comandi, rete e file (⌥⌘A)", colored: model.showsActivity) {
+                    model.showsActivity.toggle()
+                }
+                .keyboardShortcut("a", modifiers: [.command, .option])
+            }
         }
         .padding(.leading, showsSidebar ? 16 : 0).padding(.trailing, 10)
         .frame(height: WindowLayout.bar - 2 * WindowLayout.gap)
@@ -147,8 +153,6 @@ private struct ComposerFooter: View {
             ProjectPicker()
             if let p = model.current?.project {
                 ConfirmationMenu(project: p, short: short).menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
-                FooterButton(title: "Attività", jelly: .activity, short: short) { model.showsActivity.toggle() }
-                    .help("Comandi eseguiti e accessi al web")
             }
             Spacer(minLength: 0)
             EffortMenu()
@@ -222,6 +226,8 @@ private struct Composer: View {
     @FocusState private var focused: Bool
     /// How many messages have left, to move the button.
     @State private var sent = 0
+    /// The text takes more than one line.
+    @State private var tall = false
 
     private func send() {
         if !model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !model.attachments.isEmpty { sent += 1 }
@@ -272,27 +278,36 @@ private struct Composer: View {
                 }
                 .font(.callout)
             }
-            HStack(alignment: .bottom, spacing: 6) {
-                Button("Allega file", jelly: .plus, plain: true, size: 18) { model.chooseFiles() }
-                    .labelStyle(.iconOnly).buttonStyle(.plain).frame(width: 28, height: 28)
-                    .help("Allega testi o immagini")
+            // One field that never changes identity, or it would lose the cursor:
+            // when the text wraps, it moves above the buttons.
+            ZStack(alignment: .bottom) {
                 TextField(model.dictation.state == .listening ? "Ti ascolto…" : busyHere ? "Scrivi intanto: lo invio appena finisce" : "Scrivi un messaggio",
                           text: $model.draft, axis: .vertical)
-                    .textFieldStyle(.plain).lineLimit(1...10).font(.system(size: 14))
+                    .textFieldStyle(.plain).lineLimit(1...12).font(.system(size: 14))
                     .focused($focused)
                     .onSubmit { send(); focused = true }
+                    .onGeometryChange(for: Double.self) { $0.size.height } action: { if $0 > 26 { tall = true } }
+                    .onChange(of: model.draft) { _, d in if d.count < 20, !d.contains("\n") { tall = false } }
                     .padding(.vertical, 5.5)
+                    .padding(.leading, tall ? 6 : 34).padding(.trailing, tall ? 6 : busyHere ? 102 : 68)
+                    .padding(.bottom, tall ? 34 : 0)
                     .help("Invio per spedire, Opzione-Invio per andare a capo")
-                DictationButton()
-                if busyHere {
-                    Button("Interrompi", jelly: .stop, size: 28) { engine.stop() }
-                        .labelStyle(.iconOnly).buttonStyle(.plain).help("Interrompi (⌘.)")
+                HStack(spacing: 6) {
+                    Button("Allega file", jelly: .attach, plain: true, size: 18) { model.chooseFiles() }
+                        .labelStyle(.iconOnly).buttonStyle(.plain).frame(width: 28, height: 28)
+                        .help("Allega testi o immagini")
+                    Spacer(minLength: 0)
+                    DictationButton()
+                    if busyHere {
+                        Button("Interrompi", jelly: .stop, size: 28) { engine.stop() }
+                            .labelStyle(.iconOnly).buttonStyle(.plain).help("Interrompi (⌘.)")
+                    }
+                    let empty = model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.attachments.isEmpty
+                    Button { send() } label: { MovingIcon(jelly: .send, size: 28, plays: sent) }
+                        .buttonStyle(.plain).help("Invia").accessibilityLabel("Invia")
+                        .opacity(empty ? 0.35 : 1).disabled(empty)
+                        .animation(.easeOut(duration: 0.25).delay(empty ? 0.3 : 0), value: empty)
                 }
-                let empty = model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.attachments.isEmpty
-                Button { send() } label: { MovingIcon(jelly: .send, size: 28, plays: sent) }
-                    .buttonStyle(.plain).help("Invia").accessibilityLabel("Invia")
-                    .opacity(empty ? 0.35 : 1).disabled(empty)
-                    .animation(.easeOut(duration: 0.25).delay(empty ? 0.3 : 0), value: empty)
             }
             .padding(9)
             .background {
@@ -304,8 +319,7 @@ private struct Composer: View {
         }
         .task(id: project) { if let project { await model.setup.refresh(project) } }
         .onChange(of: engine.activity) { _, a in if a == .idle, let project { Task { await model.setup.refresh(project) } } }
-        .frame(maxWidth: 800)
-        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 10)
+        .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 10)
         .onAppear { focused = true }
         .onChange(of: model.selection) { focused = true; model.dictation.stop() }
     }

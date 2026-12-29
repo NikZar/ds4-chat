@@ -3,7 +3,9 @@ import SwiftUI
 
 /// Everything about one project, in one place.
 struct ProjectSheet: View {
-    enum Tab: String, CaseIterable { case files = "File", sites = "Siti", versions = "Versioni", repository = "Repository", keys = "Chiavi"
+    enum Tab: String, CaseIterable, Identifiable {
+        var id: Self { self }
+        case files = "File", sites = "Siti", versions = "Versioni", repository = "Repository", keys = "Chiavi"
         var icon: Jelly {
             switch self {
             case .files: .files

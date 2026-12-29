@@ -23,6 +23,7 @@ final class AskingRunner: CommandRunner, @unchecked Sendable {
     func check(_: String) async throws {}
     func snapshot(_: String) async throws -> String { "copia" }
     func restore(_: String, in _: String) async throws -> String { "prima" }
+    func changes(since _: String, in _: String) async throws -> FileChanges { FileChanges(cambi: [], altri: 0) }
     func run(_ j: CommandJob, question: SiteQuestion?) async -> CommandResult {
         for h in ["a.com", "b.com"] {
             let a = await question?(SiteRequest(project: j.project, host: h, level: .read, method: "GET", path: "/"))

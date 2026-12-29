@@ -196,7 +196,12 @@ private actor Questions {
         let a = try await w.snapshot(project), again = try await w.snapshot(project)
         check("an unchanged project is not copied twice", a == again, "\(a) \(again)")
         _ = await sh("cd '\(d)' && echo dopo > uno && rm link && echo x > nuovo && sudo rm root")
+        _ = await sh("mkdir -p '\(d)/node_modules/x' && echo x > '\(d)/node_modules/x/y' && printf x > '\(d)/'$'strano\\n\\xff'")
         let after = await sh(state)
+        let found = try await w.changes(since: a, in: project)
+        func kind(_ n: String) -> FileChange.Kind? { found.cambi.first { $0.path == "\(d)/\(n)" }?.tipo }
+        check("the files that changed are known", kind("uno") == .changed && kind("nuovo") == .added && kind("link") == .removed && kind("root") == .removed
+            && found.cambi.count == 5 && found.altri == 1, "\(found.cambi.map { "\($0.tipo) \(Workshop.visible($0.path))" }) +\(found.altri)")
         let undo = try await w.restore(a, in: project)
         let back = await sh(state)
         check("files go back as they were", back == before && after != before, back)

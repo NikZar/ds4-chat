@@ -14,7 +14,9 @@ final class AppModel {
     /// Chats that got an answer while the user was looking elsewhere.
     private(set) var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
     var draft = ""
-    var showsActivity = false
+    var showsActivity = UserDefaults.standard.object(forKey: "showsActivity") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showsActivity, forKey: "showsActivity") }
+    }
     let dictation = Dictation()
     /// The project whose chats fill the sidebar.
     var openProject: String?
