@@ -52,13 +52,11 @@ struct ProposalCard: View {
                     Text("Only in the workshop “\(proposal.project)”, never on the Mac").font(.callout).foregroundStyle(.secondary)
                     Spacer()
                     Button("Decline") { model.engine.refuse(proposal.id) }
-                    Button("Run") { model.engine.approve(proposal.id) }.buttonStyle(.borderedProminent)
+                    Button("Run") { model.engine.approve(proposal.id) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
                 }
             }
         }
-        .padding(14)
-        .background(.tint.opacity(0.08), in: .rect(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.tint.opacity(0.4)))
+        .noticeCard(running ? .iconCommand : .iconWaiting)
     }
 }
 

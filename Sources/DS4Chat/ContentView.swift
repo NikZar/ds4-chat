@@ -37,6 +37,7 @@ struct ContentView: View {
         .animation(.snappy(duration: 0.25), value: activity)
         .ignoresSafeArea(.container, edges: .top)
         .background(TallTitleBar())
+        .tint(.iconModel)
         .frame(minWidth: (showsSidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
         .navigationTitle(model.current.map { $0.title.isEmpty ? String(localized: "New chat") : $0.title } ?? "DS4 Chat")
         .alert("DS4 Chat", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
@@ -99,8 +100,8 @@ private struct Transcript: View {
                         if let r = engine.siteRequests.first { SiteCard(request: r) }
                     }
                 }
-                .padding(20)
-                .frame(maxWidth: 800)
+                // As wide as the message bar.
+                .padding(.horizontal, 14).padding(.vertical, 20)
                 .frame(maxWidth: .infinity)
             }
             .defaultScrollAnchor(.bottom)
@@ -212,7 +213,7 @@ private struct ContextGauge: View {
             } label: {
                 Capsule().fill(.primary.opacity(0.1)).frame(width: 32, height: 12)
                     .overlay(alignment: .leading) {
-                        Capsule().fill(f > 0.85 ? Color.orange : .accentColor).frame(width: max(8, 28 * f), height: 8).padding(.leading, 2)
+                        Capsule().fill(f > 0.85 ? Color.iconWaiting : .iconModel).frame(width: max(8, 28 * f), height: 8).padding(.leading, 2)
                     }
                     .contentShape(.rect)
             }

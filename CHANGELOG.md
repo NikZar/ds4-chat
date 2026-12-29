@@ -5,6 +5,10 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Changed
+- Messages take the whole width of the chat, like the message bar.
+- The window uses the colors of the icon: apricot for questions, warm yellow for a command that runs, blue for the model.
+
 ## [0.2.1] - 2026-12-29
 
 ### Added

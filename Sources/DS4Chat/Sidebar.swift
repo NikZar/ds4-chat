@@ -173,7 +173,7 @@ private struct ChatRow: View {
 /// The green of the lit monolith in the app's icon.
 private struct UnreadDot: View {
     var body: some View {
-        Circle().fill(Color(red: 0.31, green: 0.77, blue: 0.57)).frame(width: 8, height: 8).frame(width: 16)
+        Circle().fill(Color.iconUnread).frame(width: 8, height: 8).frame(width: 16)
             .accessibilityLabel("Unread reply")
     }
 }
