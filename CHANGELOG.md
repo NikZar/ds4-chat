@@ -5,10 +5,19 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
 ### Fixed
-- The window no longer freezes while a reply arrives, when macOS always shows the scroll bars. Very long chats open on their last messages, with a button for the earlier ones.
+- A likely cause of the window freezing while a reply arrives, when macOS always shows the scroll bars. Very long chats open on their last messages, with a button for the earlier ones.
+- The model knows which sites the user has allowed, and looks there before asking for others.
+- A command that ends while the app is asking about a site says so, instead of "Finished with error 28".
+- A command with a time limit added by the model runs, instead of being refused.
+
+### Added
+- An allowed site covers its subsites too, only to read. It can be turned off for each site.
 
 ### Changed
+- A reply can be selected as one text, across paragraphs, lists, code and tables.
 - Messages take the whole width of the chat, like the message bar.
 - The window uses the colors of the icon: apricot for questions, warm yellow for a command that runs, blue for the model.
 
