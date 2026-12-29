@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-29
+
 ### Added
 - A button for a new project, next to the pinned ones.
 - The pinned projects can be dragged into another order.
