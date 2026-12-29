@@ -5,12 +5,40 @@ public struct Site: Identifiable, Sendable, Equatable {
     public enum Level: String, Sendable, CaseIterable { case read, send }
     public var host: String
     public var level: Level
+    /// Whether its subsites can be read too. Nil where that makes no sense:
+    /// package sites, and services where anybody can open a subsite.
+    public var subsites: Bool?
     public var id: String { host }
-    public init(host: String, level: Level) { self.host = host; self.level = level }
+    public init(host: String, level: Level, subsites: Bool? = nil) { self.host = host; self.level = level; self.subsites = subsites }
 
     /// What the guardian lets every new project read: DEFAULT in guardian.py.
     static let packages = ["ports.ubuntu.com", "archive.ubuntu.com", "security.ubuntu.com",
                            "pypi.org", "files.pythonhosted.org", "registry.npmjs.org"]
+
+    private static let noteStart = "[Sites this project may use now."
+
+    /// Tells the model where it may go. The rule is here too, because the
+    /// instructions of a chat never change once it has started.
+    static func note(_ sites: [Site]) -> String {
+        func list(_ l: Level) -> String { sites.filter { $0.level == l && !packages.contains($0.host) }
+            .map { $0.subsites == true ? "\($0.host) and *.\($0.host)" : $0.host }.sorted().joined(separator: ", ") }
+        let read = list(.read), send = list(.send)
+        let chosen = [read.isEmpty ? nil : "Read-only: \(read).", send.isEmpty ? nil : "Read and send: \(send)."].compactMap(\.self)
+        return noteStart + " " + (chosen.isEmpty ? "The user has not chosen any, besides those of the packages.]" : chosen.joined(separator: " ") + """
+             The user chose them. If the request needs the web and one of them may hold the answer, start there, \
+            with its home page, its own search or its sitemap. Only if they are not enough, try other sites. \
+            An entry with *. covers the subsites too, only to read. Without it, a name counts only for itself, \
+            and the app asks the user about the others.]
+            """)
+    }
+
+    /// The last list that the model can still read in these messages.
+    static func lastNote(_ messages: some BidirectionalCollection<Message>) -> String? {
+        for m in messages.reversed() {
+            if let p = m.note?.components(separatedBy: "\n\n").last(where: { $0.hasPrefix(noteStart) }) { return p }
+        }
+        return nil
+    }
 
     /// The host in what the user typed or pasted, or nil if it cannot be a public site.
     public static func host(from s: String) -> String? {
@@ -40,9 +68,11 @@ extension Workshop {
 
     public func sites(in project: String) async throws -> [Site] { try await guardian(project, ["op": "list"]) }
 
-    /// A nil level removes the site.
-    public func setSite(_ host: String, _ level: Site.Level?, in project: String) async throws -> [Site] {
-        try await guardian(project, ["op": "set", "host": host, "level": level?.rawValue as Any? ?? NSNull()])
+    /// A nil level removes the site. Without a word about the subsites, they stay as they are.
+    public func setSite(_ host: String, _ level: Site.Level?, subsites: Bool? = nil, in project: String) async throws -> [Site] {
+        var o: [String: Any] = ["op": "set", "host": host, "level": level?.rawValue as Any? ?? NSNull()]
+        if let subsites { o["subsites"] = subsites }
+        return try await guardian(project, o)
     }
 
     /// From now on the project asks for the package sites too.
@@ -61,7 +91,8 @@ extension Workshop {
         guard let o = Self.object(try await tell(project, request)), let all = o["sites"] as? [String: String] else {
             throw ChatError("The site control does not answer")
         }
-        return all.compactMap { h, l in Site.Level(rawValue: l).map { Site(host: h, level: $0) } }.sorted { $0.host < $1.host }
+        let subsites = o["subsites"] as? [String: Bool] ?? [:]
+        return all.compactMap { h, l in Site.Level(rawValue: l).map { Site(host: h, level: $0, subsites: subsites[h]) } }.sorted { $0.host < $1.host }
     }
 
     func tell(_ project: String, _ request: [String: Any], limit: Int = 100_000) async throws -> String {

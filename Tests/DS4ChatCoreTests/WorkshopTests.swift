@@ -22,6 +22,7 @@ private func executable(_ text: String, _ url: URL) throws {
     @Test func acceptsOnlyWholeCommands() {
         func c(_ a: String, _ n: String = "run_in_workshop") -> String? { ToolCall(id: "1", name: n, arguments: a).command }
         #expect(c(#"{"command":"a\nb; $(c) \"d\""}"#) == "a\nb; $(c) \"d\"")
+        #expect(c(#"{"command":"ls","timeout":45}"#) == "ls" && c(#"{"timeout":45}"#) == nil)
         for bad in ["", "{", "{}", #"{"command":" "}"#, #"{"command":3}"#, #"{"command":"a","where":"mac"}"#, #"{"command":"a\u0000b"}"#] {
             #expect(c(bad) == nil, "\(bad)")
         }
@@ -393,6 +394,18 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         try await until { idle(e) }
         #expect(r.answers == [.once, nil] && e.siteRequests.isEmpty)
         #expect(e.conversation(id)!.messages.compactMap(\.record).map(\.outcome) == [.stopped])
+        await e.shutdown()
+    }
+
+    @Test(.timeLimit(.minutes(1))) func saysWhenThePermissionCameTooLate() async throws {
+        let (e, id, _) = try start(HastyRunner(), "go")
+        e.confirmsEverything = { _ in false }
+        try await until { e.conversation(id)!.messages.contains { $0.record != nil } }
+        let m = e.conversation(id)!.messages.first { $0.record != nil }!
+        #expect(m.record?.unanswered == ["late.com"] && m.text.contains("still asking the user about late.com") && m.text.contains("exit code: 28"))
+        e.stop()
+        try await until { idle(e) }
+        #expect(e.siteRequests.isEmpty)
         await e.shutdown()
     }
 
