@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-29
+
 ### Added
 - Dangerous sites are always blocked, in every project and with every choice for the web, from the public list of HaGeZi. The virtual machine downloads it and keeps it fresh, so nobody learns which sites are visited.
 - "Always block" when a project asks for a site, and "Block" in the "Sites" tab: they hold for every project.
