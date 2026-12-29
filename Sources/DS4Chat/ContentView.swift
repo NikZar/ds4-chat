@@ -4,31 +4,68 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AppModel.self) private var model
 
+    @AppStorage("showsSidebar") private var showsSidebar = true
+    @AppStorage("sidebarWidth") private var sidebarWidth = 240.0
+    @AppStorage("activityWidth") private var activityWidth = 340.0
+
     var body: some View {
         @Bindable var engine = model.engine
-        NavigationSplitView {
-            Sidebar()
-            .navigationSplitViewColumnWidth(min: 180, ideal: 230)
-        } detail: {
+        let activity = model.showsActivity ? model.current?.project : nil
+        HStack(spacing: 0) {
+            if showsSidebar {
+                Sidebar().frame(width: sidebarWidth).transition(.move(edge: .leading).combined(with: .opacity))
+                WidthHandle(width: $sidebarWidth, range: 200...380)
+            } else { Color.clear.frame(width: WindowLayout.gap) }
             VStack(spacing: 0) {
+                ChatBar(showsSidebar: $showsSidebar)
                 Transcript()
                 Composer()
             }
-            .navigationTitle(model.current.map { $0.title.isEmpty ? "Nuova chat" : $0.title } ?? "DS4 Chat")
-            .toolbar {
-                ToolbarItem { ContextGauge() }
-                ToolbarItem {
-                    Button("Nuova chat", systemImage: "square.and.pencil") { model.newChat() }
-                }
-            }
+            .frame(minWidth: 400, maxWidth: .infinity, maxHeight: .infinity)
+            .card()
             .dropDestination(for: URL.self) { urls, _ in model.attach(urls); return true }
-            .inspector(isPresented: Binding { model.showsActivity && model.current?.project != nil } set: { model.showsActivity = $0 }) {
-                if let p = model.current?.project { ActivityPanel(project: p).inspectorColumnWidth(min: 260, ideal: 340, max: 560) }
+            .padding(.vertical, WindowLayout.gap)
+            if let activity {
+                WidthHandle(width: $activityWidth, range: 260...560, trailing: true)
+                ActivityPanel(project: activity).frame(maxHeight: .infinity, alignment: .top)
+                    .frame(width: activityWidth).card().padding(.vertical, WindowLayout.gap)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
             }
+            Color.clear.frame(width: WindowLayout.gap)
         }
+        .animation(.snappy(duration: 0.25), value: showsSidebar)
+        .animation(.snappy(duration: 0.25), value: activity)
+        .ignoresSafeArea(.container, edges: .top)
+        .background(TallTitleBar())
+        .frame(minWidth: (showsSidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
+        .navigationTitle(model.current.map { $0.title.isEmpty ? "Nuova chat" : $0.title } ?? "DS4 Chat")
         .alert("DS4 Chat", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
             Button("OK") {}
         } message: { Text(engine.alert ?? "") }
+    }
+}
+
+/// The top of the chat's card. Dragging it moves the window.
+private struct ChatBar: View {
+    @Environment(AppModel.self) private var model
+    @Binding var showsSidebar: Bool
+
+    var body: some View {
+        let title = model.current?.title ?? ""
+        HStack(spacing: 8) {
+            if !showsSidebar {
+                BarButton(title: "Mostra la barra laterale", icon: "sidebar.leading") { showsSidebar = true }
+                    .padding(.leading, WindowLayout.buttons - WindowLayout.gap)
+            }
+            Text(title.isEmpty ? "Nuova chat" : title).font(.headline).lineLimit(1)
+            Spacer(minLength: 8)
+            ContextGauge()
+            BarButton(title: "Nuova chat", icon: "square.and.pencil", help: "Nuova chat (⌘N)") { model.newChat() }
+        }
+        .padding(.leading, showsSidebar ? 16 : 0).padding(.trailing, 10)
+        .frame(height: WindowLayout.bar - 2 * WindowLayout.gap)
+        .padding(.bottom, 4)
+        .background { Color.clear.contentShape(.rect).gesture(WindowDragGesture()) }
     }
 }
 
@@ -63,6 +100,7 @@ private struct Transcript: View {
         } else {
             ContentUnavailableView("Di cosa parliamo?", systemImage: "bubble.left.and.text.bubble.right",
                                    description: Text("Tutto resta su questo Mac. Puoi trascinare qui testi e immagini."))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }
@@ -108,6 +146,7 @@ private struct ContextGauge: View {
                 Button("Compatta adesso") { model.engine.compactNow(c.id) }
                     .disabled(model.engine.activity != .idle)
             }
+            .menuStyle(.borderlessButton).fixedSize().foregroundStyle(.secondary)
             .help("Prima che lo spazio finisca, la conversazione viene riassunta da sola")
         }
     }
