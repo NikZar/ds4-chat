@@ -4,13 +4,15 @@ import SwiftUI
 struct NewProjectSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
+    @State private var look = ProjectLook()
     @State private var fromRepository = false
     @State private var url = ""
+    /// The name taken from the address, until the user writes another.
+    @State private var suggested = ""
 
     var body: some View {
         let address = url.trimmingCharacters(in: .whitespacesAndNewlines)
-        let taken = model.projects.contains(name)
+        let taken = model.isTaken(look.cleanTitle), slug = model.slug(for: look.cleanTitle)
         let problem = fromRepository && !address.isEmpty ? Repository.problem(with: address) : nil
         VStack(alignment: .leading, spacing: 14) {
             Text("New project").font(.title2.bold())
@@ -18,28 +20,29 @@ struct NewProjectSheet: View {
                 .pickerStyle(.segmented).labelsHidden()
             if fromRepository {
                 TextField("https://github.com/name/project", text: $url)
-                    .onChange(of: url) { if name.isEmpty || !Workshop.isValidName(name) { name = Self.name(from: url) } }
+                    .onChange(of: url) {
+                        guard look.title.isEmpty || look.title == suggested else { return }
+                        suggested = Self.name(from: url); look.title = suggested
+                    }
                 Text(problem ?? String(localized: "The Mac downloads the code with your sign-in, which never enters the project. You send the changes yourself, whenever you want."))
                     .font(.callout).foregroundStyle(problem == nil ? Color.secondary : .red).fixedSize(horizontal: false, vertical: true)
             }
-            TextField("project-name", text: $name)
-            Text(taken ? "A project with this name already exists" : "Lowercase letters, digits and hyphens.")
+            ProjectLookEditor(look: $look, slug: slug)
+            Text(taken ? "A project with this name already exists" : look.cleanTitle.isEmpty ? "Use the name you like: capitals, spaces and accents are fine." : "Its folder will be called “\(slug)”.")
                 .font(.callout).foregroundStyle(taken ? Color.red : .secondary)
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Create") { model.createProject(name, repository: fromRepository ? address : nil); dismiss() }
+                Button("Create") { model.createProject(look, repository: fromRepository ? address : nil); dismiss() }
                     .keyboardShortcut(.defaultAction)
-                    .disabled(!Workshop.isValidName(name) || taken || (fromRepository && (address.isEmpty || problem != nil)))
+                    .disabled(look.cleanTitle.isEmpty || taken || (fromRepository && (address.isEmpty || problem != nil)))
             }
         }
-        .padding(20).frame(width: 440)
+        .padding(20).frame(width: 480)
     }
 
     static func name(from url: String) -> String {
-        let last = url.split(whereSeparator: { "/:".contains($0) }).last.map(String.init) ?? ""
-        let s = last.replacing(#/\.git$/#, with: "").lowercased().map { $0.isASCII && ($0.isLetter || $0.isNumber) ? $0 : "-" }
-        return String(String(s).trimmingCharacters(in: ["-"]).prefix(40))
+        (url.trimmingCharacters(in: .whitespacesAndNewlines).split(whereSeparator: { "/:".contains($0) }).last.map(String.init) ?? "").replacing(#/\.git$/#, with: "")
     }
 }
 

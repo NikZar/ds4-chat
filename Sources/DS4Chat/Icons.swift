@@ -9,24 +9,34 @@ extension Jelly {
         (.palette, "Palette"), (.globe, "Site"), (.smartphone, "App"), (.code, "Code"), (.lineChart, "Data"), (.test, "Experiment"),
         (.edit, "Writing"), (.presentation, "Presentation"), (.camera, "Photo"), (.music, "Music"), (.shoppingBag, "Shop"), (.map, "Map"),
         (.knowledge, "Research"), (.tools, "Tools"), (.rocket, "Launch"), (.sprout, "Growth"), (.lightbulb, "Idea"), (.gem, "Gem"),
+        (.briefcase, "Work"), (.home, "Home"), (.heartPulse, "Health"), (.graduationCap, "Study"), (.plane, "Travel"), (.car, "Car"),
+        (.coffee, "Coffee"), (.puzzle, "Puzzle"), (.trophy, "Goal"), (.gift, "Gift"), (.paintbrush, "Painting"), (.coin, "Money"),
+        (.mail, "Mail"), (.headphones, "Audio"), (.brain, "Intelligence"), (.flame, "Fire"), (.announce, "Promotion"), (.partyPopper, "Party"),
     ]
 
     static func chosen(_ setting: String?) -> Jelly? { forProjects.first { "jelly:\($0.0)" == setting }?.0 }
 
-    /// Its first colour.
-    var tint: Color? {
-        guard let m = rawValue.firstMatch(of: #/#(?!FFFFFF)([0-9A-F]{6})/#), let v = Int(m.1, radix: 16) else { return nil }
-        return Color(red: Double(v >> 16) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255)
+    /// The one of most of it, which the user can change.
+    private var mainColor: String? {
+        switch self {
+        case .graduationCap: "977AFF"
+        case .lightbulb, .trophy: "FFC544"
+        case .rocket: "339CFF"
+        case .sprout: "22CA91"
+        // Elsewhere, the first.
+        default: rawValue.firstMatch(of: #/#(?!FFFFFF)([0-9A-F]{6})/#).map { String($0.1) }
+        }
     }
+    var tint: Color? { mainColor.flatMap(Color.init(hex:)) }
 
-    private struct Key: Hashable { let icon: Jelly; let plain: Bool; let size: Double }
+    private struct Key: Hashable { let icon: Jelly; let plain: Bool; let color: ProjectColor?; let size: Double }
     private static var made: [Key: NSImage] = [:]
 
     /// Made once per size: menus and system buttons need a real image.
-    func image(size: Double, plain: Bool) -> NSImage {
-        let key = Key(icon: self, plain: plain, size: size)
+    func image(size: Double, plain: Bool, color: ProjectColor? = nil) -> NSImage {
+        let key = Key(icon: self, plain: plain, color: color, size: size)
         if let i = Self.made[key] { return i }
-        let image = (plain ? shape() : nil) ?? drawing(rawValue)
+        let image = (plain ? shape() : nil) ?? drawing(color.flatMap { c in mainColor.map { rawValue.replacing("#\($0)", with: "#\(c.hex)") } } ?? rawValue)
         image.size = NSSize(width: size, height: size)
         image.isTemplate = plain
         Self.made[key] = image
@@ -59,7 +69,7 @@ extension Jelly {
 }
 
 extension Image {
-    @MainActor init(jelly: Jelly, plain: Bool = false, size: Double = 16) { self.init(nsImage: jelly.image(size: size, plain: plain)) }
+    @MainActor init(jelly: Jelly, plain: Bool = false, color: ProjectColor? = nil, size: Double = 16) { self.init(nsImage: jelly.image(size: size, plain: plain, color: color)) }
 }
 
 // Each comes twice: words of the app, which are translated, and text that is

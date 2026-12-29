@@ -220,7 +220,7 @@ final class AppModel {
         if let selection { engine.setEffort(e, for: selection) }
     }
 
-    var projects: [String] { Set(addedProjects + engine.conversations.compactMap(\.project)).sorted() }
+    var projects: [String] { Set(addedProjects + engine.conversations.compactMap(\.project)).sorted { title($0).localizedStandardCompare(title($1)) == .orderedAscending } }
 
     var favorites: [String] {
         projects.compactMap { p in settings(p).favoriteSince.map { (p, $0) } }.sorted { $0.1 < $1.1 }.map(\.0)
@@ -253,6 +253,16 @@ final class AppModel {
     }
 
     func settings(_ project: String) -> ProjectSettings { projectSettings[project] ?? ProjectSettings() }
+    func look(_ project: String) -> ProjectLook { settings(project).look(project) }
+    func title(_ project: String) -> String { settings(project).title ?? project }
+    /// Two projects with the same name would be hard to tell apart.
+    func isTaken(_ title: String, except project: String? = nil) -> Bool {
+        projects.contains { $0 != project && self.title($0).localizedCaseInsensitiveCompare(title) == .orderedSame }
+    }
+    /// What the sidebar is changing the look of.
+    var customizing: Customizing?
+    /// Avoids also the projects whose chats are gone.
+    func slug(for title: String) -> String { Workshop.slug(for: title, avoiding: Set(projects).union(projectSettings.keys)) }
     func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
 
     /// Tried when the project is ready, and again before any command: until it
@@ -291,9 +301,11 @@ final class AppModel {
         if openProject != nil, openProject != name { openProject = name }
     }
 
-    func createProject(_ name: String, repository url: String? = nil) {
-        guard Workshop.isValidName(name) else { return }
+    func createProject(_ look: ProjectLook, repository url: String? = nil) {
+        guard !look.cleanTitle.isEmpty, selection != nil else { return }
+        let name = slug(for: look.cleanTitle)
         setProject(name)
+        change(name) { $0.take(look) }
         if let url { change(name) { $0.repository = RepositoryLink(url: url) } }
         Task {
             await setup.prepareNew(name)

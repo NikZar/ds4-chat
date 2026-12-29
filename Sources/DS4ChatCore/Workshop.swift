@@ -93,6 +93,19 @@ public struct Workshop: CommandRunner {
 
     public static func isValidName(_ s: String) -> Bool { s.wholeMatch(of: #/[a-z0-9][a-z0-9\-]{0,39}/#) != nil }
 
+    /// A valid name made from any title: it becomes the folder, the environment
+    /// and the branch of the project.
+    public static func slug(for title: String, avoiding taken: some Collection<String> = []) -> String {
+        let latin = title.applyingTransform(.toLatin, reverse: false)?.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: nil) ?? ""
+        func cut(_ s: String, _ n: Int) -> String { String(s.prefix(n)).trimmingCharacters(in: ["-"]) }
+        let words = latin.lowercased().replacing("ß", with: "ss").split { !($0.isASCII && ($0.isLetter || $0.isNumber)) }
+        let whole = cut(words.joined(separator: "-"), 40), base = whole.isEmpty ? "project" : whole
+        if !taken.contains(base) { return base }
+        var n = 2
+        while taken.contains("\(cut(base, 35))-\(n)") { n += 1 }
+        return "\(cut(base, 35))-\(n)"
+    }
+
     var inVM: [String] { ["shell", "--start=false", "--workdir", "/", vm] }
 
     public func check(_ project: String) async throws { _ = try await folder(of: project) }

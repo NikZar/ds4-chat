@@ -17,7 +17,7 @@ struct ActivityPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 ProjectIcon(project: project, size: 16)
-                Text(verbatim: project).font(.headline).lineLimit(1).allowsHitTesting(false)
+                Text(verbatim: model.title(project)).font(.headline).lineLimit(1).allowsHitTesting(false)
                 Spacer(minLength: 4)
                 BarButton(title: "Files, sites, versions, repository and keys", icon: .tools) { showing = .files }
                 BarButton(title: "Hide Activity", icon: .close) { model.showsActivity = false }

@@ -14,7 +14,7 @@ import Testing
     @Test func oldSettingsStayAsTheyWere() throws {
         let old = try JSONDecoder().decode(ProjectSettings.self, from: Data(#"{"confirmsEverything":true}"#.utf8))
         #expect(old.confirmsEverything && !old.closesPackages)
-        var new = ProjectSettings(); new.closesPackages = true
+        var new = ProjectSettings(); new.closesPackages = true; new.title = "Sito È"; new.color = "blue"; new.emoji = "🎨"
         #expect(try JSONDecoder().decode(ProjectSettings.self, from: JSONEncoder().encode(new)) == new)
     }
 }

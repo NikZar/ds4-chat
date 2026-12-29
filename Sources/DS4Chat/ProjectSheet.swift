@@ -25,6 +25,7 @@ struct ProjectSheet: View {
             }
         }
     }
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let project: String
     @State var tab = Tab.files
@@ -32,7 +33,7 @@ struct ProjectSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text(verbatim: project).font(.title2.bold()).lineLimit(1)
+                Text(verbatim: model.title(project)).font(.title2.bold()).lineLimit(1)
                 Spacer()
                 ConfirmationMenu(project: project)
             }
@@ -160,7 +161,7 @@ private struct RestoreDialog: ViewModifier {
             Button("Restore") { model.restore(s, project: project) }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("All the files of “\(project)” go back to how they were then, including those changed by other chats. The app saves the current version first, so you can change your mind.")
+            Text("All the files of “\(model.title(project))” go back to how they were then, including those changed by other chats. The app saves the current version first, so you can change your mind.")
         }
     }
 }

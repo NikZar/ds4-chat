@@ -58,7 +58,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         guard !NSApp.isActive, let c = model.engine.conversation(id) else { return }
         let n = UNMutableNotificationContent()
         n.title = title
-        n.subtitle = c.project ?? ""
+        n.subtitle = c.project.map(model.title) ?? ""
         n.body = c.title
         n.sound = .default
         n.threadIdentifier = id.uuidString
