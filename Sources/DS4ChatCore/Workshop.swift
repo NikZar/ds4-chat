@@ -32,8 +32,9 @@ public protocol CommandRunner: Sendable {
     /// Throws, with a message for the user, unless the project's workshop can
     /// run a command right now. Never starts anything.
     func check(_ project: String) async throws
-    /// Cancelling the task stops the command.
-    func run(_ command: String, in project: String, limit: Int) async -> CommandResult
+    /// Cancelling the task stops the command. Without a question, sites that
+    /// are not allowed yet are simply refused.
+    func run(_ command: String, in project: String, limit: Int, question: SiteQuestion?) async -> CommandResult
 }
 
 /// Runs commands in the workshop of one project, inside the VM. There is no
@@ -50,14 +51,17 @@ public struct Workshop: CommandRunner {
         self.limactl = limactl; self.vm = vm; self.scripts = scripts; self.timeout = timeout
     }
 
+    /// How long one command may wait for answers about sites.
+    static let patience = Duration.seconds(900)
+
     public static func isValidName(_ s: String) -> Bool { s.wholeMatch(of: #/[a-z0-9][a-z0-9\-]{0,39}/#) != nil }
 
-    private var inVM: [String] { ["shell", "--start=false", "--workdir", "/", vm] }
+    var inVM: [String] { ["shell", "--start=false", "--workdir", "/", vm] }
 
-    public func check(_ project: String) async throws { _ = try await locate(project) }
+    public func check(_ project: String) async throws { _ = try await folder(of: project) }
 
     /// The project's folder in the VM.
-    private func locate(_ project: String) async throws -> String {
+    func folder(of project: String) async throws -> String {
         guard Self.isValidName(project), Self.isValidName(vm) else { throw ChatError("Nome del progetto o della VM non valido") }
         guard FileManager.default.isExecutableFile(atPath: limactl) else { throw ChatError("Lima non è installato (manca \(limactl))") }
         let list = await Subprocess(limactl, ["list", "--format", "{{.Name}} {{.Status}} {{len .Config.Mounts}}"]).finish(within: .seconds(15))
@@ -76,6 +80,7 @@ public struct Workshop: CommandRunner {
         case 21: throw ChatError("Le regole che isolano la rete non sono attive")
         case 22: throw ChatError("L'ambiente del progetto \(project) non è ancora stato preparato")
         case 23: throw ChatError("Il workshop del progetto \(project) è spento")
+        case 24: throw ChatError("Il controllo dei siti non è pronto per il progetto \(project)")
         default: throw ChatError("La macchina virtuale \(vm) non risponde")
         }
     }
@@ -93,22 +98,36 @@ public struct Workshop: CommandRunner {
         ["/snap/bin/workshop", "-p", dir, "exec", "--uid", "0", "--gid", "0", "agent", "--"]
     }
 
-    public func run(_ command: String, in project: String, limit: Int) async -> CommandResult {
+    public func run(_ command: String, in project: String, limit: Int, question: SiteQuestion? = nil) async -> CommandResult {
         let dir: String
-        do { dir = try await locate(project) } catch {
+        do { dir = try await folder(of: project) } catch {
             return CommandResult(outcome: .notRun, output: error.localizedDescription)
         }
         guard !Task.isCancelled else { return CommandResult(outcome: .stopped, output: "") }
+        var listener: Listener?
+        if let question {
+            listener = try? Listener(self, project, question)
+            guard await listener?.ready() == true else {
+                listener?.close()
+                return CommandResult(outcome: Task.isCancelled ? .stopped : .notRun, output: "Il controllo dei siti non risponde")
+            }
+        }
+        defer { listener?.close() }
+        guard !Task.isCancelled else { return CommandResult(outcome: .stopped, output: "") }
         let unit = "ds4-" + UUID().uuidString.lowercased()
-        let clock = ContinuousClock(), start = clock.now
+        let clock = ContinuousClock()
+        var spent = Duration.zero, waited = Duration.zero, before = clock.now
         // The limit inside the VM only matters if this app dies.
-        let p = Subprocess(limactl, inVM + Self.arguments(dir: dir, unit: unit, seconds: Int(timeout / .seconds(1)) + 30),
+        let p = Subprocess(limactl, inVM + Self.arguments(dir: dir, unit: unit, seconds: Int((timeout + Self.patience) / .seconds(1)) + 30),
                            input: Data(command.utf8), limit: limit)
         var reason: CommandRecord.Outcome?
         while !p.ended, reason == nil {
             if Task.isCancelled { reason = .stopped }
-            else if clock.now - start > timeout { reason = .timedOut }
+            else if spent > timeout || waited > Self.patience { reason = .timedOut }
             else { try? await Task.sleep(for: .milliseconds(40)) }
+            let now = clock.now
+            if listener?.isAsking == true { waited += now - before } else { spent += now - before }
+            before = now
         }
         guard let reason else {
             let r = await p.finish(within: .seconds(2))
@@ -170,11 +189,12 @@ final class Subprocess: @unchecked Sendable {
     private var head = Data(), tail = Data(), total = 0
     private var line = Data()
     private var closed = false, exited = false, status = 0
+    private let stdin = Pipe()
 
     init(_ executable: String, _ arguments: [String], input: Data = Data(), limit: Int = 100_000,
-         environment: [String: String] = [:], onLine: (@Sendable (String) -> Void)? = nil) {
+         environment: [String: String] = [:], keepsInputOpen: Bool = false, onLine: (@Sendable (String) -> Void)? = nil) {
         self.limit = max(limit, 300)
-        let output = Pipe(), stdin = Pipe()
+        let output = Pipe()
         process.executableURL = URL(filePath: executable)
         process.arguments = arguments
         process.currentDirectoryURL = URL(filePath: "/")
@@ -197,8 +217,10 @@ final class Subprocess: @unchecked Sendable {
         }
         let w = stdin.fileHandleForWriting
         _ = fcntl(w.fileDescriptor, F_SETNOSIGPIPE, 1)
-        DispatchQueue.global().async { try? w.write(contentsOf: input); try? w.close() }
+        DispatchQueue.global().async { try? w.write(contentsOf: input); if !keepsInputOpen { try? w.close() } }
     }
+
+    func closeInput() { try? stdin.fileHandleForWriting.close() }
 
     var ended: Bool { lock.withLock { exited } }
 

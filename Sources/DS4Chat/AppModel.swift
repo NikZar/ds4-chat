@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 final class AppModel {
     let engine: ChatEngine
     let setup: WorkshopSetup
+    let workshop: Workshop
     var selection: UUID?
     var draft = ""
     var attachments: [Attachment] = []
@@ -28,7 +29,7 @@ final class AppModel {
         mtp = defaults.bool(forKey: "mtp")
         effort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
         addedProjects = defaults.stringArray(forKey: "projects") ?? []
-        let workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
+        workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
         setup = WorkshopSetup(workshop)
         do {
             engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")), runner: workshop)

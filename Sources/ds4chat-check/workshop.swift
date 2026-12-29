@@ -32,11 +32,13 @@ import Foundation
 
 /// Real model and real workshop. It approves by itself, so use a trial project.
 @MainActor func checkToolTurns(_ e: ChatEngine, _ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
+    var asked: Set<String> = []
     func turn(_ text: String, _ id: UUID, approve: Bool = true) async -> [Message] {
         let before = e.conversation(id)!.messages.count
         e.send(text, to: id)
         let end = Date().addingTimeInterval(180)
         while Date() < end, !(e.activity == .idle && e.queue.isEmpty) {
+            for r in e.siteRequests { print("  site: \(r.method) \(r.host)"); asked.insert(r.host); e.answer(r.id, approve ? .once : .no) }
             if e.activity == .confirming, let p = e.proposal {
                 print("  proposed: \(p.command.debugDescription)")
                 if approve { e.approve(p.id) } else { e.refuse(p.id) }
@@ -58,6 +60,10 @@ import Foundation
     check("the file is in the workshop", content.output.contains("L'acqua è \"fresca\" e costa $5"), content.output)
     check("and is explained", a.last?.text.isEmpty == false && a.last?.error == nil, "")
     check("not on the Mac", !FileManager.default.fileExists(atPath: NSHomeDirectory() + "/" + name) && !FileManager.default.fileExists(atPath: "/project"), "")
+    let web = e.newConversation(effort: .low)
+    e.setProject(project, for: web)
+    let t = await turn("Scarica la pagina https://example.com e dimmi il titolo.", web)
+    check("a new site is asked for, then read", asked.contains("example.com") && t.last?.text.contains("Example Domain") == true, t.last?.text ?? "")
     let b = await turn("Quante parole contiene? Usa un comando.", id)
     let s = b.first { $0.role == .assistant }?.stats
     check("cache is reused with the tool", (s?.cachedTokens ?? 0) * 4 > (s?.promptTokens ?? 1) * 3, "\(s?.cachedTokens ?? 0)/\(s?.promptTokens ?? 0)")
@@ -71,4 +77,114 @@ import Foundation
     let d = await turn("Che nome ha il file che hai creato? Rispondi senza usare comandi.", id)
     check("remembers after compaction", d.last?.text.contains(name) == true, d.last?.text ?? "")
     _ = await w.run("rm -f \(name)", in: project, limit: 300)
+}
+
+private actor Questions {
+    var all: [SiteRequest] = []
+    func add(_ r: SiteRequest) { all.append(r) }
+}
+
+/// The guardian's questions, then every known way around it.
+@MainActor func checkSites(_ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
+    func ask(_ command: String, _ w: Workshop, wait: Double = 0, _ a: SiteRequest.Answer?) async -> (CommandResult, [SiteRequest]) {
+        let q = Questions()
+        let r = await w.run(command, in: project, limit: 2000) { r in
+            await q.add(r)
+            try? await Task.sleep(for: .seconds(wait))
+            return a
+        }
+        return (r, await q.all)
+    }
+    let site = "example.com", code = "curl -s -o /dev/null -w '%{http_code} ' https://\(site)/"
+    do {
+        _ = try await w.setSite(site, nil, in: project)
+        // The clock of the command must not run while the user reads.
+        let quick = Workshop(vm: w.vm, scripts: w.scripts, timeout: .seconds(3))
+        let once = await ask("\(code) & \(code) & wait; \(code)", quick, wait: 4, .once)
+        check("one question, then the site opens", once.0.outcome == .finished && once.0.output == "200 200 200 " && once.1.map(\.host) == [site], "\(once)")
+        let no = await ask("\(code); \(code)", w, .no)
+        check("once means once, and no means no", no.0.output == "403 403 " && no.1.count == 1, "\(no)")
+        let none = await w.run(code, in: project, limit: 2000)
+        check("nobody to ask: refused", none.output == "403 ", none.output)
+        let always = await ask(code, w, .always)
+        let listed = try await w.sites(in: project).contains(Site(host: site, level: .read))
+        let send = await ask("\(code); curl -s -o /dev/null -w '%{http_code}' -d a=b https://\(site)/", w, .no)
+        check("always is remembered, sending is asked apart", always.0.output == "200 " && listed && send.0.output == "200 403" && send.1.map(\.level) == [.send], "\(send)")
+        let many = await ask("for i in 1 2 3 4 5 6 7; do curl -s -o /dev/null http://s$i.example.com; done", w, .no)
+        check("no more than five questions for one command", many.1.count == 5, "\(many.1.count)")
+        let gone = try await w.setSite(site, nil, in: project)
+        check("a site can be removed", !gone.contains { $0.host == site }, "")
+        let stopping = Task { await ask(code, w, wait: 30, .once) }
+        try? await Task.sleep(for: .seconds(2))
+        stopping.cancel()
+        let s = await stopping.value
+        check("stop while asking", s.0.outcome == .stopped && s.1.count == 1, "\(s)")
+        let script = try String(contentsOf: w.scripts.appending(path: "prova-rete.py"), encoding: .utf8)
+        let around = await w.run("sudo python3 -I - <<'FINE'\n\(script)\nFINE", in: project, limit: 9000)
+        let lines = around.output.split(separator: "\n")
+        check("no way around the guardian", around.exitCode == 0 && lines.count > 40, lines.filter { !$0.hasPrefix("ok") }.joined(separator: "\n"))
+    } catch { check("sites", false, "\(error)") }
+}
+
+/// Copies in both directions, with a hostile project folder.
+@MainActor func checkFiles(_ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
+    let tag = "prova \(Int.random(in: 100_000...999_999))"
+    do { try await copyFiles(w, project, tag, check) } catch { check("copies", false, "\(error)") }
+    let left = await w.run("find . -maxdepth 1 -name '.ds4-import*'; rm -rf -- ./*'\(tag)'*; ls -A", in: project, limit: 900)
+    check("no leftovers", !left.output.contains("ds4-import") && !left.output.contains(tag), left.output)
+}
+
+@MainActor private func copyFiles(_ w: Workshop, _ project: String, _ tag: String,
+                                  _ check: @MainActor (String, Bool, String) -> Void) async throws {
+    let fm = FileManager.default
+    let tmp = fm.temporaryDirectory.appending(path: "ds4chat-files-\(UUID().uuidString)")
+    defer { try? fm.removeItem(at: tmp) }
+    let from = tmp.appending(path: "da"), to = tmp.appending(path: "a")
+    let dir = from.appending(path: "\(tag) è")
+    try fm.createDirectory(at: dir.appending(path: "vuota"), withIntermediateDirectories: true)
+    try fm.createDirectory(at: to, withIntermediateDirectories: true)
+    let bytes = Data((0..<300_000).map { _ in UInt8.random(in: 0...255) })
+    let deep = String(repeating: "nome lungo ", count: 15) + ".bin"
+    try bytes.write(to: dir.appending(path: deep))
+    let odd = from.appending(path: "-\(tag) $(id) 'x'.txt")
+    try Data("uno".utf8).write(to: odd)
+    let link = from.appending(path: "@\(tag)")
+    try Data("chiocciola".utf8).write(to: link)
+
+    try await w.add([dir, odd, link], to: project, replacing: false)
+    var items = try await w.files(in: project).filter { $0.name.contains(tag) }
+    check("files reach the project", items.count == 3 && items[0].isFolder, "\(items.map(\.name))")
+    let accent = await w.run("test -d '\((tag + " è").precomposedStringWithCanonicalMapping)'", in: project, limit: 300)
+    check("accented names can be typed", accent.exitCode == 0, accent.output)
+    let owner = await w.run("stat -c %U -- ./*'\(tag)'*", in: project, limit: 900)
+    check("and belong to the agent", owner.output == "workshop\nworkshop\nworkshop\n", owner.output)
+
+    try Data("due".utf8).write(to: odd)
+    var clash: [String] = []
+    do { try await w.add([odd], to: project, replacing: false) } catch let e as NameConflict { clash = e.names }
+    let kept = await w.run("cat -- ./-*'\(tag)'*", in: project, limit: 900)
+    check("an existing name is not replaced", clash == [odd.lastPathComponent] && kept.output == "uno", "\(clash) \(kept.output)")
+    try await w.add([odd], to: project, replacing: true)
+    let changed = await w.run("cat -- ./-*'\(tag)'*", in: project, limit: 900)
+    check("unless asked", changed.output == "due", changed.output)
+
+    let hostile = "set -e; cd '\((tag + " è").precomposedStringWithCanonicalMapping)'; ln -s /etc/passwd link; ln -s /etc dirlink; mkfifo coda; ln *.bin gemello; echo 'echo x' > s.sh; chmod 7755 s.sh; ln -s /etc '/project/\(tag) fuga'"
+    let planted = await w.run(hostile, in: project, limit: 900)
+    check("hostile files are in place", planted.exitCode == 0, planted.output)
+    try Data("mio".utf8).write(to: to.appending(path: odd.lastPathComponent))
+    items = try await w.files(in: project).filter { $0.name.contains(tag) }
+    let r = try await w.save(items, from: project, to: to)
+    let back = to.appending(path: dir.lastPathComponent)
+    let names = try fm.contentsOfDirectory(atPath: back.path).sorted()
+    check("files come back unchanged", (try? Data(contentsOf: back.appending(path: deep))) == bytes, "\(names)")
+    check("links and special files stay out", r.skipped == 3 && Set(names) == ["vuota", "gemello", "s.sh", deep] && r.saved.count == 3, "skipped \(r.skipped)")
+    let mode = try fm.attributesOfItem(atPath: back.appending(path: "s.sh").path)[.posixPermissions] as? Int
+    check("no special permissions, marked as downloaded", mode == 0o755 && getxattr(back.appending(path: "s.sh").path, "com.apple.quarantine", nil, 0, 0, 0) > 0, "\(mode ?? 0)")
+    check("nothing on the Mac is replaced", (try? String(contentsOf: to.appending(path: odd.lastPathComponent), encoding: .utf8)) == "mio", "\(r.saved.map(\.lastPathComponent))")
+
+    // A link planted by the agent under the name being replaced.
+    _ = await w.run("rm -- ./-*'\(tag)'*; ln -s /tmp \"./$(printf %s '-\(tag) $(id) ')'x'.txt\"", in: project, limit: 900)
+    try await w.add([odd], to: project, replacing: true)
+    let followed = await w.run("test -f ./-*'\(tag)'* && ! test -L ./-*'\(tag)'*", in: project, limit: 300)
+    check("a planted link is replaced, not followed", followed.exitCode == 0, followed.output)
 }

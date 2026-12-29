@@ -153,7 +153,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     init(_ r: CommandResult = CommandResult(outcome: .finished, exitCode: 0, output: "ok"), hangs: Bool = false) { result = r; self.hangs = hangs }
     var commands: [String] { lock.withLock { ran } }
     func check(_: String) async throws {}
-    func run(_ c: String, in _: String, limit _: Int) async -> CommandResult {
+    func run(_ c: String, in _: String, limit _: Int, question _: SiteQuestion?) async -> CommandResult {
         lock.withLock { ran.append(c) }
         guard hangs else { return result }
         while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
@@ -204,7 +204,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         s.serve_forever()
         """#
 
-    private func start(_ runner: FakeRunner, _ text: String) throws -> (ChatEngine, UUID, ConversationStore) {
+    private func start(_ runner: any CommandRunner, _ text: String) throws -> (ChatEngine, UUID, ConversationStore) {
         let dir = try temporary()
         try executable(Self.fake, dir.appending(path: "ds4-server"))
         let store = try ConversationStore(folder: dir.appending(path: "c"))
@@ -238,7 +238,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         #expect(m[3].text == "letto: exit code: 0\noutput:\nok" && m[2].record?.outcome == .finished && e.proposal == nil)
         #expect(try store.load().conversations.first?.messages == m)
         #expect(e.conversation(id)!.systemPrompt.contains("run_in_workshop"))
-        #expect(e.conversation(id)!.systemPrompt.contains("can reach the Internet"))
+        #expect(e.conversation(id)!.systemPrompt.contains("only through a gatekeeper"))
         #expect(e.canRegenerate(id))
         await e.shutdown()
     }
@@ -269,6 +269,25 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         e.stop()
         try await until { idle(e) }
         #expect(e.conversation(id)!.messages.compactMap(\.record).map(\.outcome) == [.notRun, .stopped])
+        await e.shutdown()
+    }
+
+    @Test(.timeLimit(.minutes(1))) func siteQuestions() async throws {
+        let r = AskingRunner()
+        let (e, id, _) = try start(r, "vai")
+        try await until { e.proposal != nil }
+        #expect(e.siteRequests.isEmpty)
+        e.approve(e.proposal!.id)
+        try await until { e.siteRequests.first?.host == "a.com" }
+        // An answer to another question changes nothing.
+        e.answer("prova invia a.com", .always)
+        #expect(e.siteRequests.count == 1 && r.answers.isEmpty)
+        e.answer(e.siteRequests[0].id, .once)
+        try await until { e.siteRequests.first?.host == "b.com" }
+        e.stop()
+        try await until { idle(e) }
+        #expect(r.answers == [.once, nil] && e.siteRequests.isEmpty)
+        #expect(e.conversation(id)!.messages.compactMap(\.record).map(\.outcome) == [.stopped])
         await e.shutdown()
     }
 

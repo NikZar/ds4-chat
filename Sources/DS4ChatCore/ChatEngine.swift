@@ -25,12 +25,15 @@ public final class ChatEngine {
     public private(set) var activity = Activity.idle
     public private(set) var activeConversation: UUID?
     public private(set) var proposal: Proposal?
+    /// Sites that the running command is waiting for. The first one is shown.
+    public private(set) var siteRequests: [SiteRequest] = []
     public var alert: String?
     public let server = ServerController()
 
     @ObservationIgnored private let store: ConversationStore
     @ObservationIgnored private var turn: Task<Void, Never>?
     @ObservationIgnored private var decision: CheckedContinuation<Decision, Never>?
+    @ObservationIgnored private var siteAnswers: [SiteRequest.ID: CheckedContinuation<SiteRequest.Answer?, Never>] = [:]
     @ObservationIgnored private let runner: (any CommandRunner)?
 
     public init(store: ConversationStore, runner: (any CommandRunner)? = nil) {
@@ -227,6 +230,23 @@ public final class ChatEngine {
         }
     }
 
+    public func answer(_ r: SiteRequest.ID, _ a: SiteRequest.Answer?) {
+        siteRequests.removeAll { $0.id == r }
+        siteAnswers.removeValue(forKey: r)?.resume(returning: a)
+    }
+
+    private func ask(about r: SiteRequest) async -> SiteRequest.Answer? {
+        guard siteAnswers[r.id] == nil, !Task.isCancelled else { return nil }
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation {
+                siteAnswers[r.id] = $0
+                siteRequests.append(r)
+            }
+        } onCancel: {
+            Task { @MainActor in self.answer(r.id, nil) }
+        }
+    }
+
     /// Every call gets a result, whatever happens. False ends the turn.
     private func handle(_ calls: [ToolCall], _ id: UUID) async -> Bool {
         defer { proposal = nil }
@@ -260,7 +280,9 @@ public final class ChatEngine {
                 skip = true
             case .run:
                 activity = .running
-                let r = await runner.run(command, in: project, limit: min(9000, contextSize * 3 / 8) / calls.count)
+                let r = await runner.run(command, in: project, limit: min(9000, contextSize * 3 / 8) / calls.count) {
+                    await self.ask(about: $0)
+                }
                 proposal = nil
                 let output = "output:\n" + (r.output.isEmpty ? "(empty)" : r.output)
                 let doubt = r.stopConfirmed ? "" : " The stop could not be confirmed: it may still be running."

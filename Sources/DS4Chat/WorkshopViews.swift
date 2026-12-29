@@ -131,6 +131,8 @@ struct ProjectPicker: View {
 struct WorkshopBanner: View {
     @Environment(AppModel.self) private var model
     @State private var creating = false
+    @State private var showingFiles = false
+    @State private var showingSites = false
 
     var body: some View {
         if let p = model.current?.project {
@@ -139,7 +141,13 @@ struct WorkshopBanner: View {
                 // Not an EmptyView: the check below would never start.
                 case .unknown: Text("Controllo l'ambiente isolato…").foregroundStyle(.secondary)
                 case .ready:
-                    Label("Progetto «\(p)»: ambiente isolato pronto", systemImage: "checkmark.shield").foregroundStyle(.secondary)
+                    HStack {
+                        Label("Progetto «\(p)»: ambiente isolato pronto", systemImage: "checkmark.shield").foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Siti", systemImage: "globe") { showingSites = true }
+                            .help("I siti che questo progetto può usare senza chiedere")
+                        Button("File del progetto", systemImage: "folder") { showingFiles = true }
+                    }
                 case .preparing(let step):
                     HStack(spacing: 8) { ProgressView().controlSize(.small); Text(step + "…").foregroundStyle(.secondary) }
                 case .missingVM(let why):
@@ -163,6 +171,8 @@ struct WorkshopBanner: View {
                 }
             }
             .font(.callout)
+            .sheet(isPresented: $showingFiles) { ProjectFilesView(project: p) }
+            .sheet(isPresented: $showingSites) { SitesView(project: p) }
             .task(id: p) { await model.setup.refresh(p) }
             .onChange(of: model.engine.activity) { _, a in if a == .idle { Task { await model.setup.refresh(p) } } }
         }

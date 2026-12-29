@@ -33,6 +33,8 @@ import Foundation
         let w = Workshop(scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"))
         try await w.check(arguments[2])
         await checkWorkshop(w, arguments[2], check)
+        await checkSites(w, arguments[2], check)
+        await checkFiles(w, arguments[2], check)
         if arguments[1] != "-" {
             let e = ChatEngine(store: store, runner: w)
             e.server.start(config)

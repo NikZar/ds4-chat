@@ -152,9 +152,14 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             You have one tool, run_in_workshop. It runs a Bash command in an isolated \
             Ubuntu 24.04 container, always starting in the folder /project, which holds \
             the files of the project "\(project!)". It never runs on the Mac, and you cannot see \
-            the Mac's files. Commands can reach the Internet, but not the Mac or the local \
-            network. Use it only when the request needs files or commands; \
-            otherwise just answer. Call it once at a time.
+            the Mac's files. Commands reach the web only through a gatekeeper that knows the \
+            sites allowed for this project. Those of the Ubuntu, Python and JavaScript packages are \
+            allowed from the start, read-only. For another site, or to send data, just run the command: \
+            it waits while the app asks the user. If the answer says "Blocked by DS4 Chat", tell the user \
+            which site was blocked and do not look for a way around it. DNS and ping do not work. Use it only when the request needs files or commands; \
+            otherwise just answer. Call it once at a time. Only the user can copy files \
+            between the Mac and /project, with the button "File del progetto" in this window. \
+            They may do it at any time, so look before you say that a file is missing.
 
             The user sees each command and must approve it. If the user refuses one, it \
             did not run: do not try it again in another form, ask what they prefer. Never \
