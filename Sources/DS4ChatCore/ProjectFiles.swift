@@ -19,7 +19,7 @@ extension Workshop {
     public static let transferLimit = 1 << 30
     private static let reserved: Set<String> = [".workshop", ".workshop.lock"]
 
-    private func script(_ s: String, _ project: String, _ arguments: [String] = []) async throws -> [String] {
+    func script(_ s: String, _ project: String, _ arguments: [String] = []) async throws -> [String] {
         ["shell", "--start=false", "--workdir", "/", vm, "/snap/bin/workshop", "-p", try await folder(of: project),
          "exec", "agent", "--", "timeout", "600", "bash", "-c", s, "ds4"] + arguments
     }
@@ -119,7 +119,7 @@ extension Workshop {
 
     /// Runs a program between two files. Stops it when the output grows too
     /// much, when it takes ten minutes, or when the task is cancelled.
-    private func transfer(_ program: String, _ arguments: [String], input: URL? = nil, output: URL, limit: Int) async throws
+    func transfer(_ program: String, _ arguments: [String], input: URL? = nil, output: URL, limit: Int) async throws
         -> (status: Int, message: String)
     {
         FileManager.default.createFile(atPath: output.path, contents: nil, attributes: [.posixPermissions: 0o600])
@@ -150,7 +150,7 @@ extension Workshop {
     }
 }
 
-private final class TemporaryFolder {
+final class TemporaryFolder {
     let url: URL
     init() throws {
         url = FileManager.default.temporaryDirectory.appending(path: "ds4chat-\(UUID().uuidString)")

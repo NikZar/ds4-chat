@@ -163,7 +163,9 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             which site was blocked and do not look for a way around it. DNS and ping do not work. Use it only when the request needs files or commands; \
             otherwise just answer. Call it once at a time. Only the user can copy files \
             between the Mac and /project, in this window, under "Progetto", "File". \
-            They may do it at any time, so look before you say that a file is missing.
+            They may do it at any time, so look before you say that a file is missing. \
+            If /project is a Git repository it has no remote here: the user reviews the changes \
+            and sends them, under "Progetto", "Repository".
 
             The user sees every command. Depending on a setting of the project, the app runs it \
             at once or asks the user first. If the user refuses one, it \

@@ -1,6 +1,7 @@
 // Exercises the real server and model without the UI.
 // Usage: ds4chat-check /path/to/ds4
 //        ds4chat-check /path/to/ds4 PROJECT   (tool chats, in a trial project)
+//        ds4chat-check - git                  (repositories, in the project "prova-git")
 import DS4ChatCore
 import Foundation
 
@@ -31,6 +32,11 @@ import Foundation
 
     if arguments.count == 3 {
         let w = Workshop(scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"))
+        if arguments[2] == "git" {
+            try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+            await checkRepository(w, tmp, check)
+            return failed == 0 ? 0 : 1
+        }
         try await w.check(arguments[2])
         await checkWorkshop(w, arguments[2], check)
         await checkSites(w, arguments[2], check)
