@@ -5,6 +5,9 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Fixed
+- After quitting, the Dock no longer keeps a blank icon of the app while the virtual machine is still on.
+
 ## [0.3.0] - 2026-12-29
 
 ### Fixed
