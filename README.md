@@ -1,10 +1,28 @@
 # Dwarfshell
 
-The shell around a dwarf star: an unofficial app for [ds4](https://github.com/antirez/ds4), not made or endorsed by its authors.
-Up to version 0.15 it was called DS4 Chat.
+A native macOS chat for [ds4](https://github.com/antirez/ds4), the engine that runs language models on
+your own computer, with agents that work inside a closed box.
 
-A native macOS chat that uses `ds4-server` locally. The app has no package dependencies; what it
-works with is listed in [CREDITS.md](CREDITS.md).
+**The name.** A Dyson shell is an imagined structure built around a star to use its energy. Here the star
+is a dwarf, ds4 (DwarfStar), and Dwarfshell is what is built around it: the power comes from the engine,
+the shell puts it to use and keeps what it feeds under control.
+
+**The aim.** This is a first attempt at using the engine, and the agents that rely on it, in a safe and
+isolated way. It combines three layers:
+
+| Layer | What it does |
+| --- | --- |
+| A virtual machine | Keeps everything the agents run away from the Mac |
+| System containers, one for each project | Keep the projects away from each other |
+| A firewall and a filtering proxy | Leave one way out to the Internet, with the sites you choose |
+
+The engine itself is not in the box yet: `ds4-server` runs on the Mac as a normal program, reachable only
+from the Mac itself. It runs no commands, it only reads and writes text. As a first attempt, it has not
+been reviewed by security experts: [Architecture](#architecture) explains how it works and where its limits are.
+
+**The project.** For now Dwarfshell is not affiliated with ds4, nor endorsed by its authors: it is an
+independent project with a life of its own, and an open license, [MIT](LICENSE). The app has no package
+dependencies; what it works with is listed in [CREDITS.md](CREDITS.md).
 
 ## Getting started
 
