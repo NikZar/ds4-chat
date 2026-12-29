@@ -5,6 +5,10 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- A ring next to the settings shows how full the space of the projects is: memory, disk and installed programs. A click opens the details, with the saved versions of the project and the free disk of the Mac.
+- "Project space" in the settings gives the projects more memory, disk or space for programs. It offers only what fits on the Mac, and restarts the virtual machine only after you confirm.
+
 ## [0.15.0] - 2026-12-29
 
 ### Added

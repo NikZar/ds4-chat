@@ -1,7 +1,21 @@
 import DS4ChatCore
 import SwiftUI
 
+enum SettingsPage { case general, space }
+
 struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        TabView(selection: $model.settingsPage) {
+            Tab("General", systemImage: "gearshape", value: SettingsPage.general) { GeneralSettings() }
+            Tab("Project space", systemImage: "internaldrive", value: SettingsPage.space) { SpaceSettings() }
+        }
+    }
+}
+
+private struct GeneralSettings: View {
     @Environment(AppModel.self) private var model
     @State private var language = AppLanguage.chosen
     @State private var notificationsDenied = false

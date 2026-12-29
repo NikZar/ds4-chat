@@ -75,6 +75,7 @@ private struct SidebarFooter: View {
                 .onHover { overNewChat = $0; if $0 { newChatPlays += 1 } }
                 .help("New chat (⌘N)")
                 Spacer(minLength: 0)
+                SpaceGauge()
                 SettingsLink {
                     MovingIcon(jelly: .settings, plain: true, size: 18, plays: settingsPlays).frame(width: 34, height: 34)
                         .background(.primary.opacity(overSettings ? 0.08 : 0), in: .rect(cornerRadius: 9))
