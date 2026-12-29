@@ -68,9 +68,16 @@ extension Label where Title == Text, Icon == Image {
     }
 }
 
-extension Button where Label == SwiftUI.Label<Text, Image> {
+extension Button where Label == MovingLabel {
     @MainActor init(_ title: String, jelly: Jelly, plain: Bool = false, size: Double = 16, action: @escaping @MainActor () -> Void) {
-        self.init(action: action) { SwiftUI.Label(title, jelly: jelly, plain: plain, size: size) }
+        self.init(action: action) { MovingLabel(title: title, jelly: jelly, plain: plain, size: size) }
+    }
+}
+
+extension Button where Label == SwiftUI.Label<Text, Image> {
+    /// Menus take only a still image.
+    @MainActor init(inMenu title: String, jelly: Jelly, plain: Bool = false, action: @escaping @MainActor () -> Void) {
+        self.init(action: action) { SwiftUI.Label(title, jelly: jelly, plain: plain) }
     }
 }
 

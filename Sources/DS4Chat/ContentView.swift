@@ -155,6 +155,13 @@ private struct ContextGauge: View {
 private struct Composer: View {
     @Environment(AppModel.self) private var model
     @FocusState private var focused: Bool
+    /// How many messages have left, to move the button.
+    @State private var sent = 0
+
+    private func send() {
+        if !model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !model.attachments.isEmpty { sent += 1 }
+        model.send()
+    }
 
     var body: some View {
         @Bindable var model = model
@@ -199,7 +206,7 @@ private struct Composer: View {
                           text: $model.draft, axis: .vertical)
                     .textFieldStyle(.plain).lineLimit(1...10).font(.body)
                     .focused($focused)
-                    .onSubmit { model.send(); focused = true }
+                    .onSubmit { send(); focused = true }
                     .padding(.vertical, 5)
                     .help("Invio per spedire, Opzione-Invio per andare a capo")
                 if model.current?.messages.isEmpty == true {
@@ -215,9 +222,10 @@ private struct Composer: View {
                         .labelStyle(.iconOnly).buttonStyle(.plain).help("Interrompi (⌘.)")
                 }
                 let empty = model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.attachments.isEmpty
-                Button("Invia", jelly: .send, size: 26) { model.send() }
-                    .labelStyle(.iconOnly).buttonStyle(.plain).help("Invia")
+                Button { send() } label: { MovingIcon(jelly: .send, size: 26, plays: sent) }
+                    .buttonStyle(.plain).help("Invia").accessibilityLabel("Invia")
                     .opacity(empty ? 0.35 : 1).disabled(empty)
+                    .animation(.easeOut(duration: 0.25).delay(empty ? 0.3 : 0), value: empty)
             }
             .padding(10)
             .background(.background.secondary, in: .rect(cornerRadius: 12))

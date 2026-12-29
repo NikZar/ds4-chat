@@ -65,15 +65,16 @@ struct BarButton: View {
     var help: String?
     let action: () -> Void
     @State private var hovering = false
+    @State private var plays = 0
 
     var body: some View {
         Button(action: action) {
-            Image(jelly: icon, plain: true, size: 17).frame(width: 28, height: 26)
+            MovingIcon(jelly: icon, plain: true, size: 17, plays: plays).frame(width: 28, height: 26)
                 .background(.primary.opacity(hovering ? 0.08 : 0), in: .rect(cornerRadius: 7))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain).foregroundStyle(.secondary)
-        .onHover { hovering = $0 }
+        .onHover { hovering = $0; if $0 { plays += 1 } }
         .help(help ?? title).accessibilityLabel(title)
     }
 }
