@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-29
+
 ### Changed
 - While you dictate, the message bar shows your voice as it goes by, the words still being heard in italics, and a clear button to stop.
 
