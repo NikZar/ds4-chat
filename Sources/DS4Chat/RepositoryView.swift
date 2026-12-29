@@ -19,7 +19,7 @@ struct NewProjectSheet: View {
             if fromRepository {
                 TextField("https://github.com/nome/progetto", text: $url)
                     .onChange(of: url) { if name.isEmpty || !Workshop.isValidName(name) { name = Self.name(from: url) } }
-                Text(problem ?? "Il Mac scarica il codice con il tuo accesso, che non entra nel progetto. Le modifiche le invii tu, quando vuoi.")
+                Text(problem ?? String(localized: "Il Mac scarica il codice con il tuo accesso, che non entra nel progetto. Le modifiche le invii tu, quando vuoi."))
                     .font(.callout).foregroundStyle(problem == nil ? Color.secondary : .red).fixedSize(horizontal: false, vertical: true)
             }
             TextField("nome-progetto", text: $name)
@@ -123,7 +123,7 @@ struct RepositoryView: View {
                     Button("Invia…") { confirming = true }.buttonStyle(.borderedProminent)
                         .disabled(working != nil || message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
-                .confirmationDialog("Inviare \(c.files.count == 1 ? "un file" : "\(c.files.count) file") sul ramo «\(Repository.branch(for: project))»?", isPresented: $confirming) {
+                .confirmationDialog("Inviare \(c.files.count) file sul ramo «\(Repository.branch(for: project))»?", isPresented: $confirming) {
                     Button("Invia") { send(c, link) }
                     Button("Annulla", role: .cancel) {}
                 } message: { Text("Le modifiche che hai letto saranno visibili a chi può vedere \(link.url), con il tuo nome.") }
@@ -133,14 +133,14 @@ struct RepositoryView: View {
 
     private func read() async {
         guard working == nil, let link = model.settings(project).repository else { return }
-        working = "Leggo le modifiche…"; problem = nil
+        working = String(localized: "Leggo le modifiche…"); problem = nil
         do { changes = try await model.repository.changes(link, project: project) } catch { problem = error.localizedDescription; changes = nil }
         working = nil
     }
 
     private func download(_ url: String) {
         if let p = Repository.problem(with: url) { problem = p; return }
-        working = "Scarico il codice…"; problem = nil
+        working = String(localized: "Scarico il codice…"); problem = nil
         Task {
             await model.download(url, project: project)
             working = nil
@@ -150,7 +150,7 @@ struct RepositoryView: View {
 
     private func send(_ c: Changes, _ link: RepositoryLink) {
         guard working == nil else { return }
-        working = "Invio…"; problem = nil
+        working = String(localized: "Invio…"); problem = nil
         Task {
             do {
                 let new = try await model.repository.send(c, message: message, link, project: project)

@@ -42,9 +42,9 @@ struct KeysView: View {
 
     private func add() {
         let n = name.trimmingCharacters(in: .whitespaces).uppercased(), v = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard ProjectKey.isValidName(n) else { problem = "Il nome usa lettere maiuscole, cifre e _, e non può essere uno di quelli del sistema"; return }
-        guard let h = Site.host(from: host) else { problem = "Scrivi il sito come api.esempio.com"; return }
-        guard ProjectKey.isValidValue(v) else { problem = "La chiave deve avere almeno 8 caratteri, senza spazi né lettere accentate"; return }
+        guard ProjectKey.isValidName(n) else { problem = String(localized: "Il nome usa lettere maiuscole, cifre e _, e non può essere uno di quelli del sistema"); return }
+        guard let h = Site.host(from: host) else { problem = String(localized: "Scrivi il sito come api.esempio.com"); return }
+        guard ProjectKey.isValidValue(v) else { problem = String(localized: "La chiave deve avere almeno 8 caratteri, senza spazi né lettere accentate"); return }
         do {
             try model.setKey(ProjectKey(name: n, host: h), value: v, project: project)
             name = ""; host = ""; value = ""; problem = nil

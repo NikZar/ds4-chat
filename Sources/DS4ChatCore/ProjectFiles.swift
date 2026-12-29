@@ -11,7 +11,7 @@ public struct ProjectItem: Identifiable, Hashable, Sendable {
 
 public struct NameConflict: LocalizedError, Equatable {
     public let names: [String]
-    public var errorDescription: String? { "Nel progetto c'è già: \(names.joined(separator: ", "))" }
+    public var errorDescription: String? { String(localized: "Nel progetto c'è già: \(names.joined(separator: ", "))") }
 }
 
 /// Files are copied, never shared: the workshop must not see any Mac folder.

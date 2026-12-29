@@ -49,7 +49,7 @@ struct ActivityPanel: View {
             web = []
             while !Task.isCancelled {
                 do { web = try await model.workshop.accesses(in: project); problem = nil }
-                catch { problem = "Accessi al web non disponibili ora" }
+                catch { problem = String(localized: "Accessi al web non disponibili ora") }
                 try? await Task.sleep(for: .seconds(model.engine.activity == .running ? 2 : 10))
             }
         }
@@ -57,14 +57,14 @@ struct ActivityPanel: View {
 
     private func commands(_ s: ActivitySummary) -> String {
         guard s.commands > 0 else { return "" }
-        let time = s.seconds < 1 ? "" : " · " + (s.seconds < 90 ? "\(Int(s.seconds)) s" : "\(Int(s.seconds / 60)) min")
-        return "\(s.commands)" + (s.failed > 0 ? " · \(s.failed) non riuscit\(s.failed == 1 ? "o" : "i")" : "") + time
+        let time = s.seconds < 1 ? nil : s.seconds < 90 ? String(localized: "\(Int(s.seconds)) s") : String(localized: "\(Int(s.seconds / 60)) min")
+        return [s.commands.formatted(), s.failed > 0 ? String(localized: "\(s.failed) non riusciti") : nil, time].compactMap(\.self).joined(separator: " · ")
     }
 
     private func network(_ s: ActivitySummary) -> String {
         guard !s.hosts.isEmpty else { return "" }
         let sends = s.hosts.reduce(0) { $0 + $1.sends }
-        return [s.hosts.count == 1 ? "1 sito" : "\(s.hosts.count) siti", sends > 0 ? (sends == 1 ? "1 invio" : "\(sends) invii") : nil, s.blocked > 0 ? (s.blocked == 1 ? "1 bloccato" : "\(s.blocked) bloccati") : nil]
+        return [String(localized: "\(s.hosts.count) siti"), sends > 0 ? String(localized: "\(sends) invii") : nil, s.blocked > 0 ? String(localized: "\(s.blocked) bloccati") : nil]
             .compactMap(\.self).joined(separator: " · ")
     }
 
@@ -76,25 +76,25 @@ struct ActivityPanel: View {
 
 /// A title with its figures. It shows a few items, and all of them on request.
 private struct PanelSection<Item: Identifiable, Row: View>: View {
-    let title: String
+    let title: LocalizedStringResource
     let jelly: Jelly
     let summary: String
     var alarming = false
     let items: [Item]
-    let empty: String
+    let empty: LocalizedStringResource
     let row: (Item) -> Row
     @AppStorage private var isOpen: Bool
     @State private var all = false
     @State private var plays = 0
 
-    init(title: String, jelly: Jelly, summary: String, alarming: Bool = false, key: String, items: [Item], empty: String, @ViewBuilder row: @escaping (Item) -> Row) {
+    init(title: LocalizedStringResource, jelly: Jelly, summary: String, alarming: Bool = false, key: String, items: [Item], empty: LocalizedStringResource, @ViewBuilder row: @escaping (Item) -> Row) {
         self.title = title; self.jelly = jelly; self.summary = summary; self.alarming = alarming
         self.items = items; self.empty = empty; self.row = row
         _isOpen = AppStorage(wrappedValue: true, "activity.\(key)")
     }
 
     private var shown: [Item] { all ? items : Array(items.prefix(5)) }
-    private var more: String { all ? "Mostra meno" : "Mostra tutti (\(items.count))" }
+    private var more: String { all ? String(localized: "Mostra meno") : String(localized: "Mostra tutti (\(items.count))") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -104,7 +104,7 @@ private struct PanelSection<Item: Identifiable, Row: View>: View {
                     Text(title).fontWeight(.medium)
                     Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(.tertiary).rotationEffect(.degrees(isOpen ? 90 : 0))
                     Spacer(minLength: 6)
-                    Text(summary).font(.callout.monospacedDigit()).foregroundStyle(alarming ? Color.orange : Color.secondary).lineLimit(1)
+                    Text(summary).font(.callout.monospacedDigit()).foregroundStyle(alarming ? Color.orange : Color.secondary).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .contentShape(.rect)
             }
@@ -130,8 +130,8 @@ private struct HostRow: View {
             Image(jelly: host.blocked > 0 ? .block : host.sends > 0 ? .upload : .download, size: 14)
             Text(verbatim: Workshop.visible(host.host)).font(.callout).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 6)
-            Text([(host.reads, "letture", "lettura"), (host.sends, "invii", "invio"), (host.blocked, "bloccati", "bloccato")]
-                .filter { $0.0 > 0 }.map { "\($0.0) \($0.0 == 1 ? $0.2 : $0.1)" }.joined(separator: " · "))
+            Text([host.reads > 0 ? String(localized: "\(host.reads) letture") : nil, host.sends > 0 ? String(localized: "\(host.sends) invii") : nil,
+                  host.blocked > 0 ? String(localized: "\(host.blocked) bloccati") : nil].compactMap(\.self).joined(separator: " · "))
                 .font(.caption.monospacedDigit()).foregroundStyle(.secondary).fixedSize()
         }
     }
@@ -142,9 +142,9 @@ private struct FileRow: View {
 
     private var kind: (sign: String, color: Color, word: String) {
         switch file.tipo {
-        case .added: ("+", .green, "Nuovo")
-        case .changed: ("~", .orange, "Modificato")
-        case .removed: ("−", .red, "Eliminato")
+        case .added: ("+", .green, String(localized: "Nuovo"))
+        case .changed: ("~", .orange, String(localized: "Modificato"))
+        case .removed: ("−", .red, String(localized: "Eliminato"))
         }
     }
 
@@ -168,7 +168,7 @@ private struct ActivityRow: View {
         VStack(alignment: .leading, spacing: 6) {
             Button { isOpen.toggle() } label: {
                 HStack(spacing: 8) {
-                    Image(jelly: entry.record?.label.1 ?? .globe, size: 14).accessibilityLabel(entry.record?.label.0 ?? "Web, fuori da un comando")
+                    Image(jelly: entry.record?.label.1 ?? .globe, size: 14).accessibilityLabel(entry.record?.label.0 ?? String(localized: "Web, fuori da un comando"))
                     Text(verbatim: Workshop.visible(entry.record.map { $0.command.split(separator: "\n").first.map(String.init) ?? "" } ?? entry.web.first?.host ?? ""))
                         .font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.tail)
                     Spacer(minLength: 4)
@@ -189,7 +189,7 @@ private struct ActivityRow: View {
         VStack(alignment: .leading, spacing: 6) {
             if let r = entry.record {
                 Text(verbatim: Workshop.visible(r.command)).font(.system(.caption, design: .monospaced)).lineLimit(12).textSelection(.enabled)
-                Text(r.label.0 + (r.seconds.map { $0 >= 1 ? " in \(Int($0)) s" : "" } ?? "")).font(.caption).foregroundStyle(.secondary)
+                Text((r.seconds ?? 0) >= 1 ? String(localized: "\(r.label.0) in \(Int(r.seconds ?? 0)) s") : r.label.0).font(.caption).foregroundStyle(.secondary)
             }
             let shown = entry.web.prefix(20)
             ForEach(Array(shown.enumerated()), id: \.offset) { _, a in WebRow(access: a) }
@@ -213,7 +213,7 @@ private struct WebRow: View {
                 Text(verbatim: Workshop.visible("\(access.method) \(access.path)")).font(.system(.caption, design: .monospaced))
                     .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     .help(Workshop.visible(access.path))
-                if !access.allowed { Text("Bloccato: \(access.esito)").font(.caption).foregroundStyle(.red) }
+                if !access.allowed { Text("Bloccato: \(ScriptText.shown(access.esito))").font(.caption).foregroundStyle(.red) }
                 else if access.status == 0 { Text("Il sito non ha risposto").font(.caption).foregroundStyle(.secondary) }
             }
         }

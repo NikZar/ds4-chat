@@ -2,7 +2,13 @@
 # Build "build/DS4 Chat.app", signed for this Mac only.
 set -eu
 cd "$(dirname "$0")"
-swift build -c release --product DS4Chat
+texts="$PWD/.build/testi"
+mkdir -p "$texts"
+swift build -c release --product DS4Chat -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$texts"
+# New texts of the app enter the catalog, still to be translated: "swift test" lists them.
+set --
+for f in "$texts"/*.stringsdata; do set -- "$@" --stringsdata "$f"; done
+xcrun xcstringstool sync traduzioni/Localizable.xcstrings "$@"
 app="build/DS4 Chat.app"
 mkdir -p "$app/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/DS4Chat" "$app/Contents/MacOS/DS4Chat"
@@ -11,6 +17,8 @@ mkdir -p "$app/Contents/Resources"
 cp -R workshop "$app/Contents/Resources/workshop"
 rm -rf "$app/Contents/Resources/licenses"
 cp -R licenses "$app/Contents/Resources/licenses"
+rm -rf "$app/Contents/Resources/"*.lproj
+for f in traduzioni/*.xcstrings; do xcrun xcstringstool compile "$f" --output-directory "$app/Contents/Resources"; done
 cp icona/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 # The icon that follows light and dark needs Xcode. Without it, only the light one.
 parts=$(mktemp -d)
@@ -30,10 +38,10 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleIconName</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1</string>
-<key>CFBundleDevelopmentRegion</key><string>it</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSMicrophoneUsageDescription</key><string>Per dettare i messaggi. L'audio resta su questo Mac e non viene salvato.</string>
+<key>NSMicrophoneUsageDescription</key><string>To dictate messages. The audio stays on this Mac and is not saved.</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 P

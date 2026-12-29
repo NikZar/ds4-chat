@@ -6,14 +6,18 @@ import SwiftUI
 @MainActor @Observable
 final class Dictation {
     enum State: Equatable { case idle, starting, downloading(Double), listening, finishing }
-    static let languages = [("it_IT", "Italiano"), ("en_US", "Inglese")]
+    /// Those of the app, each with its most common country: it_IT, en_US…
+    static let languages = AppLanguage.all.map { l in
+        let r = Locale.Language(identifier: Locale.Language(identifier: l).maximalIdentifier).region?.identifier
+        return (r.map { "\(l)_\($0)" } ?? l, AppLanguage.name(l))
+    }
 
     private(set) var state = State.idle
     private(set) var level = 0.0
     /// Asks before downloading the language.
     var asksForModel = false
     var problem: String?
-    var language = UserDefaults.standard.string(forKey: "voiceLanguage") ?? "it_IT" {
+    var language = UserDefaults.standard.string(forKey: "voiceLanguage") ?? languages.first { $0.0.hasPrefix(AppLanguage.running) }?.0 ?? "en_US" {
         didSet { UserDefaults.standard.set(language, forKey: "voiceLanguage"); cancel() }
     }
 
@@ -40,7 +44,7 @@ final class Dictation {
                 try await Voice.install(language) { p in Task { @MainActor in if case .downloading = self.state { self.state = .downloading(p) } } }
                 state = .idle
                 await start(model)
-            } catch { state = .idle; problem = "La lingua non è stata scaricata: \(error.localizedDescription)" }
+            } catch { state = .idle; problem = String(localized: "La lingua non è stata scaricata: \(error.localizedDescription)") }
         }
     }
 
@@ -49,13 +53,13 @@ final class Dictation {
         let mine = turn
         state = .starting
         switch await Voice.model(for: language) {
-        case .unavailable: state = .idle; problem = "La dettatura richiede macOS 26 o successivo"; return
+        case .unavailable: state = .idle; problem = String(localized: "La dettatura richiede macOS 26 o successivo"); return
         case .missing: state = .idle; asksForModel = true; return
         case .ready: break
         }
         guard await AVCaptureDevice.requestAccess(for: .audio) else {
             state = .idle
-            problem = "DS4 Chat non può usare il microfono. Lo consenti in Impostazioni di Sistema, Privacy e sicurezza, Microfono."
+            problem = String(localized: "DS4 Chat non può usare il microfono. Lo consenti in Impostazioni di Sistema, Privacy e sicurezza, Microfono.")
             return
         }
         guard mine == turn, #available(macOS 26, *) else { return }
@@ -80,7 +84,7 @@ final class Dictation {
                         model.draft = written
                     }
                 }
-            } catch { if mine == turn { problem = "La dettatura si è fermata: \(error.localizedDescription)" } }
+            } catch { if mine == turn { problem = String(localized: "La dettatura si è fermata: \(error.localizedDescription)") } }
             if mine == turn { close() }
         } catch { if mine == turn { close(); problem = error.localizedDescription } }
     }

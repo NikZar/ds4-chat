@@ -5,7 +5,16 @@ import SwiftUI
 struct ProjectSheet: View {
     enum Tab: String, CaseIterable, Identifiable {
         var id: Self { self }
-        case files = "File", sites = "Siti", versions = "Versioni", repository = "Repository", keys = "Chiavi"
+        case files, sites, versions, repository, keys
+        var title: LocalizedStringResource {
+            switch self {
+            case .files: "File"
+            case .sites: "Siti"
+            case .versions: "Versioni"
+            case .repository: "Repository"
+            case .keys: "Chiavi"
+            }
+        }
         var icon: Jelly {
             switch self {
             case .files: .files
@@ -57,7 +66,7 @@ private struct TabButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 4) { MovingIcon(jelly: tab.icon, size: 22, plays: plays); Text(tab.rawValue).font(.callout) }
+            VStack(spacing: 4) { MovingIcon(jelly: tab.icon, size: 22, plays: plays); Text(tab.title).font(.callout) }
                 .frame(maxWidth: .infinity).padding(.vertical, 8)
                 .background(.primary.opacity(isSelected ? 0.08 : 0), in: .rect(cornerRadius: 10))
                 .contentShape(.rect)
@@ -76,7 +85,8 @@ struct ConfirmationMenu: View {
 
     var body: some View {
         let all = model.settings(project).confirmsEverything
-        let title = all ? "Conferma ogni comando" : "Conferma ai confini", icon = all ? Jelly.approval : .agent
+        let title: LocalizedStringResource = all ? "Conferma ogni comando" : "Conferma ai confini"
+        let icon = all ? Jelly.approval : .agent
         Menu {
             Picker("Conferme", selection: Binding { all } set: { v in model.change(project) { $0.confirmsEverything = v } }) {
                 Text("Ai confini: chiede solo per siti nuovi e invii").tag(false)
@@ -86,7 +96,7 @@ struct ConfirmationMenu: View {
         } label: {
             if short { Image(jelly: icon, plain: true) } else { Label(title, jelly: icon, plain: true).labelStyle(.titleAndIcon) }
         }
-        .fixedSize().accessibilityLabel(title)
+        .fixedSize().accessibilityLabel(Text(title))
         .help(all ? "Ogni comando aspetta il tuo sì" : "I comandi girano da soli nel workshop isolato. Prima di ogni richiesta l'app salva una copia dei file.")
     }
 }
@@ -130,9 +140,9 @@ struct VersionsView: View {
 
     private func label(_ s: Snapshot) -> String {
         for c in model.engine.conversations where c.project == project {
-            if let m = c.messages.first(where: { $0.snapshot == s.id }) { return "Prima di: " + Conversation.title(from: m.text) }
+            if let m = c.messages.first(where: { $0.snapshot == s.id }) { return String(localized: "Prima di: \(Conversation.title(from: m.text))") }
         }
-        return "Prima di un ripristino, o di una chat eliminata"
+        return String(localized: "Prima di un ripristino, o di una chat eliminata")
     }
 }
 

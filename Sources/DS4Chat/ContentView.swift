@@ -38,7 +38,7 @@ struct ContentView: View {
         .ignoresSafeArea(.container, edges: .top)
         .background(TallTitleBar())
         .frame(minWidth: (showsSidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
-        .navigationTitle(model.current.map { $0.title.isEmpty ? "Nuova chat" : $0.title } ?? "DS4 Chat")
+        .navigationTitle(model.current.map { $0.title.isEmpty ? String(localized: "Nuova chat") : $0.title } ?? "DS4 Chat")
         .alert("DS4 Chat", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
             Button("OK") {}
         } message: { Text(engine.alert ?? "") }
@@ -57,7 +57,7 @@ private struct ChatBar: View {
                 BarButton(title: "Mostra la barra laterale", icon: .sidebar) { showsSidebar = true }
                     .padding(.leading, WindowLayout.buttons - WindowLayout.gap)
             }
-            Text(title.isEmpty ? "Nuova chat" : title).font(.headline).lineLimit(1).allowsHitTesting(false)
+            Text(title.isEmpty ? String(localized: "Nuova chat") : title).font(.headline).lineLimit(1).allowsHitTesting(false)
             Spacer(minLength: 8)
             // The sidebar has its own, and an empty chat is already new.
             if !showsSidebar, model.current?.messages.isEmpty == false {
@@ -119,12 +119,12 @@ private struct ActivityLine: View {
     var body: some View {
         let text: String? = switch model.engine.activity {
         case .idle, .answering, .confirming, .running: nil
-        case .saving: "Salvo una copia del progetto…"
-        case .restoring: "Riporto i file del progetto alla copia scelta…"
+        case .saving: String(localized: "Salvo una copia del progetto…")
+        case .restoring: String(localized: "Riporto i file del progetto alla copia scelta…")
         case .reading:
-            model.engine.server.prefill.map { "Leggo il contesto… \(Int($0 * 100))%" } ?? "Leggo il contesto…"
-        case .thinking: "Sto ragionando…"
-        case .compacting: "Riassumo la conversazione per liberare spazio…"
+            model.engine.server.prefill.map { String(localized: "Leggo il contesto… \(Int($0 * 100))%") } ?? String(localized: "Leggo il contesto…")
+        case .thinking: String(localized: "Sto ragionando…")
+        case .compacting: String(localized: "Riassumo la conversazione per liberare spazio…")
         }
         if let text {
             HStack(spacing: 8) { ProgressView().controlSize(.small); Text(text).foregroundStyle(.secondary) }
@@ -247,7 +247,7 @@ private struct Composer: View {
             WorkshopBanner()
             ForEach(engine.queue.filter { $0.conversation == model.selection }) { q in
                 HStack {
-                    Label(q.text.isEmpty ? "Allegato" : q.text, jelly: .clock, plain: true).lineLimit(1)
+                    Label(q.text.isEmpty ? String(localized: "Allegato") : q.text, jelly: .clock, plain: true).lineLimit(1)
                     Spacer()
                     Button("Modifica") { model.editQueued(q.id) }.buttonStyle(.link)
                 }
@@ -356,9 +356,9 @@ private struct ServerBanner: View {
 extension Effort {
     var label: String {
         switch self {
-        case .low: "Rapido"
-        case .high: "Approfondito"
-        case .max: "Massimo"
+        case .low: String(localized: "Rapido")
+        case .high: String(localized: "Approfondito")
+        case .max: String(localized: "Massimo")
         }
     }
 }

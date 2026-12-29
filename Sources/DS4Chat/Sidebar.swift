@@ -83,8 +83,8 @@ private struct SidebarFooter: View {
 }
 
 private struct SidebarTitle: View {
-    let text: String
-    init(_ text: String) { self.text = text }
+    let text: LocalizedStringResource
+    init(_ text: LocalizedStringResource) { self.text = text }
     var body: some View {
         Text(text).font(.callout).foregroundStyle(.secondary).padding(.leading, 8).padding(.top, 12).padding(.bottom, 4)
             .accessibilityAddTraits(.isHeader)
@@ -140,7 +140,7 @@ private struct ChatRow: View {
     @State private var hovering = false
 
     var body: some View {
-        let title = chat.title.isEmpty ? "Nuova chat" : chat.title
+        let title = chat.title.isEmpty ? String(localized: "Nuova chat") : chat.title
         let canDelete = hovering && !chat.messages.isEmpty
         SidebarRow(isSelected: model.selection == chat.id) { model.selection = chat.id } label: {
             Group {

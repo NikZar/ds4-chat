@@ -17,13 +17,13 @@ public struct CommandRecord: Codable, Sendable, Equatable {
 
 /// Told apart because an update may follow by itself.
 public struct OutdatedEnvironment: LocalizedError {
-    public var errorDescription: String? { "L'ambiente isolato va aggiornato" }
+    public var errorDescription: String? { String(localized: "L'ambiente isolato va aggiornato") }
 }
 
 /// Told apart from the rest because creating a VM downloads a lot.
 public struct MissingVM: LocalizedError {
     let name: String
-    public var errorDescription: String? { "La macchina virtuale \(name) non esiste ancora" }
+    public var errorDescription: String? { String(localized: "La macchina virtuale \(name) non esiste ancora") }
 }
 
 public struct CommandResult: Sendable, Equatable {
@@ -144,7 +144,7 @@ public struct Workshop: CommandRunner {
             listener = try? Listener(self, job, question ?? { _ in .no })
             guard await listener?.ready() == true else {
                 listener?.close()
-                return CommandResult(outcome: Task.isCancelled ? .stopped : .notRun, output: "Il controllo dei siti non risponde")
+                return CommandResult(outcome: Task.isCancelled ? .stopped : .notRun, output: String(localized: "Il controllo dei siti non risponde"))
             }
         }
         defer { listener?.close() }
@@ -185,12 +185,12 @@ public struct Workshop: CommandRunner {
     public func prepare(_ project: String, progress: @escaping @Sendable (String) -> Void) async throws {
         let p = Subprocess("/bin/bash", [scripts.appending(path: "prepara-ambiente.sh").path, vm, project],
                            limit: 20_000, environment: ["LIMACTL": limactl]) { line in
-            if line.hasPrefix("==> ") { progress(String(line.dropFirst(4))) }
+            if line.hasPrefix("==> ") { progress(ScriptText.shown(String(line.dropFirst(4)))) }
         }
         let r = await p.finish(within: .seconds(1800))
         guard r.status == 0 else {
             let last = r.output.split(separator: "\n").last { !$0.isEmpty }.map(String.init) ?? ""
-            throw ChatError("Preparazione non riuscita. \(last)")
+            throw ChatError("Preparazione non riuscita. \(ScriptText.shown(last))")
         }
         try await check(project)
     }
@@ -338,7 +338,7 @@ public final class WorkshopSetup {
     /// Creates the VM too, if there is none.
     public func prepare(_ project: String) {
         guard !isPreparing else { return }
-        states[project] = .preparing("Preparo l'ambiente isolato")
+        states[project] = .preparing(String(localized: "Preparo l'ambiente isolato"))
         Task {
             do {
                 try await workshop.prepare(project) { s in

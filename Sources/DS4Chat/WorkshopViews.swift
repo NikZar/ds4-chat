@@ -96,11 +96,11 @@ struct CommandResultView: View {
 extension CommandRecord {
     var label: (String, Jelly) {
         switch outcome {
-        case .finished: exitCode == 0 ? ("Eseguito", Jelly.check) : ("Finito con errore \(exitCode ?? -1)", .circleAlert)
-        case .refused: ("Rifiutato", .block)
-        case .stopped: ("Fermato", .stop)
-        case .timedOut: ("Tempo scaduto", .alarm)
-        case .notRun: ("Non eseguito", .circleX)
+        case .finished: exitCode == 0 ? (String(localized: "Eseguito"), Jelly.check) : (String(localized: "Finito con errore \(exitCode ?? -1)"), .circleAlert)
+        case .refused: (String(localized: "Rifiutato"), .block)
+        case .stopped: (String(localized: "Fermato"), .stop)
+        case .timedOut: (String(localized: "Tempo scaduto"), .alarm)
+        case .notRun: (String(localized: "Non eseguito"), .circleX)
         }
     }
 }
@@ -113,7 +113,7 @@ struct ProjectPicker: View {
     @State private var showing = false
 
     var body: some View {
-        let project = model.current?.project, title = project ?? "Solo chat"
+        let project = model.current?.project, title = project ?? String(localized: "Solo chat")
         Group {
             if model.current?.messages.isEmpty == true {
                 Menu {
@@ -138,7 +138,7 @@ struct ProjectPicker: View {
                 Label(title, jelly: .thread, plain: true).labelStyle(.titleAndIcon).foregroundStyle(.secondary).fixedSize()
             }
         }
-        .accessibilityLabel(title)
+        .accessibilityLabel(Text(verbatim: title))
         .sheet(isPresented: $naming) { NewProjectSheet() }
         .sheet(isPresented: $showing) { if let project { ProjectSheet(project: project) } }
     }
