@@ -59,7 +59,10 @@ private struct ChatBar: View {
             }
             Text(title.isEmpty ? "Nuova chat" : title).font(.headline).lineLimit(1).allowsHitTesting(false)
             Spacer(minLength: 8)
-            BarButton(title: "Nuova chat", icon: .newChat, help: "Nuova chat (⌘N)") { model.newChat() }
+            // The sidebar has its own, and an empty chat is already new.
+            if !showsSidebar, model.current?.messages.isEmpty == false {
+                BarButton(title: "Nuova chat", icon: .newChat, help: "Nuova chat (⌘N)") { model.newChat() }
+            }
             if model.current?.project != nil {
                 BarButton(title: model.showsActivity ? "Nascondi Attività" : "Mostra Attività", icon: .activity, help: "Attività: comandi, rete e file (⌥⌘A)", colored: model.showsActivity) {
                     model.showsActivity.toggle()

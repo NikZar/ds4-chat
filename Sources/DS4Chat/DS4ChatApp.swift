@@ -48,7 +48,7 @@ struct DS4ChatApp: App {
         }
         .defaultSize(width: 720, height: 760)
         .windowResizability(.contentMinSize)
-        Settings { SettingsView().environment(delegate.model) }
+        Settings { SettingsView().environment(delegate.model).environment(\.locale, Locale(identifier: "it_IT")) }
     }
 }
 
@@ -58,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var dock: DockIcon?
 
     func applicationDidFinishLaunching(_: Notification) {
+        NSApp.appearance = model.appearance.native
         dock = DockIcon(model)
         model.start()
     }

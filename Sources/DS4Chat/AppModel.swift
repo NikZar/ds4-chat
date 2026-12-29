@@ -3,6 +3,17 @@ import DS4ChatCore
 import Observation
 import UniformTypeIdentifiers
 
+enum Appearance: String, CaseIterable {
+    case system = "Come il Mac", light = "Chiaro", dark = "Scuro"
+    var native: NSAppearance? {
+        switch self {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
 @MainActor @Observable
 final class AppModel {
     let engine: ChatEngine
@@ -27,6 +38,12 @@ final class AppModel {
     var mtp: Bool { didSet { defaults.set(mtp, forKey: "mtp") } }
     var effort: Effort { didSet { defaults.set(effort.rawValue, forKey: "effort") } }
 
+    var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance"); NSApp.appearance = appearance.native } }
+    /// How new projects start. The existing ones keep their own settings.
+    var newConfirmsEverything: Bool { didSet { defaults.set(newConfirmsEverything, forKey: "newConfirmsEverything") } }
+    var newAllowsPackages: Bool { didSet { defaults.set(newAllowsPackages, forKey: "newAllowsPackages") } }
+    var commandsPerRequest: Int { didSet { defaults.set(commandsPerRequest, forKey: "commandsPerRequest"); engine.commandsPerRequest = commandsPerRequest } }
+
     private var addedProjects: [String] { didSet { defaults.set(addedProjects, forKey: "projects") } }
 
     private var projectSettings: [String: ProjectSettings] {
@@ -37,11 +54,15 @@ final class AppModel {
     @ObservationIgnored private let support = URL.applicationSupportDirectory.appending(path: "DS4 Chat")
 
     init() {
-        defaults.register(defaults: ["context": 32_768, "mtp": true])
+        defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25])
         folder = defaults.string(forKey: "folder") ?? Self.findFolder() ?? ""
         context = defaults.integer(forKey: "context")
         mtp = defaults.bool(forKey: "mtp")
         effort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
+        appearance = Appearance(rawValue: defaults.string(forKey: "appearance") ?? "") ?? .system
+        newConfirmsEverything = defaults.bool(forKey: "newConfirmsEverything")
+        newAllowsPackages = defaults.bool(forKey: "newAllowsPackages")
+        commandsPerRequest = max(1, defaults.integer(forKey: "commandsPerRequest"))
         addedProjects = defaults.stringArray(forKey: "projects") ?? []
         projectSettings = defaults.data(forKey: "projectSettings").flatMap { try? JSONDecoder().decode([String: ProjectSettings].self, from: $0) } ?? [:]
         unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
@@ -53,9 +74,11 @@ final class AppModel {
         } catch {
             fatalError("Cannot create the conversations folder: \(error)")
         }
+        engine.commandsPerRequest = commandsPerRequest
         engine.confirmsEverything = { [weak self] in self?.settings($0).confirmsEverything ?? true }
         engine.keys = { [weak self] project in
             guard let self else { return [] }
+            try await self.closePackages(project)
             let wanted = await self.settings(project).keys
             // macOS may ask the user, which must not block the window.
             return try await Task.detached { try wanted.map { KeyGrant(key: $0, value: try KeyStore().value(project: project, name: $0.name)) } }.value
@@ -170,6 +193,14 @@ final class AppModel {
     func settings(_ project: String) -> ProjectSettings { projectSettings[project] ?? ProjectSettings() }
     func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
 
+    /// Tried when the project is ready, and again before any command: until it
+    /// succeeds, nothing runs.
+    private func closePackages(_ project: String) async throws {
+        guard settings(project).closesPackages else { return }
+        try await workshop.closePackages(in: project)
+        change(project) { $0.closesPackages = false }
+    }
+
     func setKey(_ k: ProjectKey, value: String, project: String) throws {
         try KeyStore().set(value, project: project, name: k.name)
         change(project) { $0.keys = ($0.keys.filter { $0.name != k.name } + [k]).sorted { $0.name < $1.name } }
@@ -189,6 +220,9 @@ final class AppModel {
         guard let selection else { return }
         if let name {
             guard Workshop.isValidName(name) else { return }
+            if !projects.contains(name) {
+                change(name) { $0.confirmsEverything = newConfirmsEverything; $0.closesPackages = !newAllowsPackages }
+            }
             if !addedProjects.contains(name) { addedProjects.append(name) }
         }
         engine.setProject(name, for: selection)
@@ -201,7 +235,9 @@ final class AppModel {
         if let url { change(name) { $0.repository = RepositoryLink(url: url) } }
         Task {
             await setup.prepareNew(name)
-            guard let url, await setup.isReady(afterPreparing: name) else { return }
+            guard await setup.isReady(afterPreparing: name) else { return }
+            try? await closePackages(name)
+            guard let url else { return }
             downloading.insert(name)
             await download(url, project: name)
             downloading.remove(name)

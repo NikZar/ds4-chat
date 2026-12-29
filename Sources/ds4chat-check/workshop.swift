@@ -135,6 +135,12 @@ private actor Questions {
         check("no more than five questions for one command", many.1.count == 5, "\(many.1.count)")
         let gone = try await w.setSite(site, nil, in: project)
         check("a site can be removed", !gone.contains { $0.host == site }, "")
+        let before = try await w.sites(in: project)
+        try await w.closePackages(in: project)
+        let pip = await ask("curl -s -o /dev/null -w '%{http_code}' https://pypi.org/simple/", w, .no)
+        for s in before { _ = try await w.setSite(s.host, s.level, in: project) }
+        let after = try await w.sites(in: project)
+        check("the package sites can be closed", pip.0.output == "403" && pip.1.map(\.host) == ["pypi.org"] && after == before, "\(pip) \(after)")
         let job = CommandJob(code, in: project, limit: 2000)
         _ = await w.run(job) { _ in .no }
         let log = try await w.accesses(in: project).filter { $0.comando == job.id }

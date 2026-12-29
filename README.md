@@ -186,8 +186,12 @@ Ogni progetto ha la sua scelta, salvata sul Mac:
 | **Conferma ogni comando** | Anche prima di ogni comando |
 
 Anche ai confini chiede conferma se non riesce a copiare i file, e ogni 25 comandi
-della stessa richiesta. Una richiesta può fare al massimo 10 domande sui siti: dopo,
+della stessa richiesta (o 10, o 50). Una richiesta può fare al massimo 10 domande sui siti: dopo,
 la risposta è no.
+
+Nelle impostazioni (⌘,) scegli come partono i progetti nuovi: le conferme e se possono
+leggere da subito i siti dei pacchetti. I progetti che hai già non cambiano. Se togli i siti
+dei pacchetti, in un progetto nuovo nessun comando parte finché il guardiano non li ha chiusi.
 
 ### Tornare indietro
 
@@ -279,6 +283,7 @@ la riporta com'era.
 
 I progetti preferiti stanno in alto nella barra laterale (⌘1…⌘9): un clic apre
 l'ultima chat e mostra solo quelle del progetto. «Tutte le chat» (⌘0) torna all'elenco.
+In basso ci sono «Nuova chat» e le impostazioni, con il tema chiaro o scuro.
 Sotto il messaggio, il nome del progetto apre file, siti, versioni, repository e chiavi.
 
 C'è una sola macchina virtuale Lima (`lab4`), condivisa da tutta l'app. Dentro,

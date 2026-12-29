@@ -8,6 +8,10 @@ public struct Site: Identifiable, Sendable, Equatable {
     public var id: String { host }
     public init(host: String, level: Level) { self.host = host; self.level = level }
 
+    /// What the guardian lets every new project read: DEFAULT in guardiano.py.
+    static let packages = ["ports.ubuntu.com", "archive.ubuntu.com", "security.ubuntu.com",
+                           "pypi.org", "files.pythonhosted.org", "registry.npmjs.org"]
+
     /// The host in what the user typed or pasted, or nil if it cannot be a public site.
     public static func host(from s: String) -> String? {
         let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -39,6 +43,13 @@ extension Workshop {
     /// A nil level removes the site.
     public func setSite(_ host: String, _ level: Site.Level?, in project: String) async throws -> [Site] {
         try await guardian(project, ["op": "imposta", "host": host, "level": level?.rawValue as Any? ?? NSNull()])
+    }
+
+    /// From now on the project asks for the package sites too.
+    public func closePackages(in project: String) async throws {
+        var left: [Site] = []
+        for h in Site.packages { left = try await setSite(h, nil, in: project) }
+        guard !left.contains(where: { Site.packages.contains($0.host) }) else { throw ChatError("Non riesco a togliere i siti dei pacchetti") }
     }
 
     @discardableResult
