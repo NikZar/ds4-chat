@@ -1,0 +1,79 @@
+import SwiftUI
+
+/// The window is the sidebar's surface. What the user works on lies on top of
+/// it, as rounded cards.
+enum WindowLayout {
+    static let gap = 8.0
+    static let radius = 12.0
+    /// Height of the row that holds the window's own buttons.
+    static let bar = 52.0
+    /// Room for those buttons.
+    static let buttons = 84.0
+}
+
+/// An empty toolbar, only to have macOS place its three buttons lower, in line
+/// with the titles of the cards.
+struct TallTitleBar: NSViewRepresentable {
+    final class Probe: NSView {
+        override func viewDidMoveToWindow() {
+            guard let window, window.toolbar == nil else { return }
+            window.toolbar = NSToolbar()
+            window.toolbarStyle = .unified
+            window.titlebarSeparatorStyle = .none
+        }
+    }
+    func makeNSView(context: Context) -> Probe { Probe() }
+    func updateNSView(_: Probe, context: Context) {}
+}
+
+extension View {
+    func card() -> some View {
+        let shape = RoundedRectangle(cornerRadius: WindowLayout.radius, style: .continuous)
+        return background(Color(nsColor: .textBackgroundColor), in: shape)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(.separator.opacity(0.6), lineWidth: 0.5) }
+            .shadow(color: .black.opacity(0.14), radius: 5, y: 1)
+    }
+}
+
+/// The space between two cards, which also changes the width of one of them.
+struct WidthHandle: View {
+    @Binding var width: Double
+    let range: ClosedRange<Double>
+    /// True when dragging to the right makes the column narrower.
+    var trailing = false
+    @State private var start: Double?
+
+    var body: some View {
+        Color.clear.frame(width: WindowLayout.gap).contentShape(.rect)
+            .pointerStyle(.columnResize)
+            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { g in
+                    let from = start ?? width
+                    start = from
+                    width = min(max(from + (trailing ? -1 : 1) * g.translation.width, range.lowerBound), range.upperBound)
+                }
+                .onEnded { _ in start = nil })
+            .accessibilityHidden(true)
+    }
+}
+
+/// A borderless icon that lights up under the pointer.
+struct BarButton: View {
+    let title: String
+    let icon: String
+    var help: String?
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: icon).font(.system(size: 14)).frame(width: 28, height: 26)
+                .background(.primary.opacity(hovering ? 0.08 : 0), in: .rect(cornerRadius: 7))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain).foregroundStyle(.secondary)
+        .onHover { hovering = $0 }
+        .help(help ?? title).accessibilityLabel(title)
+    }
+}

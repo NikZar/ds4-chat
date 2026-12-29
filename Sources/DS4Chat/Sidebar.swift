@@ -5,60 +5,139 @@ import SwiftUI
 /// chats of the project that is open.
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
+    @AppStorage("showsSidebar") private var showsSidebar = true
     @State private var deleting: UUID?
 
     var body: some View {
-        @Bindable var model = model
-        let chats = model.engine.conversations.sorted { $0.updatedAt > $1.updatedAt }
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 2) {
+                BarButton(title: "Nascondi la barra laterale", icon: "sidebar.leading") { showsSidebar = false }
+                Spacer()
+            }
+            .padding(.leading, WindowLayout.buttons)
+            .frame(height: WindowLayout.bar)
+            .background { Color.clear.contentShape(.rect).gesture(WindowDragGesture()) }
             if !model.favorites.isEmpty {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 46, maximum: 72), spacing: 8)], spacing: 8) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 4), spacing: 7) {
                     ForEach(model.favorites, id: \.self) { ProjectTile(project: $0) }
                 }
-                .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 10)
+                .padding(.top, 4).padding(.bottom, 6)
             }
             if let p = model.openProject { ProjectHeader(project: p) }
-            List(selection: $model.selection) {
-                if let p = model.openProject {
-                    ForEach(chats.filter { $0.project == p }) { row($0, showsProject: false) }
-                } else {
-                    let others = model.projects.filter { !model.favorites.contains($0) }
-                    if !others.isEmpty {
-                        Section("Progetti") {
-                            ForEach(others, id: \.self) { p in
-                                Button { model.open(p) } label: {
-                                    HStack { Label(p, systemImage: "shippingbox").lineLimit(1); Spacer(); Waiting(project: p) }
-                                        .contentShape(.rect)
-                                }
-                                .buttonStyle(.plain)
-                                .contextMenu { ProjectActions(project: p) }
-                            }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 2) {
+                    if model.openProject == nil {
+                        let others = model.projects.filter { !model.favorites.contains($0) }
+                        if !others.isEmpty {
+                            SidebarTitle("Progetti")
+                            ForEach(others, id: \.self) { ProjectRow(project: $0) }
                         }
+                        SidebarTitle("Recenti")
                     }
-                    Section("Tutte le chat") { ForEach(chats) { row($0, showsProject: true) } }
+                    ForEach(model.listed) { c in ChatRow(chat: c, showsProject: model.openProject == nil) { deleting = c.id } }
+                    SidebarRow(isSelected: model.current?.messages.isEmpty == true) { model.newChat() } label: {
+                        Image(systemName: "plus").frame(width: 20)
+                        Text("Nuova chat")
+                        Spacer(minLength: 0)
+                    }
+                    .foregroundStyle(.secondary)
                 }
+                .padding(.bottom, 10)
             }
-            .listStyle(.sidebar).scrollContentBackground(.hidden)
+            .scrollIndicators(.never)
         }
+        .padding(.leading, 10)
         .confirmationDialog("Eliminare questa chat? Non si può annullare.",
                             isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } }) {
             Button("Elimina", role: .destructive) { if let deleting { model.delete(deleting) } }
         }
     }
+}
 
-    private func row(_ c: Conversation, showsProject: Bool) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(c.title.isEmpty ? "Nuova chat" : c.title).lineLimit(1)
-                if showsProject, let p = c.project { Text(p).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
-            }
-            Spacer()
-            if model.engine.waitsForUser(c.id) {
-                Image(systemName: "hand.raised.fill").foregroundStyle(.tint).help("Aspetta una tua risposta")
-            } else if model.engine.activeConversation == c.id { ProgressView().controlSize(.mini) }
+private struct SidebarTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text).font(.callout).foregroundStyle(.secondary).padding(.leading, 8).padding(.top, 12).padding(.bottom, 4)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// One line of the sidebar. The open one looks like a piece of the card.
+private struct SidebarRow<Label: View>: View {
+    @Environment(\.colorScheme) private var scheme
+    let isSelected: Bool
+    let action: () -> Void
+    @ViewBuilder let label: Label
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) { label }
+                .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
+                .background {
+                    let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    if isSelected { shape.fill(scheme == .dark ? Color.white.opacity(0.13) : .white.opacity(0.9)).shadow(color: .black.opacity(0.08), radius: 1.5, y: 0.5) }
+                    else if hovering { shape.fill(.primary.opacity(0.05)) }
+                }
+                .contentShape(.rect)
         }
-        .tag(c.id)
-        .contextMenu { if !c.messages.isEmpty { Button("Elimina…", role: .destructive) { deleting = c.id } } }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+private struct ProjectRow: View {
+    @Environment(AppModel.self) private var model
+    let project: String
+
+    var body: some View {
+        SidebarRow(isSelected: false) { model.open(project) } label: {
+            ProjectIcon(project: project, size: 15).frame(width: 20)
+            Text(verbatim: project).fontWeight(.medium).lineLimit(1)
+            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+            Spacer(minLength: 0)
+            Waiting(project: project)
+        }
+        .contextMenu { ProjectActions(project: project) }
+    }
+}
+
+private struct ChatRow: View {
+    @Environment(AppModel.self) private var model
+    let chat: Conversation
+    let showsProject: Bool
+    let delete: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        let title = chat.title.isEmpty ? "Nuova chat" : chat.title
+        let canDelete = hovering && !chat.messages.isEmpty
+        SidebarRow(isSelected: model.selection == chat.id) { model.selection = chat.id } label: {
+            Group {
+                if showsProject, let p = chat.project { ProjectIcon(project: p, size: 15) }
+                else { Image(systemName: "bubble.left").foregroundStyle(.secondary) }
+            }
+            .frame(width: 20)
+            Text(verbatim: title).lineLimit(1)
+            Spacer(minLength: canDelete ? 24 : 0)
+            if canDelete { EmptyView() }
+            else if model.engine.waitsForUser(chat.id) {
+                Image(systemName: "hand.raised.fill").foregroundStyle(.tint).accessibilityLabel("Aspetta una tua risposta")
+            } else if model.engine.activeConversation == chat.id { ProgressView().controlSize(.mini) }
+        }
+        .overlay(alignment: .trailing) {
+            if canDelete {
+                Button("Elimina…", systemImage: "trash", action: delete)
+                    .labelStyle(.iconOnly).buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(.secondary)
+                    .frame(width: 24, height: 24).background(.primary.opacity(0.07), in: .rect(cornerRadius: 6))
+                    .padding(.trailing, 5).help("Elimina questa chat…")
+            }
+        }
+        .onHover { hovering = $0 }
+        .help(chat.project.map { "\(title) — \($0)" } ?? title)
+        .contextMenu { if !chat.messages.isEmpty { Button("Elimina…", role: .destructive, action: delete) } }
     }
 }
 
@@ -84,9 +163,9 @@ private struct ProjectTile: View {
         let isOpen = model.openProject == project
         Button { model.open(project) } label: {
             ProjectIcon(project: project, size: 22)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(ProjectIcon.color(project).opacity(isOpen ? 0.32 : 0.14), in: .rect(cornerRadius: 11))
-                .overlay { if isOpen { RoundedRectangle(cornerRadius: 11).strokeBorder(ProjectIcon.color(project).opacity(0.8), lineWidth: 1.5) } }
+                .frame(maxWidth: .infinity, minHeight: 42)
+                .background(isOpen ? AnyShapeStyle(ProjectIcon.color(project).opacity(0.2)) : AnyShapeStyle(.primary.opacity(0.06)), in: .rect(cornerRadius: 11))
+                .overlay { if isOpen { RoundedRectangle(cornerRadius: 11).strokeBorder(ProjectIcon.color(project).opacity(0.7), lineWidth: 1.5) } }
                 .overlay(alignment: .topTrailing) { Waiting(project: project).padding(4) }
                 .contentShape(.rect(cornerRadius: 11))
         }
@@ -136,13 +215,11 @@ private struct ProjectHeader: View {
                     model.change(project) { $0.favoriteSince = star ? nil : Date() }
                 }
                 .labelStyle(.iconOnly).buttonStyle(.plain).help(star ? "Togli dai preferiti" : "Tieni in alto nella barra laterale")
-                Button("Nuova chat in \(project)", systemImage: "square.and.pencil") { model.newChat() }
-                    .labelStyle(.iconOnly).buttonStyle(.plain).help("Nuova chat in questo progetto")
                 Menu("Altro", systemImage: "ellipsis") { ProjectActions(project: project) }
                     .labelStyle(.iconOnly).menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 8)
+        .padding(.horizontal, 8).padding(.vertical, 8)
     }
 }
 

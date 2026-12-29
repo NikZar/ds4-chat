@@ -134,6 +134,17 @@ final class AppModel {
         } else { newChat() }
     }
 
+    /// The chats in the sidebar, latest first. One without messages is "Nuova chat".
+    var listed: [Conversation] {
+        engine.conversations.filter { !$0.messages.isEmpty && (openProject == nil || $0.project == openProject) }.sorted { $0.updatedAt > $1.updatedAt }
+    }
+
+    func step(_ by: Int) {
+        let l = listed
+        guard let i = l.firstIndex(where: { $0.id == selection }) else { selection = l.first?.id; return }
+        if l.indices.contains(i + by) { selection = l[i + by].id }
+    }
+
     func settings(_ project: String) -> ProjectSettings { projectSettings[project] ?? ProjectSettings() }
     func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
 

@@ -4,18 +4,28 @@ import SwiftUI
 @main
 struct DS4ChatApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
+    @AppStorage("showsSidebar") private var showsSidebar = true
 
     var body: some Scene {
         Window("DS4 Chat", id: "main") {
             ContentView()
                 .environment(delegate.model)
                 .environment(\.locale, Locale(identifier: "it_IT"))
-                .frame(minWidth: 640, minHeight: 420)
+                .containerBackground(.regularMaterial, for: .window)
         }
+        .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 980, height: 720)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("Nuova chat") { delegate.model.newChat() }.keyboardShortcut("n")
+            }
+            CommandGroup(replacing: .sidebar) {
+                Button(showsSidebar ? "Nascondi la barra laterale" : "Mostra la barra laterale") { showsSidebar.toggle() }
+                    .keyboardShortcut("s", modifiers: [.command, .control])
+                Divider()
+                Button("Chat precedente") { delegate.model.step(-1) }.keyboardShortcut(.upArrow, modifiers: [.command, .option])
+                Button("Chat successiva") { delegate.model.step(1) }.keyboardShortcut(.downArrow, modifiers: [.command, .option])
+                Divider()
             }
             CommandMenu("Progetti") {
                 Button("Tutte le chat") { delegate.model.openProject = nil }.keyboardShortcut("0")

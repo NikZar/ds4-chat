@@ -14,7 +14,11 @@ struct ActivityPanel: View {
         let all = ActivityEntry.entries(project: project, conversations: model.engine.conversations, web: web)
         let shown = all.filter { filter == .all || (filter == .web && !$0.web.isEmpty) || (filter == .blocked && $0.blocked) }
         VStack(alignment: .leading, spacing: 10) {
-            Text("Attività di «\(project)»").font(.headline)
+            HStack {
+                Text("Attività di «\(project)»").font(.headline).lineLimit(1)
+                Spacer()
+                BarButton(title: "Chiudi Attività", icon: "xmark") { model.showsActivity = false }
+            }
             Picker("Mostra", selection: $filter) { ForEach(Filter.allCases, id: \.self) { Text($0.rawValue) } }
                 .pickerStyle(.segmented).labelsHidden()
             if let problem { Label(problem, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.secondary) }
