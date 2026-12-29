@@ -22842,6 +22842,40 @@
           }
         }
       }
+    },
+    "You have already allowed this site for %lld of your messages in this project. If you trust it, you can choose “Always allow in the project”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have already allowed this site for %lld of your messages in this project. If you trust it, you can choose “Always allow in the project”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai già consentito questo sito per %lld dei tuoi messaggi in questo progetto. Se ti fidi, puoi scegliere “Consenti sempre nel progetto”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya has permitido este sitio para %lld de tus mensajes en este proyecto. Si confías en él, puedes elegir “Permitir siempre en el proyecto”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez déjà autorisé ce site pour %lld de vos messages dans ce projet. Si vous lui faites confiance, vous pouvez choisir « Toujours autoriser dans le projet »."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diese Website bereits für %lld deiner Nachrichten in diesem Projekt erlaubt. Wenn du ihr vertraust, kannst du „Im Projekt immer erlauben“ wählen."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

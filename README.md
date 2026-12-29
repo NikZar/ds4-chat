@@ -206,7 +206,7 @@ sequenceDiagram
         G-->>W: page
     else To be decided
         G->>A: may I?
-        A->>U: shows the site and the kind of access
+        A->>U: shows the site, the kind of access and whether you often allow it
         U->>A: once, always, no or always block
         A->>G: answer
         G-->>W: page, or block
@@ -267,6 +267,11 @@ data back: a page with hidden instructions could make the agent send out the pro
 sight before the click. The packs are in the app (`SitePacks.swift`): useful sites that answer to
 programs, not a promise that they are safe. Removing a pack leaves the sites that may also receive data.
 
+The app also notices habits: when you have allowed a site once for three of your messages in a project,
+the next question says so. It only reminds you of "Always allow in the project": nothing is allowed on
+its own, and the model neither sees nor makes the suggestion. Many questions for the same message count
+once, so an insisting agent cannot build a habit. Sending is never suggested; "No" starts the count again.
+
 Two lists come before everything else, in every project and with every choice:
 
 - **Sites you block**, from the question ("Always block") or from the "Sites" tab. Their subsites are blocked too.
@@ -307,7 +312,7 @@ be closed.
 | Copies of the files | VM, `~/copies/NAME` | No |
 | Repository, with Git's copy | Mac, `Repositories` in the data folder | Only the code |
 | Keys | The Mac's Keychain | No, only a placeholder |
-| Project choices | Mac, app preferences | No |
+| Project choices, and how often you allowed a site once | Mac, app preferences | No |
 | Log of web accesses | VM, `/var/lib/ds4-proxy/log/NAME.jsonl`, about 10 MB per project at most | No |
 
 The log contains time, site, page address and outcome, of blocked requests too.

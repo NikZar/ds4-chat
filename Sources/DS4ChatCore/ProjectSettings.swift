@@ -17,7 +17,26 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
     /// The project must lose its access to the package sites before its first
     /// command. True until the guardian has done it.
     public var closesPackages = false
+    /// The sites the user keeps allowing once, only to read.
+    public var habits: [String: SiteHabit] = [:]
     public init() {}
+
+    /// Learns from an answer. `message` is what the user had asked: a command that
+    /// asks again and again for the same message counts once, so the agent cannot
+    /// make a habit on its own.
+    public mutating func learn(_ r: SiteRequest, _ a: SiteRequest.Answer, message: UUID?) {
+        guard r.level == .read else { return }
+        guard a == .once else { habits[r.host] = nil; return }
+        guard let message, habits[r.host]?.last != message else { return }
+        habits[r.host] = SiteHabit(times: (habits[r.host]?.times ?? 0) + 1, last: message)
+    }
+
+    /// How many times, when they are enough to suggest “always”. Never for
+    /// sending: that is to be weighed every time.
+    public func suggestion(for r: SiteRequest) -> Int? {
+        guard r.level == .read, let n = habits[r.host]?.times, n >= SiteHabit.enough else { return nil }
+        return n
+    }
 
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
@@ -28,6 +47,15 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
         keys = try c.decodeIfPresent([ProjectKey].self, forKey: .keys) ?? []
         title = try c.decodeIfPresent(String.self, forKey: .title)
         color = try c.decodeIfPresent(String.self, forKey: .color)
+        habits = try c.decodeIfPresent([String: SiteHabit].self, forKey: .habits) ?? [:]
         emoji = try c.decodeIfPresent(String.self, forKey: .emoji)
     }
+}
+
+/// For how many messages of the user a site was allowed once, and the last one.
+public struct SiteHabit: Codable, Sendable, Equatable {
+    public static let enough = 3
+    public var times: Int
+    public var last: UUID
+    public init(times: Int, last: UUID) { self.times = times; self.last = last }
 }

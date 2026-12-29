@@ -17,15 +17,19 @@ struct SiteCard: View {
                 .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
             Text(sends ? "It will be able to send any project file to this site." : "It will be able to download, but not to send files or forms.")
                 .font(.callout).foregroundStyle(.secondary)
+            if let n = model.settings(request.project).suggestion(for: request) {
+                Label("You have already allowed this site for \(n) of your messages in this project. If you trust it, you can choose “Always allow in the project”.", jelly: .lightbulb)
+                    .font(.callout).fixedSize(horizontal: false, vertical: true)
+            }
             Text("“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
-                Button("No") { model.engine.answer(request.id, .no) }
-                Button("Always block") { model.engine.answer(request.id, .block) }
+                Button("No") { model.answer(request, .no) }
+                Button("Always block") { model.answer(request, .block) }
                     .help("In every project. You can undo it in the “Sites” tab.")
                 Spacer()
-                Button("Always allow in the project") { model.engine.answer(request.id, .always) }
-                Button("Allow once") { model.engine.answer(request.id, .once) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
+                Button("Always allow in the project") { model.answer(request, .always) }
+                Button("Allow once") { model.answer(request, .once) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
             }
         }
         // Sending is the choice to weigh more.

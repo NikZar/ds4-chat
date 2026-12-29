@@ -15,6 +15,26 @@ import Testing
     }
 }
 
+@Test func aHabitIsTheUsersNotTheAgents() throws {
+    func ask(_ h: String, _ l: Site.Level = .read) -> SiteRequest { SiteRequest(project: "p", host: h, level: l, method: "GET", path: "/") }
+    var s = ProjectSettings()
+    let one = UUID()
+    // Many questions for the same message are one time.
+    for _ in 0..<5 { s.learn(ask("a.com"), .once, message: one) }
+    s.learn(ask("a.com"), .once, message: UUID())
+    #expect(s.habits["a.com"]?.times == 2 && s.suggestion(for: ask("a.com")) == nil)
+    s.learn(ask("a.com"), .once, message: UUID())
+    #expect(s.suggestion(for: ask("a.com")) == 3 && s.suggestion(for: ask("a.com", .send)) == nil && s.suggestion(for: ask("b.a.com")) == nil)
+    #expect(try JSONDecoder().decode(ProjectSettings.self, from: JSONEncoder().encode(s)) == s)
+    // Sending neither counts nor cancels; any other answer starts again.
+    s.learn(ask("a.com", .send), .no, message: UUID())
+    #expect(s.suggestion(for: ask("a.com")) == 3)
+    for a in [SiteRequest.Answer.no, .always, .block] {
+        var t = s; t.learn(ask("a.com"), a, message: UUID())
+        #expect(t.habits.isEmpty)
+    }
+}
+
 @Test func packsAreCleanAndNeverTouchSending() {
     let all = SitePack.allCases.flatMap(\.hosts)
     #expect(all.allSatisfy { Site.host(from: $0) == $0 } && Set(all).count == all.count && Set(all).isDisjoint(with: Site.packages))
