@@ -120,8 +120,9 @@ private struct Transcript: View {
                         if let r = engine.siteRequests.first { SiteCard(request: r) }
                     }
                 }
-                // A little narrower than the message bar.
-                .padding(.horizontal, WindowLayout.chatMargin + 12).padding(.vertical, 20)
+                // Narrower than the message bar, and as far from both sides.
+                .padding(.leading, WindowLayout.messageMargin).padding(.trailing, WindowLayout.messageMargin - WindowLayout.scrollBar)
+                .padding(.vertical, 20)
                 .frame(maxWidth: .infinity)
             }
             .defaultScrollAnchor(.bottom)
