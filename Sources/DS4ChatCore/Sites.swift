@@ -47,11 +47,16 @@ extension Workshop {
     }
 
     private func guardian(_ project: String, _ request: [String: Any]) async throws -> [Site] {
-        let r = await Subprocess(limactl, inVM + Self.control, input: try Self.line(project, request)).finish(within: .seconds(20))
-        guard r.status == 0, let o = Self.object(r.output), let all = o["siti"] as? [String: String] else {
+        guard let o = Self.object(try await tell(project, request)), let all = o["siti"] as? [String: String] else {
             throw ChatError("Il controllo dei siti non risponde")
         }
         return all.compactMap { h, l in Site.Level(rawValue: l).map { Site(host: h, level: $0) } }.sorted { $0.host < $1.host }
+    }
+
+    func tell(_ project: String, _ request: [String: Any], limit: Int = 100_000) async throws -> String {
+        let r = await Subprocess(limactl, inVM + Self.control, input: try Self.line(project, request), limit: limit).finish(within: .seconds(20))
+        guard r.status == 0 else { throw ChatError("Il controllo dei siti non risponde") }
+        return r.output
     }
 
     private static func line(_ project: String, _ request: [String: Any]) throws -> Data {
@@ -71,9 +76,9 @@ extension Workshop {
         private var tasks: [String: Task<Void, Never>] = [:]
         private var isReady = false, isClosed = false
 
-        init(_ w: Workshop, _ project: String, _ question: @escaping SiteQuestion) throws {
-            workshop = w; self.project = project; self.question = question
-            let input = try Workshop.line(project, ["op": "ascolta"])
+        init(_ w: Workshop, _ job: CommandJob, _ question: @escaping SiteQuestion) throws {
+            workshop = w; project = job.project; self.question = question
+            let input = try Workshop.line(job.project, ["op": "ascolta", "comando": job.id])
             let p = Subprocess(w.limactl, w.inVM + Workshop.control, input: input, keepsInputOpen: true) { [weak self] in self?.receive($0) }
             lock.withLock { process = p }
         }

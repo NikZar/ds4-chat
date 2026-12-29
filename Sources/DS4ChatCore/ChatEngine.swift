@@ -252,9 +252,11 @@ public final class ChatEngine {
         defer { proposal = nil }
         var skip = false, problem: String?
         for call in calls {
+            var started: Date?, job: CommandJob?
             func add(_ outcome: CommandRecord.Outcome, _ text: String, exit: Int? = nil) {
                 var m = Message(role: .tool, text: text)
-                m.record = CommandRecord(callID: call.id, command: call.command ?? call.arguments, outcome: outcome, exitCode: exit)
+                m.record = CommandRecord(callID: call.id, command: call.command ?? call.arguments, outcome: outcome, exitCode: exit,
+                                         startedAt: started ?? Date(), seconds: started.map { Date().timeIntervalSince($0) }, runID: job?.id)
                 update(id) { $0.messages.append(m); $0.contextUsed += m.estimatedTokens }
                 save(id)
             }
@@ -280,7 +282,10 @@ public final class ChatEngine {
                 skip = true
             case .run:
                 activity = .running
-                let r = await runner.run(command, in: project, limit: min(9000, contextSize * 3 / 8) / calls.count) {
+                started = Date()
+                let j = CommandJob(command, in: project, limit: min(9000, contextSize * 3 / 8) / calls.count)
+                job = j
+                let r = await runner.run(j) {
                     await self.ask(about: $0)
                 }
                 proposal = nil

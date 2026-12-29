@@ -21,9 +21,9 @@ final class AskingRunner: CommandRunner, @unchecked Sendable {
     private var got: [SiteRequest.Answer?] = []
     var answers: [SiteRequest.Answer?] { lock.withLock { got } }
     func check(_: String) async throws {}
-    func run(_: String, in p: String, limit _: Int, question: SiteQuestion?) async -> CommandResult {
+    func run(_ j: CommandJob, question: SiteQuestion?) async -> CommandResult {
         for h in ["a.com", "b.com"] {
-            let a = await question?(SiteRequest(project: p, host: h, level: .read, method: "GET", path: "/"))
+            let a = await question?(SiteRequest(project: j.project, host: h, level: .read, method: "GET", path: "/"))
             lock.withLock { got.append(a ?? nil) }
         }
         return CommandResult(outcome: Task.isCancelled ? .stopped : .finished, exitCode: 0, output: "")

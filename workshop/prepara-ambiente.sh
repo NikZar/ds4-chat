@@ -33,3 +33,6 @@ done
 inside < "$here/prepara-vm.sh"
 echo "==> Preparo il workshop del progetto $project"
 inside "$project" < "$here/prepara-progetto.sh"
+# The app compares this before every command, so that an update reaches everyone.
+version=$(cd "$here" && cat guardiano.py controllo.py avvia-guardiano.sh prepara-vm.sh prepara-progetto.sh | shasum -a 256 | cut -d' ' -f1)
+"$lima" shell --start=false --workdir / "$vm" sudo bash -c 'mkdir -p /usr/local/lib/ds4-proxy/versioni; echo "$2" > "/usr/local/lib/ds4-proxy/versioni/$1"' ds4 "$project" "$version" </dev/null

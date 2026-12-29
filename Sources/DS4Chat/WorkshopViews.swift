@@ -66,7 +66,7 @@ struct CommandResultView: View {
 
     var body: some View {
         if let r = message.record {
-            let (title, icon) = Self.label(r)
+            let (title, icon) = r.label
             DisclosureGroup {
                 VStack(alignment: .leading, spacing: 8) {
                     CommandText(command: r.command)
@@ -88,10 +88,12 @@ struct CommandResultView: View {
             .font(.callout).foregroundStyle(.secondary)
         }
     }
+}
 
-    private static func label(_ r: CommandRecord) -> (String, String) {
-        switch r.outcome {
-        case .finished: r.exitCode == 0 ? ("Eseguito", "checkmark.circle") : ("Finito con errore \(r.exitCode ?? -1)", "exclamationmark.circle")
+extension CommandRecord {
+    var label: (String, String) {
+        switch outcome {
+        case .finished: exitCode == 0 ? ("Eseguito", "checkmark.circle") : ("Finito con errore \(exitCode ?? -1)", "exclamationmark.circle")
         case .refused: ("Rifiutato", "hand.raised")
         case .stopped: ("Fermato", "stop.circle")
         case .timedOut: ("Tempo scaduto", "clock.badge.exclamationmark")
@@ -144,6 +146,8 @@ struct WorkshopBanner: View {
                     HStack {
                         Label("Progetto «\(p)»: ambiente isolato pronto", systemImage: "checkmark.shield").foregroundStyle(.secondary)
                         Spacer()
+                        Button("Attività", systemImage: "list.bullet.rectangle") { model.showsActivity.toggle() }
+                            .help("Comandi eseguiti e accessi al web")
                         Button("Siti", systemImage: "globe") { showingSites = true }
                             .help("I siti che questo progetto può usare senza chiedere")
                         Button("File del progetto", systemImage: "folder") { showingFiles = true }
