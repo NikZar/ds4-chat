@@ -80,3 +80,18 @@ struct BarButton: View {
         .help(Text(help ?? title)).accessibilityLabel(Text(title))
     }
 }
+
+/// Scrolls what always has the same width, with or without the scroll bar. When
+/// macOS always shows the bars, one that comes and goes would wrap the text
+/// differently, change its height, and so come and go again without end. For the
+/// same reason use no lazy stack inside: it guesses the heights and corrects them.
+struct SteadyScroll<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        GeometryReader { g in
+            let bar = NSScroller.preferredScrollerStyle == .legacy ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
+            ScrollView { content.frame(width: max(0, g.size.width - bar)).frame(maxWidth: .infinity, alignment: .leading) }
+        }
+    }
+}
