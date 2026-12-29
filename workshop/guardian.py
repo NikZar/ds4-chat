@@ -4,6 +4,10 @@ Runs in the VM, outside every workshop, as its own user. Each project has a
 password and a list of sites, each "read" (GET and HEAD) or "send" (any
 method). The subsites of a site can be read too, unless the user says no. Anything else waits for the user's answer while the app is listening,
 and is refused when it is not. Nothing is contacted before that.
+
+The user can widen the web of one project: "read" lets it read every public
+site, "open" also send to every one. Even then only public sites, on the ordinary
+ports of the web, can be reached, and everything is logged.
 """
 import asyncio, json, os, re, secrets, time
 from base64 import b64decode, b64encode
@@ -16,6 +20,7 @@ except ImportError: get_sld = None
 HOME = os.environ.get("DS4_STATE", "/var/lib/ds4-proxy")
 SOCKET = os.environ.get("DS4_SOCKET", "/run/ds4-proxy/control.sock")
 RANK = {"read": 1, "send": 2}
+WEB = ("chosen", "read", "open")
 DEFAULT = ["ports.ubuntu.com", "archive.ubuntu.com", "security.ubuntu.com",
            "pypi.org", "files.pythonhosted.org", "registry.npmjs.org"]
 PROJECT = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
@@ -82,7 +87,13 @@ class Guardian:
 
     # What it may do
 
+    def web(self, project):
+        w = self.projects[project].get("web")
+        return w if w in WEB else "chosen"
+
     def allowed(self, project, host, level):
+        w = self.web(project)
+        if w == "open" or w == "read" and level == "read": return True
         have = max(RANK.get(self.projects[project]["sites"].get(host), 0), RANK.get(self.once.get(project, {}).get(host), 0))
         return have >= RANK[level] or level == "read" and self.under(project, host)
 
@@ -128,8 +139,8 @@ class Guardian:
         if not host: why = "address not public"
         elif (r.scheme, r.port) not in (("https", 443), ("http", 80)): why = "port not allowed"
         elif any(n != host for n in named) or len(named) > 1 or (r.scheme == "https" and clean(flow.client_conn.sni) != host): why = "site names do not match"
-        elif "upgrade" in r.headers or any("method" in k.lower() and "override" in k.lower() for k in r.headers): why = "request not allowed"
-        elif level == "read" and ("transfer-encoding" in r.headers or r.headers.get("content-length", "0").strip() != "0"): why = "read with data to send"
+        elif "upgrade" in r.headers or self.web(project) != "open" and any("method" in k.lower() and "override" in k.lower() for k in r.headers): why = "request not allowed"
+        elif level == "read" and self.web(project) != "open" and ("transfer-encoding" in r.headers or r.headers.get("content-length", "0").strip() != "0"): why = "read with data to send"
         if not why:
             answer = await self.permission(project, host, level, r.method, r.path)
             if answer != "allowed": why = answer
@@ -285,8 +296,12 @@ class Guardian:
             else: sites[host] = level; self.save()
             for l in RANK:
                 if self.allowed(name, host, l) or l == level: self.settle((name, host, l))
+        elif o["op"] == "web":
+            if o["web"] not in WEB: raise ValueError("web")
+            self.projects[name]["web"] = o["web"]; self.save()
+            for k in [k for k in self.waiting if k[0] == name and self.allowed(*k)]: self.settle(k)
         elif o["op"] != "list": raise ValueError("op")
-        return {"sites": sites, "subsites": {h: h not in exact for h in sites if widens(h)}}
+        return {"web": self.web(name), "sites": sites, "subsites": {h: h not in exact for h in sites if widens(h)}}
 
     async def listen(self, name, reader, writer, o):
         """One command: "once" and "no" last until the app stops listening."""

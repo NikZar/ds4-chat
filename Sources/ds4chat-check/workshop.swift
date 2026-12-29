@@ -146,6 +146,18 @@ private actor Questions {
         let many = await ask("for i in 1 2 3 4 5 6 7; do curl -s -o /dev/null http://s$i.example.org; done", w, .no)
         check("no more than five questions for one command", many.1.count == 5, "\(many.1.count)")
         let gone = try await w.setSite(site, nil, in: project)
+        // The wider choices, and the way back.
+        let sending = "curl -s -o /dev/null -w '%{http_code}' -d a=b https://httpbin.org/post", local = "curl -s -o /dev/null -w '%{http_code}' http://192.168.5.2:8765/"
+        let long = "curl -s -o /dev/null -w '%{http_code}' https://\(site)/$(printf 'a%.0s' {1..5000})"
+        _ = try await w.setWeb(.read, in: project)
+        let read = await ask("\(code); \(long); echo -n ' '; \(local); echo -n ' '; \(sending)", w, .no)
+        check("whole web, only to read", read.0.output == "200 403 403 403" && read.1.map(\.level) == [.send], "\(read)")
+        _ = try await w.setWeb(.open, in: project)
+        let open = await ask("\(code); \(sending); echo -n ' '; \(local); echo -n ' '; curl -s -o /dev/null -w '%{http_code}' https://\(site):22/", w, .no)
+        check("open web, never the Mac or other ports", open.0.output.hasPrefix("200 200 403 ") && !open.0.output.hasSuffix("200") && open.1.isEmpty, "\(open)")
+        let mode = try await w.setWeb(.chosen, in: project)
+        let back = await ask(code, w, .no)
+        check("back to the chosen sites", mode == .chosen && back.0.output == "403 " && back.1.count == 1, "\(back)")
         check("a site can be removed", !gone.contains { $0.host == site }, "")
         let before = try await w.sites(in: project)
         try await w.closePackages(in: project)
@@ -166,7 +178,10 @@ private actor Questions {
         let around = await w.run("sudo python3 -I - <<'END'\n\(script)\nEND", in: project, limit: 9000)
         let lines = around.output.split(separator: "\n")
         check("no way around the guardian", around.exitCode == 0 && lines.count > 40, lines.filter { !$0.hasPrefix("ok") }.joined(separator: "\n"))
-    } catch { check("sites", false, "\(error)") }
+    } catch {
+        check("sites", false, "\(error)")
+        _ = try? await w.setWeb(.chosen, in: project)
+    }
 }
 
 /// A made-up key, and a public site that repeats the headers it receives.

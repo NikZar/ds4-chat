@@ -5,6 +5,9 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- The web of a project can be widened, under the message: "Reads the whole web" reads every public site without asking, "Open web, not safe" sends data too. The default stays "Only chosen sites". The Mac and the local network are never reachable, and every access is recorded.
+
 ## [0.11.0] - 2026-12-29
 
 ### Changed

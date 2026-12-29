@@ -165,6 +165,7 @@ private struct ComposerFooter: View {
             ProjectPicker()
             if let p = model.current?.project {
                 ConfirmationMenu(project: p, short: short).buttonStyle(.plain)
+                WebMenu(project: p, short: short).buttonStyle(.plain)
             }
             Spacer(minLength: 0)
             EffortMenu()

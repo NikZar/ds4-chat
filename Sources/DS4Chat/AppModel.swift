@@ -277,6 +277,20 @@ final class AppModel {
 
     /// Tried when the project is ready, and again before any command: until it
     /// succeeds, nothing runs.
+    /// What the guardian says about each project's web.
+    private(set) var webModes: [String: WebMode] = [:]
+
+    func readWebMode(_ project: String) async {
+        if let m = try? await workshop.web(in: project).mode { webModes[project] = m }
+    }
+
+    func setWebMode(_ m: WebMode, _ project: String) async {
+        do { webModes[project] = try await workshop.setWeb(m, in: project) } catch {
+            engine.alert = error.localizedDescription
+            await readWebMode(project)
+        }
+    }
+
     private func closePackages(_ project: String) async throws {
         guard settings(project).closesPackages else { return }
         try await workshop.closePackages(in: project)

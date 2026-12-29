@@ -42,7 +42,8 @@ struct SitesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("The project uses these sites without asking. For the others the app asks you. “Read and send” also lets the project's files be sent out.")
+            WebMenu(project: project)
+            Text(explanation)
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             List(sites ?? []) { s in
                 HStack {
@@ -73,6 +74,14 @@ struct SitesView: View {
             }
         }
         .task { await run { try await model.workshop.sites(in: project) } }
+    }
+
+    private var explanation: LocalizedStringResource {
+        switch model.webModes[project] {
+        case .read: "The project reads every public site. This list matters only for sending: “Read and send” lets it send without asking."
+        case .open: "The project reads every public site and sends to it. This list matters again when you go back to a safer choice."
+        case .chosen, nil: "The project uses these sites without asking. For the others the app asks you. “Read and send” also lets the project's files be sent out."
+        }
     }
 
     private func add() {
