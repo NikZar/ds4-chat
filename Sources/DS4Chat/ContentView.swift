@@ -164,7 +164,7 @@ private struct ComposerFooter: View {
         HStack(spacing: 16) {
             ProjectPicker()
             if let p = model.current?.project {
-                ConfirmationMenu(project: p, short: short).menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+                ConfirmationMenu(project: p, short: short).buttonStyle(.plain)
             }
             Spacer(minLength: 0)
             EffortMenu()

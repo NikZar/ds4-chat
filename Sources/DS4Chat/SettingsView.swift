@@ -51,11 +51,11 @@ struct SettingsView: View {
             }
             Section {
                 Picker(selection: $model.newConfirmsEverything) {
-                    Text("At the boundaries").tag(false)
-                    Text("Every command").tag(true)
+                    Text("Works on its own").tag(false)
+                    Text("Asks every time").tag(true)
                 } label: {
                     Text("Confirmations")
-                    Text(model.newConfirmsEverything ? "Every command waits for your yes." : "Asks only for new sites and for sending.")
+                    Text(model.newConfirmsEverything ? "Waits for your yes before every command, even just to read a file. The same rules hold for sites." : "Runs commands and changes the project's files without asking. Asks you only for new sites and for sending data.")
                 }
                 Toggle(isOn: $model.newAllowsPackages) {
                     Text("Allow package sites")
