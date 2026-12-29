@@ -15,6 +15,7 @@ final class AppModel {
     private(set) var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
     var draft = ""
     var showsActivity = false
+    let dictation = Dictation()
     /// The project whose chats fill the sidebar.
     var openProject: String?
     var attachments: [Attachment] = []
@@ -218,6 +219,7 @@ final class AppModel {
 
     func send() {
         guard let selection else { return }
+        dictation.cancel()
         engine.send(draft, attachments: attachments, to: selection)
         draft = ""
         attachments = []

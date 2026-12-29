@@ -33,6 +33,7 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleDevelopmentRegion</key><string>it</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>Per dettare i messaggi. L'audio resta su questo Mac e non viene salvato.</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 P

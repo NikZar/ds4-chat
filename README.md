@@ -138,7 +138,7 @@ flowchart TD
 ```
 
 All'inizio un progetto può solo leggere dai siti dei pacchetti di Ubuntu, Python e
-JavaScript. «Progetto…», «Siti» mostra e cambia l'elenco. «Una volta» vale fino alla fine del
+JavaScript. La scheda «Siti» del progetto mostra e cambia l'elenco. «Una volta» vale fino alla fine del
 comando, che può fare al massimo 5 domande. Mentre l'app aspetta la risposta, il limite di 2 minuti è fermo.
 
 | Tentativo di aggirarlo | Cosa succede |
@@ -249,6 +249,7 @@ modificare. I comandi vengono dalle chat: eliminando una chat spariscono dall'el
 | `Sources/DS4ChatCore/IconState.swift`, `Sources/DS4ChatCore/IconArt.swift`, `Sources/DS4Chat/DockIcon.swift` | L'icona: regole, disegno e Dock. Ispirata al logo di ds4, licenza MIT |
 | `Sources/DS4Chat/IconGuide.swift` | La pagina che spiega l'icona |
 | `Sources/DS4Chat/JellyIcons.swift`, `licenses/Jelly.txt` | Icone [Jelly](https://madeofjelly.com) di Minwook Shin, licenza MIT |
+| `Sources/DS4ChatCore/Voice.swift`, `Sources/DS4Chat/Dictation.swift` | Dettatura |
 | `workshop/prepara-*.sh` | Preparano VM, regole di rete e workshop |
 | `workshop/guardiano.py` | Il guardiano, un'aggiunta a mitmproxy |
 | `workshop/prova-rete.py` | I tentativi di aggirarlo, da dentro un workshop |
@@ -259,9 +260,14 @@ Una chat nuova può essere «Solo chat» o lavorare in un progetto. In un proget
 il modello ha un solo strumento: proporre un comando Bash. L'app mostra sempre il
 comando esatto e lo esegue solo nel workshop, mai sul Mac.
 
+Il microfono (⇧⌘D) scrive nel messaggio quello che dici; l'invio resta tuo. La
+trascrizione usa il modello vocale di macOS (dalla versione 26), che gira sul Mac: l'audio
+non viene salvato e non esce. La prima volta l'app chiede di scaricare la lingua. Con un
+clic destro sul microfono scegli italiano o inglese.
+
 I progetti preferiti stanno in alto nella barra laterale (⌘1…⌘9): un clic apre
 l'ultima chat e mostra solo quelle del progetto. «Tutte le chat» (⌘0) torna all'elenco.
-In fondo alla chat, «Progetto…» raccoglie file, siti, versioni, repository e chiavi.
+Sotto il messaggio, il nome del progetto apre file, siti, versioni, repository e chiavi.
 
 C'è una sola macchina virtuale Lima (`lab4`), condivisa da tutta l'app. Dentro,
 ogni progetto ha un suo Canonical Workshop, che vede soltanto la cartella
@@ -280,7 +286,7 @@ Quando un aggiornamento dell'app cambia l'ambiente, un progetto già pronto si a
 | Risultato di 9 KB al massimo | Restano l'inizio e la fine, così il contesto non si riempie |
 | Ragionamento rimandato al modello | Solo nei progetti: con uno strumento `ds4-server` riusa la cache soltanto così |
 
-«Progetto…», «File» copia file e cartelle tra Mac e progetto, al massimo 1 GB per
+La scheda «File» copia file e cartelle tra Mac e progetto, al massimo 1 GB per
 volta. Sono copie: nessuna cartella del Mac è condivisa con la VM, e solo tu puoi
 avviarle. In arrivo dal progetto passano solo file e cartelle normali, segnati
 come scaricati da Internet; i collegamenti restano fuori e sul Mac non si
@@ -301,5 +307,6 @@ swift test
 swift run ds4chat-check ../ds4   # con il modello vero, circa un minuto
 swift run ds4chat-check ../ds4 prova   # comandi veri nel progetto di prova, approvati da soli
 swift run ds4chat-check - prova        # solo il workshop, senza modello
+swift run ds4chat-check - voce         # dettatura, da una voce sintetica di macOS (it_IT per l'italiano)
 swift run ds4chat-check - git          # repository, con un finto GitHub su disco; svuota il progetto prova-git
 ```

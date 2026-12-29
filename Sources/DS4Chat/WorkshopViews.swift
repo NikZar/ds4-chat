@@ -106,52 +106,56 @@ extension CommandRecord {
 }
 
 /// Fixed by the first message, like the effort.
+/// The chat's project. It can change only before the first message.
 struct ProjectPicker: View {
     @Environment(AppModel.self) private var model
     @State private var naming = false
+    @State private var showing = false
 
     var body: some View {
-        let project = model.current?.project
-        Menu(project ?? "Solo chat", jelly: project == nil ? .thread : .package, plain: project == nil) {
-            Button("Solo chat") { model.setProject(nil) }
-            if !model.projects.isEmpty {
-                Section("Lavora in un progetto isolato") {
-                    ForEach(model.projects, id: \.self) { p in Button(p) { model.setProject(p) } }
+        let project = model.current?.project, title = project ?? "Solo chat"
+        Group {
+            if model.current?.messages.isEmpty == true {
+                Menu {
+                    Button("Solo chat") { model.setProject(nil) }
+                    if !model.projects.isEmpty {
+                        Section("Lavora in un progetto isolato") {
+                            ForEach(model.projects, id: \.self) { p in Button(p) { model.setProject(p) } }
+                        }
+                    }
+                    Divider()
+                    Button("Nuovo progetto…") { naming = true }
+                    if project != nil { Button("File, siti, versioni e chiavi…") { showing = true } }
+                } label: {
+                    Label(title, jelly: project == nil ? .thread : .package, plain: project == nil).labelStyle(.titleAndIcon)
                 }
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+                .help("In un progetto il modello può proporre comandi, che girano solo nel suo workshop isolato")
+            } else if project != nil {
+                FooterButton(title: title, jelly: .package) { showing = true }
+                    .help("File, siti, versioni, repository e chiavi di «\(title)»")
+            } else {
+                Label(title, jelly: .thread, plain: true).labelStyle(.titleAndIcon).foregroundStyle(.secondary).fixedSize()
             }
-            Divider()
-            Button("Nuovo progetto…") { naming = true }
         }
-        .labelStyle(.titleAndIcon).fixedSize()
-        .help("In un progetto il modello può proporre comandi, che girano solo nel suo workshop isolato")
+        .accessibilityLabel(title)
         .sheet(isPresented: $naming) { NewProjectSheet() }
+        .sheet(isPresented: $showing) { if let project { ProjectSheet(project: project) } }
     }
 }
 
 struct WorkshopBanner: View {
     @Environment(AppModel.self) private var model
     @State private var creating = false
-    @State private var showing = false
 
     var body: some View {
         if let p = model.current?.project {
             Group {
                 switch model.setup.state(p) {
-                // Not an EmptyView: the check below would never start.
                 case .unknown: Text("Controllo l'ambiente isolato…").foregroundStyle(.secondary)
                 case .ready:
-                    HStack {
-                        Label(p, jelly: .guardrails).foregroundStyle(.secondary).lineLimit(1)
-                            .help("Ambiente isolato pronto")
-                        if model.downloading.contains(p) { ProgressView().controlSize(.small); Text("Scarico il codice…").foregroundStyle(.secondary) }
-                        else if let why = model.repositoryProblems[p] { Label("Codice non scaricato", jelly: .warning).foregroundStyle(.orange).help(why) }
-                        Spacer()
-                        ConfirmationMenu(project: p)
-                        Button("Attività", jelly: .activity) { model.showsActivity.toggle() }
-                            .help("Comandi eseguiti e accessi al web")
-                        Button("Progetto…", jelly: .package) { showing = true }
-                            .help("File, siti, versioni, repository e chiavi del progetto")
-                    }
+                    if model.downloading.contains(p) { HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Scarico il codice…").foregroundStyle(.secondary) } }
+                    else if let why = model.repositoryProblems[p] { Label("Codice non scaricato", jelly: .warning).foregroundStyle(.orange).help(why) }
                 case .preparing(let step):
                     HStack(spacing: 8) { ProgressView().controlSize(.small); Text(step + "…").foregroundStyle(.secondary) }
                 case .missingVM(let why):
@@ -175,9 +179,6 @@ struct WorkshopBanner: View {
                 }
             }
             .font(.callout)
-            .sheet(isPresented: $showing) { ProjectSheet(project: p) }
-            .task(id: p) { await model.setup.refresh(p) }
-            .onChange(of: model.engine.activity) { _, a in if a == .idle { Task { await model.setup.refresh(p) } } }
         }
     }
 }

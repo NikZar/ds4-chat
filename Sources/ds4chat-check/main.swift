@@ -2,13 +2,14 @@
 // Usage: ds4chat-check /path/to/ds4
 //        ds4chat-check /path/to/ds4 PROJECT   (tool chats, in a trial project)
 //        ds4chat-check - icona                (draws the icon's files in ./icona)
+//        ds4chat-check - voce [en_US|it_IT]   (dictation, from a voice of macOS)
 //        ds4chat-check - git                  (repositories, in the project "prova-git")
 import DS4ChatCore
 import Foundation
 
 @MainActor func run() async throws -> Int32 {
     let arguments = CommandLine.arguments
-    guard arguments.count == 2 || arguments.count == 3 else { print("usage: ds4chat-check DS4_FOLDER [PROJECT]"); return 2 }
+    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && arguments[2] == "voce") else { print("usage: ds4chat-check DS4_FOLDER [PROJECT]"); return 2 }
     let tmp = FileManager.default.temporaryDirectory.appending(path: "ds4chat-check-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }
     let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count == 3 ? 32_768 : 4096, mtp: true,
@@ -32,8 +33,13 @@ import Foundation
     }
 
     if arguments.count == 3, arguments[2] == "icona" { return try drawIcon(URL(filePath: "icona")) }
-    if arguments.count == 3 {
+    if arguments.count >= 3 {
         let w = Workshop(scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"))
+        if arguments[2] == "voce" {
+            try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+            await checkVoice(arguments.count > 3 ? arguments[3] : "en_US", tmp, check)
+            return failed == 0 ? 0 : 1
+        }
         if arguments[2] == "git" {
             try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
             await checkRepository(w, tmp, check)
