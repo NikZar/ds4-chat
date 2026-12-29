@@ -17,12 +17,13 @@ struct ActivityPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 ProjectIcon(project: project, size: 16)
-                Text(verbatim: project).font(.headline).lineLimit(1)
+                Text(verbatim: project).font(.headline).lineLimit(1).allowsHitTesting(false)
                 Spacer(minLength: 4)
                 BarButton(title: "File, siti, versioni, repository e chiavi", icon: .tools) { showing = .files }
                 BarButton(title: "Nascondi Attività", icon: .close) { model.showsActivity = false }
             }
             .frame(height: WindowLayout.bar - 2 * WindowLayout.gap).padding(.leading, 16).padding(.trailing, 10)
+            .titleArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Picker("Mostra", selection: $whole) { Text("Questa chat").tag(false); Text("Tutto il progetto").tag(true) }

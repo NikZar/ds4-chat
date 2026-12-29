@@ -17,7 +17,7 @@ struct Sidebar: View {
             }
             .padding(.leading, WindowLayout.buttons)
             .frame(height: WindowLayout.bar)
-            .background { Color.clear.contentShape(.rect).gesture(WindowDragGesture()) }
+            .titleArea()
             if !model.favorites.isEmpty {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 4), spacing: 7) {
                     ForEach(model.favorites, id: \.self) { ProjectTile(project: $0) }
