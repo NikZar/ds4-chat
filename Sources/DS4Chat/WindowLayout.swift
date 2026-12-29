@@ -9,6 +9,8 @@ enum WindowLayout {
     static let bar = 52.0
     /// Room for those buttons.
     static let buttons = 84.0
+    /// From the sides of the chat's card to the message bar.
+    static let chatMargin = 28.0
 }
 
 /// An empty toolbar, only to have macOS place its three buttons lower, in line
