@@ -14,7 +14,9 @@ struct ContentView: View {
                     HStack {
                         Text(c.title.isEmpty ? "Nuova chat" : c.title).lineLimit(1)
                         Spacer()
-                        if engine.activeConversation == c.id { ProgressView().controlSize(.mini) }
+                        if engine.activity == .confirming, engine.proposal?.conversation == c.id {
+                            Image(systemName: "hand.raised.fill").foregroundStyle(.tint).help("Aspetta una tua conferma")
+                        } else if engine.activeConversation == c.id { ProgressView().controlSize(.mini) }
                     }
                     .tag(c.id)
                     .contextMenu {
@@ -60,10 +62,11 @@ private struct Transcript: View {
                         if let k = c.compaction, k.tailStart == i { CompactionMark(summary: k.summary) }
                         let last = i == c.messages.count - 1
                         MessageView(message: m, live: live && last,
-                                    regenerate: last && engine.activity == .idle ? { engine.regenerate(c.id) } : nil)
+                                    regenerate: last && engine.canRegenerate(c.id) ? { engine.regenerate(c.id) } : nil)
                     }
                     if let k = c.compaction, k.tailStart == c.messages.count { CompactionMark(summary: k.summary) }
                     if live { ActivityLine() }
+                    if let p = engine.proposal, p.conversation == c.id { ProposalCard(proposal: p) }
                 }
                 .padding(20)
                 .frame(maxWidth: 800)
@@ -83,7 +86,7 @@ private struct ActivityLine: View {
 
     var body: some View {
         let text: String? = switch model.engine.activity {
-        case .idle, .answering: nil
+        case .idle, .answering, .confirming, .running: nil
         case .reading:
             model.engine.server.prefill.map { "Leggo il contesto… \(Int($0 * 100))%" } ?? "Leggo il contesto…"
         case .thinking: "Sto ragionando…"
@@ -132,6 +135,7 @@ private struct Composer: View {
         let busyHere = engine.activeConversation != nil && engine.activeConversation == model.selection
         VStack(alignment: .leading, spacing: 8) {
             ServerBanner()
+            WorkshopBanner()
             ForEach(engine.queue.filter { $0.conversation == model.selection }) { q in
                 HStack {
                     Label(q.text.isEmpty ? "Allegato" : q.text, systemImage: "clock").lineLimit(1)
@@ -172,6 +176,7 @@ private struct Composer: View {
                     .padding(.vertical, 5)
                     .help("Invio per spedire, Opzione-Invio per andare a capo")
                 if model.current?.messages.isEmpty == true {
+                    ProjectPicker()
                     Picker("Ragionamento", selection: Binding { model.current?.effort ?? .low } set: { model.setEffort($0) }) {
                         ForEach(Effort.allCases, id: \.self) { Text($0.label).tag($0) }
                     }

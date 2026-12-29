@@ -1,13 +1,15 @@
 // Exercises the real server and model without the UI.
 // Usage: ds4chat-check /path/to/ds4
+//        ds4chat-check /path/to/ds4 PROJECT   (tool chats, in a trial project)
 import DS4ChatCore
 import Foundation
 
 @MainActor func run() async throws -> Int32 {
-    guard CommandLine.arguments.count == 2 else { print("usage: ds4chat-check DS4_FOLDER"); return 2 }
+    let arguments = CommandLine.arguments
+    guard arguments.count == 2 || arguments.count == 3 else { print("usage: ds4chat-check DS4_FOLDER [PROJECT]"); return 2 }
     let tmp = FileManager.default.temporaryDirectory.appending(path: "ds4chat-check-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }
-    let config = ServerConfig(folder: URL(filePath: CommandLine.arguments[1]), context: 4096, mtp: true,
+    let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count == 3 ? 32_768 : 4096, mtp: true,
                               cache: tmp.appending(path: "kv"), cacheMB: 1024)
     let store = try ConversationStore(folder: tmp.appending(path: "chats"))
     var failed = 0
@@ -25,6 +27,22 @@ import Foundation
     }
     func ready(_ e: ChatEngine) async -> Bool {
         await wait(90) { if case .ready = e.server.state { true } else { false } }
+    }
+
+    if arguments.count == 3 {
+        let w = Workshop(scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"))
+        try await w.check(arguments[2])
+        await checkWorkshop(w, arguments[2], check)
+        if arguments[1] != "-" {
+            let e = ChatEngine(store: store, runner: w)
+            e.server.start(config)
+            let up = await ready(e)
+            check("server ready", up, "\(e.server.state)")
+            guard up else { return 1 }
+            await checkToolTurns(e, w, arguments[2], check)
+            await e.shutdown()
+        }
+        return failed == 0 ? 0 : 1
     }
 
     var e = ChatEngine(store: store)

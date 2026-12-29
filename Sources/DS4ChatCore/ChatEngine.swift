@@ -3,7 +3,15 @@ import Observation
 
 @MainActor @Observable
 public final class ChatEngine {
-    public enum Activity: Equatable, Sendable { case idle, reading, thinking, answering, compacting }
+    public enum Activity: Equatable, Sendable { case idle, reading, thinking, answering, compacting, confirming, running }
+
+    /// A command that waits for the user, or is running after a yes.
+    public struct Proposal: Identifiable, Sendable, Equatable {
+        public let id = UUID()
+        public let conversation: UUID
+        public let project: String
+        public let command: String
+    }
 
     public struct Queued: Identifiable, Sendable, Equatable {
         public let id = UUID()
@@ -16,14 +24,18 @@ public final class ChatEngine {
     public private(set) var queue: [Queued] = []
     public private(set) var activity = Activity.idle
     public private(set) var activeConversation: UUID?
+    public private(set) var proposal: Proposal?
     public var alert: String?
     public let server = ServerController()
 
     @ObservationIgnored private let store: ConversationStore
     @ObservationIgnored private var turn: Task<Void, Never>?
+    @ObservationIgnored private var decision: CheckedContinuation<Decision, Never>?
+    @ObservationIgnored private let runner: (any CommandRunner)?
 
-    public init(store: ConversationStore) {
+    public init(store: ConversationStore, runner: (any CommandRunner)? = nil) {
         self.store = store
+        self.runner = runner
         do {
             let (all, bad) = try store.load()
             conversations = all
@@ -53,6 +65,15 @@ public final class ChatEngine {
     /// away the whole cached prefix.
     public func setEffort(_ e: Effort, for id: UUID) {
         update(id) { if $0.messages.isEmpty { $0.effort = e } }
+    }
+
+    /// Nil means a plain chat. Like the effort, it is fixed by the first message.
+    public func setProject(_ name: String?, for id: UUID) {
+        update(id) {
+            guard $0.messages.isEmpty, $0.project != name else { return }
+            $0.project = name
+            $0.systemPrompt = Conversation.defaultSystemPrompt(project: name)
+        }
     }
 
     public func delete(_ id: UUID) {
@@ -99,13 +120,18 @@ public final class ChatEngine {
         await server.stop()
     }
 
-    /// Ask again for the last reply.
+    public func canRegenerate(_ id: UUID) -> Bool {
+        guard turn == nil, let c = conversation(id), let last = c.messages.last, let before = c.messages.dropLast().last
+        else { return false }
+        return last.role == .assistant && last.toolCalls == nil && before.role != .assistant &&
+            (c.compaction?.tailStart ?? 0) < c.messages.count - 1
+    }
+
+    /// Ask again for the last reply. Commands that already ran are not repeated.
     public func regenerate(_ id: UUID) {
-        guard turn == nil, server.client != nil, let c = conversation(id),
-              c.messages.last?.role == .assistant, c.messages.dropLast().last?.role == .user,
-              (c.compaction?.tailStart ?? 0) < c.messages.count - 1 else { return }
+        guard canRegenerate(id), server.client != nil else { return }
         update(id) { $0.messages.removeLast() }
-        begin(id) { await self.reply(id) }
+        begin(id) { await self.converse(id) }
     }
 
     private func pump() {
@@ -156,7 +182,108 @@ public final class ChatEngine {
                 return
             }
         }
-        await reply(id)
+        await converse(id)
+    }
+
+    /// Reply, run what the user approves, and reply again until the model is done.
+    private func converse(_ id: UUID) async {
+        while true {
+            let calls = await reply(id)
+            if calls.isEmpty { return }
+            guard await handle(calls, id) else { return }
+            guard let c = conversation(id) else { return }
+            if Compactor.shouldCompact(used: c.contextUsed, ctx: contextSize) {
+                await compact(id, end: c.messages.count)
+                if Task.isCancelled { fail(id, nil); return }
+                if (conversation(id)?.contextUsed ?? 0) > contextSize - 256 {
+                    fail(id, "Il risultato non entra nel contesto, nemmeno dopo la compattazione.")
+                    return
+                }
+            }
+        }
+    }
+
+    // MARK: Commands
+
+    private enum Decision: Sendable { case run, refuse, stop }
+
+    /// The answer counts only for the command the user was looking at.
+    public func approve(_ p: Proposal.ID) { decide(p, .run) }
+    public func refuse(_ p: Proposal.ID) { decide(p, .refuse) }
+
+    private func decide(_ p: Proposal.ID, _ d: Decision) {
+        guard proposal?.id == p, let c = decision else { return }
+        decision = nil
+        c.resume(returning: d)
+    }
+
+    private func ask(about p: Proposal) async -> Decision {
+        proposal = p
+        activity = .confirming
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { decision = $0 }
+        } onCancel: {
+            Task { @MainActor in self.decide(p.id, .stop) }
+        }
+    }
+
+    /// Every call gets a result, whatever happens. False ends the turn.
+    private func handle(_ calls: [ToolCall], _ id: UUID) async -> Bool {
+        defer { proposal = nil }
+        var skip = false, problem: String?
+        for call in calls {
+            func add(_ outcome: CommandRecord.Outcome, _ text: String, exit: Int? = nil) {
+                var m = Message(role: .tool, text: text)
+                m.record = CommandRecord(callID: call.id, command: call.command ?? call.arguments, outcome: outcome, exitCode: exit)
+                update(id) { $0.messages.append(m); $0.contextUsed += m.estimatedTokens }
+                save(id)
+            }
+            if Task.isCancelled { add(.notRun, "Not executed: the user stopped the reply."); continue }
+            if skip { add(.notRun, "Not executed, because an earlier command of the same reply was not completed."); continue }
+            guard let command = call.command else {
+                add(.notRun, "Not executed: invalid call. Use \(ToolCall.name) with one non-empty string, \"command\".")
+                continue
+            }
+            guard let runner, let project = conversation(id)?.project else {
+                add(.notRun, "Not executed: this chat has no workshop.")
+                skip = true
+                continue
+            }
+            let p = Proposal(conversation: id, project: project, command: command)
+            switch await ask(about: p) {
+            case .stop: add(.notRun, "Not executed: the user stopped the reply.")
+            case .refuse:
+                add(.refused, """
+                    The user refused this command. It was not executed and nothing changed. Do not try it again in \
+                    another form and do not suggest running it on the Mac. Ask the user what they prefer.
+                    """)
+                skip = true
+            case .run:
+                activity = .running
+                let r = await runner.run(command, in: project, limit: min(9000, contextSize * 3 / 8) / calls.count)
+                proposal = nil
+                let output = "output:\n" + (r.output.isEmpty ? "(empty)" : r.output)
+                let doubt = r.stopConfirmed ? "" : " The stop could not be confirmed: it may still be running."
+                switch r.outcome {
+                // ssh reports a lost connection as 255.
+                case .finished where r.exitCode == 255:
+                    add(.finished, "exit code: 255. The connection may have been lost: the command may have run only in part.\n\(output)", exit: 255)
+                case .finished: add(.finished, "exit code: \(r.exitCode ?? -1)\n\(output)", exit: r.exitCode)
+                case .timedOut: add(.timedOut, "Stopped because it took too long.\(doubt)\n\(output)"); skip = true
+                case .stopped: add(.stopped, "Stopped by the user before it finished.\(doubt)\n\(output)")
+                case .notRun, .refused:
+                    add(.notRun, "Not executed: the workshop is not available.")
+                    problem = r.output
+                    skip = true
+                }
+                if !r.stopConfirmed {
+                    alert = "Non ho la conferma che il comando si sia fermato: potrebbe essere ancora in corso nel workshop, mai sul Mac."
+                }
+            }
+        }
+        if Task.isCancelled { fail(id, nil); return false }
+        if let problem { fail(id, "\(problem). Il comando non è stato eseguito."); return false }
+        return true
     }
 
     /// Record a turn without a reply; a nil error means the user stopped it.
@@ -170,24 +297,34 @@ public final class ChatEngine {
 
     private struct Reply {
         var reasoning = "", content = "", finish = "", looped = false
+        var calls: [Int: ToolCall] = [:]
         var stats = TurnStats()
     }
 
-    private func reply(_ id: UUID) async {
-        guard let client = server.client, let first = conversation(id) else { return }
+    /// Returns the commands the model asks for, if any.
+    private func reply(_ id: UUID) async -> [ToolCall] {
+        guard let first = conversation(id) else { return [] }
+        guard let client = server.client else { fail(id, "Il modello non è più in memoria."); return [] }
+        let tool = first.project != nil
         let ctx = contextSize
-        let promptSize = max(first.contextUsed, 0) + (first.messages.last?.estimatedTokens ?? 0)
+        // Command results are already counted.
+        let new = first.messages.last.map { $0.role == .user ? $0.estimatedTokens : 0 } ?? 0
+        let promptSize = max(first.contextUsed, 0) + new
         let room = max(ctx - promptSize - Compactor.reserve(ctx), 256)
-        update(id) { $0.messages.append(Message(role: .assistant, text: "")) }
+        update(id) {
+            var m = Message(role: .assistant, text: "")
+            if tool { m.replaysReasoning = true }
+            $0.messages.append(m)
+        }
 
-        var r = Reply()
+        var r = Reply(), calls: [ToolCall] = []
         do {
             for attempt in 0..<3 {
-                guard let c = conversation(id) else { return }
+                guard let c = conversation(id) else { return [] }
                 r = Reply()
                 activity = .reading
                 try await receive(client.stream(c.wireMessages(upTo: c.messages.count - 1),
-                                                effort: c.effort, maxTokens: room),
+                                                effort: c.effort, maxTokens: room, tool: tool),
                                   into: &r, id: id, escapeLoops: attempt < 2)
                 if !r.looped { break }
                 // The API cannot close a thought from outside, so ask again
@@ -197,8 +334,11 @@ public final class ChatEngine {
                     $0.messages[$0.messages.count - 1].reasoning = ""
                 }
             }
+            // A call cut short by the token limit must not reach the user.
+            if tool, r.finish == "tool_calls" { calls = r.calls.sorted { $0.key < $1.key }.map(\.value) }
             update(id) {
                 let i = $0.messages.count - 1
+                if !calls.isEmpty { $0.messages[i].toolCalls = calls }
                 $0.messages[i].truncated = r.finish == "length"
                 $0.messages[i].stats = r.stats
                 $0.contextUsed = r.stats.promptTokens + r.stats.completionTokens
@@ -213,11 +353,13 @@ public final class ChatEngine {
             }
         }
         save(id)
+        if !calls.isEmpty { return calls }
         // Do it now, while the user reads, rather than before the next answer.
         if !Task.isCancelled, let c = conversation(id),
            Compactor.shouldCompact(used: c.contextUsed, ctx: ctx) {
             await compact(id, end: c.messages.count)
         }
+        return []
     }
 
     private func receive(_ stream: AsyncThrowingStream<ChatEvent, Error>, into r: inout Reply,
@@ -244,6 +386,10 @@ public final class ChatEngine {
                 r.content += s
                 changed = activity != .answering
                 if changed { activity = .answering }
+            case .toolCall(let i, let callID, let name, let arguments):
+                var c = r.calls[i] ?? ToolCall(id: "", name: "", arguments: "")
+                c.id += callID; c.name += name; c.arguments += arguments
+                r.calls[i] = c
             case .finish(let s): r.finish = s
             case .usage(let p, let cached, let n):
                 r.stats.promptTokens = p
@@ -281,7 +427,8 @@ public final class ChatEngine {
         do {
             guard limit >= 256 else { throw ChatError("non c'è più spazio per il riassunto") }
             var summary = "", finish = ""
-            for try await e in client.stream(c.wireMessages(upTo: end) + [ask], effort: c.effort, maxTokens: limit) {
+            for try await e in client.stream(c.wireMessages(upTo: end) + [ask], effort: c.effort, maxTokens: limit,
+                                           tool: c.project != nil) {
                 if case .content(let s) = e { summary += s }
                 if case .finish(let s) = e { finish = s }
             }

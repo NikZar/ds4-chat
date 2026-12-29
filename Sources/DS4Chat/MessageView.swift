@@ -7,7 +7,11 @@ struct MessageView: View {
     let regenerate: (() -> Void)?
 
     var body: some View {
-        if message.role == .user { user } else { assistant }
+        switch message.role {
+        case .user: user
+        case .assistant: assistant
+        case .tool: CommandResultView(message: message)
+        }
     }
 
     private var user: some View {
@@ -43,7 +47,7 @@ struct MessageView: View {
             if message.interrupted { note("Risposta interrotta") }
             if message.truncated { note("Risposta troncata: lo spazio per questa risposta è finito") }
             if let e = message.error { Label(e, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
-            if !live { footer }
+            if !live, message.toolCalls == nil { footer }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

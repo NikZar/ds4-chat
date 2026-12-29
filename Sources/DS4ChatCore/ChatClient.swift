@@ -4,8 +4,23 @@ public struct WireMessage: Sendable, Equatable {
     public var role: String
     public var text: String
     public var images: [String] = []
+    public var reasoning = ""
+    public var toolCalls: [ToolCall] = []
+    public var toolCallID: String?
 
     var json: [String: Any] {
+        var o = plain
+        if !reasoning.isEmpty { o["reasoning_content"] = reasoning }
+        if !toolCalls.isEmpty {
+            o["tool_calls"] = toolCalls.map {
+                ["id": $0.id, "type": "function", "function": ["name": $0.name, "arguments": $0.arguments]] as [String: Any]
+            }
+        }
+        if let toolCallID { o["tool_call_id"] = toolCallID }
+        return o
+    }
+
+    private var plain: [String: Any] {
         guard !images.isEmpty else { return ["role": role, "content": text] }
         var parts: [[String: Any]] = images.map { ["type": "image_url", "image_url": ["url": $0]] }
         parts.append(["type": "text", "text": text])
@@ -16,6 +31,7 @@ public struct WireMessage: Sendable, Equatable {
 public enum ChatEvent: Sendable, Equatable {
     case reasoning(String)
     case content(String)
+    case toolCall(index: Int, id: String, name: String, arguments: String)
     case finish(String)
     case usage(prompt: Int, cached: Int, completion: Int)
 }
@@ -49,7 +65,7 @@ public struct ChatClient: Sendable {
 
     /// Cancelling the consuming task closes the connection, which is how
     /// ds4-server learns that it must stop generating.
-    public func stream(_ messages: [WireMessage], effort: Effort, maxTokens: Int)
+    public func stream(_ messages: [WireMessage], effort: Effort, maxTokens: Int, tool: Bool = false)
         -> AsyncThrowingStream<ChatEvent, Error>
     {
         AsyncThrowingStream { out in
@@ -58,13 +74,16 @@ public struct ChatClient: Sendable {
                     var r = URLRequest(url: base.appending(path: "v1/chat/completions"))
                     r.httpMethod = "POST"
                     r.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                    r.httpBody = try JSONSerialization.data(withJSONObject: [
+                    var body: [String: Any] = [
                         "messages": messages.map(\.json),
                         "reasoning_effort": effort.rawValue,
                         "max_tokens": maxTokens,
                         "stream": true,
                         "stream_options": ["include_usage": true],
-                    ] as [String: Any])
+                    ]
+                    if tool { body["tools"] = [ToolCall.schema] }
+                    // Sorted, so that the head of the prompt never changes.
+                    r.httpBody = try JSONSerialization.data(withJSONObject: body, options: .sortedKeys)
                     let (bytes, response) = try await session.bytes(for: r)
                     guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                         var body = ""
@@ -103,6 +122,11 @@ public struct ChatClient: Sendable {
             let d = c["delta"] as? [String: Any]
             if let s = d?["reasoning_content"] as? String, !s.isEmpty { out.append(.reasoning(s)) }
             if let s = d?["content"] as? String, !s.isEmpty { out.append(.content(s)) }
+            for t in d?["tool_calls"] as? [[String: Any]] ?? [] {
+                let f = t["function"] as? [String: Any]
+                out.append(.toolCall(index: t["index"] as? Int ?? 0, id: t["id"] as? String ?? "",
+                                     name: f?["name"] as? String ?? "", arguments: f?["arguments"] as? String ?? ""))
+            }
             if let s = c["finish_reason"] as? String { out.append(.finish(s)) }
         }
         if let u = o["usage"] as? [String: Any] {

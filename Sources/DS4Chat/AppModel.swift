@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 @MainActor @Observable
 final class AppModel {
     let engine: ChatEngine
+    let setup: WorkshopSetup
     var selection: UUID?
     var draft = ""
     var attachments: [Attachment] = []
@@ -14,6 +15,8 @@ final class AppModel {
     var context: Int { didSet { defaults.set(context, forKey: "context") } }
     var mtp: Bool { didSet { defaults.set(mtp, forKey: "mtp") } }
     var effort: Effort { didSet { defaults.set(effort.rawValue, forKey: "effort") } }
+
+    private var addedProjects: [String] { didSet { defaults.set(addedProjects, forKey: "projects") } }
 
     @ObservationIgnored private let defaults = UserDefaults.standard
     @ObservationIgnored private let support = URL.applicationSupportDirectory.appending(path: "DS4 Chat")
@@ -24,8 +27,11 @@ final class AppModel {
         context = defaults.integer(forKey: "context")
         mtp = defaults.bool(forKey: "mtp")
         effort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
+        addedProjects = defaults.stringArray(forKey: "projects") ?? []
+        let workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
+        setup = WorkshopSetup(workshop)
         do {
-            engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")))
+            engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")), runner: workshop)
         } catch {
             fatalError("Cannot create the conversations folder: \(error)")
         }
@@ -92,6 +98,23 @@ final class AppModel {
     func setEffort(_ e: Effort) {
         effort = e
         if let selection { engine.setEffort(e, for: selection) }
+    }
+
+    var projects: [String] { Set(addedProjects + engine.conversations.compactMap(\.project)).sorted() }
+
+    func setProject(_ name: String?) {
+        guard let selection else { return }
+        if let name {
+            guard Workshop.isValidName(name) else { return }
+            if !addedProjects.contains(name) { addedProjects.append(name) }
+        }
+        engine.setProject(name, for: selection)
+    }
+
+    func createProject(_ name: String) {
+        guard Workshop.isValidName(name) else { return }
+        setProject(name)
+        Task { await setup.prepareNew(name) }
     }
 
     func send() {
