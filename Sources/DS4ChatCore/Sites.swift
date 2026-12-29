@@ -91,6 +91,9 @@ public struct SiteRequest: Identifiable, Sendable, Equatable {
     public var method: String
     public var path: String
     public var id: String { "\(project) \(level.rawValue) \(host)" }
+    public init(project: String, host: String, level: Site.Level, method: String, path: String) {
+        self.project = project; self.host = host; self.level = level; self.method = method; self.path = path
+    }
 }
 
 /// Nil when the question went away without an answer.

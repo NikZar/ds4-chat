@@ -1,0 +1,84 @@
+import DS4Link
+import Foundation
+
+/// What a phone can see and do in the app. The host asks only this, so
+/// whatever is not here is out of a phone's reach.
+@MainActor
+public protocol RemoteDesk: AnyObject {
+    func remoteState() -> MacState
+    /// What the Mac is asking now. `key` changes with every new question.
+    func remoteQuestion() -> (key: String, question: MacQuestion)?
+    func remoteChat(_ id: UUID) -> Conversation?
+    func remoteLive() -> Live?
+    /// Nil when the chat or the project does not exist.
+    func remoteAsk(_ text: String, chat: UUID?, project: String?) -> UUID?
+    func remoteStop(_ chat: UUID)
+    /// Once, never for good. False when the question is not there any more.
+    func remoteAnswer(_ key: String, allows: Bool) -> Bool
+    /// Somebody is using the app from afar.
+    func remoteUsed()
+}
+
+extension ChatEngine {
+    public var remoteQuestion: (key: String, question: MacQuestion)? {
+        guard let q = question, let p = proposal else { return nil }
+        if activity == .confirming {
+            return (q.id, MacQuestion(chat: p.conversation, project: p.project, subject: .command(p.command, warning: p.warning)))
+        }
+        guard let r = siteRequests.first else { return nil }
+        return (q.id, MacQuestion(chat: p.conversation, project: p.project, subject: .site(host: r.host, sends: r.level != .read, method: r.method, path: r.path)))
+    }
+
+    public var remoteLive: Live? {
+        guard let activeConversation, !incoming.text.isEmpty else { return nil }
+        return Live(chat: activeConversation, text: incoming.text)
+    }
+
+    public func fillRemote(_ s: inout MacState) {
+        s.model = switch server.state {
+        case .stopped, .stopping: .off
+        case .starting: .loading
+        case .ready: .ready
+        case .failed(let why): .failed(why)
+        }
+        s.activity = switch activity {
+        case .idle: .idle
+        case .reading: .reading
+        case .thinking: .thinking
+        case .answering: .answering
+        case .compacting: .compacting
+        case .confirming: .confirming
+        case .saving: .saving
+        case .running: .running
+        case .restoring: .restoring
+        }
+        s.active = activeConversation
+        s.chats = conversations.filter { !$0.messages.isEmpty }.sorted { $0.updatedAt > $1.updatedAt }.prefix(200)
+            .map { .init(id: $0.id, title: $0.title, project: $0.project, updatedAt: $0.updatedAt) }
+        s.waiting = queue.map { .init(id: $0.id, chat: $0.conversation, text: $0.text) }
+    }
+
+    /// Only its own reply: another chat may be working.
+    public func stop(_ chat: UUID) { if activeConversation == chat { stop() } }
+}
+
+extension Conversation {
+    static let remoteMessages = 80, remoteText = 100_000
+
+    /// What a phone shows: no reasoning, no notes for the model, files by name only.
+    func remoteMessages() -> (all: [ChatMessage], hasEarlier: Bool) {
+        let shown = messages.compactMap { m -> ChatMessage? in
+            var c = ChatMessage(id: m.id, kind: m.role == .user ? .user : m.role == .tool ? .command : .model, text: m.text)
+            if c.text.count > Self.remoteText { c.text = String(c.text.prefix(Self.remoteText)) + "…" }
+            c.files = m.attachments.map(\.name)
+            c.command = m.record?.command
+            c.outcome = m.record.map { ChatMessage.Outcome(rawValue: $0.outcome.rawValue) ?? .notRun }
+            c.exitCode = m.record?.exitCode
+            c.error = m.error; c.interrupted = m.interrupted; c.truncated = m.truncated
+            // A reply that only proposes a command: the command follows.
+            if m.role == .assistant, m.text.isEmpty, m.error == nil, !m.interrupted, !m.truncated { return nil }
+            return c
+        }
+        return (Array(shown.suffix(Self.remoteMessages)), shown.count > Self.remoteMessages)
+    }
+}

@@ -1,0 +1,176 @@
+import Foundation
+
+public enum Link {
+    public static let version = 1
+    public static let service = "_ds4chat._tcp"
+    /// Always the same, so that an address written by hand keeps working.
+    public static let port: UInt16 = 47_474
+    /// What the Mac accepts from a phone, and a phone from its Mac.
+    static let largestRequest = 512 * 1024, largestMessage = 32 * 1024 * 1024
+    public static let longestText = 64 * 1024
+}
+
+/// All that a phone can ask. What is not here cannot be done from a phone:
+/// keys, permanent permissions, settings, deleting, sending code.
+public enum PhoneRequest: Codable, Sendable, Equatable {
+    /// Only while the Mac shows the code.
+    case pair(Enrollment)
+    case hello(device: UUID, signature: Data)
+    /// The chat on the phone's screen.
+    case open(UUID?)
+    case ask(Ask)
+    case stop(UUID)
+    case answer(Answer)
+
+    public struct Ask: Codable, Sendable, Equatable {
+        /// The same when the phone tries again, so that nothing is asked twice.
+        public var id: UUID
+        /// Nil starts a new chat.
+        public var chat: UUID?
+        /// For a new chat, one of the projects the Mac has.
+        public var project: String?
+        public var text: String
+        public init(id: UUID = UUID(), chat: UUID?, project: String? = nil, text: String) {
+            self.id = id; self.chat = chat; self.project = project; self.text = text
+        }
+    }
+
+    public struct Answer: Codable, Sendable, Equatable {
+        public var question: UUID
+        public var allows: Bool
+        /// Made after Face ID. Needed only to allow.
+        public var signature: Data?
+        public init(question: UUID, allows: Bool, signature: Data? = nil) {
+            self.question = question; self.allows = allows; self.signature = signature
+        }
+    }
+}
+
+public enum MacMessage: Codable, Sendable, Equatable {
+    /// The first message: what the phone has to sign.
+    case challenge(Data, mac: UUID, version: Int)
+    case paired(Membership)
+    case welcome
+    case refused(Refusal)
+    case state(MacState)
+    case chat(ChatPage)
+    case live(Live)
+    /// The message with this id is in the chat.
+    case received(UUID, chat: UUID)
+    case rejected(UUID)
+
+    public enum Refusal: String, Codable, Sendable { case version, unknown, pairing }
+}
+
+/// What a phone keeps to come back.
+public struct Membership: Codable, Sendable, Equatable {
+    public var device: UUID
+    public var key: Data
+    public init(device: UUID, key: Data) { self.device = device; self.key = key }
+}
+
+public struct MacState: Codable, Sendable, Equatable {
+    public enum Model: Codable, Sendable, Equatable { case off, loading, ready, failed(String) }
+    public enum Activity: String, Codable, Sendable { case idle, reading, thinking, answering, compacting, confirming, saving, running, restoring }
+
+    public struct Chat: Codable, Sendable, Equatable, Identifiable {
+        public var id: UUID, title: String, project: String?, updatedAt: Date
+        public init(id: UUID, title: String, project: String?, updatedAt: Date) {
+            self.id = id; self.title = title; self.project = project; self.updatedAt = updatedAt
+        }
+    }
+    public struct Project: Codable, Sendable, Equatable, Identifiable {
+        public var id: String, title: String, emoji: String?, color: String?
+        public init(id: String, title: String, emoji: String? = nil, color: String? = nil) {
+            self.id = id; self.title = title; self.emoji = emoji; self.color = color
+        }
+    }
+    public struct Waiting: Codable, Sendable, Equatable, Identifiable {
+        public var id: UUID, chat: UUID, text: String
+        public init(id: UUID, chat: UUID, text: String) { self.id = id; self.chat = chat; self.text = text }
+    }
+
+    public var name = ""
+    public var model = Model.off
+    public var activity = Activity.idle
+    /// The chat the model is working on.
+    public var active: UUID?
+    public var chats: [Chat] = []
+    public var projects: [Project] = []
+    public var waiting: [Waiting] = []
+    public var question: MacQuestion?
+    /// Where the Mac can be reached now, for the next time.
+    public var hosts: [String] = []
+    public init() {}
+}
+
+/// What the Mac is asking, exactly as it will be done.
+public struct MacQuestion: Codable, Sendable, Equatable, Identifiable {
+    public enum Subject: Codable, Sendable, Equatable {
+        case command(String, warning: String?)
+        case site(host: String, sends: Bool, method: String, path: String)
+    }
+    public var id: UUID
+    /// Random and used once, so that an old approval is worth nothing.
+    public var challenge: Data
+    public var chat: UUID
+    public var project: String
+    public var subject: Subject
+    public init(id: UUID = UUID(), challenge: Data = .random(32), chat: UUID, project: String, subject: Subject) {
+        self.id = id; self.challenge = challenge; self.chat = chat; self.project = project; self.subject = subject
+    }
+}
+
+public struct ChatMessage: Codable, Sendable, Equatable, Identifiable {
+    public enum Kind: String, Codable, Sendable { case user, model, command }
+    public enum Outcome: String, Codable, Sendable { case finished, refused, stopped, timedOut, notRun }
+    public var id: UUID
+    public var kind: Kind
+    /// For a command, its result.
+    public var text: String
+    public var files: [String] = []
+    public var command: String?
+    public var outcome: Outcome?
+    public var exitCode: Int?
+    public var error: String?
+    public var interrupted = false
+    public var truncated = false
+    public init(id: UUID = UUID(), kind: Kind, text: String) { self.id = id; self.kind = kind; self.text = text }
+}
+
+/// The end of a chat. After the first time, only what is new.
+public struct ChatPage: Codable, Sendable, Equatable {
+    public var chat: UUID
+    /// All the messages to show.
+    public var order: [UUID]
+    public var changed: [ChatMessage]
+    /// Earlier messages are only on the Mac.
+    public var hasEarlier: Bool
+    public init(chat: UUID, order: [UUID], changed: [ChatMessage], hasEarlier: Bool) {
+        self.chat = chat; self.order = order; self.changed = changed; self.hasEarlier = hasEarlier
+    }
+}
+
+/// The reply that is being written.
+public struct Live: Codable, Sendable, Equatable {
+    public var chat: UUID
+    public var text: String
+    public init(chat: UUID, text: String) { self.chat = chat; self.text = text }
+}
+
+public enum VisibleText {
+    /// Shows characters that could make a command look different from what it is.
+    public static func of(_ s: String) -> String {
+        var out = ""
+        for u in s.unicodeScalars {
+            switch u.properties.generalCategory {
+            case .control where u != "\n" && u != "\t", .format, .lineSeparator, .paragraphSeparator, .privateUse, .unassigned:
+                out += "⟨U+\(String(u.value, radix: 16, uppercase: true))⟩"
+            case .spaceSeparator where u != " ":
+                out += "⟨U+\(String(u.value, radix: 16, uppercase: true))⟩"
+            default: out.unicodeScalars.append(u)
+            }
+        }
+        return out
+    }
+}

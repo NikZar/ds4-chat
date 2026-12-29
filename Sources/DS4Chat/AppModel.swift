@@ -33,6 +33,7 @@ final class AppModel {
     /// The settings take the place of the chats while a page is open.
     private(set) var settingsPage: SettingsPage? { didSet { markSeen() } }
     @ObservationIgnored private var lastSettingsPage = SettingsPage.look
+    let remote: RemoteHost
     private(set) var repositoryProblems: [String: String] = [:]
     var selection: UUID? { didSet { settingsPage = nil } }
     /// Chats that got an answer while the user was looking elsewhere.
@@ -63,6 +64,10 @@ final class AppModel {
 
     var notifiesQuestions: Bool { didSet { defaults.set(notifiesQuestions, forKey: "notifiesQuestions") } }
     var notifiesEnd: Bool { didSet { defaults.set(notifiesEnd, forKey: "notifiesEnd") } }
+    /// Off until the user wants it.
+    var allowsPhones: Bool { didSet { defaults.set(allowsPhones, forKey: "allowsPhones"); applyRemote() } }
+    var staysAwake: Bool { didSet { defaults.set(staysAwake, forKey: "staysAwake"); applyRemote() } }
+    @ObservationIgnored var awake: (any NSObjectProtocol)?
     /// A chat has nothing more to do.
     @ObservationIgnored var onFinished: ((UUID) -> Void)?
     /// Minutes without use before the model leaves the memory. 0: never.
@@ -98,6 +103,9 @@ final class AppModel {
         commandsPerRequest = max(1, defaults.integer(forKey: "commandsPerRequest"))
         notifiesQuestions = defaults.bool(forKey: "notifiesQuestions")
         notifiesEnd = defaults.bool(forKey: "notifiesEnd")
+        allowsPhones = defaults.bool(forKey: "allowsPhones")
+        staysAwake = defaults.bool(forKey: "staysAwake")
+        remote = RemoteHost(folder: support)
         let minutes = defaults.double(forKey: "unloadAfter")
         unloadAfter = minutes
         idle = IdleTimer(limit: Self.limit(minutes))
