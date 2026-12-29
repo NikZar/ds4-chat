@@ -6,13 +6,18 @@ one for new features, the first for changes that break something you rely on. Th
 ## [Unreleased]
 
 ### Added
+- With a paid developer account, the iPhone is notified also when its app is closed, through your private iCloud. Only that the agent waits or has finished goes there: no messages, commands or names.
 - Control from an iPhone, on the same network or through your own VPN, without accounts or servers. The app is in `iphone`: it reads the chats, writes, stops, and allows or declines what the agent asks, one thing at a time and with Face ID. Pair it from "iPhone" in the settings of the Mac. It is off until you turn it on.
+- On the iPhone, the pinned projects come first, then the others, with the same icons as on the Mac. Each opens its own chats.
+- The iPhone changes the confirmations, the web and the sites of a project, always after Face ID or the passcode, and chooses how much a new chat reasons. Opening the whole web and letting a site receive data stay on the Mac.
+- The iPhone tells you when the agent waits for an answer or has finished, for about half a minute after you leave the app.
 - A ring next to the settings shows how full the space of the projects is: memory, disk and installed programs. A click opens the details, with the saved versions of the project and the free disk of the Mac.
 - "Project space" in the settings gives the projects more memory, disk or space for programs. It offers only what fits on the Mac, and restarts the virtual machine only after you confirm.
 - "New chats and projects" in the settings holds all the starting values. New ones are the reasoning of new chats and, for new projects, the web, the site packs and whether they are pinned.
 - The language of dictation is in the settings too.
 
 ### Changed
+- The app is now called Dwarfshell. Chats, projects, keys and settings stay. macOS asks again for its permissions, and a paired iPhone needs the new app and a new pairing.
 - The settings open in the main window: the sidebar lists the pages, and "Back to the chats" or Esc returns to where you were.
 - Changing how much a chat reasons counts only for that chat. New ones start from the level in the settings.
 - The chat has wider margins at its sides, and the messages are narrower than the message bar. The space on their left and right is the same even when the Mac always shows the scroll bars.

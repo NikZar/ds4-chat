@@ -16,17 +16,6 @@ extension Jelly {
 
     static func chosen(_ setting: String?) -> Jelly? { forProjects.first { "jelly:\($0.0)" == setting }?.0 }
 
-    /// The one of most of it, which the user can change.
-    private var mainColor: String? {
-        switch self {
-        case .graduationCap: "977AFF"
-        case .lightbulb, .trophy: "FFC544"
-        case .rocket: "339CFF"
-        case .sprout: "22CA91"
-        // Elsewhere, the first.
-        default: rawValue.firstMatch(of: #/#(?!FFFFFF)([0-9A-F]{6})/#).map { String($0.1) }
-        }
-    }
     var tint: Color? { mainColor.flatMap(Color.init(hex:)) }
 
     private struct Key: Hashable { let icon: Jelly; let plain: Bool; let color: ProjectColor?; let size: Double }
@@ -36,7 +25,7 @@ extension Jelly {
     func image(size: Double, plain: Bool, color: ProjectColor? = nil) -> NSImage {
         let key = Key(icon: self, plain: plain, color: color, size: size)
         if let i = Self.made[key] { return i }
-        let image = (plain ? shape() : nil) ?? drawing(color.flatMap { c in mainColor.map { rawValue.replacing("#\($0)", with: "#\(c.hex)") } } ?? rawValue)
+        let image = (plain ? shape() : nil) ?? drawing(drawing(color: color?.hex))
         image.size = NSSize(width: size, height: size)
         image.isTemplate = plain
         Self.made[key] = image

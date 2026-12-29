@@ -1,6 +1,6 @@
 # Credits
 
-DS4 Chat is by Niko Zarzani, under the MIT License. It stands on the work of others. Thank you.
+Dwarfshell is by Niko Zarzani, under the MIT License. It stands on the work of others. Thank you.
 
 ## Inside the app
 
@@ -17,4 +17,4 @@ DS4 Chat is by Niko Zarzani, under the MIT License. It stands on the work of oth
 - [mitmproxy](https://github.com/mitmproxy/mitmproxy), MIT. The base of the guardian that controls the sites
 - [HaGeZi's Threat Intelligence Feeds](https://github.com/hagezi/dns-blocklists), GPL 3.0. The list of dangerous sites, downloaded by the virtual machine
 
-Names and trademarks belong to their owners. None of these projects endorses DS4 Chat.
+Names and trademarks belong to their owners. None of these projects endorses Dwarfshell.

@@ -3,72 +3,70 @@
   "strings" : {
     "CFBundleDisplayName" : {
       "comment" : "Bundle display name",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         }
       }
     },
     "CFBundleName" : {
       "comment" : "Bundle name",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         }
       }
@@ -149,31 +147,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um mit DS4 Chat auf deinem Mac zu sprechen."
+            "value" : "Um mit Dwarfshell auf deinem Mac zu sprechen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To talk to DS4 Chat on your Mac."
+            "value" : "To talk to Dwarfshell on your Mac."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para hablar con DS4 Chat en tu Mac."
+            "value" : "Para hablar con Dwarfshell en tu Mac."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour parler avec DS4 Chat sur votre Mac."
+            "value" : "Pour parler avec Dwarfshell sur votre Mac."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per parlare con DS4 Chat sul tuo Mac."
+            "value" : "Per parlare con Dwarfshell sul tuo Mac."
           }
         }
       }

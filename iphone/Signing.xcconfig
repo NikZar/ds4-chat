@@ -1,6 +1,11 @@
 // Your own team and app name go in "Local.xcconfig", which Git ignores:
 //   DEVELOPMENT_TEAM = ABCDE12345
-//   PRODUCT_BUNDLE_IDENTIFIER = com.example.ds4chat
-PRODUCT_BUNDLE_IDENTIFIER = local.ds4chat.iphone
+//   PRODUCT_BUNDLE_IDENTIFIER = com.example.dwarfshell
+// With a paid developer account, notifications can arrive with the app closed too:
+//   CLOUD_CONTAINER = iCloud.com.example.dwarfshell
+//   CODE_SIGN_ENTITLEMENTS = iCloud.entitlements
+// The Mac needs the same container: see "Notifications with the app closed" in the README.
+PRODUCT_BUNDLE_IDENTIFIER = local.dwarfshell.iphone
 CODE_SIGN_STYLE = Automatic
+CLOUD_CONTAINER =
 #include? "Local.xcconfig"

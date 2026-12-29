@@ -4,6 +4,7 @@ import Foundation
 
 /// A Mac to try the iPhone app with: the real engine and the real connection,
 /// but a stand-in for the model and for the commands. Nothing runs.
+/// Its port is any free one, as Dwarfshell may be open.
 /// It prints a new pairing code whenever the last one is gone, for 30 minutes.
 @MainActor func servePhone(_ tmp: URL) async throws {
     let bin = tmp.appending(path: "ds4-server")
@@ -11,7 +12,7 @@ import Foundation
     try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.path)
     let e = ChatEngine(store: try ConversationStore(folder: tmp.appending(path: "chats")), runner: NothingRuns())
     e.server.start(ServerConfig(folder: tmp, context: 32_768, mtp: false, cache: tmp.appending(path: "kv")))
-    let desk = TrialDesk(e), host = RemoteHost(folder: tmp.appending(path: "phones"))
+    let desk = TrialDesk(e), host = RemoteHost(folder: tmp.appending(path: "phones"), port: 0)
     host.start(desk)
     print("Say \"command\", \"site\" or \"long\" from the iPhone.")
     var shown: PairingCode?, events = 0
@@ -28,21 +29,39 @@ import Foundation
 
 @MainActor private final class TrialDesk: RemoteDesk {
     let engine: ChatEngine
+    private var asksAlways = true, rules = WebRules(mode: .chosen, sites: [Site(host: "example.com", level: .read), Site(host: "api.example.net", level: .send)])
     init(_ e: ChatEngine) { engine = e }
+    func remoteSettings(_ project: String) async -> ProjectPage? {
+        try? await Task.sleep(for: .milliseconds(400))
+        return remoteState().projects.contains { $0.id == project } ? ProjectPage(project, asksEverything: asksAlways, rules: rules) : nil
+    }
+    func remoteChange(_ c: ProjectChange, in _: String) async -> ChangeProblem? {
+        try? await Task.sleep(for: .seconds(1))
+        switch c {
+        case .asksEverything(let b): asksAlways = b
+        case .web(let w): rules.mode = WebMode(rawValue: w.rawValue)!
+        case .allow(let h): if h.contains("danger") { return .dangerous }; rules.sites.append(Site(host: h, level: .read))
+        case .remove(let h): rules.sites.removeAll { $0.host == h }
+        }
+        return nil
+    }
     func remoteState() -> MacState {
         var s = MacState()
         s.name = "Trial Mac"
+        s.newReasoning = .low
         engine.fillRemote(&s)
-        s.projects = [.init(id: "site", title: "Portfolio", emoji: "🎨", color: "FF7AC6")]
+        s.projects = [.init(id: "site", title: "Portfolio", icon: "jelly:palette", pinned: true), .init(id: "trip", title: "Trip to Lisbon", emoji: "🌊", pinned: true),
+                      .init(id: "book", title: "Recipe book", color: "FF602D", icon: "jelly:coffee", pinned: true), .init(id: "data", title: "Data for the talk", pinned: false),
+                      .init(id: "shop", title: "Shop", icon: "jelly:shoppingBag", pinned: false)]
         return s
     }
     func remoteQuestion() -> (key: String, question: MacQuestion)? { engine.remoteQuestion }
     func remoteChat(_ id: UUID) -> Conversation? { engine.conversation(id) }
     func remoteLive() -> Live? { engine.remoteLive }
-    func remoteAsk(_ text: String, chat: UUID?, project: String?) -> UUID? {
-        if let project, project != "site" { return nil }
+    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?) -> UUID? {
+        if let project, !remoteState().projects.contains(where: { $0.id == project }) { return nil }
         if let chat, engine.conversation(chat) == nil { return nil }
-        let id = chat ?? engine.newConversation(effort: .low)
+        let id = chat ?? engine.newConversation(effort: reasoning.flatMap { Effort(rawValue: $0.rawValue) } ?? .low)
         if chat == nil { engine.setProject(project, for: id) }
         engine.send(text, to: id)
         return id
@@ -66,7 +85,7 @@ private struct NothingRuns: CommandRunner {
     func run(_ j: CommandJob, question: SiteQuestion?) async -> CommandResult {
         if j.command.contains("curl") {
             let a = await question?(SiteRequest(project: j.project, host: "fonts.example.org", level: .read, method: "GET", path: "/css?family=Inter"))
-            return CommandResult(outcome: .finished, exitCode: a == .once ? 0 : 22, output: a == .once ? "@font-face { font-family: Inter }" : "Blocked by DS4 Chat")
+            return CommandResult(outcome: .finished, exitCode: a == .once ? 0 : 22, output: a == .once ? "@font-face { font-family: Inter }" : "Blocked by Dwarfshell")
         }
         try? await Task.sleep(for: .seconds(2))
         return CommandResult(outcome: Task.isCancelled ? .stopped : .finished, exitCode: Task.isCancelled ? nil : 0, output: "index.html\nstyle.css")

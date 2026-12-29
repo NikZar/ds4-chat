@@ -11,8 +11,7 @@ struct DS4ChatPhoneApp: App {
         WindowGroup {
             RootView().environment(phone).tint(.accent)
                 .onChange(of: phase, initial: true) { _, p in
-                    // iOS stops the connection in the background anyway: better to close it.
-                    if p == .active { phone.client?.start() } else if p == .background { phone.client?.stop() }
+                    if p == .active { phone.notifier.cameBack() } else if p == .background { phone.notifier.wentAway() }
                 }
         }
     }
@@ -21,9 +20,16 @@ struct DS4ChatPhoneApp: App {
 /// The Mac this iPhone is paired with, if any.
 @MainActor @Observable
 final class Phone {
-    private(set) var client: MacClient?
+    private(set) var client: MacClient? { didSet { notifier.follow(client) } }
+    /// The chat a notification was about.
+    var wanted: UUID?
+    @ObservationIgnored let notifier = PhoneNotifier()
+
+    /// Nil without iCloud.
+    let cloud = CloudSubscriptions()
 
     init() {
+        notifier.open = { [weak self] in self?.wanted = $0 }
         guard let keys = EnclaveKeys.load(), let mac = Vault.read("mac").flatMap({ try? JSONDecoder().decode(PairedMac.self, from: $0) }) else { return }
         use(mac, keys)
     }
@@ -43,7 +49,15 @@ final class Phone {
         client?.start()
     }
 
+    /// Also at every start: a subscription may not have been possible before.
+    func updateNotices() {
+        guard client != nil else { return }
+        let d = UserDefaults.standard
+        cloud?.update(questions: d.bool(forKey: PhoneNotifier.questions), end: d.bool(forKey: PhoneNotifier.end))
+    }
+
     func forget() {
+        cloud?.update(questions: false, end: false)
         client?.stop()
         client = nil
         Vault.remove("mac"); Vault.remove("keys")

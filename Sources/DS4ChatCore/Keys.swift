@@ -35,6 +35,7 @@ public struct KeyGrant: Sendable, CustomStringConvertible {
 
 public struct KeyStore: Sendable {
     let service: String
+    /// The name the app had before 0.16, so that the keys already saved are found.
     public init(service: String = "DS4 Chat") { self.service = service }
 
     private func query(_ project: String, _ name: String) -> [String: Any] {
@@ -45,7 +46,7 @@ public struct KeyStore: Sendable {
         try remove(project: project, name: name)
         var q = query(project, name)
         q[kSecValueData as String] = Data(value.utf8)
-        q[kSecAttrLabel as String] = "DS4 Chat: \(name) (\(project))"
+        q[kSecAttrLabel as String] = "Dwarfshell: \(name) (\(project))"
         let s = SecItemAdd(q as CFDictionary, nil)
         guard s == errSecSuccess else { throw problem(s) }
     }

@@ -55,7 +55,7 @@ extension Workshop {
             urls.flatMap { ["-C", $0.deletingLastPathComponent().path, "./" + $0.lastPathComponent] }
         let packed = try await transfer("/usr/bin/tar", arguments, output: archive, limit: Self.transferLimit)
         if packed.message.contains("Operation not permitted") || packed.message.contains("Permission denied") {
-            throw ChatError("macOS does not let DS4 Chat read these files. You can allow it in System Settings, Privacy & Security, Files & Folders")
+            throw ChatError("macOS does not let Dwarfshell read these files. You can allow it in System Settings, Privacy & Security, Files & Folders")
         }
         guard packed.status == 0 else { throw ChatError("The chosen files cannot be read. \(packed.message)") }
 
@@ -174,7 +174,7 @@ enum Untar {
         }
         var long: Data?, skipped = 0, entries = 0
         // Like a download, so that macOS warns before running it.
-        let mark = "0081;\(String(Int(Date().timeIntervalSince1970), radix: 16));DS4 Chat;"
+        let mark = "0081;\(String(Int(Date().timeIntervalSince1970), radix: 16));Dwarfshell;"
         while true {
             let h = try read(512)
             if h.allSatisfy({ $0 == 0 }) { break }

@@ -85,6 +85,11 @@ public enum Trust {
         return Statement("approval", [mac.data, device.data, q.id.data, q.challenge, q.chat.data, Data(q.project.utf8)] + subject).data
     }
 
+    /// Another purpose: a yes to a command can never pass for a change, or the reverse.
+    public static func change(_ c: ProjectChange, project: String, challenge: Data, mac: UUID, device: UUID) -> Data {
+        Statement("project change", [mac.data, device.data, challenge, Data(project.utf8)] + c.parts).data
+    }
+
     public static func isKey(_ d: Data) -> Bool { (try? P256.Signing.PublicKey(x963Representation: d)) != nil }
 
     public static func verify(_ signature: Data, _ data: Data, key: Data) -> Bool {

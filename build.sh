@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build "build/DS4 Chat.app", signed for this Mac only.
+# Build "build/Dwarfshell.app", signed for this Mac only.
 set -eu
 cd "$(dirname "$0")"
 version=$(cat VERSION)
@@ -10,9 +10,9 @@ swift build -c release --product DS4Chat -Xswiftc -emit-localized-strings -Xswif
 set --
 for f in "$texts"/*.stringsdata; do set -- "$@" --stringsdata "$f"; done
 xcrun xcstringstool sync translations/Localizable.xcstrings "$@"
-app="build/DS4 Chat.app"
+app="build/Dwarfshell.app"
 mkdir -p "$app/Contents/MacOS"
-cp "$(swift build -c release --show-bin-path)/DS4Chat" "$app/Contents/MacOS/DS4Chat"
+cp "$(swift build -c release --show-bin-path)/DS4Chat" "$app/Contents/MacOS/Dwarfshell"
 rm -rf "$app/Contents/Resources/workshop"
 mkdir -p "$app/Contents/Resources"
 cp -R workshop "$app/Contents/Resources/workshop"
@@ -33,9 +33,9 @@ cat > "$app/Contents/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleExecutable</key><string>DS4Chat</string>
-<key>CFBundleIdentifier</key><string>local.ds4chat</string>
-<key>CFBundleName</key><string>DS4 Chat</string>
+<key>CFBundleExecutable</key><string>Dwarfshell</string>
+<key>CFBundleIdentifier</key><string>it.zarzani.niko.dwarfshell</string>
+<key>CFBundleName</key><string>Dwarfshell</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleIconName</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
@@ -45,10 +45,15 @@ cat > "$app/Contents/Info.plist" <<P
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSMicrophoneUsageDescription</key><string>To dictate messages. The audio stays on this Mac and is not saved.</string>
-<key>NSLocalNetworkUsageDescription</key><string>To let your paired iPhone find this Mac. Nothing leaves your network.</string>
+<key>NSLocalNetworkUsageDescription</key><string>To let your paired iPhone find this Mac. The two talk directly.</string>
 <key>NSBonjourServices</key><array><string>_ds4chat._tcp</string></array>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 P
-codesign --force --sign - "$app"
+# With the files of sign-setup.sh the app can use iCloud to notify the iPhone.
+rm -f "$app/Contents/embedded.provisionprofile"
+if [ -f signing/embedded.provisionprofile ]; then
+  cp signing/embedded.provisionprofile "$app/Contents/"
+  codesign --force --sign "$(cat signing/identity)" --entitlements signing/Mac.entitlements "$app"
+else codesign --force --sign - "$app"; fi
 echo "$app"

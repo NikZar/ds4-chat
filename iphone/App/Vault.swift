@@ -7,7 +7,7 @@ import Security
 /// Small secrets, only on this iPhone and only while it is unlocked.
 enum Vault {
     private static func query(_ name: String) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "DS4 Chat", kSecAttrAccount as String: name]
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "Dwarfshell", kSecAttrAccount as String: name]
     }
 
     static func read(_ name: String) -> Data? {

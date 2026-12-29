@@ -8,10 +8,13 @@ extension AppModel: RemoteDesk {
     func remoteState() -> MacState {
         var s = MacState()
         s.name = Self.macName
+        s.newReasoning = Reasoning(rawValue: newEffort.rawValue)
+        s.cloudUser = notifiesPhones && cloud?.status == .on ? cloud?.user : nil
         engine.fillRemote(&s)
-        s.projects = projects.map { p in
-            let l = look(p)
-            return .init(id: p, title: l.title, emoji: l.icon.flatMap { $0.hasPrefix("jelly:") ? nil : $0 }, color: l.color?.hex)
+        let all = projects, first = pinned.filter(all.contains)
+        s.projects = (first + all.filter { !first.contains($0) }).map { p in
+            let l = look(p), jelly = l.icon?.hasPrefix("jelly:") == true
+            return .init(id: p, title: l.title, emoji: jelly ? nil : l.icon, color: l.color?.hex, icon: jelly ? l.icon : nil, pinned: first.contains(p))
         }
         return s
     }
@@ -20,14 +23,14 @@ extension AppModel: RemoteDesk {
     func remoteChat(_ id: UUID) -> Conversation? { engine.conversation(id) }
     func remoteLive() -> Live? { engine.remoteLive }
 
-    func remoteAsk(_ text: String, chat: UUID?, project: String?) -> UUID? {
+    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?) -> UUID? {
         if let project, !projects.contains(project) { return nil }
         let id: UUID
         if let chat {
             guard engine.conversation(chat) != nil else { return nil }
             id = chat
         } else {
-            id = engine.newConversation(effort: newEffort)
+            id = engine.newConversation(effort: reasoning.flatMap { Effort(rawValue: $0.rawValue) } ?? newEffort)
             engine.setProject(project, for: id)
         }
         engine.send(text, to: id)
@@ -45,6 +48,33 @@ extension AppModel: RemoteDesk {
             answer(r, allows ? .once : .no)
         }
         return true
+    }
+
+    func remoteSettings(_ project: String) async -> ProjectPage? {
+        guard projects.contains(project) else { return nil }
+        await setup.refresh(project)
+        var rules: WebRules?
+        if setup.state(project) == .ready {
+            await readWebMode(project)
+            rules = try? await workshop.web(in: project)
+        }
+        return ProjectPage(project, asksEverything: settings(project).confirmsEverything, rules: rules)
+    }
+
+    func remoteChange(_ c: ProjectChange, in project: String) async -> ChangeProblem? {
+        guard projects.contains(project), c.isAllowed else { return .refused }
+        if case .asksEverything(let all) = c {
+            change(project) { $0.confirmsEverything = all }
+            return nil
+        }
+        guard setup.state(project) == .ready else { return .unavailable }
+        // The user's choice comes after the starting one, and replaces it.
+        await readWebMode(project)
+        if case .web = c { change(project) { $0.startsReading = false } }
+        // No alert here: nobody may be at the Mac.
+        guard let problem = try? await workshop.change(c, in: project) else { return .unavailable }
+        await readWebMode(project)
+        return problem
     }
 
     /// Like coming back to the window: a model that was resting returns.
@@ -90,12 +120,25 @@ struct PhoneSettings: View {
             Section {
                 Toggle(isOn: $model.allowsPhones) {
                     Text("Allow control from an iPhone")
-                    Text("Only from the iPhones you pair, on the same network as this Mac or through your VPN. Nothing goes through a server.")
+                    Text("Only from the iPhones you pair, on the same network as this Mac or through your VPN. The two talk directly, without a server.")
                 }
                 if model.allowsPhones {
                     Toggle(isOn: $model.staysAwake) {
                         Text("Keep the Mac awake")
                         Text("A sleeping Mac cannot answer. The display can still turn off; closing the lid still puts it to sleep.")
+                    }
+                }
+                if model.allowsPhones, let cloud = model.cloud {
+                    Toggle(isOn: $model.notifiesPhones) {
+                        Text("Notify the iPhone also when its app is closed")
+                        Text("Through your private iCloud, with the same Apple Account on both. It says only that the agent is waiting or has finished: no messages, commands or names.")
+                    }
+                    if model.notifiesPhones {
+                        switch cloud.status {
+                        case .noAccount: Text("This Mac is not signed in to iCloud.").font(.callout).foregroundStyle(.orange)
+                        case .failed: Text("iCloud does not answer. The app tries again at the next notice.").font(.callout).foregroundStyle(.orange)
+                        case .checking, .on: EmptyView()
+                        }
                     }
                 }
                 if case .failed(let why) = remote.status { Text(verbatim: why).font(.callout).foregroundStyle(.orange) }
@@ -114,7 +157,7 @@ struct PhoneSettings: View {
                     }
                     Button("Pair an iPhone…") { showsCode = true }.disabled(remote.status == .starting)
                 } header: { Text("Paired iPhones") } footer: {
-                    Text("An iPhone can read the chats, write, stop, and allow or decline what the agent asks, one thing at a time. To allow, it asks for Face ID or the passcode. It cannot see the keys, change sites or settings, delete, or send code.")
+                    Text("An iPhone can read the chats, write, stop, and allow or decline what the agent asks, one thing at a time. It can also change the confirmations, the web and the sites of a project. To allow or change, it asks for Face ID or the passcode. It cannot see the keys, open the whole web, let a site receive data, delete, or send code.")
                         .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if let port = remote.openPort {
@@ -160,6 +203,10 @@ extension RemoteEvent.Kind {
         case .refused: "Declined"
         case .rejected: "Attempt turned away"
         case .removed: "Removed"
+        case .changedConfirmations: "Changed the confirmations"
+        case .changedWeb: "Changed the choice for the web"
+        case .addedSite: "Allowed a site, only to read"
+        case .removedSite: "Removed a site"
         }
     }
 }
@@ -182,7 +229,7 @@ struct PairingSheet: View {
                 }
             } else {
                 Text("Pair an iPhone").font(.headline)
-                Text("Open DS4 Chat on the iPhone and frame this code. Do not show it to others: whoever frames it can control this app.")
+                Text("Open Dwarfshell on the iPhone and frame this code. Do not show it to others: whoever frames it can control this app.")
                     .multilineTextAlignment(.center).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if let c = remote.code, let i = QRCode.image(c.text) {
                     // Always dark on white: many cameras do not read the opposite.

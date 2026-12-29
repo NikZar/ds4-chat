@@ -34,6 +34,9 @@ final class AppModel {
     private(set) var settingsPage: SettingsPage? { didSet { markSeen() } }
     @ObservationIgnored private var lastSettingsPage = SettingsPage.look
     let remote: RemoteHost
+    /// Nil without a developer account: see build.sh.
+    let cloud = CloudNotices()
+    var notifiesPhones: Bool { didSet { defaults.set(notifiesPhones, forKey: "notifiesPhones") } }
     private(set) var repositoryProblems: [String: String] = [:]
     var selection: UUID? { didSet { settingsPage = nil } }
     /// Chats that got an answer while the user was looking elsewhere.
@@ -70,6 +73,7 @@ final class AppModel {
     @ObservationIgnored var awake: (any NSObjectProtocol)?
     /// A chat has nothing more to do.
     @ObservationIgnored var onFinished: ((UUID) -> Void)?
+    @ObservationIgnored var onFinishedForPhones: ((UUID) -> Void)?
     /// Minutes without use before the model leaves the memory. 0: never.
     var unloadAfter: Double { didSet { defaults.set(unloadAfter, forKey: "unloadAfter"); idle.limit = Self.limit(unloadAfter); idle.used() } }
     /// The model left the memory by itself, and comes back by itself.
@@ -84,10 +88,11 @@ final class AppModel {
     }
 
     @ObservationIgnored private let defaults = UserDefaults.standard
+    /// Still the name the app had before 0.16: chats, projects and copies are there.
     @ObservationIgnored private let support = URL.applicationSupportDirectory.appending(path: "DS4 Chat")
 
     init() {
-        defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25, "unloadAfter": 5, "notifiesQuestions": true, "notifiesEnd": true])
+        defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25, "unloadAfter": 5, "notifiesQuestions": true, "notifiesEnd": true, "notifiesPhones": true])
         folder = defaults.string(forKey: "folder") ?? Self.findFolder() ?? ""
         context = defaults.integer(forKey: "context")
         mtp = defaults.bool(forKey: "mtp")
@@ -104,6 +109,7 @@ final class AppModel {
         notifiesQuestions = defaults.bool(forKey: "notifiesQuestions")
         notifiesEnd = defaults.bool(forKey: "notifiesEnd")
         allowsPhones = defaults.bool(forKey: "allowsPhones")
+        notifiesPhones = defaults.bool(forKey: "notifiesPhones")
         staysAwake = defaults.bool(forKey: "staysAwake")
         remote = RemoteHost(folder: support)
         let minutes = defaults.double(forKey: "unloadAfter")
@@ -136,7 +142,7 @@ final class AppModel {
         unread.formIntersection(engine.conversations.map(\.id))
         engine.onAnswer = { [weak self] id in
             guard let self else { return }
-            if !self.engine.queue.contains(where: { $0.conversation == id }) { self.onFinished?(id) }
+            if !self.engine.queue.contains(where: { $0.conversation == id }) { self.onFinished?(id); self.onFinishedForPhones?(id) }
             guard !(NSApp.isActive && self.selection == id && self.settingsPage == nil) else { return }
             self.unread.insert(id)
         }

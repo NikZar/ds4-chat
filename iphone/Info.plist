@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>DS4 Chat</string>
+	<string>Dwarfshell</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -28,6 +28,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CloudContainer</key>
+	<string>$(CLOUD_CONTAINER)</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_ds4chat._tcp</string>
@@ -37,7 +39,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>To allow a command on your Mac.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>To talk to DS4 Chat on your Mac.</string>
+	<string>To talk to Dwarfshell on your Mac.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

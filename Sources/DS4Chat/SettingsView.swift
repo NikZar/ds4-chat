@@ -87,7 +87,7 @@ private struct NotificationSettings: View {
                 Toggle("When the agent has finished", isOn: $model.notifiesEnd)
                 if isDenied, model.notifiesQuestions || model.notifiesEnd {
                     HStack {
-                        Text("Notifications of DS4 Chat are off in the Mac's settings.").font(.callout).foregroundStyle(.secondary)
+                        Text("Notifications of Dwarfshell are off in the Mac's settings.").font(.callout).foregroundStyle(.secondary)
                         Spacer()
                         Button("Open Settings…") { Notifier.openSystemSettings() }
                     }

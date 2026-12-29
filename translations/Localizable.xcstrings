@@ -1545,36 +1545,36 @@
         }
       }
     },
-    "About DS4 Chat" : {
+    "About Dwarfshell" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About DS4 Chat"
+            "value" : "About Dwarfshell"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informazioni su DS4 Chat"
+            "value" : "Informazioni su Dwarfshell"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca de DS4 Chat"
+            "value" : "Acerca de Dwarfshell"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À propos de DS4 Chat"
+            "value" : "À propos de Dwarfshell"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über DS4 Chat"
+            "value" : "Über Dwarfshell"
           }
         }
       }
@@ -3789,70 +3789,70 @@
         }
       }
     },
-    "DS4 Chat" : {
+    "Dwarfshell" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat"
+            "value" : "Dwarfshell"
           }
         }
       }
     },
-    "DS4 Chat cannot use the microphone. Allow it in System Settings, Privacy & Security, Microphone." : {
+    "Dwarfshell cannot use the microphone. Allow it in System Settings, Privacy & Security, Microphone." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat cannot use the microphone. Allow it in System Settings, Privacy & Security, Microphone."
+            "value" : "Dwarfshell cannot use the microphone. Allow it in System Settings, Privacy & Security, Microphone."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat non può usare il microfono. Lo consenti in Impostazioni di Sistema, Privacy e sicurezza, Microfono."
+            "value" : "Dwarfshell non può usare il microfono. Lo consenti in Impostazioni di Sistema, Privacy e sicurezza, Microfono."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat no puede usar el micrófono. Permítelo en Ajustes del Sistema, Privacidad y seguridad, Micrófono."
+            "value" : "Dwarfshell no puede usar el micrófono. Permítelo en Ajustes del Sistema, Privacidad y seguridad, Micrófono."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat ne peut pas utiliser le micro. Autorisez-le dans Réglages Système, Confidentialité et sécurité, Microphone."
+            "value" : "Dwarfshell ne peut pas utiliser le micro. Autorisez-le dans Réglages Système, Confidentialité et sécurité, Microphone."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DS4 Chat darf das Mikrofon nicht verwenden. Erlaube es unter Systemeinstellungen, Datenschutz & Sicherheit, Mikrofon."
+            "value" : "Dwarfshell darf das Mikrofon nicht verwenden. Erlaube es unter Systemeinstellungen, Datenschutz & Sicherheit, Mikrofon."
           }
         }
       }
@@ -10897,36 +10897,36 @@
         }
       }
     },
-    "The DS4 Chat Icon" : {
+    "The Dwarfshell Icon" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The DS4 Chat Icon"
+            "value" : "The Dwarfshell Icon"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'icona di DS4 Chat"
+            "value" : "L'icona di Dwarfshell"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El icono de DS4 Chat"
+            "value" : "El icono de Dwarfshell"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'icône de DS4 Chat"
+            "value" : "L'icône de Dwarfshell"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Symbol von DS4 Chat"
+            "value" : "Das Symbol von Dwarfshell"
           }
         }
       }
@@ -15437,36 +15437,36 @@
         }
       }
     },
-    "macOS does not let DS4 Chat read these files. You can allow it in System Settings, Privacy & Security, Files & Folders" : {
+    "macOS does not let Dwarfshell read these files. You can allow it in System Settings, Privacy & Security, Files & Folders" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS does not let DS4 Chat read these files. You can allow it in System Settings, Privacy & Security, Files & Folders"
+            "value" : "macOS does not let Dwarfshell read these files. You can allow it in System Settings, Privacy & Security, Files & Folders"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS non permette a DS4 Chat di leggere questi file. Puoi consentirlo in Impostazioni di Sistema, Privacy e sicurezza, File e cartelle"
+            "value" : "macOS non permette a Dwarfshell di leggere questi file. Puoi consentirlo in Impostazioni di Sistema, Privacy e sicurezza, File e cartelle"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS no permite a DS4 Chat leer estos archivos. Puedes permitirlo en Ajustes del Sistema, Privacidad y seguridad, Archivos y carpetas"
+            "value" : "macOS no permite a Dwarfshell leer estos archivos. Puedes permitirlo en Ajustes del Sistema, Privacidad y seguridad, Archivos y carpetas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS n'autorise pas DS4 Chat à lire ces fichiers. Vous pouvez l'autoriser dans Réglages Système, Confidentialité et sécurité, Fichiers et dossiers"
+            "value" : "macOS n'autorise pas Dwarfshell à lire ces fichiers. Vous pouvez l'autoriser dans Réglages Système, Confidentialité et sécurité, Fichiers et dossiers"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS erlaubt DS4 Chat nicht, diese Dateien zu lesen. Du kannst es unter Systemeinstellungen, Datenschutz & Sicherheit, Dateien & Ordner erlauben"
+            "value" : "macOS erlaubt Dwarfshell nicht, diese Dateien zu lesen. Du kannst es unter Systemeinstellungen, Datenschutz & Sicherheit, Dateien & Ordner erlauben"
           }
         }
       }
@@ -16689,36 +16689,36 @@
         }
       }
     },
-    "Notifications of DS4 Chat are off in the Mac's settings." : {
+    "Notifications of Dwarfshell are off in the Mac's settings." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifications of DS4 Chat are off in the Mac's settings."
+            "value" : "Notifications of Dwarfshell are off in the Mac's settings."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le notifiche di DS4 Chat sono disattivate nelle impostazioni del Mac."
+            "value" : "Le notifiche di Dwarfshell sono disattivate nelle impostazioni del Mac."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las notificaciones de DS4 Chat están desactivadas en los ajustes del Mac."
+            "value" : "Las notificaciones de Dwarfshell están desactivadas en los ajustes del Mac."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les notifications de DS4 Chat sont désactivées dans les réglages du Mac."
+            "value" : "Les notifications de Dwarfshell sont désactivées dans les réglages du Mac."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Mitteilungen von DS4 Chat sind in den Mac-Einstellungen deaktiviert."
+            "value" : "Die Mitteilungen von Dwarfshell sind in den Mac-Einstellungen deaktiviert."
           }
         }
       }
@@ -24343,34 +24343,6 @@
         }
       }
     },
-    "An iPhone can read the chats, write, stop, and allow or decline what the agent asks, one thing at a time. To allow, it asks for Face ID or the passcode. It cannot see the keys, change sites or settings, delete, or send code." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un iPhone può leggere le chat, scrivere, fermare, e permettere o rifiutare ciò che l'agente chiede, una cosa alla volta. Per permettere chiede Face ID o il codice. Non può vedere le chiavi, cambiare siti o impostazioni, eliminare o inviare codice."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un iPhone puede leer los chats, escribir, detener, y permitir o rechazar lo que pide el agente, una cosa cada vez. Para permitir pide Face ID o el código. No puede ver las claves, cambiar sitios o ajustes, eliminar ni enviar código."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un iPhone peut lire les chats, écrire, arrêter, et autoriser ou refuser ce que l'agent demande, une chose à la fois. Pour autoriser, il demande Face ID ou le code. Il ne peut pas voir les clés, changer les sites ou les réglages, supprimer ni envoyer du code."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein iPhone kann Chats lesen, schreiben, stoppen und erlauben oder ablehnen, was der Agent fragt, eines nach dem anderen. Zum Erlauben verlangt es Face ID oder den Code. Es kann keine Schlüssel sehen, keine Websites oder Einstellungen ändern, nichts löschen und keinen Code senden."
-          }
-        }
-      }
-    },
     "Attempt turned away" : {
       "localizations" : {
         "it" : {
@@ -24679,58 +24651,30 @@
         }
       }
     },
-    "Only from the iPhones you pair, on the same network as this Mac or through your VPN. Nothing goes through a server." : {
+    "Open Dwarfshell on the iPhone and frame this code. Do not show it to others: whoever frames it can control this app." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo dagli iPhone che abbini, sulla stessa rete di questo Mac o con la tua VPN. Nulla passa da un server."
+            "value" : "Apri Dwarfshell sull'iPhone e inquadra questo codice. Non mostrarlo ad altri: chi lo inquadra può controllare questa app."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo desde los iPhone que enlaces, en la misma red que este Mac o con tu VPN. Nada pasa por un servidor."
+            "value" : "Abre Dwarfshell en el iPhone y encuadra este código. No lo enseñes a otros: quien lo encuadre puede controlar esta app."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seulement depuis les iPhone que vous jumelez, sur le même réseau que ce Mac ou avec votre VPN. Rien ne passe par un serveur."
+            "value" : "Ouvrez Dwarfshell sur l'iPhone et cadrez ce code. Ne le montrez à personne : qui le cadre peut contrôler cette app."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur von iPhones, die du koppelst, im selben Netzwerk wie dieser Mac oder über dein VPN. Nichts läuft über einen Server."
-          }
-        }
-      }
-    },
-    "Open DS4 Chat on the iPhone and frame this code. Do not show it to others: whoever frames it can control this app." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apri DS4 Chat sull'iPhone e inquadra questo codice. Non mostrarlo ad altri: chi lo inquadra può controllare questa app."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre DS4 Chat en el iPhone y encuadra este código. No lo enseñes a otros: quien lo encuadre puede controlar esta app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvrez DS4 Chat sur l'iPhone et cadrez ce code. Ne le montrez à personne : qui le cadre peut contrôler cette app."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öffne DS4 Chat auf dem iPhone und erfasse diesen Code. Zeige ihn niemandem: Wer ihn erfasst, kann diese App steuern."
+            "value" : "Öffne Dwarfshell auf dem iPhone und erfasse diesen Code. Zeige ihn niemandem: Wer ihn erfasst, kann diese App steuern."
           }
         }
       }
@@ -25803,6 +25747,286 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puoi cambiarla anche con un clic destro sul microfono."
+          }
+        }
+      }
+    },
+    "Allowed a site, only to read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat eine Website erlaubt, nur zum Lesen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitió un sitio, solo lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A autorisé un site, en lecture seule"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha permesso un sito, solo in lettura"
+          }
+        }
+      }
+    },
+    "An iPhone can read the chats, write, stop, and allow or decline what the agent asks, one thing at a time. It can also change the confirmations, the web and the sites of a project. To allow or change, it asks for Face ID or the passcode. It cannot see the keys, open the whole web, let a site receive data, delete, or send code." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein iPhone kann Chats lesen, schreiben, stoppen und erlauben oder ablehnen, was der Agent fragt, eines nach dem anderen. Es kann auch die Bestätigungen, das Web und die Websites eines Projekts ändern. Zum Erlauben oder Ändern verlangt es Face ID oder den Code. Es kann keine Schlüssel sehen, nicht das ganze Web öffnen, keine Website Daten empfangen lassen, nichts löschen und keinen Code senden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un iPhone puede leer los chats, escribir, detener, y permitir o rechazar lo que pide el agente, una cosa cada vez. También puede cambiar las confirmaciones, la web y los sitios de un proyecto. Para permitir o cambiar pide Face ID o el código. No puede ver las claves, abrir toda la web, dejar que un sitio reciba datos, eliminar ni enviar código."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un iPhone peut lire les chats, écrire, arrêter, et autoriser ou refuser ce que l'agent demande, une chose à la fois. Il peut aussi changer les confirmations, le web et les sites d'un projet. Pour autoriser ou changer, il demande Face ID ou le code. Il ne peut pas voir les clés, ouvrir tout le web, laisser un site recevoir des données, supprimer ni envoyer du code."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un iPhone può leggere le chat, scrivere, fermare, e permettere o rifiutare ciò che l'agente chiede, una cosa alla volta. Può anche cambiare le conferme, il web e i siti di un progetto. Per permettere o cambiare chiede Face ID o il codice. Non può vedere le chiavi, aprire tutto il web, lasciare che un sito riceva dati, eliminare o inviare codice."
+          }
+        }
+      }
+    },
+    "Changed the choice for the web" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat die Wahl für das Web geändert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambió la opción de la web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A changé le choix pour le web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha cambiato la scelta per il web"
+          }
+        }
+      }
+    },
+    "Changed the confirmations" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat die Bestätigungen geändert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambió las confirmaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A changé les confirmations"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha cambiato le conferme"
+          }
+        }
+      }
+    },
+    "iCloud does not answer. The app tries again at the next notice." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud non risponde. L'app riprova al prossimo avviso."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud no responde. La app lo intentará de nuevo con el próximo aviso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud ne répond pas. L'app réessaiera au prochain avis."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud antwortet nicht. Die App versucht es bei der nächsten Mitteilung erneut."
+          }
+        }
+      }
+    },
+    "Notify the iPhone also when its app is closed" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvisa l'iPhone anche quando la sua app è chiusa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisar al iPhone también con su app cerrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévenir l'iPhone même quand son app est fermée"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das iPhone auch bei geschlossener App benachrichtigen"
+          }
+        }
+      }
+    },
+    "Only from the iPhones you pair, on the same network as this Mac or through your VPN. The two talk directly, without a server." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo dagli iPhone che abbini, sulla stessa rete di questo Mac o con la tua VPN. I due si parlano direttamente, senza server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo desde los iPhone que enlaces, en la misma red que este Mac o a través de tu VPN. Los dos se comunican directamente, sin servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement depuis les iPhone que vous jumelez, sur le même réseau que ce Mac ou par votre VPN. Les deux communiquent directement, sans serveur."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur von iPhones, die du koppelst, im selben Netzwerk wie dieser Mac oder über dein VPN. Beide sprechen direkt miteinander, ohne Server."
+          }
+        }
+      }
+    },
+    "Removed a site" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat eine Website entfernt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitó un sitio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A retiré un site"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha rimosso un sito"
+          }
+        }
+      }
+    },
+    "This Mac is not signed in to iCloud." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Mac non è collegato a iCloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac no ha iniciado sesión en iCloud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac n'est pas connecté à iCloud."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac ist nicht bei iCloud angemeldet."
+          }
+        }
+      }
+    },
+    "Through your private iCloud, with the same Apple Account on both. It says only that the agent is waiting or has finished: no messages, commands or names." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attraverso il tuo iCloud privato, con lo stesso Account Apple su entrambi. Dice solo che l'agente aspetta o ha finito: niente messaggi, comandi o nomi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A través de tu iCloud privado, con la misma cuenta de Apple en ambos. Solo dice que el agente espera o ha terminado: sin mensajes, comandos ni nombres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par votre iCloud privé, avec le même compte Apple sur les deux. Il dit seulement que l'agent attend ou a terminé : ni messages, ni commandes, ni noms."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über deine private iCloud, mit demselben Apple Account auf beiden. Gemeldet wird nur, dass der Agent wartet oder fertig ist: keine Nachrichten, Befehle oder Namen."
           }
         }
       }
