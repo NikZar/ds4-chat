@@ -337,6 +337,7 @@ final class Subprocess: @unchecked Sendable {
 public final class WorkshopSetup {
     public enum State: Equatable, Sendable { case unknown, ready, missingVM(String), off(String), preparing(String) }
     private var states: [String: State] = [:]
+    @ObservationIgnored private var waiting: [String] = []
     @ObservationIgnored private let workshop: Workshop
 
     public init(_ w: Workshop) { workshop = w }
@@ -349,7 +350,7 @@ public final class WorkshopSetup {
         let new: State
         do { try await workshop.check(project); new = .ready } catch {
             // The project was ready before the app changed: no click needed.
-            if error is OutdatedEnvironment, !isPreparing { prepare(project); return }
+            if error is OutdatedEnvironment { prepare(project); return }
             new = Self.problem(error)
         }
         if case .preparing = state(project) { return }
@@ -377,13 +378,22 @@ public final class WorkshopSetup {
     public func delete(_ project: String) async throws {
         guard !isPreparing else { throw ChatError("An environment is being prepared: try again when it is ready") }
         states[project] = .preparing(String(localized: "Deleting the project"))
-        defer { states[project] = nil }
+        defer { states[project] = nil; next() }
         try await workshop.delete(project)
     }
 
-    /// Creates the VM too, if there is none.
+    /// Creates the VM too, if there is none. One at a time: the others wait for their turn.
     public func prepare(_ project: String) {
-        guard !isPreparing else { return }
+        if case .preparing = state(project) { return }
+        guard !isPreparing else {
+            states[project] = .preparing(String(localized: "Waiting for another project to be ready"))
+            waiting.append(project)
+            return
+        }
+        start(project)
+    }
+
+    private func start(_ project: String) {
         states[project] = .preparing(String(localized: "Preparing the isolated environment"))
         Task {
             do {
@@ -392,6 +402,9 @@ public final class WorkshopSetup {
                 }
                 states[project] = .ready
             } catch { states[project] = Self.problem(error) }
+            next()
         }
     }
+
+    private func next() { if !waiting.isEmpty { start(waiting.removeFirst()) } }
 }

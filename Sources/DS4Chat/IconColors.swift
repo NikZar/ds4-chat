@@ -18,6 +18,14 @@ extension Color {
 }
 
 extension View {
+    /// The box of a message above the field, as round as the field.
+    func barCard(_ color: Color) -> some View {
+        frame(maxWidth: .infinity, alignment: .leading).font(.callout)
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(color.opacity(0.12), in: .rect(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(color.opacity(0.45)))
+    }
+
     /// The box of something that happens in the chat.
     func noticeCard(_ color: Color, strong: Bool = false) -> some View {
         padding(14)
