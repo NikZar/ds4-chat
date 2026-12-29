@@ -122,6 +122,12 @@ public struct Repository: Sendable {
         return link
     }
 
+    /// Forgets the Mac's copy of the code. The repository itself is not touched.
+    public func forget(_ project: String) throws {
+        guard Workshop.isValidName(project) else { throw ChatError("Invalid project or VM name") }
+        if FileManager.default.fileExists(atPath: mirror(project).path) { try FileManager.default.removeItem(at: mirror(project)) }
+    }
+
     /// Brings out the files as they are now, committed or not.
     public func changes(_ link: RepositoryLink, project: String) async throws -> Changes {
         guard let base = link.base else { throw ChatError("The code is not in the project yet") }

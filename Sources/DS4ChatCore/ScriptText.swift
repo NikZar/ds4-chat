@@ -14,6 +14,9 @@ public enum ScriptText {
         case "little space is left in the VM": String(localized: "little space is left in the VM")
         case "the copy failed": String(localized: "the copy failed")
         case "restoring failed": String(localized: "restoring failed")
+        // delete-project.sh
+        case "The workshop cannot be removed": String(localized: "The workshop cannot be removed")
+        case "Some files could not be deleted": String(localized: "Some files could not be deleted")
         // guardian.py
         case "address not public": String(localized: "address not public")
         case "port not allowed": String(localized: "port not allowed")

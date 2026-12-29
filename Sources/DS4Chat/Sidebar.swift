@@ -43,6 +43,7 @@ struct Sidebar: View {
         }
         .padding(.leading, 10)
         .sheet(item: Binding { model.customizing } set: { model.customizing = $0 }) { CustomizeProjectSheet(project: $0.id, look: model.look($0.id)) }
+        .sheet(item: Binding { model.deletingProject } set: { model.deletingProject = $0 }) { DeleteProjectSheet(project: $0.id) }
         .confirmationDialog("Delete this chat? This cannot be undone.",
                             isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } }) {
             Button("Delete", role: .destructive) { if let deleting { model.delete(deleting) } }
@@ -262,6 +263,8 @@ private struct ProjectActions: View {
         Button(inMenu: s.favoriteSince == nil ? "Add to Favorites" : "Remove from Favorites", jelly: .star, plain: s.favoriteSince != nil) {
             model.change(project) { $0.favoriteSince = s.favoriteSince == nil ? Date() : nil }
         }
-        Button(inMenu: "Customize…", jelly: .palette) { model.customizing = Customizing(id: project) }
+        Button(inMenu: "Customize…", jelly: .palette) { model.customizing = ChosenProject(id: project) }
+        Divider()
+        Button(inMenu: "Delete the project…", jelly: .trash) { model.deletingProject = ChosenProject(id: project) }
     }
 }
