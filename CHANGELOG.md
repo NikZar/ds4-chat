@@ -5,6 +5,9 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- The model leaves the memory after 15 minutes without use, and comes back when you return to the window. The time is in the settings.
+
 ## [0.3.1] - 2026-12-29
 
 ### Fixed

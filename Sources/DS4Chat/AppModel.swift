@@ -53,6 +53,13 @@ final class AppModel {
     var newAllowsPackages: Bool { didSet { defaults.set(newAllowsPackages, forKey: "newAllowsPackages") } }
     var commandsPerRequest: Int { didSet { defaults.set(commandsPerRequest, forKey: "commandsPerRequest"); engine.commandsPerRequest = commandsPerRequest } }
 
+    /// Minutes without use before the model leaves the memory. 0: never.
+    var unloadAfter: Double { didSet { defaults.set(unloadAfter, forKey: "unloadAfter"); idle.limit = Self.limit(unloadAfter); idle.used() } }
+    /// The model left the memory by itself, and comes back by itself.
+    private(set) var isResting = false
+    @ObservationIgnored private var idle: IdleTimer
+    @ObservationIgnored private var leaving: Task<Void, Never>?
+
     private var addedProjects: [String] { didSet { defaults.set(addedProjects, forKey: "projects") } }
 
     private var projectSettings: [String: ProjectSettings] {
@@ -63,7 +70,7 @@ final class AppModel {
     @ObservationIgnored private let support = URL.applicationSupportDirectory.appending(path: "DS4 Chat")
 
     init() {
-        defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25])
+        defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25, "unloadAfter": 5])
         folder = defaults.string(forKey: "folder") ?? Self.findFolder() ?? ""
         context = defaults.integer(forKey: "context")
         mtp = defaults.bool(forKey: "mtp")
@@ -72,6 +79,9 @@ final class AppModel {
         newConfirmsEverything = defaults.bool(forKey: "newConfirmsEverything")
         newAllowsPackages = defaults.bool(forKey: "newAllowsPackages")
         commandsPerRequest = max(1, defaults.integer(forKey: "commandsPerRequest"))
+        let minutes = defaults.double(forKey: "unloadAfter")
+        unloadAfter = minutes
+        idle = IdleTimer(limit: Self.limit(minutes))
         addedProjects = defaults.stringArray(forKey: "projects") ?? []
         projectSettings = defaults.data(forKey: "projectSettings").flatMap { try? JSONDecoder().decode([String: ProjectSettings].self, from: $0) } ?? [:]
         unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
@@ -124,6 +134,8 @@ final class AppModel {
     // MARK: Model
 
     func start() {
+        isResting = false
+        idle.used()
         guard !folder.isEmpty else { chooseFolder(); return }
         engine.server.start(ServerConfig(folder: URL(filePath: folder), context: context, mtp: mtp,
                                          cache: support.appending(path: "Cache")))
@@ -134,7 +146,33 @@ final class AppModel {
         Task { await engine.server.stop(); start() }
     }
 
+    private static func limit(_ minutes: Double) -> Duration? { minutes > 0 ? .seconds(minutes * 60) : nil }
+
+    /// Frees the memory when nobody uses the app. Runs as long as the app does.
+    func watchIdle() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: min(.seconds(15), (Self.limit(unloadAfter) ?? .seconds(60)) / 4), tolerance: .seconds(2))
+            let busy = engine.activity != .idle || !engine.queue.isEmpty || dictation.state != .idle
+            guard case .ready = engine.server.state, idle.isOver(busy: busy) else { continue }
+            isResting = true
+            leaving = Task { await engine.server.stop() }
+        }
+    }
+
+    /// The user is here: if the model was resting, it comes back.
+    func used() {
+        idle.used()
+        guard isResting else { return }
+        isResting = false
+        Task {
+            await leaving?.value
+            // Something else may have been asked in the meantime.
+            if engine.server.state == .stopped { start() }
+        }
+    }
+
     func unload() {
+        isResting = false
         engine.stop()
         Task { await engine.server.stop() }
     }
