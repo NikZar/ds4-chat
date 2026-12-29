@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 
 /// How far a project reaches into the web. The guardian keeps it.
@@ -74,12 +75,7 @@ public struct Site: Identifiable, Sendable, Equatable {
     }
 
     /// The host in what the user typed or pasted, or nil if it cannot be a public site.
-    public static func host(from s: String) -> String? {
-        let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !t.isEmpty, let h = URL(string: t.contains("://") ? t : "https://" + t)?.host()?.lowercased(),
-              h.count <= 253, h.wholeMatch(of: #/([a-z0-9_]([a-z0-9_\-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9\-]*[a-z0-9]/#) != nil else { return nil }
-        return h
-    }
+    public static func host(from s: String) -> String? { SiteName.from(s) }
 }
 
 /// A running command wants something that its project may not do yet.

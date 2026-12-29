@@ -14,7 +14,7 @@ public struct PairedPhone: Codable, Identifiable, Sendable, Equatable {
 
 /// One line for everything a phone did. No text of chats or commands.
 public struct RemoteEvent: Codable, Sendable, Equatable, Identifiable {
-    public enum Kind: String, Codable, Sendable { case paired, connected, asked, stopped, allowedCommand, allowedSite, refused, rejected, removed }
+    public enum Kind: String, Codable, Sendable { case paired, connected, asked, stopped, allowedCommand, allowedSite, refused, rejected, removed, changedConfirmations, changedWeb, addedSite, removedSite }
     public var id = UUID()
     public var date = Date()
     public var phone: String

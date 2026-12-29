@@ -2,12 +2,20 @@ import DS4ChatCore
 import SwiftUI
 
 @main
+enum Start {
+    /// Before anything reads a preference.
+    static func main() {
+        FormerName.bringPreferences()
+        DS4ChatApp.main()
+    }
+}
+
 struct DS4ChatApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     @AppStorage("showsSidebar") private var showsSidebar = true
 
     var body: some Scene {
-        Window("DS4 Chat", id: "main") {
+        Window("Dwarfshell", id: "main") {
             ContentView()
                 .environment(delegate.model)
                 .containerBackground(.regularMaterial, for: .window)
@@ -15,7 +23,7 @@ struct DS4ChatApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 980, height: 720)
         .commands {
-            CommandGroup(replacing: .appInfo) { Button("About DS4 Chat") { About.show() } }
+            CommandGroup(replacing: .appInfo) { Button("About Dwarfshell") { About.show() } }
             CommandGroup(replacing: .appSettings) { SettingsButton(model: delegate.model) }
             CommandGroup(replacing: .newItem) {
                 Button("New chat") { delegate.model.newChat() }.keyboardShortcut("n")
@@ -46,7 +54,7 @@ struct DS4ChatApp: App {
                 Button("Unload from Memory") { delegate.model.unload() }
             }
         }
-        Window("The DS4 Chat Icon", id: IconGuide.window) {
+        Window("The Dwarfshell Icon", id: IconGuide.window) {
             IconGuide()
         }
         .defaultSize(width: 720, height: 760)
@@ -59,12 +67,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
     private var dock: DockIcon?
     private var notifier: Notifier?
+    private var phoneNotifier: PhoneNotices?
     private var events: Any?
 
     func applicationDidFinishLaunching(_: Notification) {
         NSApp.appearance = model.appearance.native
         dock = DockIcon(model)
         notifier = Notifier(model)
+        phoneNotifier = PhoneNotices(model)
         model.start()
         model.applyRemote()
         Task { await model.watchIdle() }

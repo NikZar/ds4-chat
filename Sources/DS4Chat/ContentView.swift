@@ -51,8 +51,8 @@ struct ContentView: View {
         .background(TallTitleBar())
         .tint(.iconModel)
         .frame(minWidth: (sidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
-        .navigationTitle(model.current.map { $0.title.isEmpty ? String(localized: "New chat") : $0.title } ?? "DS4 Chat")
-        .alert("DS4 Chat", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
+        .navigationTitle(model.current.map { $0.title.isEmpty ? String(localized: "New chat") : $0.title } ?? "Dwarfshell")
+        .alert("Dwarfshell", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
             Button("OK") {}
         } message: { Text(engine.alert ?? "") }
     }

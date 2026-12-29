@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "B371F23B629F19EBCA128345"
-               BuildableName = "DS4 Chat.app"
-               BlueprintName = "DS4 Chat"
-               ReferencedContainer = "container:DS4 Chat.xcodeproj">
+               BlueprintIdentifier = "C40270A1F7080BAA4F229210"
+               BuildableName = "Dwarfshell.app"
+               BlueprintName = "Dwarfshell"
+               ReferencedContainer = "container:Dwarfshell.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -32,10 +32,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "B371F23B629F19EBCA128345"
-            BuildableName = "DS4 Chat.app"
-            BlueprintName = "DS4 Chat"
-            ReferencedContainer = "container:DS4 Chat.xcodeproj">
+            BlueprintIdentifier = "C40270A1F7080BAA4F229210"
+            BuildableName = "Dwarfshell.app"
+            BlueprintName = "Dwarfshell"
+            ReferencedContainer = "container:Dwarfshell.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -55,10 +55,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "B371F23B629F19EBCA128345"
-            BuildableName = "DS4 Chat.app"
-            BlueprintName = "DS4 Chat"
-            ReferencedContainer = "container:DS4 Chat.xcodeproj">
+            BlueprintIdentifier = "C40270A1F7080BAA4F229210"
+            BuildableName = "Dwarfshell.app"
+            BlueprintName = "Dwarfshell"
+            ReferencedContainer = "container:Dwarfshell.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -72,10 +72,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "B371F23B629F19EBCA128345"
-            BuildableName = "DS4 Chat.app"
-            BlueprintName = "DS4 Chat"
-            ReferencedContainer = "container:DS4 Chat.xcodeproj">
+            BlueprintIdentifier = "C40270A1F7080BAA4F229210"
+            BuildableName = "Dwarfshell.app"
+            BlueprintName = "Dwarfshell"
+            ReferencedContainer = "container:Dwarfshell.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

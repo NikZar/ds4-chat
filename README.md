@@ -1,17 +1,20 @@
-# DS4 Chat
+# Dwarfshell
+
+The shell around a dwarf star: an unofficial app for [ds4](https://github.com/antirez/ds4), not made or endorsed by its authors.
+Up to version 0.15 it was called DS4 Chat; the folder of its data and the repository keep that name.
 
 A native macOS chat that uses `ds4-server` locally. The app has no package dependencies; what it
 works with is listed in [CREDITS.md](CREDITS.md).
 
 ## Getting started
 
-From a Mac with nothing installed to the first isolated project. DS4 Chat and ds4 are separate
+From a Mac with nothing installed to the first isolated project. Dwarfshell and ds4 are separate
 projects: you download each from its own repository, into two folders side by side.
 
 ### What you need
 
 - A Mac with Apple silicon and macOS 15.6 or later, which Xcode asks for; dictation needs macOS 26.
-- Memory for the model. The smallest file of Mistral 5 Nano takes about 34 GiB: DS4 Chat is developed
+- Memory for the model. The smallest file of Mistral 5 Nano takes about 34 GiB: Dwarfshell is developed
   on a Mac with 48 GB, while ds4 recommends 64 GB or more.
 - About 45 GB of free disk: the model, and about 5 GB for the virtual machine.
 - [Xcode](https://apps.apple.com/app/xcode/id497799835) 26 or later, opened once to finish its
@@ -32,14 +35,14 @@ brew install hf
 With 64 GB of memory use `mistral5-nano-balanced` (46 GiB), with 128 GB `mistral5-nano-best` (55 GiB).
 Read the model's license first: it is linked in [CREDITS.md](CREDITS.md).
 
-### 2. DS4 Chat
+### 2. Dwarfshell
 
 ```sh
 cd ~/ds4-stack
 git clone https://github.com/NikZar/ds4-chat.git
 cd ds4-chat
 ./build.sh
-open "build/DS4 Chat.app"
+open "build/Dwarfshell.app"
 ```
 
 The app finds ds4 in the folder next to it and loads the model. When the icon turns white, write a
@@ -74,14 +77,19 @@ appears in the chat and runs in the workshop.
 The app for the iPhone is in this repository and is not in the App Store: you install it from Xcode, with
 your Apple Account. With a free account it stops opening after 7 days, until you install it again.
 
-1. Open `iphone/DS4 Chat.xcodeproj`, connect the iPhone and choose it at the top.
+1. Open `iphone/Dwarfshell.xcodeproj`, connect the iPhone and choose it at the top.
 2. In "Signing & Capabilities" choose your team and, if Xcode asks, another bundle identifier. To keep them out
    of Git, write them in `iphone/Local.xcconfig` instead: `iphone/Signing.xcconfig` says how.
 3. Press Run. The iPhone may ask to turn on Developer Mode and to trust you as a developer.
 4. On the Mac: settings (⌘,), "iPhone", "Allow control from an iPhone", "Pair an iPhone…". Frame the code with the app.
 
+**Notifications with the app closed** are optional and need a paid Apple developer account, with the same Apple
+Account in iCloud on the Mac and on the iPhone. Write the container in `iphone/Local.xcconfig`, as
+`iphone/Signing.xcconfig` says, then run `./sign-setup.sh` once a year and `./build.sh`. The script adds the app, the
+container and this Mac to your developer account; a container can never be deleted. Without it everything else works.
+
 macOS and iOS ask to use the local network: allow it on both. If the firewall of the Mac asks about incoming
-connections, allow them for DS4 Chat. How it works is in [From an iPhone](#from-an-iphone).
+connections, allow them for Dwarfshell. How it works is in [From an iPhone](#from-an-iphone).
 
 To delete one project: right click on it, "Delete the project…". Its environment, files, copies, chats, sites and
 keys go for good; a repository on the Internet stays as it is.
@@ -164,10 +172,10 @@ through a point that the user controls.
 
 ```mermaid
 flowchart TB
-    phone["DS4 Chat on your iPhone"]
+    phone["Dwarfshell on your iPhone"]
     subgraph mac["Mac"]
         user(["You"])
-        app["DS4 Chat"]
+        app["Dwarfshell"]
         model["ds4-server: the model"]
         files["Your files"]
     end
@@ -183,8 +191,11 @@ flowchart TB
         end
     end
     internet(("Internet"))
+    icloud(("Your private iCloud,<br/>optional"))
     user <-->|"messages and confirmations"| app
     phone <-->|"same network or your VPN, encrypted:<br/>chats, messages, one yes at a time"| app
+    app -.->|"only: it waits, or has finished"| icloud
+    icloud -.->|"Apple's notification"| phone
     app <-->|"text"| model
     files <-->|"only copies, started by you"| app
     app -->|"commands and copies"| ca
@@ -207,13 +218,13 @@ guardian is in the VM but outside the workshops, so the agent cannot change it.
 ### From an iPhone
 
 A paired iPhone is a second remote control for the same app. The two talk directly, on the local network
-or through a VPN of yours: there is no account and no server. It is off until you turn it on in the settings.
+or through a VPN of yours, without a server or an account. It is off until you turn it on in the settings.
 
 ```mermaid
 sequenceDiagram
     participant U as You
     participant P as iPhone
-    participant A as DS4 Chat on the Mac
+    participant A as Dwarfshell on the Mac
     U->>A: Pair an iPhone
     A-->>U: a code on the screen, for two minutes
     U->>P: frames it
@@ -230,14 +241,23 @@ sequenceDiagram
     P->>A: yes to this exact question, signed with the second key
     A->>A: is it what I am asking now?
     A-->>P: the result
+    U->>P: changes a setting of a project
+    P->>A: asks for the settings
+    A-->>P: their values, with a new random number
+    P->>U: Face ID or passcode
+    P->>A: this value, for this project, signed with the second key
+    A->>A: is it on the short list below?
+    A-->>P: the values as they are now
 ```
 
 | An iPhone can | It cannot |
 | --- | --- |
 | Read the chats, without the reasoning; files show only their names | See the keys, or the files of the projects |
-| Write in a chat, or start one, also in a project that exists | Make or delete projects, delete chats |
-| Stop the reply | Change settings, confirmations or the choice for the web |
-| Allow one command, or one site once, with Face ID or the passcode | Allow a site for good, or block it |
+| Write in a chat, or start one, also in a project that exists, and choose how much it reasons | Make or delete projects, delete chats |
+| Stop the reply | Change the settings of the app |
+| Allow one command, or one site once, with Face ID or the passcode | Block a site, or allow one that is on the list of dangerous sites |
+| Change the confirmations of a project, and choose between chosen sites and reading the whole web, with Face ID or the passcode | Choose the open web, which also sends data |
+| Allow a site for good, only to read, or remove one, with Face ID or the passcode | Let a site receive data |
 | Decline | Go back to a version, send code to a repository |
 
 The Mac enforces the list: a request for anything else does not exist in the protocol (`Wire.swift`).
@@ -250,16 +270,35 @@ iPhone can do that without Face ID. "Asks every time" asks for each command.
 | A photo of the code | It works once, for two minutes, while it is on screen. The Mac shows who has paired |
 | A copy of the data of the iPhone app | The private keys cannot leave the Secure Enclave of that iPhone |
 | An old yes, or a yes for another command | The signature covers the whole question and a random number used once |
+| A change of the settings that the user did not make | It is signed too, for that project and that value, and can never be taken from a yes to a command |
 | A lost iPhone | "Remove" on the Mac closes its connection and forgets it. Until then the passcode of the iPhone protects it |
 
 **VPN.** If your VPN lets the iPhone reach the Mac, it works from anywhere. The addresses the Mac has while the
 code is shown, and at every connection, are remembered, the VPN's too. Otherwise write the Mac's address in the
 settings of the iPhone app; the port is 47474. Do not open that port on the router.
 
-**Limits.** The Mac must be awake with DS4 Chat open: "Keep the Mac awake" helps, but not with the lid closed.
-While control from an iPhone is on, closing the window does not quit the app. With the iPhone app closed there are no
-notifications, because they would need Apple's servers. Only the latest 80 messages of a chat are shown, and
+**Limits.** The Mac must be awake with Dwarfshell open: "Keep the Mac awake" helps, but not with the lid closed.
+While control from an iPhone is on, closing the window does not quit the app. Only the latest 80 messages of a chat are shown, and
 files cannot be attached. If the environment of a project is off, prepare it on the Mac.
+
+**Notifications.** For about half a minute after you leave the iPhone app it still listens, and tells you itself, with
+the names of the chat and the project. After that, with the setup above:
+
+```mermaid
+sequenceDiagram
+    participant A as Dwarfshell on the Mac
+    participant C as Your private iCloud
+    participant P as iPhone
+    P->>C: tell me of new notices (once)
+    A->>A: the agent waits or has finished,<br/>and a paired iPhone is not connected
+    A->>C: which of the two, and the random number of the chat
+    C-->>P: Apple's notification, with a fixed text
+    Note over P: a tap opens the app
+    P->>A: connects directly, as always
+```
+
+The notice has no messages, commands or names, and allows nothing: a yes still needs the direct connection and Face
+ID. Apple may deliver it late or not at all. Each notice deletes the one before. Turn it off in "iPhone" on the Mac.
 
 To try the iPhone app without the model: `swift run ds4chat-check - phone`. In the simulator there are no camera
 and no Secure Enclave: paste the code that it prints. After adding a file to the iPhone app, run `xcodegen` in `iphone`.
@@ -302,7 +341,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant M as Model
-    participant A as DS4 Chat
+    participant A as Dwarfshell
     participant U as You
     participant W as Workshop
     participant G as Guardian
@@ -528,6 +567,10 @@ go back to an earlier version, the undone changes disappear.
 | `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. The only part that runs on both |
 | `Sources/DS4ChatCore/RemoteHost.swift`, `Sources/DS4ChatCore/RemoteDesk.swift`, `Sources/DS4ChatCore/RemoteStore.swift` | The Mac's side: who comes in, what they see and do, what is remembered |
 | `Sources/DS4Chat/Remote.swift` | Settings of the iPhones, the code, the sign that one is connected |
+| `Sources/DS4Link/VectorIcon.swift` | Draws the Mac's icons on the iPhone, which cannot read them. A test compares each with the Mac's |
+| `Sources/DS4Link/Notice.swift` | The little that goes to iCloud |
+| `Sources/DS4Chat/PhoneNotices.swift`, `CloudNotices.swift` | When to tell an iPhone through iCloud, and how |
+| `Sources/DS4Chat/FormerName.swift` | Brings the preferences from DS4 Chat |
 | `iphone/` | The iPhone app |
 | `Sources/DS4ChatCore/ContextUse.swift`, `Sources/DS4Chat/ContextPanel.swift` | What fills the context, by kind. The total comes from the model, the split is an estimate |
 | `Sources/DS4ChatCore/IdleTimer.swift` | When the unused model leaves the memory |
@@ -634,7 +677,7 @@ The project `test` must have been prepared first, from the app or with `prepare-
 
 ## Versions, credits and license
 
-The version is in `VERSION`; `./build.sh` writes it into the app, and "About DS4 Chat" shows it with the
+The version is in `VERSION`; `./build.sh` writes it into the app, and "About Dwarfshell" shows it with the
 credits. What changes in each version is in [CHANGELOG.md](CHANGELOG.md). For a new version: move the
 entries out of "Unreleased", update `VERSION`, and tag the commit `vX.Y.Z`. `swift test` fails if the two
 do not match.
@@ -642,6 +685,6 @@ do not match.
 Projects, authors and licenses are in [CREDITS.md](CREDITS.md); the texts of the licenses of what the app
 contains are in `licenses/`.
 
-DS4 Chat is under the [MIT License](LICENSE). The programs it works with keep their own: Lima, Workshop,
+Dwarfshell is under the [MIT License](LICENSE). The programs it works with keep their own: Lima, Workshop,
 LXD and mitmproxy are installed separately and are not distributed here. The same goes for the model,
 whose license sets extra conditions for large companies and for those who sell access to it.

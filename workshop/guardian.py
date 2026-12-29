@@ -205,7 +205,7 @@ class Guardian:
             flow.metadata["why"] = why
             never = host and self.blocked(project, host)
             flow.response = http.Response.make(403, (
-                f"Blocked by DS4 Chat ({why}): {r.method} {host or 'this address'}. "
+                f"Blocked by Dwarfshell ({why}): {r.method} {host or 'this address'}. "
                 f"{'This site is blocked for every project' if never else 'Only the user can allow a site'}"
                 f"{' to receive data' if level == 'send' and not never else ''}, in the app. Do not look for a way around it.\n").encode(),
                 {"Content-Type": "text/plain; charset=utf-8", "Connection": "close"})

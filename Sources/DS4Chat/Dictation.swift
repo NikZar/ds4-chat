@@ -62,7 +62,7 @@ final class Dictation {
         }
         guard await AVCaptureDevice.requestAccess(for: .audio) else {
             state = .idle
-            problem = String(localized: "DS4 Chat cannot use the microphone. Allow it in System Settings, Privacy & Security, Microphone.")
+            problem = String(localized: "Dwarfshell cannot use the microphone. Allow it in System Settings, Privacy & Security, Microphone.")
             return
         }
         guard mine == turn, #available(macOS 26, *) else { return }

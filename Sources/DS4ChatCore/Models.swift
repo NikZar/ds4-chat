@@ -167,7 +167,7 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             when the request needs the web, look there first, and turn to search engines or other sites only if that is not enough. \
             For another site, or to send data, just run the command: \
             it waits while the app asks the user. That wait counts for the time limits of the command itself, so do not use \
-            curl's --max-time; --connect-timeout is fine. If the answer says "Blocked by DS4 Chat", tell the user \
+            curl's --max-time; --connect-timeout is fine. If the answer says "Blocked by Dwarfshell", tell the user \
             which site was blocked and do not look for a way around it. DNS and ping do not work. \
             An environment variable whose value starts with ds4key_ stands for a key of the user: use it \
             as if it were the key, in a request header to its own site. The real value is added outside, \

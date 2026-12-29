@@ -56,6 +56,9 @@ public final class MacClient {
     @ObservationIgnored private var channel: Channel?
     @ObservationIgnored private var run: Task<Void, Never>?
     @ObservationIgnored private var replies: [UUID: CheckedContinuation<UUID?, Never>] = [:]
+    @ObservationIgnored private var changes: [UUID: CheckedContinuation<ChangeProblem??, Never>] = [:]
+    /// The settings of the project the user is looking at.
+    public private(set) var page: ProjectPage?
 
     public init(_ paired: PairedMac, keys: any PhoneKeys) { self.paired = paired; self.keys = keys }
 
@@ -140,8 +143,11 @@ public final class MacClient {
         live = nil; isLoaded = false
         // An old question must not be answered.
         state.question = nil
+        page = nil
         for k in replies.values { k.resume(returning: nil) }
         replies = [:]
+        for k in changes.values { k.resume(returning: nil) }
+        changes = [:]
     }
 
     private func stay() async throws {
@@ -174,6 +180,8 @@ public final class MacClient {
             case .live(let l): live = l.chat == chat && !l.text.isEmpty ? l : nil
             case .received(let id, let chat): replies.removeValue(forKey: id)?.resume(returning: chat)
             case .rejected(let id): replies.removeValue(forKey: id)?.resume(returning: nil)
+            case .settings(let p): page = p
+            case .changed(let id, let problem): changes.removeValue(forKey: id)?.resume(returning: .some(problem))
             case .challenge, .paired: return
             }
         }
@@ -186,6 +194,9 @@ public final class MacClient {
         chat = id; messages = []; live = nil; hasEarlier = false; isLoaded = false
         tell(.open(id))
     }
+
+    /// A message has left and the Mac has not answered yet.
+    public var isAsking: Bool { !replies.isEmpty }
 
     /// The chat that has the message, or nil if the Mac did not confirm it.
     /// Trying again with the same request is safe.
@@ -208,6 +219,30 @@ public final class MacClient {
         let s = allows ? try await keys.signApproval(Trust.approval(q, mac: paired.mac, device: paired.membership.device)) : nil
         guard status == .connected, state.question == q else { throw LinkError(why: "gone") }
         tell(.answer(.init(question: q.id, allows: allows, signature: s)))
+    }
+
+    public func showSettings(of project: String) {
+        if page?.project != project { page = nil }
+        tell(.settings(project))
+    }
+
+    /// Asks for Face ID, and throws if the user does not pass it or the Mac does
+    /// not confirm. The page then shows what the Mac says, not what was tapped.
+    public func change(_ c: ProjectChange, on p: ProjectPage) async throws -> ChangeProblem? {
+        let s = try await keys.signApproval(Trust.change(c, project: p.project, challenge: p.challenge, mac: paired.mac, device: paired.membership.device))
+        guard status == .connected, page == p, let channel else { throw LinkError(why: "gone") }
+        let r = PhoneRequest.Change(project: p.project, change: c, signature: s)
+        let answer: ChangeProblem?? = await withCheckedContinuation { k in
+            changes[r.id] = k
+            Task {
+                do { try await channel.send(PhoneRequest.change(r)) } catch { self.changes.removeValue(forKey: r.id)?.resume(returning: nil) }
+                // The guardian may take its time.
+                try? await Task.sleep(for: .seconds(60))
+                self.changes.removeValue(forKey: r.id)?.resume(returning: nil)
+            }
+        }
+        guard let answer else { throw LinkError(why: "no answer") }
+        return answer
     }
 
     private func tell(_ r: PhoneRequest) {

@@ -11,10 +11,14 @@ public protocol RemoteDesk: AnyObject {
     func remoteChat(_ id: UUID) -> Conversation?
     func remoteLive() -> Live?
     /// Nil when the chat or the project does not exist.
-    func remoteAsk(_ text: String, chat: UUID?, project: String?) -> UUID?
+    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?) -> UUID?
     func remoteStop(_ chat: UUID)
     /// Once, never for good. False when the question is not there any more.
     func remoteAnswer(_ key: String, allows: Bool) -> Bool
+    /// Nil when the project does not exist. It may wait for the guardian.
+    func remoteSettings(_ project: String) async -> ProjectPage?
+    /// Already checked and signed. Nil when it is done.
+    func remoteChange(_ c: ProjectChange, in project: String) async -> ChangeProblem?
     /// Somebody is using the app from afar.
     func remoteUsed()
 }
@@ -54,12 +58,44 @@ extension ChatEngine {
         }
         s.active = activeConversation
         s.chats = conversations.filter { !$0.messages.isEmpty }.sorted { $0.updatedAt > $1.updatedAt }.prefix(200)
-            .map { .init(id: $0.id, title: $0.title, project: $0.project, updatedAt: $0.updatedAt) }
+            .map { .init(id: $0.id, title: $0.title, project: $0.project, updatedAt: $0.updatedAt, reasoning: Reasoning(rawValue: $0.effort.rawValue)) }
         s.waiting = queue.map { .init(id: $0.id, chat: $0.conversation, text: $0.text) }
     }
 
     /// Only its own reply: another chat may be working.
     public func stop(_ chat: UUID) { if activeConversation == chat { stop() } }
+}
+
+extension ProjectPage {
+    public init(_ project: String, asksEverything: Bool, rules: WebRules?) {
+        self.init(project: project, asksEverything: asksEverything, web: rules.flatMap { Web(rawValue: $0.mode.rawValue) },
+                  sites: rules?.sites.map { .init(host: $0.host, sends: $0.level == .send) } ?? [])
+    }
+}
+
+extension Workshop {
+    /// What a phone may ask of the guardian. The rules are read again, so that
+    /// a change is done only when the guardian says so.
+    public func change(_ c: ProjectChange, in project: String) async throws -> ChangeProblem? {
+        guard c.isAllowed else { return .refused }
+        switch c {
+        case .asksEverything: return .refused
+        case .web(let w):
+            guard let m = WebMode(rawValue: w.rawValue) else { return .refused }
+            _ = try await setWeb(m, in: project)
+        case .allow(let h):
+            // Adding it again would take away more than the user meant to change.
+            if try await web(in: project).sites.contains(where: { $0.host == h }) { return nil }
+            switch try await add(h, in: project).refused {
+            case .user: return .blocked
+            case .list: return .dangerous
+            case nil: break
+            }
+        case .remove(let h):
+            if try await setSite(h, nil, in: project).contains(where: { $0.host == h }) { return .unavailable }
+        }
+        return nil
+    }
 }
 
 extension Conversation {
