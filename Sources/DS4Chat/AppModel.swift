@@ -10,7 +10,9 @@ final class AppModel {
     let workshop: Workshop
     let repository: Repository
     private(set) var repositoryProblems: [String: String] = [:]
-    var selection: UUID?
+    var selection: UUID? { didSet { markSeen() } }
+    /// Chats that got an answer while the user was looking elsewhere.
+    private(set) var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
     var draft = ""
     var showsActivity = false
     /// The project whose chats fill the sidebar.
@@ -39,6 +41,7 @@ final class AppModel {
         effort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
         addedProjects = defaults.stringArray(forKey: "projects") ?? []
         projectSettings = defaults.data(forKey: "projectSettings").flatMap { try? JSONDecoder().decode([String: ProjectSettings].self, from: $0) } ?? [:]
+        unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
         workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
         setup = WorkshopSetup(workshop)
         repository = Repository(workshop: workshop, folder: support.appending(path: "Repositories"))
@@ -54,6 +57,11 @@ final class AppModel {
             // macOS may ask the user, which must not block the window.
             return try await Task.detached { try wanted.map { KeyGrant(key: $0, value: try KeyStore().value(project: project, name: $0.name)) } }.value
         }
+        unread.formIntersection(engine.conversations.map(\.id))
+        engine.onAnswer = { [weak self] id in
+            guard let self, !(NSApp.isActive && self.selection == id) else { return }
+            self.unread.insert(id)
+        }
         newChat()
     }
 
@@ -66,6 +74,16 @@ final class AppModel {
             if FileManager.default.isExecutableFile(atPath: f.appending(path: "ds4-server").path) { return f.path }
         }
         return nil
+    }
+
+    /// The chat on screen is read, if the app is in front.
+    func markSeen() {
+        guard let selection, unread.contains(selection), NSApp?.isActive == true else { return }
+        unread.remove(selection)
+    }
+
+    var iconState: IconState {
+        IconState(server: engine.server.state, activity: engine.activity, waiting: engine.waitsForUser, unread: !unread.isEmpty)
     }
 
     // MARK: Model
@@ -112,6 +130,7 @@ final class AppModel {
 
     func delete(_ id: UUID) {
         engine.delete(id)
+        unread.remove(id)
         if selection == id { newChat() }
     }
 

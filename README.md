@@ -38,6 +38,23 @@ Tutto sta in `~/Library/Application Support/DS4 Chat`, leggibile solo dall'utent
 ma non cifrato. `Cache` contiene testo delle chat e si può cancellare ad app
 chiusa. Eliminare una chat non svuota la cache.
 
+## L'icona
+
+![Gli stati dell'icona, in chiaro e in scuro](icona/stati.png)
+
+Da sinistra: spento, carica, pronto, inferenza, comando, ha finito, ha finito mentre il
+modello lavora su un'altra chat, aspetta te. **Il fuoco racconta il motore, il monolite parla
+all'utente.** I colori del fuoco seguono la temperatura di una nana bianca, al contrario.
+Nell'app, «Aiuto», «Cosa dice l'icona» spiega gli stati e l'astrofisica.
+
+Nel Dock l'icona si muove solo quando serve: da ferma non consuma nulla. Con «Riduci
+movimento» cambiano solo i colori. Il server non dice a che punto è il caricamento, quindi il
+fuoco si ferma all'arancione finché il modello non è pronto.
+
+Disegno e regole stanno in `IconArt.swift` e `IconState.swift`. Dopo una modifica,
+`swift run ds4chat-check - icona` ridisegna i file in `icona`; per quella mostrata ad app chiusa serve anche
+`iconutil -c icns icona/AppIcon.iconset -o icona/AppIcon.icns`.
+
 ## Architettura
 
 L'idea: l'agente lavora libero dentro una scatola chiusa, e ogni cosa che entra o
@@ -229,6 +246,8 @@ modificare. I comandi vengono dalle chat: eliminando una chat spariscono dall'el
 | `Sources/DS4ChatCore/Repository.swift` | Clone, modifiche e invio |
 | `Sources/DS4ChatCore/Keys.swift` | Chiavi e Portachiavi |
 | `Sources/DS4ChatCore/Monitor.swift` | Attività e versione dell'ambiente |
+| `Sources/DS4ChatCore/IconState.swift`, `Sources/DS4ChatCore/IconArt.swift`, `Sources/DS4Chat/DockIcon.swift` | L'icona: regole, disegno e Dock. Ispirata al logo di ds4, licenza MIT |
+| `Sources/DS4Chat/IconGuide.swift` | La pagina che spiega l'icona |
 | `Sources/DS4Chat/JellyIcons.swift`, `licenses/Jelly.txt` | Icone [Jelly](https://madeofjelly.com) di Minwook Shin, licenza MIT |
 | `workshop/prepara-*.sh` | Preparano VM, regole di rete e workshop |
 | `workshop/guardiano.py` | Il guardiano, un'aggiunta a mitmproxy |
