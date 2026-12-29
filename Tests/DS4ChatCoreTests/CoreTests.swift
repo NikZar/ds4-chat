@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import DS4ChatCore
+import DS4Link
 
 private func message(_ r: Message.Role, tokens: Int) -> Message {
     Message(role: r, text: String(repeating: "abc", count: tokens - 4))

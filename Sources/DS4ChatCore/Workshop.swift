@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 import Observation
 import os
@@ -241,19 +242,7 @@ public struct Workshop: CommandRunner {
     }
 
     /// Shows characters that could make a command look different from what it is.
-    public static func visible(_ s: String) -> String {
-        var out = ""
-        for u in s.unicodeScalars {
-            switch u.properties.generalCategory {
-            case .control where u != "\n" && u != "\t", .format, .lineSeparator, .paragraphSeparator, .privateUse, .unassigned:
-                out += "⟨U+\(String(u.value, radix: 16, uppercase: true))⟩"
-            case .spaceSeparator where u != " ":
-                out += "⟨U+\(String(u.value, radix: 16, uppercase: true))⟩"
-            default: out.unicodeScalars.append(u)
-            }
-        }
-        return out
-    }
+    public static func visible(_ s: String) -> String { VisibleText.of(s) }
 }
 
 /// A child process whose output is bounded in memory however much it writes.

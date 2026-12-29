@@ -35,6 +35,41 @@
           }
         }
       }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To let your paired iPhone find this Mac. Nothing leaves your network."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché il tuo iPhone abbinato trovi questo Mac. Nulla esce dalla tua rete."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que tu iPhone enlazado encuentre este Mac. Nada sale de tu red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour que votre iPhone jumelé trouve ce Mac. Rien ne sort de votre réseau."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit dein gekoppeltes iPhone diesen Mac findet. Nichts verlässt dein Netzwerk."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

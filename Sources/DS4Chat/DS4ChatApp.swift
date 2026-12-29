@@ -66,6 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         dock = DockIcon(model)
         notifier = Notifier(model)
         model.start()
+        model.applyRemote()
         Task { await model.watchIdle() }
         events = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .scrollWheel, .mouseMoved]) { [model] e in
             if NSApp.isActive { model.used() }
@@ -74,11 +75,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_: Notification) { model.markSeen(); model.used(); notifier?.clear() }
-    func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { true }
+    /// A phone needs the app also without its window: the Dock icon brings it back.
+    func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { !model.allowsPhones }
 
     /// Let the server save its cache and free the memory before we go.
     func applicationShouldTerminate(_ app: NSApplication) -> NSApplication.TerminateReply {
         Task {
+            model.remote.stop()
             await model.engine.shutdown()
             dock?.leave()
             app.reply(toApplicationShouldTerminate: true)

@@ -1,5 +1,6 @@
 import AppKit
 import DS4ChatCore
+import DS4Link
 import SwiftUI
 
 /// A whole reply as one text, so that a selection can go from a paragraph to a

@@ -17,6 +17,7 @@ struct SettingsView: View {
             case .model: ModelSettings()
             case .isolation: IsolationSettings()
             case .space: SpaceSettings()
+            case .phone: PhoneSettings()
             case .start: StartSettings()
             }
         }

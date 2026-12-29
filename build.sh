@@ -45,6 +45,8 @@ cat > "$app/Contents/Info.plist" <<P
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSMicrophoneUsageDescription</key><string>To dictate messages. The audio stays on this Mac and is not saved.</string>
+<key>NSLocalNetworkUsageDescription</key><string>To let your paired iPhone find this Mac. Nothing leaves your network.</string>
+<key>NSBonjourServices</key><array><string>_ds4chat._tcp</string></array>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 P

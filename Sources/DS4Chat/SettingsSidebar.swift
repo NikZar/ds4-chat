@@ -2,7 +2,7 @@ import DS4ChatCore
 import SwiftUI
 
 enum SettingsPage: CaseIterable {
-    case look, notifications, model, isolation, space, start
+    case look, notifications, model, isolation, space, phone, start
 
     var title: LocalizedStringResource {
         switch self {
@@ -11,6 +11,7 @@ enum SettingsPage: CaseIterable {
         case .model: "Model"
         case .isolation: "Isolation"
         case .space: "Project space"
+        case .phone: "iPhone"
         case .start: "New chats and projects"
         }
     }
@@ -21,6 +22,7 @@ enum SettingsPage: CaseIterable {
         case .model: .brain
         case .isolation: .guardrails
         case .space: .package
+        case .phone: .smartphone
         case .start: .sprout
         }
     }
