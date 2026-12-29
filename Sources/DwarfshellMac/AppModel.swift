@@ -30,6 +30,7 @@ final class AppModel {
     let workshop: Workshop
     let repository: Repository
     let space: SpaceMonitor
+    let health: HealthMonitor
     /// The settings take the place of the chats while a page is open.
     private(set) var settingsPage: SettingsPage? { didSet { markSeen() } }
     @ObservationIgnored private var lastSettingsPage = SettingsPage.look
@@ -38,7 +39,13 @@ final class AppModel {
     let cloud = CloudNotices()
     var notifiesPhones: Bool { didSet { defaults.set(notifiesPhones, forKey: "notifiesPhones") } }
     private(set) var repositoryProblems: [String: String] = [:]
-    var selection: UUID? { didSet { settingsPage = nil } }
+    /// The first steps take the place of the whole window.
+    private(set) var welcomePage: WelcomePage? { didSet { markSeen() } }
+    private(set) var setupStatus = SetupStatus()
+    private var showsChat: Bool { settingsPage == nil && welcomePage == nil }
+    /// Set when the user wants a project as soon as the first steps end.
+    var namesFirstProject = false
+    var selection: UUID? { didSet { settingsPage = nil; if welcomePage != nil { endWelcome() } } }
     /// Chats that got an answer while the user was looking elsewhere.
     private(set) var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
     var draft = ""
@@ -123,6 +130,7 @@ final class AppModel {
         workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
         setup = WorkshopSetup(workshop)
         space = SpaceMonitor(workshop)
+        health = HealthMonitor(workshop)
         repository = Repository(workshop: workshop, folder: support.appending(path: "Repositories"))
         do {
             engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")), runner: workshop)
@@ -142,13 +150,16 @@ final class AppModel {
         engine.onAnswer = { [weak self] id in
             guard let self else { return }
             if !self.engine.queue.contains(where: { $0.conversation == id }) { self.onFinished?(id); self.onFinishedForPhones?(id) }
-            guard !(NSApp.isActive && self.selection == id && self.settingsPage == nil) else { return }
+            guard !(NSApp.isActive && self.selection == id && self.showsChat) else { return }
             self.unread.insert(id)
         }
         newChat()
+        // Who already has chats knows the app: the Help menu shows the first steps again.
+        let isNew = defaults.object(forKey: "welcomed") == nil ? listed.isEmpty : !defaults.bool(forKey: "welcomed")
+        if isNew { welcomePage = .why } else if folder.isEmpty { welcomePage = .engine }
     }
 
-    /// Look for a ds4 checkout next to any folder that contains the app.
+    /// Look for a ds4 checkout next to any folder that contains the app, then where the first steps put it.
     private static func findFolder() -> String? {
         var u = Bundle.main.bundleURL
         while u.path != "/" {
@@ -156,13 +167,81 @@ final class AppModel {
             let f = u.appending(path: "ds4")
             if FileManager.default.isExecutableFile(atPath: f.appending(path: "ds4-server").path) { return f.path }
         }
-        return nil
+        let f = stack.appending(path: "ds4")
+        return FileManager.default.isExecutableFile(atPath: f.appending(path: "ds4-server").path) ? f.path : nil
     }
+
+    /// Where the first steps put ds4: next to the code of the app, or in the folder that the README uses.
+    static let stack: URL = {
+        var u = Bundle.main.bundleURL
+        while u.path != "/" {
+            u.deleteLastPathComponent()
+            if FileManager.default.fileExists(atPath: u.appending(path: "Sources/DwarfshellMac").path) { return u.deletingLastPathComponent() }
+        }
+        return URL.homeDirectory.appending(path: "ds4-stack")
+    }()
 
     /// The chat on screen is read, if the app is in front.
     func markSeen() {
-        guard settingsPage == nil, let selection, unread.contains(selection), NSApp?.isActive == true else { return }
+        guard showsChat, let selection, unread.contains(selection), NSApp?.isActive == true else { return }
         unread.remove(selection)
+    }
+
+    // MARK: First steps
+
+    func openWelcome(_ page: WelcomePage = .why) {
+        dictation.stop()
+        settingsPage = nil
+        welcomePage = page
+    }
+
+    func endWelcome(namingProject: Bool = false) {
+        defaults.set(true, forKey: "welcomed")
+        welcomePage = nil
+        namesFirstProject = namingProject
+        if notifiesQuestions || notifiesEnd { Task { await Notifier.askPermission() } }
+    }
+
+    /// Looks again at what is installed. The model starts by itself as soon as it can.
+    func checkSetup() {
+        let had = setupStatus.canChat
+        lookAtSetup()
+        if !had, setupStatus.canChat, !isResting { start() }
+    }
+
+    /// Takes a ds4 that has just appeared, unless the current one works.
+    private func adoptFolder() {
+        if !FileManager.default.isExecutableFile(atPath: folder + "/ds4-server"), let f = Self.findFolder() { folder = f }
+    }
+
+    private func readSetup() {
+        let s = SetupStatus.read(folder: folder.isEmpty ? Self.stack.appending(path: "ds4") : URL(filePath: folder), limactl: workshop.limactl)
+        if s != setupStatus { setupStatus = s }
+    }
+
+    /// Looks at the files, and starts nothing.
+    func lookAtSetup() { adoptFolder(); readSetup() }
+
+    func checkHealth() async { lookAtSetup(); await health.check(projects) }
+
+    /// What stops something from working. What rests, or was never set up, is not counted.
+    var faults: Int {
+        var n = health.faults(needed: !projects.isEmpty)
+        if !setupStatus.canChat { n += 1 } else if case .failed = engine.server.state { n += 1 }
+        if case .failed = remote.status { n += 1 }
+        return n
+    }
+
+    var healthSummary: String {
+        HealthSummary.text(app: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?", system: ProcessInfo.processInfo.operatingSystemVersion,
+                           setup: setupStatus, server: engine.server.state, vm: health.vm, projects: Array(health.projects.values), phones: remote.phones.count)
+    }
+
+    /// During the first steps something may still be missing: it is not an error yet.
+    func launch() {
+        if welcomePage != nil { adoptFolder() }
+        readSetup()
+        if welcomePage == nil || setupStatus.canChat { start() }
     }
 
     // MARK: Settings
@@ -170,6 +249,7 @@ final class AppModel {
     /// Without a page, the last one the user saw.
     func openSettings(_ page: SettingsPage? = nil) {
         if settingsPage == nil { dictation.stop() }
+        if welcomePage != nil { endWelcome() }
         lastSettingsPage = page ?? lastSettingsPage
         settingsPage = lastSettingsPage
     }
@@ -186,7 +266,7 @@ final class AppModel {
     func start() {
         isResting = false
         idle.used()
-        guard !folder.isEmpty else { chooseFolder(); return }
+        guard !folder.isEmpty else { openWelcome(.engine); return }
         engine.server.start(ServerConfig(folder: URL(filePath: folder), context: context, mtp: mtp,
                                          cache: support.appending(path: "Cache")))
     }
@@ -234,7 +314,8 @@ final class AppModel {
         p.message = String(localized: "Choose the folder that contains ds4-server")
         guard p.runModal() == .OK, let u = p.url else { return }
         folder = u.path
-        restart()
+        readSetup()
+        if welcomePage == nil || setupStatus.canChat { restart() }
     }
 
     // MARK: Chats
@@ -450,10 +531,7 @@ final class AppModel {
     }
 
     /// Bytes of the model in the ds4 folder, or 0.
-    var modelBytes: Int {
-        let f = URL(filePath: folder).appending(path: "ds4flash.gguf").resolvingSymlinksInPath()
-        return (try? f.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-    }
+    var modelBytes: Int { SetupStatus.modelBytes(in: URL(filePath: folder)) }
 
     /// Projects whose code is on its way.
     private(set) var downloading: Set<String> = []

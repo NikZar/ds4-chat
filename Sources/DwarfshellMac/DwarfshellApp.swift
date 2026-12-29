@@ -37,7 +37,7 @@ struct DwarfshellApp: App {
                     Button { delegate.model.open(p) } label: { Text(verbatim: delegate.model.title(p)) }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")))
                 }
             }
-            CommandGroup(replacing: .help) { IconGuideButton() }
+            CommandGroup(replacing: .help) { WelcomeButton(model: delegate.model); StatusButton(model: delegate.model); IconGuideButton() }
             CommandMenu("Model") {
                 Button("Stop the Reply") { delegate.model.engine.stop() }
                     .keyboardShortcut(".")
@@ -67,7 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         dock = DockIcon(model)
         notifier = Notifier(model)
         phoneNotifier = PhoneNotices(model)
-        model.start()
+        model.launch()
         model.applyRemote()
         Task { await model.watchIdle() }
         events = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .scrollWheel, .mouseMoved]) { [model] e in

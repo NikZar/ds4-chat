@@ -9,12 +9,25 @@ struct ContentView: View {
     @AppStorage("activityWidth") private var activityWidth = 340.0
 
     var body: some View {
+        @Bindable var model = model
         @Bindable var engine = model.engine
+        Group { if let page = model.welcomePage { WelcomeView(page: page) } else { main } }
+            .ignoresSafeArea(.container, edges: .top)
+            .background(TallTitleBar())
+            .tint(.iconModel)
+            .navigationTitle(model.current.map { $0.title.isEmpty ? String(localized: "New chat") : $0.title } ?? "Dwarfshell")
+            .sheet(isPresented: $model.namesFirstProject) { NewProjectSheet(opens: true) }
+            .alert("Dwarfshell", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
+                Button("OK") {}
+            } message: { Text(engine.alert ?? "") }
+    }
+
+    private var main: some View {
         let page = model.settingsPage
         let activity = model.showsActivity && page == nil ? model.current?.project : nil
         // The settings are chosen there, even when the user keeps it hidden.
         let sidebar = showsSidebar || page != nil
-        HStack(spacing: 0) {
+        return HStack(spacing: 0) {
             if sidebar {
                 Group { if page == nil { Sidebar() } else { SettingsSidebar() } }.frame(width: sidebarWidth).transition(.move(edge: .leading).combined(with: .opacity))
                 WidthHandle(width: $sidebarWidth, range: 200...380)
@@ -47,14 +60,7 @@ struct ContentView: View {
         }
         .animation(.snappy(duration: 0.25), value: sidebar)
         .animation(.snappy(duration: 0.25), value: activity)
-        .ignoresSafeArea(.container, edges: .top)
-        .background(TallTitleBar())
-        .tint(.iconModel)
         .frame(minWidth: (sidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
-        .navigationTitle(model.current.map { $0.title.isEmpty ? String(localized: "New chat") : $0.title } ?? "Dwarfshell")
-        .alert("Dwarfshell", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
-            Button("OK") {}
-        } message: { Text(engine.alert ?? "") }
     }
 }
 

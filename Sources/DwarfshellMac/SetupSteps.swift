@@ -1,0 +1,197 @@
+import DwarfshellCore
+import SwiftUI
+
+// The rows that the first steps and the status page share, so that the two always agree.
+
+/// What a chat needs, from the Mac to the model in memory.
+struct EngineSteps: View {
+    @Environment(AppModel.self) private var model
+    /// Nil until the user prefers another.
+    @State private var chosen: ModelVersion?
+
+    var body: some View {
+        let s = model.setupStatus, version = chosen ?? .suggested(memory: s.memory)
+        VStack(alignment: .leading, spacing: 22) {
+            mac(s, version)
+            ds4(s)
+            weights(s, version)
+            if s.canChat { state }
+        }
+    }
+
+    private func mac(_ s: SetupStatus, _ v: ModelVersion) -> some View {
+        let memory = s.memory / SetupStatus.gib, disk = s.freeDisk / SetupStatus.gib
+        // The model, and the virtual machine for the projects.
+        let needed = v.size + 5, fits = s.model > 0 || disk >= needed
+        // A Mac with little memory where the model runs has no problem to show.
+        let failed = if case .failed = model.engine.server.state { true } else { false }
+        let tight = memory < 48 && (!s.canChat || failed)
+        return Step(tight || !fits ? .attention : .done, "This Mac", "\(memory) GB of memory, \(disk) GB of free disk") {
+            if memory < 48 { Note("The smallest model takes about 34 GB of memory: here it may not start. ds4 recommends 64 GB or more.") }
+            else if memory < 64 { Note("Enough for the smallest model. Close the programs that use a lot of memory while you use it.") }
+            if !fits { Note("The model and the projects need about \(needed) GB of free disk.") }
+        }
+    }
+
+    @ViewBuilder private func ds4(_ s: SetupStatus) -> some View {
+        let folder = model.folder.isEmpty ? AppModel.stack.appending(path: "ds4").path : model.folder
+        switch s.engine {
+        case .ready: Step(.done, "ds4", "Installed") { PathText(model.folder) }
+        case .source:
+            Step(.todo, "ds4", "Downloaded: it still has to be built.") {
+                CopyCommand("cd \(SetupStatus.quoted(folder))\nmake")
+                choose
+            }
+        case .missing:
+            let stack = SetupStatus.quoted(AppModel.stack.path)
+            Step(.todo, "ds4", "The engine that runs the model. It is downloaded and built in a moment.") {
+                if !model.folder.isEmpty { Label("ds4 is not in the folder \(model.folder)", jelly: .warning).font(.callout) }
+                CopyCommand("mkdir -p \(stack)\ncd \(stack)\ngit clone https://github.com/antirez/ds4.git\ncd ds4 && make")
+                choose
+            }
+        }
+    }
+
+    private var choose: some View {
+        HStack { Note("Already have it?"); Button("Choose the folder…") { model.chooseFolder() }.buttonStyle(.link) }
+    }
+
+    @ViewBuilder private func weights(_ s: SetupStatus, _ v: ModelVersion) -> some View {
+        if s.model > 0 {
+            Step(.done, "The model", "Installed, \((s.model + SetupStatus.gib - 1) / SetupStatus.gib) GB") {}
+        } else if s.engine != .ready {
+            Step(.later, "The model", "After ds4.") {}
+        } else {
+            Step(.todo, "The model", "A large file: the download can take hours. If it stops, run the last command again.") {
+                Picker("Version", selection: Binding { v } set: { chosen = $0 }) {
+                    ForEach(ModelVersion.allCases, id: \.self) { Text("\($0.title), \($0.size) GB").tag($0) }
+                }
+                .fixedSize()
+                CopyCommand("brew install hf\ncd \(SetupStatus.quoted(model.folder))\n./download_model.sh \(v.rawValue)")
+                HStack(spacing: 14) {
+                    Link("Read the model's license first", destination: URL(string: "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md")!)
+                    BrewLink()
+                }
+                .font(.callout)
+            }
+        }
+    }
+
+    @ViewBuilder private var state: some View {
+        switch model.engine.server.state {
+        case .ready: Step(.done, "Ready", "The model is in memory, waiting for a message.") {}
+        case .starting: Step(.working, "Loading the model…", "You can continue meanwhile.") {}
+        case .stopping: Step(.working, "Closing the model…", nil) {}
+        case .stopped: Step(.later, model.isResting ? "The model is resting" : "The model is off", nil) { Button("Start") { model.start() } }
+        case .failed(let why):
+            Step(.attention, "The model did not start", nil) {
+                Text(verbatim: why).font(.callout).foregroundStyle(.secondary).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                Button("Try again") { model.start() }
+            }
+        }
+    }
+}
+
+struct LimaStep: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        if model.setupStatus.hasLima { Step(.done, "Lima", "Installed") {} } else {
+            Step(.todo, "Lima", "Runs the virtual machine.") {
+                CopyCommand("brew install lima")
+                BrewLink().font(.callout)
+            }
+        }
+    }
+}
+
+extension ModelVersion {
+    var title: String {
+        switch self {
+        case .small: String(localized: "Small")
+        case .balanced: String(localized: "Balanced")
+        case .best: String(localized: "Best")
+        }
+    }
+}
+
+struct Note: View {
+    let text: LocalizedStringResource
+    init(_ text: LocalizedStringResource) { self.text = text }
+    var body: some View { Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+}
+
+/// One thing to have: whether it is there, and otherwise how to get it.
+struct Step<Content: View>: View {
+    enum State { case done, todo, later, working, attention }
+    let state: State, title: LocalizedStringResource, text: LocalizedStringResource?
+    @ViewBuilder let content: Content
+
+    init(_ state: State, _ title: LocalizedStringResource, _ text: LocalizedStringResource?, @ViewBuilder content: () -> Content) {
+        self.state = state; self.title = title; self.text = text; self.content = content()
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Group {
+                switch state {
+                case .done: Image(jelly: .check, size: 22).accessibilityLabel("Done")
+                case .attention: Image(jelly: .warning, size: 22).accessibilityLabel("Needs attention")
+                case .working: ProgressView().controlSize(.small)
+                case .todo: Circle().strokeBorder(Color.iconModel, lineWidth: 2).frame(width: 20, height: 20).accessibilityLabel("To do")
+                case .later: Circle().strokeBorder(.quaternary, lineWidth: 2).frame(width: 20, height: 20).accessibilityLabel("Later")
+                }
+            }
+            .frame(width: 28, height: 22)
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline)
+                    if let text { Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                }
+                content
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+private struct PathText: View {
+    let path: String
+    init(_ path: String) { self.path = path }
+    var body: some View { Text(verbatim: path).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).textSelection(.enabled) }
+}
+
+/// Commands for the Terminal of the Mac. The user runs them: the app never does.
+private struct CopyCommand: View {
+    let text: String
+    @State private var copied = false
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text(verbatim: text).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            Button(copied ? "Copied" : "Copy", jelly: copied ? .check : .copy) {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text, forType: .string)
+                copied = true
+            }
+            .controlSize(.small)
+        }
+        .padding(10)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
+        .task(id: copied) { if copied { try? await Task.sleep(for: .seconds(2)); copied = false } }
+        .onChange(of: text) { copied = false }
+    }
+}
+
+struct TerminalButton: View {
+    var body: some View {
+        Button("Open the Terminal", jelly: .terminal) {
+            NSWorkspace.shared.open(URL(filePath: "/System/Applications/Utilities/Terminal.app"))
+        }
+    }
+}
+
+struct BrewLink: View {
+    var body: some View { Link("“brew” is not found? Install Homebrew", destination: URL(string: "https://brew.sh")!) }
+}

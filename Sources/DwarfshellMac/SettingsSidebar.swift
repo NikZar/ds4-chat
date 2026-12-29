@@ -2,7 +2,7 @@ import DwarfshellCore
 import SwiftUI
 
 enum SettingsPage: CaseIterable {
-    case look, notifications, model, isolation, space, phone, start
+    case look, notifications, model, isolation, space, phone, health, start
 
     var title: LocalizedStringResource {
         switch self {
@@ -12,6 +12,7 @@ enum SettingsPage: CaseIterable {
         case .isolation: "Isolation"
         case .space: "Project space"
         case .phone: "iPhone"
+        case .health: "Status"
         case .start: "New chats and projects"
         }
     }
@@ -23,6 +24,7 @@ enum SettingsPage: CaseIterable {
         case .isolation: .guardrails
         case .space: .package
         case .phone: .smartphone
+        case .health: .heartPulse
         case .start: .sprout
         }
     }
@@ -59,6 +61,7 @@ struct SettingsSidebar: View {
             .scrollIndicators(.never)
         }
         .padding(.leading, 10)
+        .task { await model.checkHealth() }
     }
 
     private func row(_ p: SettingsPage) -> some View {
@@ -66,6 +69,7 @@ struct SettingsSidebar: View {
             Image(jelly: p.jelly).frame(width: 20)
             Text(p.title).lineLimit(1)
             Spacer(minLength: 0)
+            if p == .health, model.faults > 0 { Image(jelly: .circleAlert).help("Something needs fixing").accessibilityLabel("Something needs fixing") }
         }
     }
 }
@@ -77,4 +81,11 @@ struct SettingsButton: View {
     var body: some View {
         Button("Settings…") { openWindow(id: "main"); model.openSettings() }.keyboardShortcut(",")
     }
+}
+
+/// In the Help menu, where people look when something does not work.
+struct StatusButton: View {
+    @Environment(\.openWindow) private var openWindow
+    let model: AppModel
+    var body: some View { Button("Check the Status") { openWindow(id: "main"); model.openSettings(.health) } }
 }

@@ -6,6 +6,8 @@ one for new features, the first for changes that break something you rely on. Th
 ## [Unreleased]
 
 ### Added
+- The first time it opens, the app shows its first steps: why it exists, the projects of others it stands on, with their links, and what is still to install. It shows the commands to copy, suggests the model for the memory of the Mac and notices by itself when each part is ready. "Help", "First Steps" shows them again.
+- "Status" in the settings, also under "Help", shows whether everything works: the model, the virtual machine, the network isolation, each project, and the optional parts. What is broken comes with the command or the button that fixes it, and is told apart from what only rests. Opening it changes nothing. "Copy the Summary" makes a text to ask for help with, without chats, keys or names.
 - With a paid developer account, the iPhone is notified also when its app is closed, through your private iCloud. Only that the agent waits or has finished goes there: no messages, commands or names.
 - Control from an iPhone, on the same network or through your own VPN, without accounts or servers. The app is in `iphone`: it reads the chats, writes, stops, and allows or declines what the agent asks, one thing at a time and with Face ID. Pair it from "iPhone" in the settings of the Mac. It is off until you turn it on.
 - On the iPhone, the pinned projects come first, then the others, with the same icons as on the Mac. Each opens its own chats.

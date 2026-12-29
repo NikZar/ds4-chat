@@ -119,6 +119,36 @@ private func executable(_ text: String, _ url: URL) throws {
         }
     }
 
+    @MainActor @Test func theStatusTellsFaultsFromRest() async throws {
+        // What Lima and the VM say, then: the VM, the project, faults with and without projects.
+        let cases: [(String, String, VMState, ProjectHealth?, Int, Int)] = [
+            ("lab4 Running 0", "", .on, .ready, 0, 0), ("lab4 Stopped 0", "", .off, nil, 0, 0),
+            ("lab2 Running 0", "", .missing, nil, 1, 0), ("lab4 Running 1", "", .exposed, nil, 1, 1),
+            ("lab4 Running 0", "21", .on, .networkOpen, 1, 1), ("lab4 Running 0", "22", .on, .notPrepared, 0, 0),
+            ("lab4 Running 0", "23", .on, .stopped, 0, 0), ("lab4 Running 0", "24", .on, .noGuardian, 1, 1),
+            ("lab4 Running 0", "25", .on, .outdated, 0, 0), ("lab4 Running 0", "9", .on, .noAnswer, 1, 1),
+        ]
+        for (list, check, vm, project, needed, not) in cases {
+            let (w, d) = try make(list: list)
+            try check.write(to: d.appending(path: "check"), atomically: true, encoding: .utf8)
+            let h = HealthMonitor(w)
+            #expect(h.vm == nil && h.faults(needed: true) == 0)
+            await h.check(["test"])
+            #expect(h.vm == vm && h.projects["test"] == project, "\(list) \(check)")
+            #expect(h.faults(needed: true) == needed && h.faults(needed: false) == not, "\(list) \(check)")
+            #expect(!h.isChecking && !FileManager.default.fileExists(atPath: d.appending(path: "stdin").path))
+        }
+        let none = HealthMonitor(Workshop(limactl: "/nowhere/limactl", scripts: URL(filePath: "/")))
+        await none.check(["test"])
+        #expect(none.vm == .noLima && none.faults(needed: true) == 1 && none.faults(needed: false) == 0)
+    }
+
+    @Test func theSummaryCarriesNoTextOfTheUser() {
+        let s = HealthSummary.text(app: "1", system: .init(majorVersion: 27, minorVersion: 3, patchVersion: 0), setup: SetupStatus(),
+                                   server: .failed("/Users/me/secret"), vm: .on, projects: [.ready, .ready, .stopped], phones: 1)
+        #expect(!s.contains("secret") && s.contains("failed") && s.contains("Projects: 1 stopped, 2 ready"))
+    }
+
     @Test func deletesOnlyWithTheVMOn() async throws {
         func delete(_ project: String, list: String = "lab4 Running 0", status: String = "0") async throws -> (String?, Bool) {
             let (w, d) = try make(list: list)

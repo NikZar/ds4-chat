@@ -80,7 +80,7 @@ extension CommandRunner {
 /// path that runs a proposed command on the Mac.
 public struct Workshop: CommandRunner {
     public static let vmName = "lab4"
-    let limactl: String
+    public let limactl: String
     public let vm: String
     public let scripts: URL
     let timeout: Duration
@@ -110,36 +110,58 @@ public struct Workshop: CommandRunner {
 
     var inVM: [String] { ["shell", "--start=false", "--workdir", "/", vm] }
 
+    /// Never starts the VM.
+    public func vmState() async -> VMState {
+        guard FileManager.default.isExecutableFile(atPath: limactl) else { return .noLima }
+        let list = await Subprocess(limactl, ["list", "--format", "{{.Name}} {{.Status}} {{len .Config.Mounts}}"]).finish(within: .seconds(15))
+        let row = list.output.split(separator: "\n").map { $0.split(separator: " ") }.first { $0.first.map(String.init) == vm }
+        guard list.status == 0 else { return .noAnswer }
+        guard let row, row.count == 3 else { return .missing }
+        return row[1] != "Running" ? .off : row[2] == "0" ? .on : .exposed
+    }
+
+    /// Only for a VM that is on.
+    func health(of project: String) async -> ProjectHealth {
+        guard Self.isValidName(project), let r = try? await look(at: project) else { return .noAnswer }
+        return ProjectHealth(status: r.status)
+    }
+
     public func check(_ project: String) async throws { _ = try await folder(of: project) }
 
     /// Throws unless the VM is on and can be trusted.
     private func checkVM(_ project: String) async throws {
         guard Self.isValidName(project), Self.isValidName(vm) else { throw ChatError("Invalid project or VM name") }
-        guard FileManager.default.isExecutableFile(atPath: limactl) else { throw ChatError("Lima is not installed (\(limactl) is missing)") }
-        let list = await Subprocess(limactl, ["list", "--format", "{{.Name}} {{.Status}} {{len .Config.Mounts}}"]).finish(within: .seconds(15))
-        let row = list.output.split(separator: "\n").map { $0.split(separator: " ") }.first { $0.first.map(String.init) == vm }
-        guard list.status == 0 else { throw ChatError("Lima does not answer") }
-        guard let row, row.count == 3 else { throw MissingVM(name: vm) }
-        guard row[1] == "Running" else { throw ChatError("The virtual machine \(vm) is off") }
-        guard row[2] == "0" else { throw ChatError("The virtual machine \(vm) can read folders of the Mac: it will not be used") }
+        switch await vmState() {
+        case .on: return
+        case .noLima: throw ChatError("Lima is not installed (\(limactl) is missing)")
+        case .noAnswer: throw ChatError("Lima does not answer")
+        case .missing: throw MissingVM(name: vm)
+        case .off: throw ChatError("The virtual machine \(vm) is off")
+        case .exposed: throw ChatError("The virtual machine \(vm) can read folders of the Mac: it will not be used")
+        }
+    }
+
+    private func look(at project: String) async throws -> (status: Int, output: String) {
+        let script = try Data(contentsOf: scripts.appending(path: "check.sh"))
+        let r = await Subprocess(limactl, inVM + ["bash", "-s", project, try version()], input: script).finish(within: .seconds(20))
+        return (r.status, r.output)
     }
 
     /// The project's folder in the VM.
     func folder(of project: String) async throws -> String {
         try await checkVM(project)
-        let script = try Data(contentsOf: scripts.appending(path: "check.sh"))
-        let r = await Subprocess(limactl, inVM + ["bash", "-s", project, try version()], input: script).finish(within: .seconds(20))
-        switch r.status {
-        case 0:
+        let r = try await look(at: project)
+        switch ProjectHealth(status: r.status) {
+        case .ready:
             let dir = r.output.split(separator: "\n").last.map(String.init) ?? ""
             guard dir.hasPrefix("/"), dir.hasSuffix("/projects/\(project)") else { throw ChatError("Unexpected answer from the virtual machine") }
             return dir
-        case 21: throw ChatError("The rules that isolate the network are not active")
-        case 22: throw ChatError("The environment of the project \(project) has not been prepared yet")
-        case 23: throw ChatError("The workshop of the project \(project) is off")
-        case 25: throw OutdatedEnvironment()
-        case 24: throw ChatError("The site control is not ready for the project \(project)")
-        default: throw ChatError("The virtual machine \(vm) does not answer")
+        case .networkOpen: throw ChatError("The rules that isolate the network are not active")
+        case .notPrepared: throw ChatError("The environment of the project \(project) has not been prepared yet")
+        case .stopped: throw ChatError("The workshop of the project \(project) is off")
+        case .outdated: throw OutdatedEnvironment()
+        case .noGuardian: throw ChatError("The site control is not ready for the project \(project)")
+        case .noAnswer: throw ChatError("The virtual machine \(vm) does not answer")
         }
     }
 

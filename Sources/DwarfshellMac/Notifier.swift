@@ -18,7 +18,8 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         center.delegate = self
         model.onFinished = { [weak self] in self?.finished($0) }
         follow()
-        if model.notifiesQuestions || model.notifiesEnd { Task { await Self.askPermission() } }
+        // Not over the first steps: they ask when they end.
+        if model.welcomePage == nil, model.notifiesQuestions || model.notifiesEnd { Task { await Self.askPermission() } }
     }
 
     /// macOS asks the user only the first time.

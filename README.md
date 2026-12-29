@@ -29,6 +29,10 @@ dependencies; what it works with is listed in [CREDITS.md](CREDITS.md).
 From a Mac with nothing installed to the first isolated project. Dwarfshell and ds4 are separate
 projects: you download each from its own repository, into two folders side by side.
 
+You can also start from [Dwarfshell](#2-dwarfshell): the first time it opens, its first steps explain what it does and
+what it stands on, show the commands for what is missing, with the model that suits the memory of the Mac, and notice
+by themselves when each part is there. They install nothing on their own. The "Help" menu shows them again.
+
 ### What you need
 
 - A Mac with Apple silicon and macOS 15.6 or later, which Xcode asks for; dictation needs macOS 26.
@@ -82,6 +86,8 @@ appears in the chat and runs in the workshop.
 
 ### If something does not work
 
+Open "Help", "Check the Status": it shows what is missing and what to do.
+
 | What you see | What to do |
 | --- | --- |
 | `make` or `./build.sh` cannot find the tools | `sudo xcode-select -s /Applications/Xcode.app`, then open Xcode once |
@@ -117,8 +123,8 @@ To remove everything: delete the two folders and `~/Library/Application Support/
 
 ## How it starts
 
-The app looks for `ds4-server` in a `ds4` folder next to the project; otherwise you choose it in the
-settings. It starts the server on a free local port and closes it when it quits, even after a crash.
+The app looks for `ds4-server` in a `ds4` folder next to the project, then in `~/ds4-stack`; otherwise the first
+steps open again, and you can choose it there or in the settings. It starts the server on a free local port and closes it when it quits, even after a crash.
 Only one ds4 can run at a time.
 
 ## The techniques of ds4-agent
@@ -580,6 +586,8 @@ go back to an earlier version, the undone changes disappear.
 | File | Task |
 | --- | --- |
 | `Sources/DwarfshellMac/SettingsSidebar.swift`, `Sources/DwarfshellMac/SettingsView.swift` | The settings, page by page |
+| `Sources/DwarfshellCore/SetupStatus.swift`, `Sources/DwarfshellMac/WelcomeView.swift`, `Sources/DwarfshellMac/SetupSteps.swift` | The first steps, and the rows they share with the status page |
+| `Sources/DwarfshellCore/Health.swift`, `Sources/DwarfshellMac/HealthSettings.swift` | The status page: what is broken, what only rests. It only looks |
 | `Sources/DwarfshellCore/ProjectSettings.swift` | What the Mac remembers of a project, and how new ones start |
 | `Sources/DwarfshellCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
 | `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. The only part that runs on both |
