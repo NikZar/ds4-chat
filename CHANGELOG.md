@@ -5,6 +5,9 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- When a project asks to read a site you have already allowed for three of your messages, the question says so and reminds you of "Always allow in the project". The count stays on the Mac, never covers sending, and starts again when you say no.
+
 ## [0.14.0] - 2026-12-29
 
 ### Added

@@ -275,6 +275,14 @@ final class AppModel {
     func slug(for title: String) -> String { Workshop.slug(for: title, avoiding: Set(projects).union(projectSettings.keys)) }
     func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
 
+    func answer(_ r: SiteRequest, _ a: SiteRequest.Answer) {
+        // It may have gone away while the user was clicking.
+        guard engine.siteRequests.contains(r) else { return }
+        let chat = engine.conversations.first { $0.id == engine.proposal?.conversation }
+        change(r.project) { $0.learn(r, a, message: chat?.messages.last { $0.role == .user }?.id) }
+        engine.answer(r.id, a)
+    }
+
     /// Tried when the project is ready, and again before any command: until it
     /// succeeds, nothing runs.
     /// What the guardian says about each project's web.
