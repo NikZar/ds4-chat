@@ -627,7 +627,7 @@ public final class ChatEngine {
             guard finish == "stop", !summary.isEmpty else { throw ChatError("incomplete summary") }
             let start = Compactor.tailStart(Array(c.messages[..<end]), from: c.compaction?.tailStart ?? 0, ctx: ctx)
             update(id) {
-                $0.compaction = Compaction(summary: summary, tailStart: start)
+                $0.compaction = Compaction(summary: summary, tailStart: start, date: Date())
                 $0.contextUsed = Tokens.estimate($0.systemPrompt) + Tokens.estimate(Compactor.wrap(summary)) +
                     $0.messages[start..<end].reduce(0) { $0 + $1.estimatedTokens }
             }

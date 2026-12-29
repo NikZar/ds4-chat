@@ -119,6 +119,8 @@ public struct Compaction: Codable, Sendable, Equatable {
     public var summary: String
     /// First message still sent verbatim.
     public var tailStart: Int
+    /// Missing in chats summarized before version 0.6.
+    public var date: Date?
 }
 
 public struct Conversation: Codable, Identifiable, Sendable, Equatable {

@@ -206,32 +206,6 @@ private struct EffortMenu: View {
     }
 }
 
-private struct ContextGauge: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let ctx = model.engine.contextSize
-        if let c = model.current, ctx > 0, c.contextUsed > 0 {
-            let f = min(Double(c.contextUsed) / Double(ctx), 1)
-            Menu {
-                Text("Context used: \(Int(f * 100))%")
-                Text("\(c.contextUsed) of \(ctx) tokens")
-                Button("Compact now") { model.engine.compactNow(c.id) }
-                    .disabled(model.engine.activity != .idle)
-            } label: {
-                Capsule().fill(.primary.opacity(0.1)).frame(width: 32, height: 12)
-                    .overlay(alignment: .leading) {
-                        Capsule().fill(f > 0.85 ? Color.iconWaiting : .iconModel).frame(width: max(8, 28 * f), height: 8).padding(.leading, 2)
-                    }
-                    .contentShape(.rect)
-            }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-            .help("Context used: \(Int(f * 100))%. Before it runs out, the conversation is summarized automatically.")
-            .accessibilityLabel("Context used").accessibilityValue("\(Int(f * 100))%")
-        }
-    }
-}
-
 private struct Composer: View {
     @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var scheme
