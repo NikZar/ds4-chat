@@ -11,6 +11,8 @@ final class AppModel {
     var selection: UUID?
     var draft = ""
     var showsActivity = false
+    /// The project whose chats fill the sidebar.
+    var openProject: String?
     var attachments: [Attachment] = []
 
     var folder: String { didSet { defaults.set(folder, forKey: "folder") } }
@@ -96,6 +98,7 @@ final class AppModel {
             engine.delete(c.id)
         }
         selection = engine.newConversation(effort: effort)
+        if let openProject { setProject(openProject) }
     }
 
     func delete(_ id: UUID) {
@@ -109,6 +112,18 @@ final class AppModel {
     }
 
     var projects: [String] { Set(addedProjects + engine.conversations.compactMap(\.project)).sorted() }
+
+    var favorites: [String] {
+        projects.compactMap { p in settings(p).favoriteSince.map { (p, $0) } }.sorted { $0.1 < $1.1 }.map(\.0)
+    }
+
+    /// Goes straight to the latest chat of the project.
+    func open(_ project: String) {
+        openProject = project
+        if let c = engine.conversations.filter({ $0.project == project && !$0.messages.isEmpty }).max(by: { $0.updatedAt < $1.updatedAt }) {
+            selection = c.id
+        } else { newChat() }
+    }
 
     func settings(_ project: String) -> ProjectSettings { projectSettings[project] ?? ProjectSettings() }
     func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
@@ -125,6 +140,7 @@ final class AppModel {
             if !addedProjects.contains(name) { addedProjects.append(name) }
         }
         engine.setProject(name, for: selection)
+        if openProject != nil, openProject != name { openProject = name }
     }
 
     func createProject(_ name: String) {
