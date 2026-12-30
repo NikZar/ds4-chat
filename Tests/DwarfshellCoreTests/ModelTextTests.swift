@@ -22,6 +22,13 @@ import Testing
         try Pinned.check(Self.undated(Conversation.defaultSystemPrompt(project: "notes", folder: "/Users/someone/Notes", now: Self.start)) + "\n", "model/system-light.txt")
     }
 
+    /// The chats of a light project whose folder moves find it in their prompt by the words around it.
+    @Test func aMovedFolderIsFoundInThePrompt() {
+        let old = Conversation.defaultSystemPrompt(project: "notes", folder: "/Users/someone/Notes", now: Self.start)
+        let new = Conversation.defaultSystemPrompt(project: "notes", folder: "/Volumes/Disk/My Notes", now: Self.start)
+        #expect(old != new && Conversation.systemPrompt(old, movedFrom: "/Users/someone/Notes", to: "/Volumes/Disk/My Notes") == new)
+    }
+
     @Test func theToolsOfEveryKindOfChat() throws {
         let doors = try SavedFormatTests.chat().doorTools ?? []
         #expect(!doors.isEmpty)

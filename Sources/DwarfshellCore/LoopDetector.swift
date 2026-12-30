@@ -31,9 +31,4 @@ public struct LoopDetector: Sendable {
             return nil
         }
     }
-
-    static let note = """
-        [Note: a previous attempt at this reply got stuck repeating the same \
-        reasoning. Do not repeat yourself: think briefly, then answer.]
-        """
 }

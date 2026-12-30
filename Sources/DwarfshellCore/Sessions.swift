@@ -234,42 +234,6 @@ public final class Sessions {
         if processes.isEmpty { watch = nil; return false }
         return true
     }
-
-    // MARK: Telling the model
-
-    private static let noteStart = "[Sessions of this project now:"
-
-    func note(_ project: String) -> String {
-        let l = on(project).map { s in
-            let c = s.command.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-            return "\"\(s.name)\" (\(c.count > 120 ? c.prefix(119) + "…" : c))" + (s.port.map { ", on http://127.0.0.1:\($0)" } ?? "")
-        }
-        return Self.noteStart + " " + (l.isEmpty ? "none is on" : l.joined(separator: "; ")) + ".]"
-    }
-
-    /// Nil when the model knows already. They may end between two messages.
-    func news(_ project: String, for messages: some BidirectionalCollection<Message>) -> String? {
-        let now = note(project)
-        for m in messages.reversed() {
-            if let old = m.note?.components(separatedBy: "\n\n").last(where: { $0.hasPrefix(Self.noteStart) }) { return old == now ? nil : now }
-            if m.record?.session != nil { return now }
-        }
-        return on(project).isEmpty ? nil : now
-    }
-}
-
-extension Sessions.Session {
-    /// In English, for the model.
-    var state: String {
-        switch end {
-        case nil: "is on" + (port.map { ". Its port is \($0), only on this Mac: http://127.0.0.1:\($0)" } ?? "")
-        case .finished(let c): "has ended by itself, with exit code \(c)"
-        case .byUser: "was stopped by the user"
-        case .byAgent: "has been stopped"
-        case .idle: "was stopped by the app, after a long time without activity"
-        case .byApp: "was stopped by the app"
-        }
-    }
 }
 
 /// How a session gets its command and learns that the app has gone. The command

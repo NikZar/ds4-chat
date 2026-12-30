@@ -103,7 +103,7 @@ private final class HoldingRunner: CommandRunner, @unchecked Sendable {
         // The running command ended, the others did not start, and each has its result.
         #expect(r.ran == ["hold"] && m.count == 7)
         #expect(m[2].record?.outcome == .finished && m[2].record?.skippedForCorrection == nil)
-        for i in [3, 4] { #expect(m[i].record?.outcome == .notRun && m[i].record?.skippedForCorrection == true && m[i].text == ChatEngine.skippedForCorrection) }
+        for i in [3, 4] { #expect(m[i].record?.outcome == .notRun && m[i].record?.skippedForCorrection == true && m[i].text == ResultText.skippedForCorrection) }
         #expect(m[5].role == .user && m[5].correction == true && m[5].text == "use blue" && m[5].note == ChatEngine.correctionNote)
         // Only added at the end: nothing the model had read has changed.
         #expect(m[6].text.hasPrefix("read: use blue") && m[6].text.hasSuffix("system,user,assistant,tool,tool,tool,user"))
