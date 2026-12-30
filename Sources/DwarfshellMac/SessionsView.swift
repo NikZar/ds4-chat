@@ -57,7 +57,7 @@ private struct BrowserRow: View {
                     Image(jelly: .globe, size: 22)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("A browser for the agent").fontWeight(.medium)
-                        Text("The agent opens the site it is making, reads it and tries it, and here you see what it sees. It stays in the isolated environment and opens only this project's site, not the Internet.")
+                        Text("The agent opens the site it is making, reads it and tries it, and here you see what it sees. It can open pages of the Internet too, but the app asks you for every new site. It stays in the isolated environment.")
                             .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         if case .failed(let why) = state { Label(why, jelly: .warning).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
                         if case .adding(let step) = state {

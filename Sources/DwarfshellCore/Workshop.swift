@@ -54,6 +54,8 @@ public struct CommandJob: Sendable {
     /// Bytes of output to keep.
     public var limit: Int
     public var keys: [KeyGrant] = []
+    /// Whether the agent's browser is on, for the guardian: the workshop's word would not do.
+    public var browserIsOn = false
     /// What the command finds in place of a key. New every time, and worthless.
     func placeholder(_ k: ProjectKey) -> String { "ds4key_\(k.name)_\(id.replacing("-", with: ""))" }
     public init(_ command: String, in project: String, limit: Int) {

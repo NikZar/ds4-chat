@@ -295,17 +295,19 @@ extension Workshop {
             // Only matters if nothing else ends it.
             "-p", "RuntimeMaxSec=86400", "-p", "TimeoutStopSec=2", "bash", "-c", SessionShell.script("bash -l"),
         ], input: SessionShell.input(job.command), limit: 300, keepsInputOpen: true, isLong: true, onData: onOutput)
-        return WorkshopSession(p) { await self.stop(unit, dir, p) }
+        let isBrowser = AgentBrowser.isIt(job.command)
+        return WorkshopSession(p) { await self.stop(unit, dir, p) } after: { if isBrowser { await closePages(of: job.project) } }
     }
 
     private final class WorkshopSession: SessionProcess {
-        private let p: Subprocess, end: @Sendable () async -> Bool
-        init(_ p: Subprocess, _ end: @escaping @Sendable () async -> Bool) { self.p = p; self.end = end }
+        private let p: Subprocess, end: @Sendable () async -> Bool, after: @Sendable () async -> Void
+        init(_ p: Subprocess, _ end: @escaping @Sendable () async -> Bool, after: @escaping @Sendable () async -> Void) { self.p = p; self.end = end; self.after = after }
         var ended: Bool { p.ended }
         var exitCode: Int? { p.exitCode }
         func stop() async -> Bool {
             let ok = p.ended ? true : await end()
             p.closeInput()
+            if ok { await after() }
             return ok
         }
     }

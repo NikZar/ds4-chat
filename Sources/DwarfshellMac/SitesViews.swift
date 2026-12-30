@@ -7,24 +7,24 @@ struct SiteCard: View {
     let request: SiteRequest
 
     var body: some View {
-        let sends = request.level == .send, isLight = model.isLight(request.project)
+        let sends = request.level == .send, isLight = model.isLight(request.project), opens = request.page != nil && !sends
         VStack(alignment: .leading, spacing: 10) {
-            Label(isLight ? "The project wants to use this site" : sends ? "The project wants to send data to this site" : "The project wants to read from this site",
+            Label(isLight ? "The project wants to use this site" : opens ? "The agent wants to open this site in its browser" : sends ? "The project wants to send data to this site" : "The project wants to read from this site",
                   jelly: sends && !isLight ? .upload : .globe)
                 .font(.headline)
             Text(verbatim: request.host).font(.system(.title3, design: .monospaced)).textSelection(.enabled)
             // Of an encrypted connection the filter of a light project knows only the name.
             if !request.path.isEmpty {
-                Text(verbatim: Workshop.visible("\(request.method) \(request.path)"))
+                Text(verbatim: Workshop.visible(opens ? "https://\(request.page ?? "")\(request.path)" : "\(request.method) \(request.path)"))
                     .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
             }
-            Text(isLight ? "It will be able to download from this site and to send it any file of the folder. Say yes only to sites you trust." : sends ? "It will be able to send any project file to this site." : "It will be able to download, but not to send files or forms.")
+            Text(isLight ? "It will be able to download from this site and to send it any file of the folder. Say yes only to sites you trust." : opens ? "It will be able to read its pages and to click in them, but not to send forms. The parts that come from other sites stay blocked." : sends ? "It will be able to send any project file to this site." : "It will be able to download, but not to send files or forms.")
                 .font(.callout).foregroundStyle(.secondary)
             if let n = model.settings(request.project).suggestion(for: request) {
                 Label("You have already allowed this site for \(n) of your messages in this project. If you trust it, you can choose “Always allow in the project”.", jelly: .lightbulb)
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
             }
-            Text(isLight ? "The permission is only for this exact name. You can take it back in the project's “Sites” tab." : "“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab.")
+            Text(opens ? "Until the browser goes off, the permission is for the whole site and for the other commands of the project too." : isLight ? "The permission is only for this exact name. You can take it back in the project's “Sites” tab." : "“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("No") { model.answer(request, .no) }
@@ -32,7 +32,7 @@ struct SiteCard: View {
                     .help(isLight ? "In every light project. You can undo it in the “Sites” tab." : "In every project. You can undo it in the “Sites” tab.")
                 Spacer()
                 Button("Always allow in the project") { model.answer(request, .always) }
-                Button("Allow once") { model.answer(request, .once) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
+                Button(opens ? "Allow for now" : "Allow once") { model.answer(request, opens ? .page : .once) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
             }
         }
         // Sending is the choice to weigh more.

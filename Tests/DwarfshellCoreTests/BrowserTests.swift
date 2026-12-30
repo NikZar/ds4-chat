@@ -71,4 +71,22 @@ private func png(_ w: Int, _ h: Int, n: Int = 3, depth: UInt8 = 8, claims: (Int,
         #expect(s.contains("\nbytes=\(AgentBrowser.bytes)\n"))
         #expect(s.firstMatch(of: #/\nsum=[0-9a-f]{64}\n/#) != nil)
     }
+
+    @Test func aPageAskedForManyTimesIsAHabitToo() {
+        var s = ProjectSettings()
+        let r = SiteRequest(project: "p", host: "example.org", level: .read, method: "GET", path: "/", page: "www.example.org")
+        for _ in 0..<SiteHabit.enough { s.learn(r, .page, message: UUID()) }
+        #expect(s.suggestion(for: r) != nil)
+        s.learn(r, .no, message: UUID())
+        #expect(s.suggestion(for: r) == nil)
+    }
+
+    /// What the two Python programs and the app tell each other.
+    @Test func theGuardianKnowsThePages() throws {
+        let folder = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../workshop").standardizedFileURL
+        let guardian = try String(contentsOf: folder.appending(path: "guardian.py"), encoding: .utf8), browser = try String(contentsOf: folder.appending(path: "browser.py"), encoding: .utf8)
+        for a in [SiteRequest.Answer.no, .once, .page, .always, .block] { #expect(guardian.contains("\"\(a.rawValue)\"")) }
+        #expect(guardian.contains(#"o["op"] == "closed""#) && guardian.contains(#"BROWSER = "+browser""#) && browser.contains("+browser:"))
+        #expect(guardian.contains(#"pop("ds4-ask""#) && browser.contains("Ds4-Ask: "))
+    }
 }

@@ -600,6 +600,7 @@ public final class ChatEngine {
                     proposal = nil
                     continue
                 }
+                j.browserIsOn = sessions.on(project).contains(where: \.isBrowser)
                 job = j
                 request.asking = []
                 let r = await runner.run(j) {

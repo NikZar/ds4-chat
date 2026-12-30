@@ -28,6 +28,8 @@ public enum ScriptText {
         case "blocked by the user": String(localized: "blocked by you")
         case "on the list of dangerous sites": String(localized: "on the list of dangerous sites")
         case "denied": String(localized: "denied")
+        case "part of a page": String(localized: "part of a page")
+        case "not encrypted": String(localized: "not encrypted")
         case "no answer": String(localized: "no answer")
         case "too many questions": String(localized: "too many questions")
         // add-browser.sh

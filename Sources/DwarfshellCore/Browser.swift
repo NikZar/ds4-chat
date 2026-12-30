@@ -3,7 +3,8 @@ import Foundation
 import Observation
 
 /// The browser of the agent: a Chromium without a window that lives in the
-/// project's workshop, as a session, and opens only what is on its localhost.
+/// project's workshop, as a session, and opens what is on its localhost or, through
+/// the guardian, the sites the user allows: never the two together.
 public enum AgentBrowser {
     /// What the agent starts as a session.
     public static let command = "browser serve"

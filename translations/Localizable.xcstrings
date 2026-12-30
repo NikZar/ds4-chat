@@ -1983,6 +1983,34 @@
         }
       }
     },
+    "Allow for now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorerst erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir por ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser pour l'instant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti per ora"
+          }
+        }
+      }
+    },
     "Allow once" : {
       "localizations" : {
         "en" : {
@@ -6515,6 +6543,34 @@
         }
       }
     },
+    "It will be able to read its pages and to click in them, but not to send forms. The parts that come from other sites stay blocked." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er kann ihre Seiten lesen und darin klicken, aber keine Formulare senden. Teile von anderen Websites bleiben blockiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrá leer sus páginas y hacer clic en ellas, pero no enviar formularios. Las partes que vienen de otros sitios siguen bloqueadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pourra lire ses pages et y cliquer, mais pas envoyer de formulaires. Les parties qui viennent d'autres sites restent bloquées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrà leggere le sue pagine e cliccarci, ma non inviare moduli. Le parti che arrivano da altri siti restano bloccate."
+          }
+        }
+      }
+    },
     "It will be able to send any project file to this site." : {
       "localizations" : {
         "en" : {
@@ -7959,6 +8015,34 @@
         }
       }
     },
+    "not encrypted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nicht verschlüsselt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin cifrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non chiffré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non cifrato"
+          }
+        }
+      }
+    },
     "Not run" : {
       "localizations" : {
         "en" : {
@@ -8351,6 +8435,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Palette"
+          }
+        }
+      }
+    },
+    "part of a page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil einer Seite"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "parte de una página"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "partie d'une page"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "parte di una pagina"
           }
         }
       }
@@ -11637,30 +11749,30 @@
         }
       }
     },
-    "The agent opens the site it is making, reads it and tries it, and here you see what it sees. It stays in the isolated environment and opens only this project's site, not the Internet." : {
+    "The agent opens the site it is making, reads it and tries it, and here you see what it sees. It can open pages of the Internet too, but the app asks you for every new site. It stays in the isolated environment." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Agent öffnet die Website, an der er arbeitet, liest sie und probiert sie aus. Hier siehst du, was er sieht. Er bleibt in der isolierten Umgebung und öffnet nur die Website dieses Projekts, nicht das Internet."
+            "value" : "Der Agent öffnet die Website, an der er arbeitet, liest und probiert sie, und du siehst hier, was er sieht. Er kann auch Seiten im Internet öffnen, aber die App fragt dich bei jeder neuen Website. Er bleibt in der isolierten Umgebung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El agente abre el sitio que está haciendo, lo lee y lo prueba, y aquí ves lo que ve. Se queda en el entorno aislado y solo abre el sitio de este proyecto, no Internet."
+            "value" : "El agente abre el sitio que está creando, lo lee y lo prueba, y aquí ves lo que ve. También puede abrir páginas de Internet, pero la app te pide permiso para cada sitio nuevo. Se queda en el entorno aislado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'agent ouvre le site qu'il crée, le lit et l'essaie, et vous voyez ici ce qu'il voit. Il reste dans l'environnement isolé et n'ouvre que le site de ce projet, pas Internet."
+            "value" : "L'agent ouvre le site qu'il crée, le lit et l'essaie, et vous voyez ici ce qu'il voit. Il peut aussi ouvrir des pages d'Internet, mais l'app vous demande la permission pour chaque nouveau site. Il reste dans l'environnement isolé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'agente apre il sito che sta facendo, lo legge e lo prova, e qui vedi quello che vede. Resta nell'ambiente isolato e apre solo il sito di questo progetto, non Internet."
+            "value" : "L'agente apre il sito che sta facendo, lo legge e lo prova, e qui vedi quello che vede. Può aprire anche pagine di Internet, ma l'app ti chiede il permesso per ogni nuovo sito. Resta nell'ambiente isolato."
           }
         }
       }
@@ -11689,6 +11801,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'ha fermato l'agente"
+          }
+        }
+      }
+    },
+    "The agent wants to open this site in its browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent möchte diese Website in seinem Browser öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente quiere abrir este sitio en su navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent veut ouvrir ce site dans son navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente vuole aprire questo sito nel suo browser"
           }
         }
       }
@@ -15101,6 +15241,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ungelesene Antwort"
+          }
+        }
+      }
+    },
+    "Until the browser goes off, the permission is for the whole site and for the other commands of the project too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange der Browser an ist, gilt die Erlaubnis für die ganze Website und auch für die anderen Befehle des Projekts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras el navegador esté encendido, el permiso vale para todo el sitio y también para los demás comandos del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que le navigateur est allumé, la permission vaut pour tout le site et aussi pour les autres commandes du projet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finché il browser è acceso, il permesso vale per tutto il sito e anche per gli altri comandi del progetto."
           }
         }
       }
@@ -36255,30 +36423,30 @@
         }
       }
     },
-    "The agent wants to try the site it is making, and this project has no browser yet. The browser stays in the isolated environment and opens only this project's site, not the Internet. You will see the page with a button here in the chat." : {
+    "The agent wants to use a browser, and this project has none yet. It stays in the isolated environment, apart from yours. With it the agent tries the site it is making and can open pages of the Internet: the app asks you for every new site. You will see the page with a button here in the chat." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Agent möchte die Website ausprobieren, an der er arbeitet, und dieses Projekt hat noch keinen Browser. Der Browser bleibt in der isolierten Umgebung und öffnet nur die Website dieses Projekts, nicht das Internet. Du kannst die Seite über eine Taste hier im Chat sehen."
+            "value" : "Der Agent möchte einen Browser verwenden, und dieses Projekt hat noch keinen. Er bleibt in der isolierten Umgebung, getrennt von deinem. Der Agent probiert damit die Website, an der er arbeitet, und kann Seiten im Internet öffnen: Die App fragt dich bei jeder neuen Website. Du siehst die Seite über eine Taste hier im Chat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El agente quiere probar el sitio que está haciendo, y este proyecto aún no tiene navegador. El navegador se queda en el entorno aislado y solo abre el sitio de este proyecto, no Internet. Podrás ver la página con un botón aquí en el chat."
+            "value" : "El agente quiere usar un navegador, y este proyecto aún no tiene ninguno. Se queda en el entorno aislado, separado del tuyo. Con él, el agente prueba el sitio que está creando y puede abrir páginas de Internet: la app te pide permiso para cada sitio nuevo. Verás la página con un botón aquí en el chat."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'agent veut essayer le site qu'il crée, et ce projet n'a pas encore de navigateur. Le navigateur reste dans l'environnement isolé et n'ouvre que le site de ce projet, pas Internet. Vous pourrez voir la page avec un bouton ici dans la discussion."
+            "value" : "L'agent veut utiliser un navigateur, et ce projet n'en a pas encore. Il reste dans l'environnement isolé, séparé du vôtre. L'agent y essaie le site qu'il crée et peut ouvrir des pages d'Internet : l'app vous demande la permission pour chaque nouveau site. Vous verrez la page avec un bouton ici dans le chat."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'agente vuole provare il sito che sta facendo, e questo progetto non ha ancora un browser. Il browser resta nell'ambiente isolato e apre solo il sito di questo progetto, non Internet. Potrai vedere la pagina con un pulsante qui nella chat."
+            "value" : "L'agente vuole usare un browser, e questo progetto non ne ha ancora uno. Resta nell'ambiente isolato, separato dal tuo. L'agente ci prova il sito che sta facendo e può aprire pagine di Internet: l'app ti chiede il permesso per ogni nuovo sito. Vedrai la pagina con un pulsante qui nella chat."
           }
         }
       }

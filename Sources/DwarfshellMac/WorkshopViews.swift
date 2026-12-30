@@ -73,7 +73,7 @@ struct BrowserCard: View {
         let running = model.engine.activity != .confirming
         VStack(alignment: .leading, spacing: 10) {
             Label(running ? "Adding the browser" : "Add a browser for the agent?", jelly: .globe).font(.headline)
-            Text("The agent wants to try the site it is making, and this project has no browser yet. The browser stays in the isolated environment and opens only this project's site, not the Internet. You will see the page with a button here in the chat.")
+            Text("The agent wants to use a browser, and this project has none yet. It stays in the isolated environment, apart from yours. With it the agent tries the site it is making and can open pages of the Internet: the app asks you for every new site. You will see the page with a button here in the chat.")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
             if !running { BrowserSize() }
             HStack {

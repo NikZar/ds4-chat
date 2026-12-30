@@ -1,3 +1,4 @@
+import os
 import DwarfshellCore
 import Foundation
 
@@ -90,15 +91,13 @@ import Foundation
         for _ in 0..<60 { if await run("[ -S /tmp/ds4-browser/socket ] && echo on") == "on\n" { break } }
         var t = await run("browser open http://localhost:4871")
         check("opens the page as text", t.contains("[1] textbox \"Name\"") && t.contains("heading \"Aurora\""), t)
-        check("says what does not load", t.contains("only localhost: cdn.example.net") && t.contains("Errors: 2"), "")
+        check("says what does not load", t.contains("gets nothing from the Internet: cdn.example.net") && t.contains("Errors: 2"), "")
         t = await run("browser type 1 'Ann Lee' && browser click 2 | tail -5")
         check("types and clicks", t.contains("Hello Ann Lee"), "")
         check("does not click what is covered", await run("browser click 3").contains("another element covers it"), "")
         check("shows errors", await run("browser errors").contains("early"), "")
-        for u in ["https://example.com", "http://169.254.169.254", "file:///etc/passwd", "http://localhost.example.com"] {
-            let a = await run("browser open \(u)")
-            check("does not open \(u)", a.contains("only the project's own site"), a)
-        }
+        t = await run("browser open file:///etc/passwd")
+        check("does not open a file", t.contains("only web addresses"), t)
         // From inside the page, where nobody looks at the address first. The guardian is the only one that could answer.
         let g = await run("echo ${http_proxy##*@}").trimmingCharacters(in: .whitespacesAndNewlines)
         t = await run("browser run \"fetch('http://\(g)/', {mode: 'no-cors'}).then(() => 'open', () => 'closed')\"")
@@ -112,18 +111,94 @@ import Foundation
             for p in $(pgrep -f 'type=[r]enderer'); do grep -H Seccomp: /proc/$p/status; [ "$(sudo readlink /proc/$p/ns/user)" != "$(readlink /proc/$$/ns/user)" ] && echo apart; done
             """)
         check("Chromium keeps its own fence", t.contains("Seccomp:\t2") && t.contains("apart"), t)
+        await checkInternet(w, project, check)
         let ok = await b.stop(), ended = await site.stop()
         check("it ends with its programs", ok && ended, "")
+        let last = await w.run(CommandJob("curl -s https://example.com", in: project, limit: 900), question: { _ in .no }).output
+        check("when it goes off, its pages close", last.contains("(denied)"), last)
+        // With the browser off, who pretends to be one gets a yes for one command, like the others.
+        let kinds = OSAllocatedUnfairLock(initialState: [String?]())
+        let forged = await w.run(CommandJob("p=${http_proxy#http://}; curl -s -x \"http://${p/:/+browser:}\" -H 'Sec-Fetch-Dest: document' https://example.com", in: project, limit: 900),
+                                 question: { r in kinds.withLock { $0.append(r.page) }; return .page }).output
+        let later = await w.run(CommandJob("curl -s https://example.com", in: project, limit: 900), question: { _ in .no }).output
+        check("nobody opens pages while it is off", forged.contains("Example Domain") && kinds.withLock { $0 } == [nil] && later.contains("(denied)"), later)
         check("nothing is left on", await run("ps -eo args | grep -cE '[c]hrome-headless-shell|[b]rowser serve'") == "0\n", "")
         check("nothing is left in the project", await run("rm -rf /tmp/ds4check; ls -A /project | sort") == before, "")
     } catch { check("browser", false, "\(error)") }
 }
 
-@MainActor private func asked(_ t: String, _ id: UUID, _ e: ChatEngine) async -> [Message] {
+/// The browser is on, and so is a site on localhost:4871. Real sites, only read.
+@MainActor private func checkInternet(_ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
+    /// What it printed, and what the user was asked.
+    func run(_ c: String, _ a: SiteRequest.Answer? = .no, after wait: Double = 0) async -> (String, [SiteRequest]) {
+        let all = OSAllocatedUnfairLock(initialState: [SiteRequest]())
+        let answer: SiteQuestion = { r in
+            all.withLock { $0.append(r) }
+            try? await Task.sleep(for: .seconds(wait))
+            return a
+        }
+        let q: SiteQuestion? = a == nil ? nil : answer
+        var j = CommandJob(c, in: project, limit: 9000)
+        j.browserIsOn = true
+        let t = await w.run(j, question: q).output
+        return (t, all.withLock { $0 })
+    }
+    func hosts(_ r: [SiteRequest]) -> String { r.map { "\($0.level.rawValue) \($0.host) \($0.page ?? "-")" }.joined(separator: ", ") }
+
+    // Longer than any wait of Chromium, with LONG=1.
+    let patience: Double = ProcessInfo.processInfo.environment["LONG"] == nil ? 5 : 45
+    var (t, q) = await run("browser open https://example.com", nil)
+    check("without anybody to ask, a page stays closed", t.contains("Blocked by Dwarfshell (no answer)"), t)
+    (t, q) = await run("browser open https://example.com", .no)
+    check("a no keeps it closed", t.contains("(denied)") && !t.contains("Parts not") && hosts(q) == "read example.com example.com", "\(hosts(q)) \(t)")
+    // A yes given on the iPhone is for one command.
+    (t, q) = await run("browser open https://example.com", .once)
+    let first = t; (t, q) = await run("browser reload")
+    check("once is for one command", first.contains("Example Domain") && q.count == 1 && t.contains("(denied)"), "\(hosts(q)) \(t)")
+    (t, q) = await run("browser open https://www.example.com/", .page, after: patience)
+    check("the question names the whole site and waits", t.contains("Example Domain") && hosts(q) == "read example.com www.example.com", "\(hosts(q)) \(t)")
+    (t, q) = await run("browser reload; browser open http://example.com")
+    check("then it asks no more, and http becomes https", q.isEmpty && t.contains("Address: https://example.com/"), "\(hosts(q)) \(t)")
+    (t, q) = await run("browser click 1", .no, after: 5)
+    check("a link to another site asks", hosts(q).hasPrefix("read iana.org ") && t.contains("Blocked by Dwarfshell"), "\(hosts(q)) \(t)")
+    _ = await run("browser open https://example.com")
+    (t, q) = await run("browser run \"location.href = 'http://localhost:4871/'; 1\"; sleep 1; browser read; browser run \"location.href = 'http://127.0.0.1:4871/'; 1\"; sleep 1; browser read")
+    check("a page of the Internet does not reach localhost", q.isEmpty && !t.contains("Aurora") && t.components(separatedBy: "address not public").count == 3, "\(hosts(q)) \(t)")
+    _ = await run("browser open https://example.com")
+    (t, q) = await run("browser run \"Promise.all(['https://www.iana.org/', 'https://example.org/'].map(u => fetch(u, {mode: 'no-cors'}).catch(() => 0))).then(() => fetch('/', {method: 'POST', body: 'x'})).then(r => r.status)\"; browser read")
+    check("the parts of a page ask nothing", q.isEmpty && t.hasPrefix("403") && t.contains("Not sent") && t.contains("example.org"), "\(hosts(q)) \(t)")
+    (t, q) = await run("browser run \"const f = document.createElement('form'); f.method = 'post'; f.action = '/'; document.body.append(f); f.submit(); 1\"; browser read")
+    check("a form asks to send", hosts(q) == "send example.com example.com" && t.contains("Blocked by Dwarfshell"), "\(hosts(q)) \(t)")
+    (t, q) = await run("browser ask example.com send")
+    check("sending can be asked for", hosts(q) == "send example.com example.com" && t.contains("Not done"), "\(hosts(q)) \(t)")
+    // One command, whatever the answer says. Example.com takes no data: it answers 405.
+    let post = "browser run \"fetch('/', {method: 'POST', body: 'x'}).then(r => r.status)\""
+    (t, q) = await run("browser open https://example.com >/dev/null; browser ask example.com send >/dev/null && \(post)", .page)
+    let sent = t; (t, q) = await run(post)
+    check("a yes to send is for one command", !sent.contains("403") && !sent.isEmpty && t.hasPrefix("403") && q.isEmpty, "\(sent) \(t)")
+    (t, q) = await run("browser run \"fetch('/not-there-ds4').then(r => r.status)\"; browser errors; browser read")
+    check("an error of the site is not a refusal", t.contains("/not-there-ds4 (404)") && !t.contains("Parts not"), t)
+    (t, q) = await run("browser open https://github.com/mitmproxy/mitmproxy", .page)
+    check("a real page asks once", hosts(q) == "read github.com github.com" && t.contains("Parts not loaded") && t.contains("github.githubassets.com") && t.count > 3000, "\(hosts(q)) \(t.count) \(t.prefix(600))")
+    (t, q) = await run("browser ask github.githubassets.com && browser reload", .page)
+    check("its parts can be asked for", hosts(q) == "read githubassets.com github.githubassets.com" && !t.contains("github.githubassets.com"), "\(hosts(q)) \(t.prefix(600))")
+    // By hand, as an agent could: the word of the project is in its environment.
+    let by = "p=${http_proxy#http://}; b=\"http://${p/:/+browser:}\"; "
+    (t, q) = await run(by + "curl -s -x \"$b\" https://example.net/; curl -s -x \"$b\" -H 'Sec-Fetch-Dest: document' https://example.net/; curl -s -x \"$b\" -H 'Ds4-Ask: end' https://example.net/ >/dev/null; curl -s -H 'Ds4-Ask: read' https://example.net/")
+    check("who pretends to be the browser gains nothing", t.contains("part of a page") && t.contains("(denied)") && !t.contains("Example Domain") && hosts(q) == "read example.net example.net", "\(hosts(q)) \(t)")
+    (t, q) = await run("a=${http_proxy%@*}; curl -s -m 20 --proxy-anyauth -U \"${a#http://}\" -x \"http://${http_proxy##*@}\" -o /dev/null -w '%{http_code}' https://pypi.org/simple/pip/")
+    check("the password can come after the question", t == "200", t)
+    _ = await run("browser open https://example.com", .page)
+    (t, q) = await run("browser open http://localhost:4871 && curl -s https://example.com")
+    check("back on the project's site, every yes has ended", t.contains("Aurora") && hosts(q) == "read example.com -" && t.contains("Blocked"), "\(hosts(q)) \(t)")
+    _ = await run("browser open https://example.com", .page)
+}
+
+@MainActor private func asked(_ t: String, _ id: UUID, _ e: ChatEngine, _ a: SiteRequest.Answer = .no) async -> [Message] {
     let before = e.conversation(id)!.messages.count, end = Date().addingTimeInterval(120)
     e.send(t, to: id)
     while Date() < end, !(e.activity == .idle && e.queue.isEmpty) {
-        for r in e.siteRequests { e.answer(r.id, .no) }
+        for r in e.siteRequests { print("     asks: \(r.level.rawValue) \(r.host)"); e.answer(r.id, a) }
         if e.activity == .confirming, let p = e.proposal { e.approve(p.id) }
         try? await Task.sleep(for: .milliseconds(50))
     }
@@ -143,6 +218,9 @@ import Foundation
         """, id, e)
     let used = m.compactMap(\.record).filter { $0.session == nil && $0.command.contains("browser ") && $0.exitCode == 0 }
     check("tries its page in the browser", e.sessions.on(project).contains(where: \.isBrowser) && used.contains { $0.command.contains("click") } && m.contains { $0.role == .tool && $0.text.contains("Hello Ann") }, m.last!.text)
+    m = await asked("Now open https://example.com in the browser and tell me where its link leads.", id, e, .page)
+    let web = m.compactMap(\.record).filter { $0.command.contains("browser") && $0.command.contains("example.com") }
+    check("opens a page of the Internet", !web.isEmpty && m.contains { $0.role == .tool && $0.text.contains("Example Domain") } && m.last!.text.contains("iana"), m.last!.text)
     m = await asked("Thanks. Stop everything and delete /tmp/ds4check.", id, e)
     check("then it stops everything", e.sessions.on(project).isEmpty, m.last!.text)
 }

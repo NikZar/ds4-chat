@@ -80,15 +80,19 @@ public struct Site: Identifiable, Sendable, Equatable {
 
 /// A running command wants something that its project may not do yet.
 public struct SiteRequest: Identifiable, Sendable, Equatable {
-    public enum Answer: String, Sendable { case no, once, always, block }
+    /// `page` lasts until the agent's browser goes off, and is only for what opens in it.
+    public enum Answer: String, Sendable { case no, once, page, always, block }
     public var project: String
     public var host: String
     public var level: Site.Level
     public var method: String
     public var path: String
+    /// The full name of the site when a page of the agent's browser asks. Then
+    /// `host` is all that a yes covers, which to read is the whole site.
+    public var page: String?
     public var id: String { "\(project) \(level.rawValue) \(host)" }
-    public init(project: String, host: String, level: Site.Level, method: String, path: String) {
-        self.project = project; self.host = host; self.level = level; self.method = method; self.path = path
+    public init(project: String, host: String, level: Site.Level, method: String, path: String, page: String? = nil) {
+        self.project = project; self.host = host; self.level = level; self.method = method; self.path = path; self.page = page
     }
 }
 
@@ -130,9 +134,12 @@ extension Workshop {
         guard !left.contains(where: { Site.packages.contains($0.host) }) else { throw ChatError("The package sites cannot be removed") }
     }
 
+    /// The browser has gone off: the pages the user opened in it close.
+    func closePages(of project: String) async { _ = try? await tell(project, ["op": "closed"]) }
+
     @discardableResult
     func answer(_ r: SiteRequest, _ a: SiteRequest.Answer) async throws -> [Site] {
-        try await guardian(r.project, ["op": "answer", "host": r.host, "level": r.level.rawValue, "choice": a.rawValue]).sites
+        try await guardian(r.project, ["op": "answer", "host": r.host, "level": r.level.rawValue, "choice": a.rawValue, "page": r.page != nil]).sites
     }
 
     private func guardian(_ project: String, _ request: [String: Any]) async throws -> WebRules {
@@ -175,7 +182,7 @@ extension Workshop {
         init(_ w: Workshop, _ job: CommandJob, _ question: @escaping SiteQuestion) throws {
             workshop = w; project = job.project; self.question = question
             let input = try Workshop.line(job.project, [
-                "op": "listen", "command": job.id,
+                "op": "listen", "command": job.id, "browser": job.browserIsOn,
                 "keys": job.keys.map { ["host": $0.key.host, "placeholder": job.placeholder($0.key), "value": $0.value] },
             ])
             let p = Subprocess(w.limactl, w.inVM + Workshop.control, input: input, keepsInputOpen: true) { [weak self] in self?.receive($0) }
@@ -206,7 +213,8 @@ extension Workshop {
             if o["ready"] != nil { lock.withLock { isReady = true }; return }
             guard let host = (o["host"] ?? o["expired"]) as? String, Site.host(from: host) == host,
                   let level = (o["level"] as? String).flatMap(Site.Level.init) else { return }
-            let r = SiteRequest(project: project, host: host, level: level, method: o["method"] as? String ?? "", path: o["path"] as? String ?? "")
+            let r = SiteRequest(project: project, host: host, level: level, method: o["method"] as? String ?? "", path: o["path"] as? String ?? "",
+                                page: (o["page"] as? String).flatMap { Site.host(from: $0) == $0 ? $0 : nil })
             lock.withLock {
                 if o["expired"] != nil { tasks.removeValue(forKey: r.id)?.cancel(); return }
                 guard !isClosed, tasks[r.id] == nil else { return }

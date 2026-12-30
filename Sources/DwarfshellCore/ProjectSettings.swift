@@ -33,7 +33,7 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
     /// make a habit on its own.
     public mutating func learn(_ r: SiteRequest, _ a: SiteRequest.Answer, message: UUID?) {
         guard r.level == .read else { return }
-        guard a == .once else { habits[r.host] = nil; return }
+        guard a == .once || a == .page else { habits[r.host] = nil; return }
         guard let message, habits[r.host]?.last != message else { return }
         habits[r.host] = SiteHabit(times: (habits[r.host]?.times ?? 0) + 1, last: message)
     }

@@ -69,7 +69,7 @@ final class LightFilter: @unchecked Sendable {
                 if sites.isBlocked(host) { return "blocked by the user" }
                 if sites.isAllowed(host, project) { return .some(nil) }
                 switch lock.withLock({ answers[host] }) {
-                case .once, .always: return .some(nil)
+                case .once, .page, .always: return .some(nil)
                 case .no, .block: return "denied"
                 case nil: return nil
                 }
