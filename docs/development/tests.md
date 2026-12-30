@@ -23,6 +23,7 @@ swift run dwarfshell-check - git          # repositories, with a fake GitHub on 
 `PreferencesTests.swift` reads the preferences as a new Mac has them, as the user leaves them and as older versions wrote them. `ProjectLifeTests.swift` creates and deletes projects without a VM: a stand-in takes the place of the guardian for the values a project starts with, and a light project is deleted for real, in a temporary folder.
 `SitesWorkTests.swift` allows, blocks and removes sites as the "Sites" tab does, on a light project.
 `EngineResultTests.swift` goes through every way a command can end in the engine, against a stand-in model that calls what the message lists: the result the model reads, the question and its warning, the notice for the user. With the transcripts of the tests on the services and on the browser, they are kept in `Tests/Pinned/engine`.
+`ReplyReaderTests.swift` gives the reader of a reply its pieces by hand: calls that arrive in parts, a reply cut short, a thought that repeats itself.
 `SourceFilesTests.swift` fails when [the list of the source files](source-files.md) names a file that is not there, or when `ScriptText.swift` translates a sentence that no script says any longer.
 `DoorTests.swift` talks to `service.py`, a stand-in for the services behind a door, with sign-in, renewals and deceptions.
 `LightTests.swift` tries to get out of the fence and around the filter, with real commands on this Mac.

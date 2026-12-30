@@ -95,11 +95,11 @@ public final class ChatEngine {
         public let id: Message.ID
         public let conversation: UUID
     }
-    public private(set) var recaps: [RecapJob] = []
+    public var recaps: [RecapJob] { recapQueue.jobs }
     /// The one being written now. The others wait.
-    public private(set) var writingRecap: Message.ID?
-    public private(set) var recapProblems: [Message.ID: String] = [:]
-    @ObservationIgnored private var recapping: Task<Void, Never>?
+    public var writingRecap: Message.ID? { recapQueue.writing }
+    public var recapProblems: [Message.ID: String] { recapQueue.problems }
+    @ObservationIgnored private let recapQueue = RecapQueue()
     @ObservationIgnored private var request = Request()
     @ObservationIgnored private var tracking: Task<Void, Never>?
     /// The chat whose agent reads, between one step and the next, what the user writes meanwhile.
@@ -125,6 +125,7 @@ public final class ChatEngine {
         } catch {
             alert = String(localized: "The conversations cannot be read: \(error.localizedDescription)")
         }
+        recapQueue.writer = self
         server.onReady = { [weak self] in self?.pump() }
     }
 
@@ -256,12 +257,11 @@ public final class ChatEngine {
     public func stop() { turn?.cancel() }
 
     public func shutdown() async {
-        recaps = []
-        recapping?.cancel()
+        recapQueue.clear()
         turn?.cancel()
         await turn?.value
         await sessions.stopAll()
-        await recapping?.value
+        await recapQueue.wait()
         await server.stop()
     }
 
@@ -290,7 +290,7 @@ public final class ChatEngine {
 
     private func pump() {
         guard turn == nil, server.client != nil else { return }
-        guard let id = queue.first?.conversation else { writeNextRecap(); return }
+        guard let id = queue.first?.conversation else { recapQueue.writeNext(); return }
         let batch = queue.filter { $0.conversation == id }
         queue.removeAll { $0.conversation == id }
         let text = batch.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n\n")
@@ -307,8 +307,7 @@ public final class ChatEngine {
         activity = .reading
         request = Request()
         // The user comes first: a recap stops here, and starts again later.
-        let recap = recapping
-        recap?.cancel()
+        let recap = recapQueue.giveWay()
         turn = Task {
             await recap?.value
             await work()
@@ -324,46 +323,16 @@ public final class ChatEngine {
 
     /// Never blocks, like a message: it is written when nothing else needs the model.
     public func recap(_ request: Message.ID, in id: UUID) {
-        guard conversation(id)?.messages.contains(where: { $0.id == request && $0.role == .user }) == true,
-              !recaps.contains(where: { $0.id == request }) else { return }
-        recapProblems[request] = nil
-        recaps.append(RecapJob(id: request, conversation: id))
+        guard conversation(id)?.messages.contains(where: { $0.id == request && $0.role == .user }) == true, !recapQueue.contains(request) else { return }
+        recapQueue.add(RecapJob(id: request, conversation: id))
         pump()
     }
 
-    public func cancelRecap(_ request: Message.ID) {
-        recaps.removeAll { $0.id == request }
-        recapProblems[request] = nil
-        if writingRecap == request { recapping?.cancel() }
-    }
-
-    private func writeNextRecap() {
-        guard recapping == nil, let job = recaps.first else { return }
-        writingRecap = job.id
-        recapping = Task {
-            do {
-                let recap = try await self.write(job)
-                self.recaps.removeAll { $0.id == job.id }
-                self.update(job.conversation) { c in
-                    if let i = c.messages.firstIndex(where: { $0.id == job.id }) { c.messages[i].recap = recap }
-                }
-                self.store(job.conversation)
-            } catch {
-                // Stopped for a message, or because the model is leaving the memory: its turn will come again.
-                if !Task.isCancelled, self.server.client != nil {
-                    self.recaps.removeAll { $0.id == job.id }
-                    self.recapProblems[job.id] = error.localizedDescription
-                }
-            }
-            self.writingRecap = nil
-            self.recapping = nil
-            self.pump()
-        }
-    }
+    public func cancelRecap(_ request: Message.ID) { recapQueue.cancel(request) }
 
     /// A request of its own, not one more message of the chat: the agent does not
     /// read it, and the server can put the whole chat aside and take it back.
-    private func write(_ job: RecapJob) async throws -> Recap {
+    func write(_ job: RecapJob) async throws -> Recap {
         // The list of the changed files may still be on its way.
         await tracking?.value
         try Task.checkCancellation()
@@ -1037,4 +1006,17 @@ public final class ChatEngine {
         }
         activity = .reading
     }
+}
+
+extension ChatEngine: RecapWriter {
+    func keep(_ recap: Recap, of job: RecapJob) {
+        update(job.conversation) { c in
+            if let i = c.messages.firstIndex(where: { $0.id == job.id }) { c.messages[i].recap = recap }
+        }
+        store(job.conversation)
+    }
+
+    var hasModel: Bool { server.client != nil }
+
+    func recapEnded() { pump() }
 }
