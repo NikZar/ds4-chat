@@ -7,9 +7,11 @@ test=; [ "${1:-}" != --test ] || test=1
 out=../build/testflight; archive=$out/Dwarfshell.xcarchive
 rm -rf "$out"; mkdir -p "$out"
 
+# With no file at all, Xcode would still use the one in "Local.xcconfig".
+echo '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > "$out/none.entitlements"
 # Without iCloud: the notices need the Mac's app and the iPhone's to share a private container, and those
 # who download Dwarfshell have no such Mac app. Each upload needs a higher build number: the date is one.
-settings=(CLOUD_CONTAINER= CODE_SIGN_ENTITLEMENTS= CURRENT_PROJECT_VERSION="$(date -u +%Y%m%d.%H%M)")
+settings=(CLOUD_CONTAINER= CODE_SIGN_ENTITLEMENTS="$out/none.entitlements" CURRENT_PROJECT_VERSION="$(date -u +%Y%m%d.%H%M)")
 if [ -n "$test" ]; then settings+=(CODE_SIGNING_ALLOWED=NO); else settings+=(-allowProvisioningUpdates); fi
 xcodebuild -quiet -project Dwarfshell.xcodeproj -scheme Dwarfshell -configuration Release \
   -destination generic/platform=iOS -derivedDataPath "$out/work" -archivePath "$archive" archive "${settings[@]}"
