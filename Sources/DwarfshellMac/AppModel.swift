@@ -129,7 +129,14 @@ final class AppModel {
     }
 
     @ObservationIgnored private let defaults = UserDefaults.standard
+    #if SHOTS
+    // The pictures of the documentation are made with data of their own: see Shots.swift.
+    @ObservationIgnored private let support = Shots.work.appending(path: "data")
+    @ObservationIgnored private let caches = Shots.work.appending(path: "caches")
+    #else
     @ObservationIgnored private let support = URL.applicationSupportDirectory.appending(path: "Dwarfshell")
+    @ObservationIgnored private let caches = URL.cachesDirectory.appending(path: "Dwarfshell/Light")
+    #endif
 
     init() {
         defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25, "unloadAfter": 5, "notifiesQuestions": true, "notifiesEnd": true, "notifiesPhones": true])
@@ -165,7 +172,7 @@ final class AppModel {
         unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
         lima = LimaInstaller(support: support)
         workshop = Workshop(places: LimaInstaller.places(in: support), scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
-        light = LightMode(support: support.appending(path: "Light"), caches: URL.cachesDirectory.appending(path: "Dwarfshell/Light"))
+        light = LightMode(support: support.appending(path: "Light"), caches: caches)
         for (p, s) in settings { light.set(s.lightFolder, for: p) }
         places = Places(workshop: workshop, light: light)
         setup = WorkshopSetup(places)
@@ -255,7 +262,7 @@ final class AppModel {
 
     func useIncluded() { folder = ""; readSetup(); restart() }
 
-    /// Where the first steps put ds4: next to the code of the app, or in the folder that the README uses.
+    /// Where the first steps put ds4: next to the code of the app, or in the folder that the guide names.
     static let stack: URL = {
         var u = Bundle.main.bundleURL
         while u.path != "/" {

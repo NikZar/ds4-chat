@@ -1,0 +1,25 @@
+# Tests
+
+```sh
+swift test
+swift run dwarfshell-check ../ds4         # with the real model, about a minute
+swift run dwarfshell-check ../ds4 test    # real commands in the project "test", approved automatically
+swift run dwarfshell-check ../ds4 light   # a light project, with the real model and no VM
+swift run dwarfshell-check ../ds4 sessions # only the running programs of a light project, with the real model
+swift run dwarfshell-check ../ds4 correct  # a correction written while the agent works, in a light project, with the real model
+swift run dwarfshell-check ../ds4 show     # only what a reply asks the app to draw, in a light project, with the real model
+swift run dwarfshell-check ../ds4 doors   # the doors, with the real model and a stand-in service; "doors real" also asks DeepWiki, on the Internet; "doors figma" the Figma open on this Mac
+swift run dwarfshell-check - test files   # only the files that come and go in an isolated project, without a model
+swift run dwarfshell-check - test sessions # only the running programs of an isolated project, without a model
+swift run dwarfshell-check - test browser # only the browser of the agent, without a model; ../ds4 instead of - for the model too
+swift run dwarfshell-check - test         # only the workshop, without a model
+swift run dwarfshell-check - voice        # dictation, from a synthetic macOS voice (it_IT for Italian)
+swift run dwarfshell-check - delete       # makes the project test-delete and deletes it
+swift run dwarfshell-check - space        # makes a VM of its own, changes its space and deletes it
+swift run dwarfshell-check - git          # repositories, with a fake GitHub on disk; empties the project test-git
+```
+
+`DoorTests.swift` talks to `service.py`, a stand-in for the services behind a door, with sign-in, renewals and deceptions.
+`LightTests.swift` tries to get out of the fence and around the filter, with real commands on this Mac.
+
+The project `test` must have been prepared first, from the app or with `prepare-environment.sh`.

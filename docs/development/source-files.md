@@ -1,0 +1,64 @@
+# The source files
+
+Where each part of Dwarfshell is in the code.
+
+| File | Task |
+| --- | --- |
+| `Sources/DwarfshellMac/ProjectPanel.swift`, `Sources/DwarfshellMac/ActivityView.swift`, `Sources/DwarfshellMac/ProjectWork.swift` | The panel of a project: its sections, the activity, and the work that goes on when another section is open |
+| `Sources/DwarfshellMac/BrowserView.swift` | What the agent sees in its browser, in the panel or in a window |
+| `Sources/DwarfshellMac/SettingsSidebar.swift`, `Sources/DwarfshellMac/SettingsView.swift` | The settings, page by page |
+| `Sources/DwarfshellCore/ChatParts.swift`, `Sources/DwarfshellMac/StepsView.swift` | The steps before a reply, gathered in one line |
+| `Sources/DwarfshellCore/Recap.swift`, `Sources/DwarfshellMac/RecapView.swift` | The recap of a request: what the model reads, what it answers, and the drawing |
+| `Sources/DwarfshellCore/SetupStatus.swift`, `Sources/DwarfshellMac/WelcomeView.swift`, `Sources/DwarfshellMac/SetupSteps.swift` | The first steps, and the rows they share with the status page |
+| `bundle-ds4.sh`, `DS4_COMMIT` | Builds ds4 and puts it in the app |
+| `Sources/DwarfshellCore/LimaInstaller.swift` | Installs the official Lima for who does not have it |
+| `Sources/DwarfshellCore/ModelDownloader.swift` | Downloads the model, continues after a stop, checks the file |
+| `Sources/DwarfshellCore/Health.swift`, `Sources/DwarfshellMac/HealthSettings.swift` | The status page: what is broken, what only rests. It only looks |
+| `Sources/DwarfshellCore/ProjectSettings.swift` | What the Mac remembers of a project, and how new ones start |
+| `Sources/DwarfshellCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
+| `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. The only part that runs on both |
+| `Sources/DwarfshellCore/RemoteHost.swift`, `Sources/DwarfshellCore/RemoteDesk.swift`, `Sources/DwarfshellCore/RemoteStore.swift` | The Mac's side: who comes in, what they see and do, what is remembered |
+| `Sources/DwarfshellMac/Remote.swift` | Settings of the iPhones, the code, the sign that one is connected |
+| `Sources/DS4Link/VectorIcon.swift` | Draws the Mac's icons on the iPhone, which cannot read them. A test compares each with the Mac's |
+| `Sources/DS4Link/DemoMac.swift`, `iphone/App/Demo.swift` | The invented Mac of the demo. It takes the place of the connection, so the screens are the real ones |
+| `Sources/DS4Link/Notice.swift` | The little that goes to iCloud |
+| `Sources/DwarfshellMac/PhoneNotices.swift`, `CloudNotices.swift` | When to tell an iPhone through iCloud, and how |
+| `iphone/` | The iPhone app |
+| `Sources/DwarfshellCore/ContextUse.swift`, `Sources/DwarfshellMac/ContextPanel.swift` | What fills the context, by kind. The total comes from the model, the split is an estimate |
+| `Sources/DwarfshellCore/IdleTimer.swift` | When the unused model leaves the memory |
+| `Sources/DwarfshellCore/Workshop.swift` | Runs and stops commands in the workshop |
+| `Sources/DwarfshellCore/Sessions.swift`, `Sources/DwarfshellMac/SessionsView.swift` | Programs that stay on: their list, their output, their end and the port of the light ones |
+| `Sources/DwarfshellCore/Browser.swift`, `workshop/browser.py`, `workshop/add-browser.sh` | The browser of the agent: its picture, what drives it from inside the workshop, how it gets there |
+| `Sources/DwarfshellCore/ProjectPlace.swift` | Sends each project to its own place: the VM, or the Mac |
+| `Sources/DwarfshellCore/LightMode.swift` | Light projects: runs and stops commands on the Mac |
+| `Sources/DwarfshellCore/Fence.swift`, `Sources/CFence` | The rules of the fence, its test, and how to find what runs in it |
+| `Sources/DwarfshellCore/LightFolder.swift` | Which folders can become a light project |
+| `Sources/DwarfshellCore/LightFilter.swift`, `Sources/DwarfshellCore/LightSites.swift` | The way out to the web of light projects, their sites and their log |
+| `Sources/DwarfshellCore/LightCopies.swift` | Copies and restoring of light projects |
+| `Sources/DwarfshellCore/ProjectFiles.swift` | Copies between Mac and project |
+| `Sources/DwarfshellCore/Sites.swift` | Talks to the guardian |
+| `Sources/DwarfshellCore/SitePacks.swift` | The packs of sites by theme |
+| `Sources/DwarfshellCore/Space.swift`, `Sources/DwarfshellMac/SpaceViews.swift`, `workshop/usage.py` | How full the VM is, and how it grows |
+| `Sources/DwarfshellCore/Snapshots.swift`, `workshop/copies.py` | Copies and restoring |
+| `Sources/DwarfshellCore/Repository.swift` | Clone, changes and sending |
+| `Sources/DwarfshellCore/Keys.swift` | Keys and Keychain |
+| `Sources/DwarfshellCore/Doors.swift`, `Sources/DwarfshellMac/DoorSetup.swift`, `Sources/DwarfshellMac/DoorsView.swift` | The services of a project, their actions and permissions, the question before each one |
+| `Sources/DwarfshellCore/DoorClient.swift`, `Sources/DwarfshellCore/DoorLogin.swift`, `Sources/DwarfshellCore/DoorKeeper.swift` | Speaks MCP with a service, signs in through the browser, keeps and renews the token |
+| `Sources/DwarfshellCore/Monitor.swift`, `Sources/DwarfshellCore/FileChanges.swift` | Activity: commands, network, files. Version of the environment |
+| `Sources/DwarfshellCore/IconState.swift`, `Sources/DwarfshellCore/IconArt.swift`, `Sources/DwarfshellMac/DockIcon.swift` | The icon: rules, drawing and Dock. Inspired by the logo of ds4 |
+| `Sources/DwarfshellMac/IconGuide.swift` | The page that explains the icon |
+| `Sources/DwarfshellMac/PinnedProjects.swift`, `Sources/DwarfshellCore/PinnedOrder.swift` | Pinned projects, their order and the button for a new one |
+| `Sources/DwarfshellMac/ProjectLook.swift` | Name, color and icon of a project |
+| `Sources/DwarfshellMac/DeleteProjectSheet.swift`, `workshop/delete-project.sh` | Deletes a project for good, after its slug has been typed |
+| `Sources/DwarfshellMac/JellyIcons.swift` | [Jelly](https://madeofjelly.com) icons |
+| `Sources/DwarfshellMac/JellyFilm.swift`, `Sources/DwarfshellMac/JellyMoves.swift` | Their original movements, and what plays them. The second is written by `icon/jelly-moves.mjs`, which runs the code of Jelly and records it |
+| `translations/*.xcstrings`, `Sources/DwarfshellMac/AppLanguage.swift` | Texts in the various languages and choice of the language |
+| `Sources/DwarfshellCore/ScriptText.swift` | Translates the sentences that come from the VM's scripts |
+| `Sources/DwarfshellMac/Notifier.swift` | Notifications: only the chat's name, because they show on the locked screen too. Commands are approved only in the window, where they are seen in full |
+| `Sources/DwarfshellCore/Voice.swift`, `Sources/DwarfshellMac/Dictation.swift` | Dictation |
+| `Sources/DwarfshellMac/About.swift`, `VERSION`, `CREDITS.md`, `licenses/` | Version and credits |
+| `workshop/prepare-*.sh` | Prepare VM, network rules and workshop |
+| `workshop/migrate.sh` | Updates a VM prepared by version 0.1 |
+| `workshop/check.sh` | Verifies the environment before every command |
+| `workshop/guardian.py` | The guardian, a mitmproxy addon |
+| `workshop/test-network.py` | The attempts to get around it, from inside a workshop |

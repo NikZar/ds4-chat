@@ -1,0 +1,60 @@
+#!/usr/bin/python3
+# A stand-in for ds4-server, for the pictures of the documentation.
+# It speaks the little of the API that Dwarfshell uses and answers from replies.json:
+# no model is loaded. The app, its stores and the commands it runs are the real ones.
+import http.server, json, os, sys, time
+
+here = os.path.dirname(os.path.abspath(__file__))
+replies = json.load(open(os.path.join(here, "replies.json")))
+
+def text_of(m):
+    c = m.get("content")
+    if isinstance(c, list): return " ".join(p.get("text", "") for p in c if isinstance(p, dict))
+    return str(c or "")
+
+def step_for(messages):
+    """The reply to give: chosen by the last request of the user, and by how many results came after it."""
+    last = max((i for i, m in enumerate(messages) if m["role"] == "user"), default=None)
+    if last is None: return {"say": "Hello."}
+    asked = text_of(messages[last]).lower()
+    done = sum(1 for m in messages[last + 1:] if m["role"] == "tool")
+    for r in replies:
+        if r["when"].lower() in asked:
+            steps = r["steps"]
+            return steps[min(done, len(steps) - 1)]
+    return {"say": "I have no reply for this in replies.json."}
+
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        self.send_response(200); self.end_headers()
+        self.wfile.write(b'{"data":[{"id":"mistral-5-nano","context_length":32768}]}')
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        messages = body["messages"]
+        self.send_response(200); self.end_headers()
+        def out(o): self.wfile.write(b"data: " + json.dumps(o).encode() + b"\n\n"); self.wfile.flush()
+        def delta(**k): out({"choices": [{"delta": k, "finish_reason": None}]})
+        def words(s, key):
+            for w in s.split(" "): delta(**{key: w + " "}); time.sleep(0.004)
+        s, fin = step_for(messages), "stop"
+        try:
+            time.sleep(0.3)
+            if "think" in s: words(s["think"], "reasoning_content")
+            if "say" in s: words(s["say"], "content")
+            call = None
+            if "run" in s: call = ("run_in_workshop", {"command": s["run"]})
+            if "session" in s: call = ("session", s["session"])
+            if call:
+                delta(tool_calls=[{"index": 0, "id": "call%d" % len(messages), "function": {"name": call[0], "arguments": json.dumps(call[1])}}])
+                fin = "tool_calls"
+            out({"choices": [{"delta": {}, "finish_reason": fin}]})
+            size = sum(len(text_of(m)) for m in messages) // 4
+            out({"choices": [], "usage": {"prompt_tokens": 900 + size, "completion_tokens": 40}})
+            self.wfile.write(b"data: [DONE]\n\n")
+        except OSError: pass
+
+s = http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[sys.argv.index("--port") + 1])), H)
+s.daemon_threads = True
+print("stand-in: listening on http://127.0.0.1", file=sys.stderr, flush=True)
+s.serve_forever()

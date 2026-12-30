@@ -44,7 +44,7 @@ public struct SetupStatus: Equatable, Sendable {
     }
 }
 
-/// The versions of Mistral 5 Nano that the README suggests, with the sizes that ds4 gives.
+/// The versions of Mistral 5 Nano that the guide suggests, with the sizes that ds4 gives.
 public enum ModelVersion: String, CaseIterable, Sendable {
     case small = "mistral5-nano-tq2", balanced = "mistral5-nano-balanced", best = "mistral5-nano-best"
 

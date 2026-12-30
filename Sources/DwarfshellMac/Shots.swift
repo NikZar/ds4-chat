@@ -1,0 +1,187 @@
+#if SHOTS
+import AppKit
+import DwarfshellCore
+
+/// Makes the pictures of the documentation. Built only by `docs/shots/shots.sh`, never in the app
+/// that people download. It drives the real app through a list of scenes and saves its own window:
+/// the chats, the stores and the commands are the real ones, the model is `docs/shots/ds4-server`.
+@MainActor
+enum Shots {
+    private static let env = ProcessInfo.processInfo.environment
+    /// Data, caches and the stand-in for ds4: never the folders of the user.
+    static let work = URL(filePath: env["DWARFSHELL_SHOTS"] ?? NSTemporaryDirectory() + "dwarfshell-shots")
+    /// Where the pictures go.
+    private static let out = URL(filePath: env["DWARFSHELL_SHOTS_OUT"] ?? work.appending(path: "out").path)
+    /// The folder of the light project. Its path shows in the pictures.
+    private static let folder = URL(filePath: env["DWARFSHELL_SHOTS_FOLDER"] ?? "/Users/Shared/Dwarfshell Demo/Portfolio")
+    /// Also an isolated project, made in the virtual machine and deleted at the end.
+    private static let isolated = env["DWARFSHELL_SHOTS_VM"] != nil
+    private static let size = NSSize(width: 1320, height: 860)
+
+    static func run(_ model: AppModel) async {
+        setvbuf(stdout, nil, _IONBF, 0)
+        do {
+            try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+            try await scenes(model)
+            print("SHOTS done")
+        } catch { print("SHOTS failed: \(error)") }
+        _ = await model.engine.sessions.stopAll()
+        await model.engine.shutdown()
+        await Task.detached { [light = model.light] in light.endEverything() }.value
+        exit(0)
+    }
+
+    // MARK: Scenes
+
+    private static func scenes(_ m: AppModel) async throws {
+        try await until(60, "the window") { window != nil }
+        window?.setFrame(NSRect(origin: NSPoint(x: 60, y: 60), size: size), display: true)
+        NSApp.activate()
+
+        // The first steps, as a new user sees them.
+        m.openWelcome(.why)
+        try await shot("welcome")
+        m.openWelcome(.projects)
+        try await shot("welcome-projects")
+        m.endWelcome()
+        try await until(60, "the model") { if case .ready = m.engine.server.state { true } else { false } }
+
+        // Chats without a project.
+        for text in ["A sourdough schedule for a loaf on Sunday morning", "A gift for Marta, who draws"] { try await ask(m, text) }
+        try await ask(m, "When is low tide best for looking at tide pools?")
+        m.showsPanel = false
+        try await shot("chat")
+
+        // A light project: every command asks.
+        m.namesFirstProject = true
+        try await shot("new-project")
+        m.namesFirstProject = false
+        try await pause(0.6)
+        m.createProject(ProjectLook(title: "Portfolio", icon: "jelly:palette", color: .purple), folder: try m.checkFolder(folder), opens: true)
+        try await until(120, "the light project") { m.setup.state("portfolio") == .ready }
+        m.show(.activity)
+        try await ask(m, "Make a page that shows my photos in a grid.", stops: ["command": 0, "site": 0, "program": 4])
+        try await shot("project")
+        for s in [ProjectSection.files, .versions, .programs] {
+            m.show(s)
+            try await shot("panel-\(s.rawValue)")
+        }
+        m.show(.activity)
+        try await ask(m, "How big is each photo?")
+        try await shot("hero")
+        m.appearance = .dark
+        try await shot("hero-dark")
+        m.appearance = .light
+
+        if isolated { try await isolatedScenes(m) }
+
+        // The settings.
+        for (page, name) in [(SettingsPage.look, "look"), (.work, "work"), (.model, "model"), (.phone, "phone"), (.space, "space"), (.health, "status")] {
+            m.openSettings(page)
+            if page == .health { await m.checkHealth() }
+            try await shot("settings-\(name)")
+        }
+        m.closeSettings()
+    }
+
+    /// An isolated project, in the real virtual machine. It is deleted at the end.
+    private static func isolatedScenes(_ m: AppModel) async throws {
+        m.openProject = nil
+        m.newChat()
+        m.createProject(ProjectLook(title: "Trip to Lisbon", icon: "🌊", color: .sky), opens: true)
+        let name = "trip-to-lisbon"
+        do { try await isolatedPictures(m, name) } catch {
+            // Whatever went wrong, the project does not stay in the virtual machine.
+            try? await m.deleteProject(name)
+            throw error
+        }
+        try await m.deleteProject(name)
+    }
+
+    private static func isolatedPictures(_ m: AppModel, _ name: String) async throws {
+        try await until(1500, "the isolated project") { m.setup.state(name) == .ready }
+        m.show(.activity)
+        try await ask(m, "What is the weather usually like in Lisbon in May? Save a few notes.", stops: ["site-isolated": 0])
+        try await shot("isolated")
+        for s in [ProjectSection.sites, .keys] {
+            m.show(s)
+            try await shot("isolated-\(s.rawValue)")
+        }
+    }
+
+    /// Writes in the open chat as the user would, and answers what the app asks.
+    /// `stops` names the pictures to take: of the n-th command that asks, or of the first question about a site.
+    private static func ask(_ m: AppModel, _ text: String, stops: [String: Int] = [:]) async throws {
+        if m.current?.messages.isEmpty == false, m.current?.project == nil { m.newChat() }
+        m.draft = text
+        m.send()
+        try await pause(0.5)
+        var commands = 0, sites = 0
+        let end = Date().addingTimeInterval(300)
+        while !(m.engine.isAtRest && m.engine.activity == .idle) {
+            if Date() > end { throw Failure("no end for: \(text)") }
+            if let r = m.engine.siteRequests.first {
+                if sites == 0 { for name in ["site", "site-isolated"] where stops[name] != nil { try await shot(name) } }
+                sites += 1
+                m.answer(r, .once)
+            } else if m.engine.activity == .confirming, let p = m.engine.proposal {
+                for (name, n) in stops where n == commands && !name.hasPrefix("site") { try await shot(name) }
+                commands += 1
+                m.engine.approve(p.id)
+            }
+            try await pause(0.2)
+        }
+        await m.engine.settle()
+        try await pause(0.5)
+    }
+
+    // MARK: The picture
+
+    private static var window: NSWindow? { NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("main") == true && $0.isVisible } }
+
+    private typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+    /// An app may always draw its own windows. The call is no longer in the headers, but it is the
+    /// only one that needs no permission to record the screen.
+    private static let capture: Capture? = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage").map { unsafeBitCast($0, to: Capture.self) }
+
+    private static func image(of w: NSWindow, shadow: Bool) -> CGImage? {
+        capture?(.null, 1 << 3, UInt32(w.windowNumber), shadow ? 0 : 1)?.takeRetainedValue()
+    }
+
+    /// Saves the window as it is now, with a sheet over it if there is one.
+    private static func shot(_ name: String) async throws {
+        // A window that is not in front may not have been drawn yet.
+        NSApp.activate()
+        window?.makeKeyAndOrderFront(nil)
+        try await pause(1.2)
+        guard let w = window, let whole = image(of: w, shadow: true), let bare = image(of: w, shadow: false) else { throw Failure("no picture for \(name)") }
+        var result = whole
+        if let sheet = w.attachedSheet, let over = image(of: sheet, shadow: false) {
+            // The shadow is wider below than above: the window sits where its bare picture matches.
+            let scale = CGFloat(bare.width) / w.frame.width
+            let left = CGFloat(whole.width - bare.width) / 2, top = CGFloat(whole.height - bare.height) * 0.36
+            let x = left + (sheet.frame.minX - w.frame.minX) * scale, y = top + (w.frame.maxY - sheet.frame.maxY) * scale
+            let c = CGContext(data: nil, width: whole.width, height: whole.height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            c.draw(whole, in: CGRect(x: 0, y: 0, width: whole.width, height: whole.height))
+            c.draw(over, in: CGRect(x: x, y: CGFloat(whole.height) - y - CGFloat(over.height), width: CGFloat(over.width), height: CGFloat(over.height)))
+            result = c.makeImage() ?? whole
+        }
+        guard let png = NSBitmapImageRep(cgImage: result).representation(using: .png, properties: [:]) else { throw Failure("no file for \(name)") }
+        try png.write(to: out.appending(path: "\(name).png"))
+        print("SHOTS \(name) \(result.width)x\(result.height)")
+    }
+
+    private struct Failure: Error, CustomStringConvertible { let description: String; init(_ s: String) { description = s } }
+
+    private static func pause(_ seconds: Double) async throws { try await Task.sleep(for: .milliseconds(Int(seconds * 1000))) }
+
+    private static func until(_ seconds: Double, _ what: String, _ f: () -> Bool) async throws {
+        let end = Date().addingTimeInterval(seconds)
+        while !f() {
+            if Date() > end { throw Failure("waited too long for \(what)") }
+            try await pause(0.2)
+        }
+    }
+}
+#endif

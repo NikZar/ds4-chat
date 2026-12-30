@@ -6,6 +6,8 @@ one for new features, the first for changes that break something you rely on. Th
 ## [Unreleased]
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - Correct the agent while it works: what you write in the chat it is working on is read before its next step, without stopping. The command that is running ends, the others of the same reply are skipped and say so, and the correction is added at the end of the chat, so nothing is read again. Command-Return, or "After this work" on the waiting message, keeps it for the end as a new request. What you write never answers a question about a command or a site: it waits for your answer, and the question about a command offers "Decline and Send What You Wrote". The limits, the copy of the files and the recap stay with the request under way. "Correcting the agent while it works" in the README says the rest.
 - The same from an iPhone: a touch on "Send" corrects, holding it offers to wait for the end. The Mac and the iPhone still speak version 1, so the iPhone app 0.1.0 goes on working.
 - "Advanced" in the settings of the model: a file of directions and a strength for the directional steering of ds4, and the power of the GPU. The app passes them only to a model that ds4 changes with them, and says so for the others, such as Mistral 5 Nano today. "Apply" restarts the model when the agent is at rest, never in the middle of its work, also for the context and MTP.
@@ -50,6 +52,8 @@ one for new features, the first for changes that break something you rely on. Th
 ## [0.16.0] - 2026-12-30
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - A download for everybody, signed and approved by Apple: no Xcode needed.
 - The first time it opens, the app shows its first steps: why it exists, the projects of others it stands on, with their links, and what is still to install. It shows the commands to copy, suggests the model for the memory of the Mac and notices by itself when each part is ready. "Help", "First Steps" shows them again.
 - ds4 is inside the app: nothing to download and build by hand. A ds4 of your own still works.
@@ -75,22 +79,30 @@ one for new features, the first for changes that break something you rely on. Th
 ## [0.15.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - When a project asks to read a site you have already allowed for three of your messages, the question says so and reminds you of "Always allow in the project". The count stays on the Mac, never covers sending, and starts again when you say no.
 
 ## [0.14.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - Site packs, in the "Sites" tab: programming, encyclopedias, travel, scientific research, public data and design. Each shows its sites first, then adds them in one click, only to read.
 
 ## [0.13.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - Dangerous sites are always blocked, in every project and with every choice for the web, from the public list of HaGeZi. The virtual machine downloads it and keeps it fresh, so nobody learns which sites are visited.
 - "Always block" when a project asks for a site, and "Block" in the "Sites" tab: they hold for every project.
 
 ## [0.12.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - The web of a project can be widened, under the message: "Reads the whole web" reads every public site without asking, "Open web, not safe" sends data too. The default stays "Only chosen sites". The Mac and the local network are never reachable, and every access is recorded.
 
 ## [0.11.0] - 2026-12-29
@@ -107,6 +119,8 @@ one for new features, the first for changes that break something you rely on. Th
 ## [0.9.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - A button for a new project, next to the pinned ones.
 - The pinned projects can be dragged into another order.
 
@@ -120,11 +134,15 @@ one for new features, the first for changes that break something you rely on. Th
 ## [0.8.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - "Delete the project…", with a right click on a project: it deletes environment, files, copies, chats, sites and keys, after you type its slug.
 
 ## [0.7.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - A project can have any name, with capitals, spaces and accents: the app makes its technical name, the slug, by itself.
 - Color and icon of a project, chosen when it is created or later with "Customize…": 36 Jelly icons, or any emoji.
 
@@ -134,6 +152,8 @@ one for new features, the first for changes that break something you rely on. Th
 ## [0.6.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - A click on the context gauge shows what fills it: command results, instructions, reasoning, messages, attachments and so on, with the room kept for the summary and what is left before it starts.
 
 ### Changed
@@ -147,11 +167,15 @@ one for new features, the first for changes that break something you rely on. Th
 ## [0.5.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - Notifications while you are in another app: when the agent waits for your answer and when it has finished. A click opens the chat. Each can be turned off in the settings.
 
 ## [0.4.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - The model leaves the memory after 5 minutes without use, and comes back when you return to the window. The time is in the settings.
 
 ## [0.3.1] - 2026-12-29
@@ -168,6 +192,8 @@ one for new features, the first for changes that break something you rely on. Th
 - A command with a time limit added by the model runs, instead of being refused.
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - An allowed site covers its subsites too, only to read. It can be turned off for each site.
 
 ### Changed
@@ -178,6 +204,8 @@ one for new features, the first for changes that break something you rely on. Th
 ## [0.2.1] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - "Getting started" in the README, from an empty Mac to the first project.
 
 ### Changed
@@ -186,6 +214,8 @@ one for new features, the first for changes that break something you rely on. Th
 ## [0.2.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - A version number, this changelog, and the credits, all shown in "About DS4 Chat".
 - The MIT License.
 
@@ -198,6 +228,8 @@ one for new features, the first for changes that break something you rely on. Th
 ## [0.1.0] - 2026-12-29
 
 ### Added
+- A user guide with pictures, in `docs/guide`: getting started, chats, projects, permissions, programs and the browser, going back, the iPhone, customization and what to do when something does not work. The README is shorter and starts from what the app does; each part of the architecture has its own page in `docs/architecture`, with the same content as before.
+- `docs/shots/shots.sh` makes the pictures of the Mac app again: the real app with invented chats, real commands and a stand-in for the model. `swift test` fails when a link or a picture of the documentation leads nowhere.
 - Native chat for `ds4-server`, with context compaction, message queue and recovery from loops.
 - Isolated projects: one virtual machine, one workshop for each project, commands never run on the Mac.
 - Site by site control of the network, with separate permissions to read and to send.

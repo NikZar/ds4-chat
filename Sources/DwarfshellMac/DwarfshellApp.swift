@@ -75,6 +75,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.launch()
         model.applyRemote()
         Task { await model.watchIdle() }
+        #if SHOTS
+        Task { await Shots.run(model) }
+        #endif
         events = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .scrollWheel, .mouseMoved]) { [model] e in
             if NSApp.isActive { model.used() }
             return e

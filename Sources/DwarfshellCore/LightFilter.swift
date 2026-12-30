@@ -435,7 +435,7 @@ private struct ClientHello {
         var found: String?
         while at + 4 <= end, let kind = take(2), let size = take(2), let body = take(number(size)) {
             // A second, hidden name can travel next to this one. It cannot be told from the
-            // filler that browsers send, so it passes: see the limits in the README.
+            // filler that browsers send, so it passes: see the limits in docs/architecture/light-projects.md.
             guard number(kind) == 0 else { continue }
             let b = Array(body)
             guard found == nil, b.count > 5, b[2] == 0, number(b[3..<5]) == b.count - 5 else { return nil }

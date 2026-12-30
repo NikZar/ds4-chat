@@ -1,0 +1,73 @@
+# Customization
+
+The settings (⌘,) take the place of the chats in the same window: the sidebar lists the pages.
+The card shows the page you choose. "Back to the chats" (Esc) returns to the chat you left, as it was; a mark
+next to it says when a chat waits for you or has an answer to read.
+
+```mermaid
+flowchart LR
+    chats["Sidebar: chats<br/>Card: the open chat"] -->|"gear or ⌘,"| settings["Sidebar: pages<br/>Card: the settings"]
+    ring["Ring, Manage"] -->|"Memory and disk"| settings
+    settings -->|"Back to the chats, or Esc"| chats
+    settings -->|"⌘N, ⌘0…⌘9, a notification"| other["The chat you asked for"]
+```
+
+## Appearance and language
+
+![Appearance and language](../images/mac/settings-look.png)
+
+- **Appearance**: light, dark, or the same as the Mac.
+- **Language**: English, Spanish, French, Italian or German. At first the app follows the language of the
+  Mac, and uses English if that is not among these. A change applies the next time the app opens.
+  Dates, times and numbers always follow the region of the Mac.
+
+Chats, commands with their results and the instructions for the model are not translated.
+
+## The look of a project
+
+Right click on a project in the sidebar and choose "Customize…": you can change its name, its color and its
+icon, an emoji or one of the app's own. Pinned projects stay at the top of the sidebar, in the order you give them by dragging.
+
+## Chats and projects
+
+![The starting values of chats and projects](../images/mac/settings-work.png)
+
+The values that new chats and new projects start with:
+
+- how much a new chat reasons;
+- whether a new project asks before every command;
+- its web: only chosen sites, or reading all of it;
+- the package sites and the site packs it starts with;
+- whether it is pinned;
+- after how many commands of the same request the agent stops to ask.
+
+## Notifications
+
+The app can tell you when the agent waits for an answer and when it has finished. A notification shows only
+the name of the chat, because it appears on the locked screen too.
+
+## The model
+
+![The settings of the model](../images/mac/settings-model.png)
+
+- **The ds4 folder**: the one included in the app, or one of your own.
+- **Context**: how much the model can keep in mind in one chat. More context takes more memory.
+- **Freeing the memory**: without use for 5 minutes the model leaves the memory of the Mac, and comes back when
+  you return. You can change the time.
+- **Advanced**: steering and power, for the models that ds4 can change this way. See
+  [The engine](../architecture/engine.md#advanced-settings-of-the-model).
+
+## Memory and disk
+
+All isolated projects share the memory and the disk of the virtual machine. The ring next to the settings
+turns orange when one of them is nearly full. "Memory and disk" lets each part grow: see
+[Space for the projects](../architecture/space.md).
+
+![Memory and disk](../images/mac/settings-space.png)
+
+## The icon
+
+The icon in the Dock tells what the app is doing: the fire tells about the engine, the monolith speaks to you.
+"Help", "What the Icon Says" explains every state.
+
+![The states of the icon, light and dark](../../icon/states.png)
