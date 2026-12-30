@@ -16,10 +16,12 @@ struct Sidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 2) {
-                BarButton(title: "Hide Sidebar", icon: .sidebar) { showsSidebar = false }
+                // Over the chat, the same button makes it stay.
+                BarButton(title: showsSidebar ? "Hide Sidebar" : "Show Sidebar", icon: .sidebar) { showsSidebar.toggle() }
                 Spacer()
             }
-            .padding(.leading, WindowLayout.buttons)
+            // At the same point as in the bar of the chat.
+            .padding(.leading, WindowLayout.buttons - 10)
             .frame(height: WindowLayout.bar)
             .titleArea()
             PinnedProjects(drag: drag).padding(.top, 4).padding(.bottom, 6)
@@ -74,6 +76,7 @@ struct Sidebar: View {
 private struct SidebarFooter: View {
     @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var scheme
+    @AppStorage("showsSidebar") private var stays = true
     @State private var newChatPlays = 0
     @State private var settingsPlays = 0
     @State private var overNewChat = false
@@ -81,8 +84,8 @@ private struct SidebarFooter: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            // Edge to edge, past the sidebar's own margin.
-            Divider().padding(.leading, -10)
+            // Edge to edge, past the sidebar's own margin. Over the chat, up to the sides of its panel.
+            Divider().padding(.leading, stays ? -10 : -6).padding(.trailing, stays ? 0 : -WindowLayout.gap)
             HStack(spacing: 4) {
                 Button { model.newChat() } label: {
                     HStack(spacing: 7) {

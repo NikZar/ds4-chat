@@ -776,7 +776,9 @@ A double click on the top makes the window fill the usable screen, the next one 
 
 Pinned projects are at the top of the sidebar (⌘1…⌘9): a click opens the latest chat and shows only
 those of the project. "All chats" (⌘0) goes back to the list. The others are under "Other projects",
-closed until you open it: drag one onto the pinned projects to pin it, or drag a pinned one away. At the bottom are "New chat" and the settings.
+closed until you open it. Drag one of the others onto the pinned projects to pin it, or drag a pinned one
+away. At the bottom are "New chat" and the settings. When the sidebar is hidden, the pointer at the left
+edge of the window or on the sidebar button brings it over the chat, until the pointer leaves.
 
 The settings (⌘,) take the place of the chats in the same window: the sidebar lists the pages, the card
 shows the one you choose. "Back to the chats" (Esc) returns to the chat you left, as it was; a mark
