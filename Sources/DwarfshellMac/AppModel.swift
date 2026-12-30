@@ -48,7 +48,7 @@ final class AppModel {
     private var showsChat: Bool { settingsPage == nil && welcomePage == nil }
     /// Set when the user wants a project as soon as the first steps end.
     var namesFirstProject = false
-    var selection: UUID? { didSet { settingsPage = nil; if welcomePage != nil { endWelcome() } } }
+    var selection: UUID? { didSet { defaults.set(selection?.uuidString, forKey: "openChat"); settingsPage = nil; if welcomePage != nil { endWelcome() } } }
     /// Chats that got an answer while the user was looking elsewhere.
     private(set) var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
     var draft = ""
@@ -61,7 +61,7 @@ final class AppModel {
     let downloader = ModelDownloader()
     let lima: LimaInstaller
     /// The project whose chats fill the sidebar.
-    var openProject: String?
+    var openProject: String? { didSet { defaults.set(openProject, forKey: "openProject") } }
     var attachments: [Attachment] = []
 
     var folder: String { didSet { defaults.set(folder, forKey: "folder") } }
@@ -170,7 +170,10 @@ final class AppModel {
             self.readSetup()
             if self.setupStatus.canChat { self.start() }
         }
-        newChat()
+        // As the user left it. An empty chat is not kept: a new one takes its place.
+        let lastChat = defaults.string(forKey: "openChat").flatMap(UUID.init), lastProject = defaults.string(forKey: "openProject")
+        if let lastProject, projects.contains(lastProject) { openProject = lastProject }
+        if let c = engine.conversation(lastChat), !c.messages.isEmpty { selection = c.id } else { newChat() }
         // Who already has chats knows the app: the Help menu shows the first steps again.
         let isNew = defaults.object(forKey: "welcomed") == nil ? listed.isEmpty : !defaults.bool(forKey: "welcomed")
         if isNew { welcomePage = .why } else if engineFolder == nil || lacksModel { welcomePage = .engine }

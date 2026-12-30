@@ -19,6 +19,7 @@ one for new features, the first for changes that break something you rely on. Th
 - In the sidebar a project dragged from "Other projects" onto the pinned ones is pinned there, and one dragged away from them is no longer pinned. Held over "Other projects", it opens the list.
 
 ### Changed
+- Dwarfshell opens again on the chat and the project you left open. If you left a new, empty chat, it starts with a new one.
 - In the sidebar the projects that are not pinned are under "Other projects", closed until you open it, and the chats under "Recent conversations". Each title has a "+". When the pinned projects fill their rows, the "+" below them appears only with the pointer over them.
 - "New project" asks one thing at a time: name, color and icon, then where the agent works, then what the project starts with. Emojis are searched by name in the same window, in the language of the app or in English.
 - When a folder cannot become a light project, "New project" says why and what to do. If another project uses it, a button opens that project.
