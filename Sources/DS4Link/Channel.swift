@@ -71,7 +71,7 @@ public final class Channel: Sendable {
     public func close() { connection.cancel() }
 
     /// Returns when the system has taken it, so a slow phone slows down only itself.
-    public func send(_ m: some Encodable) async throws {
+    public func send(_ m: some Encodable & Sendable) async throws {
         let body = try JSONEncoder().encode(m)
         var d = withUnsafeBytes(of: UInt32(body.count).bigEndian) { Data($0) }
         d.append(body)

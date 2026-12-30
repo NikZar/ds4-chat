@@ -19,6 +19,7 @@ struct HomeView: View {
         let pinned = mac.state.projects.filter { $0.pinned == true }, others = mac.state.projects.filter { $0.pinned != true }
         NavigationStack(path: $path) {
             List {
+                if mac.isDemo { DemoRow() }
                 ConnectionRow()
                 if let q = mac.state.question { WaitingRow(chat: q.chat, title: mac.state.chats.first { $0.id == q.chat }?.title ?? "") }
                 if !pinned.isEmpty {
@@ -61,7 +62,7 @@ struct HomeView: View {
         .onChange(of: phone.wanted, initial: true) { _, id in
             if let id { showsSettings = false; path = [.chat(id)]; phone.wanted = nil }
         }
-        .task { await PhoneNotifier.askPermission() }
+        .task { if !mac.isDemo { await PhoneNotifier.askPermission() } }
         // The Mac may have just turned them on.
         .task(id: mac.state.cloudUser) { phone.updateNotices() }
     }
@@ -85,6 +86,22 @@ private struct NewChatMenu: View {
             }
         } label: { Label("New chat", systemImage: "square.and.pencil") }
         .disabled(mac.status != .connected)
+    }
+}
+
+private struct DemoRow: View {
+    @Environment(Phone.self) private var phone
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(jelly: .puzzle).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("This is a demo").bold()
+                Text("The Mac, the chats and the answers are invented. Nothing leaves this iPhone.").font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            Button("Leave") { phone.forget() }.buttonStyle(.bordered)
+        }
     }
 }
 
@@ -178,14 +195,14 @@ struct PhoneSettingsView: View {
                     LabeledContent("Mac") { Text(verbatim: mac.paired.name) }
                     LabeledContent("Status") { mac.status == .connected ? Text("Connected") : Text("Not connected") }
                 }
-                Section {
+                if !mac.isDemo { Section {
                     TextField(text: $address) { Text(verbatim: "100.64.0.1") }
                         .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 } header: { Text("Address of the Mac, with a VPN") } footer: {
                     if address.isEmpty || PairedMac.isAddress(address) { Text("Not needed on the same Wi-Fi network. If your VPN joins the iPhone to the Mac, write here the Mac's address in the VPN.") }
                     else { Text("This is not an address").foregroundStyle(.waiting) }
-                }
-                Section {
+                } }
+                if !mac.isDemo { Section {
                     Toggle("When the agent waits for your answer", isOn: $notifiesQuestions)
                     Toggle("When the agent has finished", isOn: $notifiesEnd)
                     if isDenied, notifiesQuestions || notifiesEnd {
@@ -199,9 +216,15 @@ struct PhoneSettingsView: View {
                         else { Text("iCloud does not answer. With the app closed they may not arrive.") }
                     } else { Text("They arrive for about half a minute after you leave the app. Then iOS closes the connection to the Mac.") }
                 }
-                .task(id: [notifiesQuestions, notifiesEnd]) { await PhoneNotifier.askPermission(); phone.updateNotices(); isDenied = await PhoneNotifier.isDenied() }
-                Section { NavigationLink("Credits") { CreditsView() } }
-                Section { Button("Unpair This Mac", role: .destructive) { unpairs = true } }
+                .task(id: [notifiesQuestions, notifiesEnd]) { await PhoneNotifier.askPermission(); phone.updateNotices(); isDenied = await PhoneNotifier.isDenied() } }
+                Section {
+                    Link("Privacy", destination: URL(string: "https://github.com/NikZar/dwarfshell/blob/main/PRIVACY.md")!)
+                    NavigationLink("Credits") { CreditsView() }
+                }
+                Section {
+                    if mac.isDemo { Button("Leave the Demo", role: .destructive) { dismiss(); phone.forget() } }
+                    else { Button("Unpair This Mac", role: .destructive) { unpairs = true } }
+                }
             }
             .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { save(); dismiss() }.disabled(!address.isEmpty && !PairedMac.isAddress(address)) } }

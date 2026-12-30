@@ -38,6 +38,8 @@ targets:
         CloudContainer: $(CLOUD_CONTAINER)
         CFBundleLocalizations: [en, es, fr, it, de]
         UILaunchScreen: {}
+        # Only the encryption of iOS itself.
+        ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSCameraUsageDescription: To frame the code on your Mac's screen.
         NSFaceIDUsageDescription: To allow a command on your Mac.

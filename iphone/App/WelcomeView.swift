@@ -22,6 +22,7 @@ struct WelcomeView: View {
             if pairing { ProgressView("Pairing…") } else {
                 Button { problem = nil; scans = true } label: { Text("Frame the Code").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).controlSize(.large)
+                Button("Try Without a Mac") { phone.startDemo() }.controlSize(.large)
             }
             Text("The two devices talk directly, without a server. You do not need an account.").font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }

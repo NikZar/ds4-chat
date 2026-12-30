@@ -115,6 +115,9 @@ container and this Mac to your developer account; a container can never be delet
 macOS and iOS ask to use the local network: allow it on both. If the firewall of the Mac asks about incoming
 connections, allow them for Dwarfshell. How it works is in [From an iPhone](#from-an-iphone).
 
+**Without a Mac**, "Try Without a Mac" opens a demo: an invented Mac, with chats, a command to allow and the settings of a
+project. No model answers there, and nothing leaves the iPhone. What the apps do with your data is in [Privacy](PRIVACY.md).
+
 To delete one project: right click on it, "Delete the project…". Its environment, files, copies, chats, sites and
 keys go for good; a repository on the Internet stays as it is.
 
@@ -329,6 +332,9 @@ ID. Apple may deliver it late or not at all. Each notice deletes the one before.
 
 To try the iPhone app without the model: `swift run dwarfshell-check - phone`. In the simulator there are no camera
 and no Secure Enclave: paste the code that it prints. After adding a file to the iPhone app, run `xcodegen` in `iphone`.
+
+`iphone/testflight.sh` sends the app to TestFlight, without the notices through iCloud: they need a Mac app built with the
+same developer account. `iphone/testflight.sh --test` only builds it. The texts for App Store Connect are in `iphone/TESTFLIGHT.md`.
 
 ### Space for the projects
 
@@ -600,6 +606,7 @@ go back to an earlier version, the undone changes disappear.
 | `Sources/DwarfshellCore/RemoteHost.swift`, `Sources/DwarfshellCore/RemoteDesk.swift`, `Sources/DwarfshellCore/RemoteStore.swift` | The Mac's side: who comes in, what they see and do, what is remembered |
 | `Sources/DwarfshellMac/Remote.swift` | Settings of the iPhones, the code, the sign that one is connected |
 | `Sources/DS4Link/VectorIcon.swift` | Draws the Mac's icons on the iPhone, which cannot read them. A test compares each with the Mac's |
+| `Sources/DS4Link/DemoMac.swift`, `iphone/App/Demo.swift` | The invented Mac of the demo. It takes the place of the connection, so the screens are the real ones |
 | `Sources/DS4Link/Notice.swift` | The little that goes to iCloud |
 | `Sources/DwarfshellMac/PhoneNotices.swift`, `CloudNotices.swift` | When to tell an iPhone through iCloud, and how |
 | `iphone/` | The iPhone app |

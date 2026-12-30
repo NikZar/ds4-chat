@@ -3392,6 +3392,678 @@
           }
         }
       }
+    },
+    "Demo Mac" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac dimostrativo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac de demostración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac de démonstration"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo-Mac"
+          }
+        }
+      }
+    },
+    "Website" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sito web"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitio web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Site web"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        }
+      }
+    },
+    "Trip to Lisbon" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viaggio a Lisbona"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viaje a Lisboa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voyage à Lisbonne"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reise nach Lissabon"
+          }
+        }
+      }
+    },
+    "The menu on small screens" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il menu sugli schermi piccoli"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El menú en pantallas pequeñas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le menu sur les petits écrans"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Menü auf kleinen Bildschirmen"
+          }
+        }
+      }
+    },
+    "On my phone the menu of the site goes off the screen. Can you fix it?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul telefono il menu del sito esce dallo schermo. Puoi sistemarlo?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mi teléfono el menú del sitio se sale de la pantalla. ¿Puedes arreglarlo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur mon téléphone, le menu du site dépasse de l'écran. Vous pouvez le corriger ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf meinem Telefon ragt das Menü der Website aus dem Bildschirm. Kannst du das beheben?"
+          }
+        }
+      }
+    },
+    "Found it: the menu is always **960 pixels** wide. I have let it wrap on small screens. Now I would like to run the tests." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trovato: il menu è sempre largo **960 pixel**. Ora sugli schermi piccoli va a capo. Vorrei eseguire i test."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo he encontrado: el menú mide siempre **960 píxeles** de ancho. Ahora se ajusta en pantallas pequeñas. Me gustaría ejecutar las pruebas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouvé : le menu fait toujours **960 pixels** de large. Il passe maintenant à la ligne sur les petits écrans. J'aimerais lancer les tests."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefunden: Das Menü ist immer **960 Pixel** breit. Auf kleinen Bildschirmen bricht es jetzt um. Nun möchte ich die Tests ausführen."
+          }
+        }
+      }
+    },
+    "Both tests pass: the menu now fits even the smallest iPhone." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passano tutti e due i test: ora il menu sta anche nell'iPhone più piccolo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las dos pruebas pasan: el menú ya cabe incluso en el iPhone más pequeño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux tests passent : le menu tient maintenant même sur le plus petit iPhone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide Tests sind bestanden: Das Menü passt jetzt auch auf das kleinste iPhone."
+          }
+        }
+      }
+    },
+    "Why are there tides?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché ci sono le maree?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué hay mareas?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi y a-t-il des marées ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum gibt es Gezeiten?"
+          }
+        }
+      }
+    },
+    "Why are there two high tides a day?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché ci sono due alte maree al giorno?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué hay dos mareas altas al día?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi y a-t-il deux marées hautes par jour ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum gibt es zweimal am Tag Hochwasser?"
+          }
+        }
+      }
+    },
+    "The Moon pulls the water on the near side more than the Earth, and the Earth more than the water on the far side. So the sea rises on **both sides**, and as the Earth turns you pass through each of them about once a day." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Luna attira l'acqua dal lato vicino più della Terra, e la Terra più dell'acqua dal lato lontano. Così il mare si alza da **entrambi i lati** e, mentre la Terra gira, passi da ciascuno circa una volta al giorno."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Luna atrae el agua del lado cercano más que a la Tierra, y a la Tierra más que al agua del lado lejano. Así el mar sube en **ambos lados** y, mientras la Tierra gira, pasas por cada uno más o menos una vez al día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Lune attire l'eau du côté proche plus que la Terre, et la Terre plus que l'eau du côté opposé. La mer monte donc des **deux côtés** et, comme la Terre tourne, on passe par chacun environ une fois par jour."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mond zieht das Wasser auf der nahen Seite stärker an als die Erde, und die Erde stärker als das Wasser auf der fernen Seite. So steigt das Meer auf **beiden Seiten**, und während sich die Erde dreht, kommst du an jeder etwa einmal am Tag vorbei."
+          }
+        }
+      }
+    },
+    "Three days in Lisbon" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tre giorni a Lisbona"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres días en Lisboa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois jours à Lisbonne"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drei Tage in Lissabon"
+          }
+        }
+      }
+    },
+    "Plan three quiet days in Lisbon." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizza tre giorni tranquilli a Lisbona."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planea tres días tranquilos en Lisboa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organisez trois jours tranquilles à Lisbonne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plane drei ruhige Tage in Lissabon."
+          }
+        }
+      }
+    },
+    "1. **Alfama** on foot, and the river at sunset.\n2. **Belém**: the monastery early, then the gardens.\n3. **Sintra** by train, with only one palace." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. **Alfama** a piedi, e il fiume al tramonto.\n2. **Belém**: il monastero presto, poi i giardini.\n3. **Sintra** in treno, con un palazzo solo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. **Alfama** a pie, y el río al atardecer.\n2. **Belém**: el monasterio temprano, luego los jardines.\n3. **Sintra** en tren, con un solo palacio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. **Alfama** à pied, et le fleuve au coucher du soleil.\n2. **Belém** : le monastère tôt, puis les jardins.\n3. **Sintra** en train, avec un seul palais."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. **Alfama** zu Fuß, und der Fluss bei Sonnenuntergang.\n2. **Belém**: früh das Kloster, dann die Gärten.\n3. **Sintra** mit dem Zug, mit nur einem Palast."
+          }
+        }
+      }
+    },
+    "This is the demo, so no model reads your message: this reply was written beforehand. With your Mac, the answer comes from the model that runs on it, and nothing goes to a server." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa è la demo: nessun modello legge il tuo messaggio, e questa risposta era già scritta. Con il tuo Mac risponde il modello che gira lì, e nulla va su un server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es la demo: ningún modelo lee tu mensaje, y esta respuesta ya estaba escrita. Con tu Mac responde el modelo que funciona en él, y nada va a un servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceci est la démo : aucun modèle ne lit votre message, et cette réponse était écrite d'avance. Avec votre Mac, c'est le modèle qui y tourne qui répond, et rien ne va sur un serveur."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist die Demo: Kein Modell liest deine Nachricht, und diese Antwort war schon geschrieben. Mit deinem Mac antwortet das Modell, das dort läuft, und nichts geht an einen Server."
+          }
+        }
+      }
+    },
+    "This is the demo: the files are invented and nothing was run. With your Mac, the command runs in the project's isolated environment, never on the Mac itself." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa è la demo: i file sono inventati e non è stato eseguito nulla. Con il tuo Mac il comando gira nell'ambiente isolato del progetto, mai sul Mac stesso."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es la demo: los archivos son inventados y no se ha ejecutado nada. Con tu Mac el comando se ejecuta en el entorno aislado del proyecto, nunca en el propio Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceci est la démo : les fichiers sont inventés et rien n'a été exécuté. Avec votre Mac, la commande tourne dans l'environnement isolé du projet, jamais sur le Mac lui-même."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist die Demo: Die Dateien sind erfunden, und nichts wurde ausgeführt. Mit deinem Mac läuft der Befehl in der isolierten Umgebung des Projekts, nie auf dem Mac selbst."
+          }
+        }
+      }
+    },
+    "This is the demo, so I did not really open the site. With your Mac, the agent reads only the sites you allow." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa è la demo, quindi non ho aperto davvero il sito. Con il tuo Mac l'agente legge solo i siti che permetti."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es la demo, así que no he abierto el sitio de verdad. Con tu Mac el agente lee solo los sitios que permites."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceci est la démo, je n'ai donc pas vraiment ouvert le site. Avec votre Mac, l'agent ne lit que les sites que vous autorisez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist die Demo, ich habe die Website also nicht wirklich geöffnet. Mit deinem Mac liest der Agent nur die Websites, die du erlaubst."
+          }
+        }
+      }
+    },
+    "All right, I will not do it. Tell me how you prefer to go on." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va bene, non lo faccio. Dimmi come preferisci continuare."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De acuerdo, no lo haré. Dime cómo prefieres seguir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'accord, je ne le fais pas. Dites-moi comment vous préférez continuer."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ordnung, ich mache es nicht. Sag mir, wie du weitermachen möchtest."
+          }
+        }
+      }
+    },
+    "Allow this in the demo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti nella demo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir esto en la demo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser ceci dans la démo"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dies in der Demo erlauben"
+          }
+        }
+      }
+    },
+    "Try Without a Mac" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova senza un Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar sin un Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer sans Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Mac ausprobieren"
+          }
+        }
+      }
+    },
+    "This is a demo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa è una demo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto es una demo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceci est une démo"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist eine Demo"
+          }
+        }
+      }
+    },
+    "The Mac, the chats and the answers are invented. Nothing leaves this iPhone." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Mac, le chat e le risposte sono inventati. Nulla esce da questo iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac, los chats y las respuestas son inventados. Nada sale de este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac, les chats et les réponses sont inventés. Rien ne quitte cet iPhone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac, die Chats und die Antworten sind erfunden. Nichts verlässt dieses iPhone."
+          }
+        }
+      }
+    },
+    "Leave" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlassen"
+          }
+        }
+      }
+    },
+    "Leave the Demo" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci dalla demo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir de la demo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter la démo"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo verlassen"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidentialité"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

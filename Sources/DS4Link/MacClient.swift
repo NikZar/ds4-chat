@@ -53,14 +53,18 @@ public final class MacClient {
     @ObservationIgnored public var onChange: ((PairedMac) -> Void)?
 
     @ObservationIgnored private let keys: any PhoneKeys
-    @ObservationIgnored private var channel: Channel?
+    @ObservationIgnored private var channel: (any Line)?
+    @ObservationIgnored private let demo: DemoMac?
     @ObservationIgnored private var run: Task<Void, Never>?
     @ObservationIgnored private var replies: [UUID: CheckedContinuation<UUID?, Never>] = [:]
     @ObservationIgnored private var changes: [UUID: CheckedContinuation<ChangeProblem??, Never>] = [:]
     /// The settings of the project the user is looking at.
     public private(set) var page: ProjectPage?
 
-    public init(_ paired: PairedMac, keys: any PhoneKeys) { self.paired = paired; self.keys = keys }
+    public init(_ paired: PairedMac, keys: any PhoneKeys) { self.paired = paired; self.keys = keys; demo = nil }
+    /// Without a real Mac: nothing leaves the iPhone.
+    public init(demo: DemoMac, keys: any PhoneKeys) { paired = demo.paired; self.keys = keys; self.demo = demo }
+    public var isDemo: Bool { demo != nil }
 
     // MARK: Pairing
 
@@ -151,15 +155,15 @@ public final class MacClient {
     }
 
     private func stay() async throws {
-        let c = try await Self.reach(paired.endpoints, key: ChannelKey(paired.membership))
+        let c: any Line = if let demo { demo.connect() } else { try await Self.reach(paired.endpoints, key: ChannelKey(paired.membership)) }
         guard !Task.isCancelled else { c.close(); return }
         channel = c
-        guard case .challenge(let challenge, let mac, let version) = try await c.receive(MacMessage.self), mac == paired.mac else { return }
+        guard case .challenge(let challenge, let mac, let version) = try await c.next(), mac == paired.mac else { return }
         guard version == Link.version else { status = .refused(.version); return }
         let me = paired.membership.device
         try await c.send(PhoneRequest.hello(device: me, signature: try await keys.signSession(Trust.session(mac: mac, device: me, challenge: challenge))))
         while !Task.isCancelled {
-            let m = try await c.receive(MacMessage.self)
+            let m = try await c.next()
             guard channel === c else { return }
             switch m {
             case .welcome:

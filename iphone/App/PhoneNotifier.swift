@@ -59,7 +59,7 @@ final class PhoneNotifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     private func show(_ name: String, _ title: String, _ chat: UUID, _ c: MacClient) {
-        guard isAway, let x = c.state.chats.first(where: { $0.id == chat }) else { return }
+        guard isAway, !c.isDemo, let x = c.state.chats.first(where: { $0.id == chat }) else { return }
         let n = UNMutableNotificationContent()
         n.title = title
         n.subtitle = c.state.projects.first { $0.id == x.project }?.title ?? ""

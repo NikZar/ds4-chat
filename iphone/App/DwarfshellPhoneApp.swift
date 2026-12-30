@@ -49,14 +49,21 @@ final class Phone {
         client?.start()
     }
 
+    /// Lasts until the user leaves it or the app closes. Nothing of it is saved.
+    func startDemo() {
+        client = MacClient(demo: .make(), keys: DemoKeys())
+        client?.start()
+    }
+
     /// Also at every start: a subscription may not have been possible before.
     func updateNotices() {
-        guard client != nil else { return }
+        guard let client, !client.isDemo else { return }
         let d = UserDefaults.standard
         cloud?.update(questions: d.bool(forKey: PhoneNotifier.questions), end: d.bool(forKey: PhoneNotifier.end))
     }
 
     func forget() {
+        if client?.isDemo == true { client?.stop(); client = nil; return }
         cloud?.update(questions: false, end: false)
         client?.stop()
         client = nil

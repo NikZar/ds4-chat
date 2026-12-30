@@ -5,6 +5,10 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- "Try Without a Mac" in the iPhone app: a demo with an invented Mac, to see the app before installing anything. No model answers there.
+- A page about privacy, also in the settings of the iPhone app.
+
 ## [0.16.0] - 2026-12-30
 
 ### Added
