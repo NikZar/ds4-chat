@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 
 /// One file or folder of a project.
@@ -7,7 +8,7 @@ public struct ProjectItem: Identifiable, Hashable, Sendable {
     public let isFolder: Bool
     public let size: Int
     public init(id: Data, isFolder: Bool, size: Int) { self.id = id; self.isFolder = isFolder; self.size = size }
-    public var name: String { Workshop.visible(String(decoding: id.split(separator: 47).last ?? Data(), as: UTF8.self)) }
+    public var name: String { VisibleText.of(String(decoding: id.split(separator: 47).last ?? Data(), as: UTF8.self)) }
 
     public func isInside(_ folder: Data) -> Bool { id.count > folder.count + 1 && id.starts(with: folder + [47]) }
     static func path(_ name: Data, in folder: Data) -> Data { folder.isEmpty ? name : folder + [47] + name }
@@ -123,7 +124,7 @@ extension Workshop {
             """#
         let r = try await transfer(limactl, script(unpack, project, [replacing ? "1" : "0"]), input: archive, output: out, limit: 4 << 20)
         if r.status == 17 {
-            throw NameConflict(names: try Data(contentsOf: out).split(separator: 0).map { Self.visible(String(decoding: $0, as: UTF8.self)) })
+            throw NameConflict(names: try Data(contentsOf: out).split(separator: 0).map { VisibleText.of(String(decoding: $0, as: UTF8.self)) })
         }
         guard r.status == 0 else { throw ChatError("Copying into the project failed. \(r.message)") }
     }
@@ -139,7 +140,7 @@ extension Workshop {
     /// The path that the script has chosen.
     static func received(_ name: String, _ kind: String, status: Int, _ output: String) throws -> String {
         guard status == 0, let n = Int(output.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            throw ChatError("Copying into the project failed. \(visible(String(output.prefix(300))))")
+            throw ChatError("Copying into the project failed. \(VisibleText.of(String(output.prefix(300))))")
         }
         return "received/\(name)-\(n).\(kind)"
     }
@@ -215,7 +216,7 @@ extension Workshop {
         if problem == nil, size(output) > limit { problem = ChatError("Too much data: the maximum at a time is 1 GB") }
         if let problem { throw problem }
         let text = String(decoding: (try? Data(contentsOf: errors)) ?? Data(), as: UTF8.self)
-        return (Int(p.terminationStatus), Self.visible(String((text.split(separator: "\n").last ?? "").prefix(300))))
+        return (Int(p.terminationStatus), VisibleText.of(String((text.split(separator: "\n").last ?? "").prefix(300))))
     }
 }
 
@@ -300,7 +301,7 @@ enum Untar {
         guard name.first != UInt8(ascii: "/") else { return nil }
         let parts = String(decoding: name, as: UTF8.self).split(separator: "/").filter { $0 != "." }
         guard !parts.isEmpty, !parts.contains("..") else { return nil }
-        return parts.reduce(root) { $0.appending(path: Workshop.visible(String($1))) }
+        return parts.reduce(root) { $0.appending(path: VisibleText.of(String($1))) }
     }
 
     private static func octal(_ d: Data) -> Int? {

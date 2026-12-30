@@ -1,3 +1,4 @@
+import DS4Link
 import DwarfshellCore
 import Foundation
 
@@ -262,7 +263,7 @@ private actor Questions {
         let found = try await w.changes(since: a, in: project)
         func kind(_ n: String) -> FileChange.Kind? { found.listed.first { $0.path == "\(d)/\(n)" }?.kind }
         check("the files that changed are known", kind("one") == .changed && kind("fresh") == .added && kind("link") == .removed && kind("root") == .removed
-            && found.listed.count == 5 && found.others == 1, "\(found.listed.map { "\($0.kind) \(Workshop.visible($0.path))" }) +\(found.others)")
+            && found.listed.count == 5 && found.others == 1, "\(found.listed.map { "\($0.kind) \(VisibleText.of($0.path))" }) +\(found.others)")
         let undo = try await w.restore(a, in: project)
         let back = await sh(state)
         check("files go back as they were", back == before && after != before, back)

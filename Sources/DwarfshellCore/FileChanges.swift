@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 
 public struct FileChange: Codable, Sendable, Equatable, Identifiable {
@@ -7,8 +8,8 @@ public struct FileChange: Codable, Sendable, Equatable, Identifiable {
     public var bytes: Int
     public var id: String { path }
     public init(path: String, kind: Kind, bytes: Int) { self.path = path; self.kind = kind; self.bytes = bytes }
-    public var name: String { Workshop.visible(path.split(separator: "/").last.map(String.init) ?? path) }
-    public var folder: String { Workshop.visible(path.split(separator: "/").dropLast().joined(separator: "/")) }
+    public var name: String { VisibleText.of(path.split(separator: "/").last.map(String.init) ?? path) }
+    public var folder: String { VisibleText.of(path.split(separator: "/").dropLast().joined(separator: "/")) }
 }
 
 /// What one request did to the files: the project now against the copy made

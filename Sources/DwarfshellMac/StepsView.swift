@@ -1,3 +1,4 @@
+import DS4Link
 import DwarfshellCore
 import SwiftUI
 
@@ -7,7 +8,7 @@ extension CommandName {
         case .python: Text("Python script")
         case .javaScript: Text("JavaScript script")
         case .shell: Text("Shell script")
-        case .line(let l): Text(verbatim: Workshop.visible(l)).font(.system(.callout, design: .monospaced))
+        case .line(let l): Text(verbatim: VisibleText.of(l)).font(.system(.callout, design: .monospaced))
         }
     }
 }
@@ -157,7 +158,7 @@ private struct StepRow: View {
                     if let text = step.result?.text {
                         Text("Result read by the model").font(.caption)
                         ScrollView {
-                            Text(verbatim: Workshop.visible(text)).font(.system(.callout, design: .monospaced))
+                            Text(verbatim: VisibleText.of(text)).font(.system(.callout, design: .monospaced))
                                 .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .frame(maxHeight: 260)

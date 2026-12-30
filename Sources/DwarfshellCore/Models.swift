@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 
 /// Mistral accepts only these levels. "none" is deliberately missing: Nano
@@ -43,7 +44,7 @@ public struct ToolCall: Codable, Sendable, Equatable {
     public var session: SessionUse? {
         guard name == Self.sessionName, let o = values, let a = (o["action"] as? String).flatMap(SessionUse.Action.init), let n = o["name"] as? String else { return nil }
         let title = n.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !title.isEmpty, title.count <= 40, title == Workshop.visible(title), !title.contains(where: \.isNewline) else { return nil }
+        guard !title.isEmpty, title.count <= 40, title == VisibleText.of(title), !title.contains(where: \.isNewline) else { return nil }
         let command = Self.valid(o["command"])
         if a == .start, command == nil { return nil }
         return SessionUse(action: a, name: title, command: a == .start ? command : nil)

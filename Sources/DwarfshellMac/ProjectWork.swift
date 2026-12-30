@@ -1,3 +1,4 @@
+import DS4Link
 import AppKit
 import DwarfshellCore
 import Observation
@@ -69,7 +70,7 @@ final class FilesWork {
                     if i < names.count - 1 { expanded.insert(item.id); folder = item.id }
                 }
             } catch { problem = error.localizedDescription; return }
-            guard let found else { problem = String(localized: "“\(Workshop.visible(path))” is not in the project any more."); return }
+            guard let found else { problem = String(localized: "“\(VisibleText.of(path))” is not in the project any more."); return }
             problem = nil
             selection = [found.id]
             revealed = (found.id, (revealed?.count ?? 0) + 1)

@@ -1,3 +1,4 @@
+import DS4Link
 import DwarfshellCore
 import SwiftUI
 
@@ -15,7 +16,7 @@ struct SiteCard: View {
             Text(verbatim: request.host).font(.system(.title3, design: .monospaced)).textSelection(.enabled)
             // Of an encrypted connection the filter of a light project knows only the name.
             if !request.path.isEmpty {
-                Text(verbatim: Workshop.visible(opens ? "https://\(request.page ?? "")\(request.path)" : "\(request.method) \(request.path)"))
+                Text(verbatim: VisibleText.of(opens ? "https://\(request.page ?? "")\(request.path)" : "\(request.method) \(request.path)"))
                     .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
             }
             Text(isLight ? "It will be able to download from this site and to send it any file of the folder. Say yes only to sites you trust." : opens ? "It will be able to read its pages and to click in them, but not to send forms. The parts that come from other sites stay blocked." : sends ? "It will be able to send any project file to this site." : "It will be able to download, but not to send files or forms.")

@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 
 /// The head of a chat: what the model is told once, before the first message.
@@ -150,7 +151,7 @@ extension Conversation {
 extension DoorTool {
     /// For the system prompt of a chat that has some.
     static func rules(_ doors: [Door]) -> String {
-        let names = doors.filter { d in d.actions.contains(where: \.isShown) }.map { "\"\(Workshop.visible($0.title))\"" }.joined(separator: ", ")
+        let names = doors.filter { d in d.actions.contains(where: \.isShown) }.map { "\"\(VisibleText.of($0.title))\"" }.joined(separator: ", ")
         return """
             The user has also connected this project to: \(names). Each tool whose name has two underscores in the middle is an action of one of them. \
             The app calls the service from outside: commands cannot reach it, and there is no key to look for. \

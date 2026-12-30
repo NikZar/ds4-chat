@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 
 /// A project's link to a Git repository. Only the Mac knows the address and
@@ -17,7 +18,7 @@ public struct ChangedFile: Identifiable, Sendable, Equatable {
     public var added: Int?
     public var removed: Int?
     public var id: String { path }
-    public var shown: String { Workshop.visible(path) }
+    public var shown: String { VisibleText.of(path) }
 
     /// Files that can make other computers run something, or change how Git behaves.
     public var needsCare: Bool {
@@ -73,7 +74,7 @@ public struct Repository: Sendable {
         ]).finish(within: .seconds(seconds))
         guard r.status == 0 else {
             let why = r.output.split(separator: "\n").first { $0.contains("rejected") } ?? r.output.split(separator: "\n").last { $0.contains("fatal:") || $0.contains("error:") } ?? Substring(String(localized: "not responding"))
-            throw ChatError("Git: \(Workshop.visible(String(why.prefix(300))))")
+            throw ChatError("Git: \(VisibleText.of(String(why.prefix(300))))")
         }
         return r.output
     }
@@ -124,7 +125,7 @@ public struct Repository: Sendable {
 
     /// Forgets the Mac's copy of the code. The repository itself is not touched.
     public func forget(_ project: String) throws {
-        guard Workshop.isValidName(project) else { throw ChatError("Invalid project or VM name") }
+        guard ProjectName.isValid(project) else { throw ChatError("Invalid project or VM name") }
         if FileManager.default.fileExists(atPath: mirror(project).path) { try FileManager.default.removeItem(at: mirror(project)) }
     }
 
@@ -155,7 +156,7 @@ public struct Repository: Sendable {
             return ChangedFile(path: String(p[2]), added: Int(p[0]), removed: Int(p[1]))
         }
         let patch = try await git(diff + [parent, tree, "--"], limit: 400_000)
-        return Changes(tree: tree, parent: parent, files: files, patch: Workshop.visible(patch), isPartial: patch.utf8.count > 400_000)
+        return Changes(tree: tree, parent: parent, files: files, patch: VisibleText.of(patch), isPartial: patch.utf8.count > 400_000)
     }
 
     /// Sends what was looked at, as one commit by the user, to the project's

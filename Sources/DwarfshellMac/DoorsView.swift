@@ -1,3 +1,4 @@
+import DS4Link
 import DwarfshellCore
 import SwiftUI
 
@@ -235,8 +236,8 @@ struct DoorCard: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(fields, id: \.name) { f in
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: Workshop.visible(f.name)).font(.caption.weight(.semibold))
-                    Text(verbatim: Workshop.visible(f.value)).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                    Text(verbatim: VisibleText.of(f.name)).font(.caption.weight(.semibold))
+                    Text(verbatim: VisibleText.of(f.value)).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(8)
                         .background(.background.secondary, in: .rect(cornerRadius: 8)).overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
                 }

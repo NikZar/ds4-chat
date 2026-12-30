@@ -1,3 +1,4 @@
+import DS4Link
 import Compression
 import Foundation
 import Observation
@@ -65,7 +66,7 @@ extension Workshop {
         }
         let r = await p.finish(within: .seconds(2400))
         guard r.status == 0 else {
-            throw ChatError(ScriptText.shown(Self.visible(String((r.output.split(separator: "\n").last { !$0.isEmpty } ?? "").prefix(300)))))
+            throw ChatError(ScriptText.shown(VisibleText.of(String((r.output.split(separator: "\n").last { !$0.isEmpty } ?? "").prefix(300)))))
         }
     }
 
@@ -87,7 +88,7 @@ extension Workshop {
     static func picture(_ answer: String) -> BrowserPicture? {
         let l = answer.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
         guard l.count == 2, let d = Data(base64Encoded: l[1].trimmingCharacters(in: .whitespacesAndNewlines)), let i = PlainPNG(d) else { return nil }
-        return BrowserPicture(address: visible(String(l[0].prefix(300))), image: i)
+        return BrowserPicture(address: VisibleText.of(String(l[0].prefix(300))), image: i)
     }
 }
 

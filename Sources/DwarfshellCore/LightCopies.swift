@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 
 /// Copies of the light projects, in the app's own folder, where no command can
@@ -125,7 +126,7 @@ actor LightCopies {
             if Int32(e.fts_info) == FTS_DP { continue }
             let path = String(String(cString: e.fts_path).utf8.dropFirst(skip)) ?? ""
             if e.fts_level == 1, path.hasPrefix(".dwarfshell-restore-") { fts_set(f, fts_children(f, 0), 0); continue }
-            guard let s = e.fts_statp?.pointee, ![FTS_NS, FTS_ERR].contains(Int32(e.fts_info)) else { throw ChatError("Some files of the project cannot be read: \(Workshop.visible(path))") }
+            guard let s = e.fts_statp?.pointee, ![FTS_NS, FTS_ERR].contains(Int32(e.fts_info)) else { throw ChatError("Some files of the project cannot be read: \(VisibleText.of(path))") }
             out[path] = Entry(mode: s.st_mode, size: s.st_size, node: s.st_ino, changed: Int64(s.st_ctimespec.tv_sec) * 1_000_000_000 + Int64(s.st_ctimespec.tv_nsec))
             guard out.count <= mostFiles else { throw ChatError("The project has too many files") }
         }

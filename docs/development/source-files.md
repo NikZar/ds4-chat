@@ -29,6 +29,8 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/ContextUse.swift`, `Sources/DwarfshellMac/ContextPanel.swift` | What fills the context, by kind. The total comes from the model, the split is an estimate |
 | `Sources/DwarfshellCore/IdleTimer.swift` | When the unused model leaves the memory |
 | `Sources/DwarfshellCore/Workshop.swift` | Runs and stops commands in the workshop |
+| `Sources/DwarfshellCore/Commands.swift`, `Sources/DwarfshellCore/Subprocess.swift` | What a command is wherever it runs: the approved command, how it ended, the contract of who runs it, the clock that leaves out the time spent waiting for the user, and the child process with its bounded output |
+| `Sources/DwarfshellCore/WorkshopSetup.swift` | What the window shows while the place of a project is prepared, one project at a time |
 | `Sources/DwarfshellCore/Sessions.swift`, `Sources/DwarfshellMac/SessionsView.swift` | Programs that stay on: their list, their output, their end and the port of the light ones |
 | `Sources/DwarfshellCore/Browser.swift`, `workshop/browser.py`, `workshop/add-browser.sh` | The browser of the agent: its picture, what drives it from inside the workshop, how it gets there |
 | `Sources/DwarfshellCore/ProjectPlace.swift` | Sends each project to its own place: the VM, or the Mac |

@@ -1,3 +1,4 @@
+import DS4Link
 import DwarfshellCore
 import SwiftUI
 
@@ -6,7 +7,7 @@ struct CommandText: View {
     let command: String
 
     var body: some View {
-        let shown = Workshop.visible(command)
+        let shown = VisibleText.of(command)
         let lines = command.split(separator: "\n", omittingEmptySubsequences: false).count
         VStack(alignment: .leading, spacing: 6) {
             ViewThatFits(in: .vertical) {

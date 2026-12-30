@@ -1,3 +1,4 @@
+import DS4Link
 import DwarfshellCore
 import SwiftUI
 
@@ -66,7 +67,7 @@ private struct SessionMirror: View {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 7) { SessionDot(isOn: session.isOn); Text(verbatim: session.name).font(.headline).lineLimit(1) }
-                    Text(verbatim: Workshop.visible(session.command)).font(.system(.callout, design: .monospaced)).lineLimit(2).textSelection(.enabled).help(Text(verbatim: Workshop.visible(session.command)))
+                    Text(verbatim: VisibleText.of(session.command)).font(.system(.callout, design: .monospaced)).lineLimit(2).textSelection(.enabled).help(Text(verbatim: VisibleText.of(session.command)))
                     status.font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
@@ -91,7 +92,7 @@ private struct SessionMirror: View {
         .task {
             while !Task.isCancelled {
                 let sessions = model.engine.sessions, n = sessions.written(session.id)
-                if n != seen { seen = n; text = Workshop.visible(String(sessions.output(session.id).suffix(20_000))) }
+                if n != seen { seen = n; text = VisibleText.of(String(sessions.output(session.id).suffix(20_000))) }
                 try? await Task.sleep(for: .milliseconds(500))
             }
         }

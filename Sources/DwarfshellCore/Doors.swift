@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 
 /// A service that a project may use through the app, by its MCP address. The app
@@ -39,7 +40,7 @@ public struct Door: Codable, Identifiable, Sendable, Equatable {
     }
 
     public static func id(for title: String, avoiding used: [String]) -> String {
-        let plain = String(Workshop.slug(for: title, avoiding: []).filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(20))
+        let plain = String(ProjectName.slug(for: title, avoiding: []).filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(20))
         let base = plain.isEmpty ? "service" : plain
         return ([base] + (2...99).map { "\(base)\($0)" }).first { !used.contains($0) } ?? base + UUID().uuidString.prefix(6).lowercased()
     }
@@ -94,8 +95,8 @@ public struct DoorAction: Codable, Identifiable, Sendable, Equatable {
               let d = try? JSONSerialization.data(withJSONObject: Self.plain(input), options: [.sortedKeys, .withoutEscapingSlashes]), d.count <= Self.longest else { return nil }
         self.name = name
         let notes = o["annotations"] as? [String: Any]
-        title = ((o["title"] ?? notes?["title"]) as? String).map { String(Workshop.visible($0).split(whereSeparator: \.isNewline).joined(separator: " ").prefix(80)) }.flatMap { $0.isEmpty ? nil : $0 }
-        let words = Workshop.visible((o["description"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines))
+        title = ((o["title"] ?? notes?["title"]) as? String).map { String(VisibleText.of($0).split(whereSeparator: \.isNewline).joined(separator: " ").prefix(80)) }.flatMap { $0.isEmpty ? nil : $0 }
+        let words = VisibleText.of((o["description"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines))
         detail = words.count > 4000 ? words.prefix(4000) + "…" : words
         schema = String(decoding: d, as: UTF8.self)
         saysItReads = notes?["readOnlyHint"] as? Bool == true
@@ -106,7 +107,7 @@ public struct DoorAction: Codable, Identifiable, Sendable, Equatable {
         switch v {
         case let o as [String: Any]: Dictionary(uniqueKeysWithValues: o.filter { $0.key != "$schema" }.map { ($0.key, plain($0.value, key: $0.key)) })
         case let a as [Any]: a.map { plain($0) }
-        case let s as String where ["description", "title"].contains(key): Workshop.visible(s)
+        case let s as String where ["description", "title"].contains(key): VisibleText.of(s)
         default: v
         }
     }
@@ -133,7 +134,7 @@ public struct DoorTool: Codable, Sendable, Equatable {
             left -= a.bytes
             let base = String((d.id + "__" + a.name.map { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_" || $0 == "-") ? $0 : "_" }).prefix(60))
             let name = ([base] + (2...99).map { "\(base)_\($0)" }).first { n in !out.contains { $0.name == n } } ?? base
-            out.append(DoorTool(name: name, door: d.id, action: a.name, detail: "\(Workshop.visible(d.title)): \(a.detail.isEmpty ? a.shownTitle : a.detail)", schema: a.schema))
+            out.append(DoorTool(name: name, door: d.id, action: a.name, detail: "\(VisibleText.of(d.title)): \(a.detail.isEmpty ? a.shownTitle : a.detail)", schema: a.schema))
         } }
         return out
     }

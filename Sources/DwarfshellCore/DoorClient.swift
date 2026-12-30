@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 
 public enum DoorProblem: LocalizedError, Sendable, Equatable {
@@ -265,7 +266,7 @@ actor DoorClient {
         default: break
         }
         if let e = r.object?["error"] as? [String: Any] {
-            throw DoorProblem.said(String(Workshop.visible(e["message"] as? String ?? "error \(e["code"] as? Int ?? 0)").prefix(500)))
+            throw DoorProblem.said(String(VisibleText.of(e["message"] as? String ?? "error \(e["code"] as? Int ?? 0)").prefix(500)))
         }
         guard (200..<300).contains(r.status) else { throw DoorProblem.said(String(localized: "The service answered with error \(r.status)")) }
         guard let o = r.object?["result"] as? [String: Any] else { throw DoorProblem.said(String(localized: "The service does not answer like one with an MCP address")) }

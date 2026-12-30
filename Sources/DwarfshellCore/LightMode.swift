@@ -19,8 +19,6 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
     let sites: LightSites
     private let copies: LightCopies
     private let makeFilter: @Sendable (LightSites) -> LightFilter?
-    /// How long one command may wait for answers about sites.
-    static let patience = Duration.seconds(900)
 
     /// `support` is for what must last and `caches` for what programs keep between commands.
     /// The second has no spaces in its path: some old tools stumble on them.
@@ -48,7 +46,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
 
     /// The folder, unless it has gone or has become something else.
     private func place(_ project: String) throws -> String {
-        guard Workshop.isValidName(project), let f = folder(of: project) else { throw ChatError("Invalid project or VM name") }
+        guard ProjectName.isValid(project), let f = folder(of: project) else { throw ChatError("Invalid project or VM name") }
         guard let now = RealPath.of(URL(filePath: f)) else { throw ChatError("The folder of the project is not there any more, or macOS does not let Dwarfshell read it: \(f)") }
         guard now == f else { throw ChatError("The folder of the project has become a link to another one: it will not be used") }
         return f
@@ -105,17 +103,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
         let session = exit.begin(job.project, run: job.id, question: question)
         let fence = Fence(folder: folder, home: home, port: exit.port, roots: trial.withLock { roots }, projectMark: mark(job.project), runMark: "\(tag).run.\(job.id)", reaches: open(job.project))
         let p = await Task.detached { fence.start(job.command, proxy: session.proxy(exit.port), limit: job.limit) }.value
-        let clock = ContinuousClock()
-        var spent = Duration.zero, waited = Duration.zero, before = clock.now
-        var reason: CommandRecord.Outcome?
-        while !p.ended, reason == nil {
-            if Task.isCancelled { reason = .stopped }
-            else if spent > timeout || waited > Self.patience { reason = .timedOut }
-            else { try? await Task.sleep(for: .milliseconds(30)) }
-            let now = clock.now
-            if session.isAsking { waited += now - before } else { spent += now - before }
-            before = now
-        }
+        let reason = await CommandClock.watch(p, timeout: timeout, every: .milliseconds(30)) { session.isAsking }
         // Detached, because a cancelled task cannot wait. A command that has finished
         // leaves nothing behind either.
         return await Task.detached { [reason] in
@@ -223,7 +211,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
 
     /// The user's folder stays as it is: only what the app keeps about it goes.
     public func delete(_ project: String) async throws {
-        guard Workshop.isValidName(project) else { throw ChatError("Invalid project or VM name") }
+        guard ProjectName.isValid(project) else { throw ChatError("Invalid project or VM name") }
         let m = mark(project)
         guard await Task.detached(operation: { Fence.end(m) }).value else { throw ChatError("A program of the project does not stop") }
         try await copies.forget(project)

@@ -1,3 +1,4 @@
+import DS4Link
 import DwarfshellCore
 import SwiftUI
 
@@ -139,7 +140,7 @@ private struct HostRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(jelly: host.blocked > 0 ? .block : host.sends > 0 ? .upload : .download, size: 14)
-            Text(verbatim: Workshop.visible(host.host)).font(.callout).lineLimit(1).truncationMode(.middle)
+            Text(verbatim: VisibleText.of(host.host)).font(.callout).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 6)
             Text([host.reads > 0 ? String(localized: "\(host.reads) reads") : nil, host.sends > 0 ? String(localized: "\(host.sends) sends") : nil,
                   host.blocked > 0 ? String(localized: "\(host.blocked) blocked") : nil].compactMap(\.self).joined(separator: " · "))
@@ -167,7 +168,7 @@ struct FileRow: View {
             Spacer(minLength: 4)
             if file.kind != .removed { Text(Int64(file.bytes), format: .byteCount(style: .file)).font(.caption.monospacedDigit()).foregroundStyle(.secondary).fixedSize() }
         }
-        .help("\(kind.word): \(Workshop.visible(file.path))")
+        .help("\(kind.word): \(VisibleText.of(file.path))")
     }
 }
 
@@ -180,7 +181,7 @@ private struct ActivityRow: View {
             Button { isOpen.toggle() } label: {
                 HStack(spacing: 8) {
                     Image(jelly: entry.record?.label.1 ?? .globe, size: 14).accessibilityLabel(entry.record?.label.0 ?? String(localized: "Web, outside a command"))
-                    Text(verbatim: Workshop.visible(entry.record.map { $0.command.split(separator: "\n").first.map(String.init) ?? "" } ?? entry.web.first?.host ?? ""))
+                    Text(verbatim: VisibleText.of(entry.record.map { $0.command.split(separator: "\n").first.map(String.init) ?? "" } ?? entry.web.first?.host ?? ""))
                         .font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.tail)
                     Spacer(minLength: 4)
                     if let d = entry.date {
@@ -199,7 +200,7 @@ private struct ActivityRow: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let r = entry.record {
-                Text(verbatim: Workshop.visible(r.command)).font(.system(.caption, design: .monospaced)).lineLimit(12).textSelection(.enabled)
+                Text(verbatim: VisibleText.of(r.command)).font(.system(.caption, design: .monospaced)).lineLimit(12).textSelection(.enabled)
                 Text((r.seconds ?? 0) >= 1 ? String(localized: "\(r.label.0) in \(Int(r.seconds ?? 0)) s") : r.label.0).font(.caption).foregroundStyle(.secondary)
             }
             let shown = entry.web.prefix(20)
@@ -220,10 +221,10 @@ private struct WebRow: View {
                 .foregroundStyle(!access.allowed ? .red : sends ? .orange : .secondary)
                 .accessibilityLabel(!access.allowed ? "Blocked" : sends ? "Sending" : "Read")
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: Workshop.visible(access.host)).font(.callout)
-                Text(verbatim: Workshop.visible("\(access.method) \(access.path)")).font(.system(.caption, design: .monospaced))
+                Text(verbatim: VisibleText.of(access.host)).font(.callout)
+                Text(verbatim: VisibleText.of("\(access.method) \(access.path)")).font(.system(.caption, design: .monospaced))
                     .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                    .help(Workshop.visible(access.path))
+                    .help(VisibleText.of(access.path))
                 if !access.allowed { Text("Blocked: \(ScriptText.shown(access.outcome))").font(.caption).foregroundStyle(.red) }
                 else if access.status == 0 { Text("The site did not answer").font(.caption).foregroundStyle(.secondary) }
             }

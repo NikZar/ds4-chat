@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 
 /// The only way out for the commands of light projects: a proxy inside the app.
@@ -165,7 +166,7 @@ final class LightFilter: @unchecked Sendable {
         }
         var clean = name.lowercased()
         if clean.hasSuffix(".") { clean.removeLast() }
-        let host = Self.isPublic(clean) ? clean : nil, shown = host ?? String(Workshop.visible(name).prefix(100))
+        let host = Self.isPublic(clean) ? clean : nil, shown = host ?? String(VisibleText.of(name).prefix(100))
         func log(_ outcome: String, _ status: Int? = nil) {
             sites.note(WebAccess(t: (Date().timeIntervalSince1970 * 10).rounded() / 10, host: shown, method: head.method, path: String(path.prefix(500)), outcome: outcome, status: status, command: s.run), s.project)
         }

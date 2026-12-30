@@ -615,7 +615,7 @@ final class AppModel {
     /// What the user has asked to delete, before the confirmation.
     var deletingProject: ChosenProject?
     /// Avoids also the projects whose chats are gone.
-    func slug(for title: String) -> String { Workshop.slug(for: title, avoiding: Set(projects).union(projectSettings.keys)) }
+    func slug(for title: String) -> String { ProjectName.slug(for: title, avoiding: Set(projects).union(projectSettings.keys)) }
     func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
 
     func answer(_ r: SiteRequest, _ a: SiteRequest.Answer) {
@@ -764,7 +764,7 @@ final class AppModel {
     func setProject(_ name: String?) {
         guard let selection else { return }
         if let name {
-            guard Workshop.isValidName(name) else { return }
+            guard ProjectName.isValid(name) else { return }
             if !projects.contains(name) {
                 change(name) { $0.take(newProject) }
             }

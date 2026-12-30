@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 import Testing
 @testable import DwarfshellCore
@@ -21,13 +22,13 @@ private func executable(_ text: String, _ url: URL) throws {
 
     @Test func anyTitleMakesAValidSlug() {
         for (t, s) in [("My Site 2027", "my-site-2027"), ("Perché no?", "perche-no"), ("  --Àé  ", "ae"), ("Straße", "strasse"), ("🎨", "project"), ("", "project"), ("demo", "demo")] {
-            #expect(Workshop.slug(for: t) == s, "\(t)")
+            #expect(ProjectName.slug(for: t) == s, "\(t)")
         }
         let long = String(repeating: "a b", count: 40)
-        for t in ["Проект", "東京の地図", "../../etc", "a\n; rm -rf /", long] { #expect(Workshop.isValidName(Workshop.slug(for: t)), "\(t)") }
-        #expect(Workshop.slug(for: "Demo", avoiding: ["demo", "demo-2"]) == "demo-3")
-        let first = Workshop.slug(for: long), second = Workshop.slug(for: long, avoiding: [first])
-        #expect(second != first && Workshop.isValidName(second))
+        for t in ["Проект", "東京の地図", "../../etc", "a\n; rm -rf /", long] { #expect(ProjectName.isValid(ProjectName.slug(for: t)), "\(t)") }
+        #expect(ProjectName.slug(for: "Demo", avoiding: ["demo", "demo-2"]) == "demo-3")
+        let first = ProjectName.slug(for: long), second = ProjectName.slug(for: long, avoiding: [first])
+        #expect(second != first && ProjectName.isValid(second))
     }
 
     @Test func acceptsOnlyWholeCommands() {
@@ -63,13 +64,13 @@ private func executable(_ text: String, _ url: URL) throws {
     }
 
     @Test func showsHiddenCharacters() {
-        #expect(Workshop.visible("echo è 🙂\n\tls") == "echo è 🙂\n\tls")
-        #expect(Workshop.visible("a\u{202E}b\rc\u{200B}") == "a⟨U+202E⟩b⟨U+D⟩c⟨U+200B⟩")
+        #expect(VisibleText.of("echo è 🙂\n\tls") == "echo è 🙂\n\tls")
+        #expect(VisibleText.of("a\u{202E}b\rc\u{200B}") == "a⟨U+202E⟩b⟨U+D⟩c⟨U+200B⟩")
     }
 
     @Test func projectNames() {
-        for ok in ["a", "site-2026"] { #expect(Workshop.isValidName(ok)) }
-        for bad in ["", "-a", "../x", "a b", "A", "a;b", "a\n", String(repeating: "a", count: 41)] { #expect(!Workshop.isValidName(bad), "\(bad)") }
+        for ok in ["a", "site-2026"] { #expect(ProjectName.isValid(ok)) }
+        for bad in ["", "-a", "../x", "a b", "A", "a;b", "a\n", String(repeating: "a", count: 41)] { #expect(!ProjectName.isValid(bad), "\(bad)") }
     }
 }
 

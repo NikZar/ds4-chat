@@ -1,3 +1,4 @@
+import DS4Link
 import Foundation
 import Observation
 
@@ -774,7 +775,7 @@ public final class ChatEngine {
         do {
             let r = try await keeper.call(action, use.arguments, of: still, in: project)
             let images = await receive(r.images, tool.door, id, project)
-            let all = Data(Workshop.visible(r.text).utf8), head = limit * 2 / 3
+            let all = Data(VisibleText.of(r.text).utf8), head = limit * 2 / 3
             let text = all.count <= limit ? String(decoding: all, as: UTF8.self) : Workshop.clip(head: all.prefix(head), tail: all.suffix(limit - head), omitted: all.count - limit)
             return DoorAnswer(.finished, ResultText.done(r, images, text), exit: r.failed ? 1 : 0, use: use, started: started)
         } catch {

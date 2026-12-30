@@ -1,3 +1,4 @@
+import DS4Link
 import CryptoKit
 import Foundation
 
@@ -64,7 +65,7 @@ struct DoorLogin: Sendable {
         // Another service could pass its own answer for the one of this.
         if let who = got["iss"] { guard who == a.service.issuer else { throw Self.odd } } else if a.service.saysWho { throw Self.odd }
         if let e = got["error"] {
-            throw e == "access_denied" ? DoorProblem.said(String(localized: "The permission was not given")) : DoorProblem.said(String(Workshop.visible(got["error_description"] ?? e).prefix(300)))
+            throw e == "access_denied" ? DoorProblem.said(String(localized: "The permission was not given")) : DoorProblem.said(String(VisibleText.of(got["error_description"] ?? e).prefix(300)))
         }
         guard let code = got["code"], !code.isEmpty else { throw Self.odd }
         var s = DoorSecret(token: "")
