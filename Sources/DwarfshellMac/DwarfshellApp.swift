@@ -61,7 +61,12 @@ struct DwarfshellApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    #if SHOTS
+    // The pictures of the documentation are made with data of their own: see Shots.swift.
+    let model = AppModel(support: Shots.work.appending(path: "data"), caches: Shots.work.appending(path: "caches"))
+    #else
     let model = AppModel()
+    #endif
     private var dock: DockIcon?
     private var notifier: Notifier?
     private var phoneNotifier: PhoneNotices?

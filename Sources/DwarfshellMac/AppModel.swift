@@ -125,16 +125,13 @@ final class AppModel {
     let projectStore: ProjectStore
 
     @ObservationIgnored private let defaults = UserDefaults.standard
-    #if SHOTS
-    // The pictures of the documentation are made with data of their own: see Shots.swift.
-    @ObservationIgnored private let support = Shots.work.appending(path: "data")
-    @ObservationIgnored private let caches = Shots.work.appending(path: "caches")
-    #else
-    @ObservationIgnored private let support = URL.applicationSupportDirectory.appending(path: "Dwarfshell")
-    @ObservationIgnored private let caches = URL.cachesDirectory.appending(path: "Dwarfshell/Light")
-    #endif
+    /// Where the app keeps what must last, and where the programs of the light projects keep what they can make again.
+    @ObservationIgnored private let support: URL
+    @ObservationIgnored private let caches: URL
 
-    init() {
+    init(support: URL = URL.applicationSupportDirectory.appending(path: "Dwarfshell"), caches: URL = URL.cachesDirectory.appending(path: "Dwarfshell/Light")) {
+        self.support = support
+        self.caches = caches
         defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25, "unloadAfter": 5, "notifiesQuestions": true, "notifiesEnd": true, "notifiesPhones": true])
         folder = defaults.string(forKey: "folder") ?? Self.findFolder() ?? ""
         context = defaults.integer(forKey: "context")
