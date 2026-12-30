@@ -424,6 +424,8 @@ private final class WebRunner: CommandRunner, @unchecked Sendable {
         #expect(last().text.contains("does not offer"))
         // The chat keeps the tools it began with; the next one takes those of now, and one without doors knows none.
         #expect(try store.load().conversations.first?.doorTools?.count == 5)
+        // Every answer above, with the words the model read: kept from before the engine was split.
+        try Pinned.check(Pinned.results(e.conversation(id)), "engine/doors.txt")
         all = []
         let two = e.newConversation(effort: .low)
         e.setProject("test", for: two); e.send("hi", to: two); try await until { idle() }

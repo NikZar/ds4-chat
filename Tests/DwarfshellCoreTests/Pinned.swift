@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import DwarfshellCore
 
 /// Texts kept beside the tests, in `Tests/Pinned`: what the app must go on writing
 /// exactly as it does, because a model, a saved chat or an older version reads it.
@@ -28,6 +29,27 @@ enum Pinned {
         let i = zip(a, b).enumerated().first { $0.element.0 != $0.element.1 }?.offset ?? min(a.count, b.count)
         Issue.record("Tests/Pinned/\(name) is no longer what the app writes. Line \(i + 1):\n  kept: \(i < a.count ? a[i] : "<the end>")\n  now:  \(i < b.count ? b[i] : "<the end>")",
                      sourceLocation: sourceLocation)
+    }
+
+    /// How every call of a chat ended, with the words the model read: what the engine decides, and nothing of the reply.
+    /// Ports and times, which change at every run, are left out.
+    static func results(_ c: Conversation?) -> String {
+        var s = ""
+        for m in c?.messages ?? [] {
+            if let r = m.record {
+                var flags = "\(r.outcome.rawValue)" + (r.exitCode.map { " exit \($0)" } ?? "")
+                if r.session != nil { flags += " session" }
+                if r.door != nil { flags += " door" }
+                if r.runID != nil { flags += " ran" }
+                if r.seconds != nil { flags += " timed" }
+                if let u = r.unanswered { flags += " unanswered \(u.joined(separator: ","))" }
+                if r.skippedForCorrection == true { flags += " corrected" }
+                s += "call: \(r.command)\n  \(flags)\n" + m.text.split(separator: "\n", omittingEmptySubsequences: false).map { "  | \($0)\n" }.joined()
+            } else if m.role == .assistant, m.error != nil || m.interrupted {
+                s += "reply: " + (m.interrupted ? "stopped by the user" : "error: \(m.error ?? "")") + "\n"
+            } else if m.role == .user { s += "user\n" }
+        }
+        return s.replacing(/127\.0\.0\.1:\d+/, with: "127.0.0.1:PORT").replacing(/localhost:\d+/, with: "localhost:PORT")
     }
 
     /// JSON with its keys in order, one value for each line.

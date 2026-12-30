@@ -1,0 +1,20 @@
+user
+call: browser serve
+  refused session
+  | Not executed: this project has no browser yet, and the user does not want to add it now. Go on without it, do not install another one, and say what you could not try. If they change their mind, there is a button under your reply.
+user
+call: browser serve
+  notRun session
+  | Not executed: this project has no browser yet. The user agreed to add it, but it failed: no network. They can try again with the button under your reply. Go on without it, and say what you could not try.
+user
+call: browser serve
+  notRun session
+  | Not executed: the user stopped the reply. The browser may still be on its way.
+reply: stopped by the user
+user
+call: browser serve
+  finished exit 0 session ran timed
+  | The session "browser" is on.
+  | new output:
+  | ready
+  | 

@@ -1,0 +1,250 @@
+## ends by itself
+user
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: exit3
+  finished exit 3 ran timed
+  | exit code: 3
+  | output:
+  | bad
+call: silent
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | (empty)
+call: lost
+  finished exit 255 ran timed
+  | exit code: 255. The connection may have been lost: the command may have run only in part.
+  | output:
+  | half
+
+## takes too long, and the rest does not start
+user
+call: slow
+  timedOut ran timed
+  | Stopped because it took too long.
+  | output:
+  | partial
+call: ok
+  notRun
+  | Not executed, because an earlier command of the same reply was not completed.
+
+## is ended, and the model goes on
+user
+call: ended
+  stopped ran timed
+  | Stopped by the user before it finished.
+  | output:
+  | some
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+
+## a stop that nothing confirms
+user
+call: ended-unsure
+  stopped ran timed
+  | Stopped by the user before it finished. The stop could not be confirmed: it may still be running.
+  | output:
+  | (empty)
+notice: There is no confirmation that the command stopped: it may still be running in the workshop, never on the Mac.
+
+## the same, too late and in a light project
+user
+call: slow-unsure
+  timedOut ran timed
+  | Stopped because it took too long. The stop could not be confirmed: it may still be running.
+  | output:
+  | partial
+notice: There is no confirmation that the command stopped: it may still be running on the Mac, inside its fence.
+
+## the place does not run it
+user
+call: off
+  notRun ran timed
+  | Not executed: the workshop is not available.
+call: ok
+  notRun
+  | Not executed, because an earlier command of the same reply was not completed.
+reply: error: The command was not run, neither in the project nor on the Mac. The VM is off. When this is solved, ask again.
+
+## the same in a light project
+user
+call: kept-out
+  notRun ran timed
+  | Not executed: the workshop is not available.
+reply: error: The command was not run. The guardian does not answer. When this is solved, ask again.
+
+## calls that cannot be carried out
+user
+call: {}
+  notRun
+  | Not executed: invalid call. Use run_in_workshop with one non-empty string, "command".
+call: not json
+  notRun
+  | Not executed: invalid call. Use run_in_workshop with one non-empty string, "command".
+call: {"command":"  "}
+  notRun
+  | Not executed: invalid call. Use run_in_workshop with one non-empty string, "command".
+call: {}
+  notRun
+  | Not executed: invalid call. Use session with "action" (start, read or stop), a short "name" and, to start, "command".
+call: {"action":"start","name":"web"}
+  notRun
+  | Not executed: invalid call. Use session with "action" (start, read or stop), a short "name" and, to start, "command".
+call: {"command":"ok"}
+  notRun
+  | Not executed: invalid call. Use run_in_workshop with one non-empty string, "command".
+
+## a session that is not there, and one that cannot start
+user
+call: session read web
+  notRun session timed
+  | Not executed: there is no session called "web". None is on..
+call: session stop web
+  notRun session timed
+  | Not executed: there is no session called "web". None is on..
+call: serve
+  notRun session ran timed
+  | Not executed: the workshop is not available.
+call: ok
+  notRun
+  | Not executed, because an earlier command of the same reply was not completed.
+reply: error: The command was not run, neither in the project nor on the Mac. Programs that stay on cannot run here. When this is solved, ask again.
+
+## the user says yes, then no
+question: ok -> yes
+question: exit3 -> no
+user
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: exit3
+  refused
+  | The user refused this command. It was not executed and nothing changed. Do not try it again in another form and do not suggest running it on the Mac. Ask the user what they prefer.
+call: ok
+  notRun
+  | Not executed, because an earlier command of the same reply was not completed.
+
+## a no in a light project
+question: ok -> no
+user
+call: ok
+  refused
+  | The user refused this command. It was not executed and nothing changed. Do not try it again in another form. Ask the user what they prefer.
+
+## a no to a session
+question: serve (session) -> no
+user
+call: serve
+  refused session
+  | The user refused this session. It was not executed and nothing changed. Do not try it again in another form and do not suggest running it on the Mac. Ask the user what they prefer.
+
+## reading a session asks nothing
+user
+call: session read web
+  notRun session timed
+  | Not executed: there is no session called "web". None is on..
+
+## the user stops the reply at the question
+question: ok -> stop
+user
+call: ok
+  notRun
+  | Not executed: the user stopped the reply.
+call: ok
+  notRun
+  | Not executed: the user stopped the reply.
+reply: stopped by the user
+
+## the settings of the project do not apply
+user
+call: ok
+  notRun timed
+  | Not executed: the settings of the project could not be applied.
+call: ok
+  notRun
+  | Not executed, because an earlier command of the same reply was not completed.
+reply: error: The command was not run, neither in the project nor on the Mac. The package sites cannot be removed. When this is solved, ask again.
+
+## no copy, and the place is off
+user
+call: ok
+  notRun
+  | Not executed: the workshop is not available.
+call: ok
+  notRun
+  | Not executed, because an earlier command of the same reply was not completed.
+reply: error: The command was not run, neither in the project nor on the Mac. the VM is off. When this is solved, ask again.
+
+## no copy: the app asks, once told the reason
+question: ok -> yes
+  warning: The disk is full. You will not be able to go back.
+question: ok -> yes
+  warning: The disk is full. You will not be able to go back.
+user
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+
+## the same in a light project, and a no
+question: ok -> no
+  warning: The disk is full. You will not be able to go back.
+user
+call: ok
+  refused
+  | The user refused this command. It was not executed and nothing changed. Do not try it again in another form. Ask the user what they prefer.
+
+## after the chosen number of commands the app asks
+question: ok -> yes
+  warning: It has already run 2 commands for this request. If you say yes, it can go on.
+question: ok -> no
+  warning: It has already run 2 commands for this request. If you say yes, it can go on.
+user
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: ok
+  refused
+  | The user refused this command. It was not executed and nothing changed. Do not try it again in another form and do not suggest running it on the Mac. Ask the user what they prefer.
+
+## a chat whose project has no place
+user
+call: ok
+  notRun
+  | Not executed: this chat has no workshop.
+call: ok
+  notRun
+  | Not executed, because an earlier command of the same reply was not completed.
+

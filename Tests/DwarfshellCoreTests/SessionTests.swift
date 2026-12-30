@@ -357,6 +357,8 @@ private final class SessionRunner: CommandRunner, @unchecked Sendable {
         e.send(ask, to: id); try await until { e.activity == .confirming }
         e.approve(e.proposal!.id); try await until { idle() }
         #expect(added == 3 && e.sessions.on("test").first?.isBrowser == true && !e.conversation(id)!.lacksBrowser)
+        // With the words the model read each time: kept from before the engine was split.
+        try Pinned.check(Pinned.results(e.conversation(id)), "engine/browser.txt")
         await e.shutdown()
     }
 }
