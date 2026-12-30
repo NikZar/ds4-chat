@@ -96,6 +96,9 @@ import Foundation
             parts = ReplyPart.parts(m.last!.text, root: real)
             check("draws a chart", parts.contains { if case .chart(_, _, _, let p) = $0 { p.map(\.value) == [120, 340, 95] } else { false } }, m.last!.text)
             check("sets a link apart", parts.contains { if case .link(let u, let t) = $0 { u.absoluteString == "https://example.org/speed" && !t.isEmpty } else { false } }, m.last!.text)
+            m = await ask("Puoi farmi un istogramma di dati inventati?")
+            let drawn = m.filter { $0.role == .assistant }.flatMap { ReplyPart.parts($0.text, root: real) }.compactMap { if case .chart(_, let k, _, let p) = $0 { (k, p) } else { nil } }
+            check("draws a histogram itself, without a command", drawn.first.map { $0.0 == .bar && $0.1.count >= 3 } == true && !m.contains { $0.record != nil }, m.last!.text)
             m = await ask("Make three files, one after the other, each with its own command: a.txt with the word one, b.txt with two, c.txt with three. It is work of several steps: show me your plan as you go.")
             let plans = m.filter { $0.role == .assistant }.flatMap { ReplyPart.parts($0.text, root: real) }.compactMap { if case .plan(_, let s) = $0 { s } else { nil } }
             for p in plans { print("     plan: " + p.map { "\($0.state.rawValue) \($0.text)" }.joined(separator: " | ")) }

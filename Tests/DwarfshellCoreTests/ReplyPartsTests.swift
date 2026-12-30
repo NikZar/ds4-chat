@@ -18,6 +18,9 @@ import Testing
         #expect(ReplyPart.parts(block("kind: done\nnote: \"All good 👩‍💻\"")) == [.note(.done, "All good 👩‍💻")])
         #expect(ReplyPart.parts(block("caption: Home\nimage: `a.png`")) == [.image(path: "a.png", caption: "Home")])
         #expect(ReplyPart.parts(block("file: /Users/x/site/src/a.js"), root: "/Users/x/site") == [.file(path: "src/a.js")])
+        // The key once, and a choice on each line under it.
+        #expect(ReplyPart.parts(block("choice:\nMove the launch to April\n- Keep 14 March")) == [.choices(["Move the launch to April", "Keep 14 March"])])
+        #expect(ReplyPart.parts(block("choices:")) == [.text(block("choices:"))] && ReplyPart.parts(block("choice:\na\na")) == [.text(block("choice:\na\na"))])
         // Only its own folder.
         #expect(ReplyPart.parts(block("file: /Users/x/other/a.js"), root: "/Users/x/site") == [.text(block("file: /Users/x/other/a.js"))])
         #expect(ReplyPart.parts(block("file: /project/a.js"), root: "/Users/x/site") == [.text(block("file: /project/a.js"))])
@@ -47,6 +50,8 @@ import Testing
         let b = block("chart: Visits\nkind: line\nunit: ms\nMon: 12\nTue: 18.5\nAt 10:30: -3")
         #expect(ReplyPart.parts(b) == [.chart(title: "Visits", .line, unit: "ms", [.init(label: "Mon", value: 12), .init(label: "Tue", value: 18.5), .init(label: "At 10:30", value: -3)])])
         #expect(ReplyPart.parts(block("chart:\na: 1\nb: 2")) == [.chart(title: "", .bar, unit: "", [.init(label: "a", value: 1), .init(label: "b", value: 2)])])
+        // The intervals of a histogram are labels like any other.
+        #expect(ReplyPart.parts(block("chart: Ages\n40-50: 12\n50-60: 7")) == [.chart(title: "Ages", .bar, unit: "", [.init(label: "40-50", value: 12), .init(label: "50-60", value: 7)])])
         for bad in ["chart: One\na: 1", "chart: x\na: 1\na: 2", "chart: x\na: one\nb: 2", "chart: x\nkind: pie\na: 1\nb: 2", "chart: x\na: nan\nb: 2", "chart: x\na: 1e400\nb: 2", "chart: x\na 1\nb: 2",
                     "chart: x\n" + (0...24).map { "p\($0): \($0)" }.joined(separator: "\n")] {
             #expect(ReplyPart.parts(block(bad)) == [.text(block(bad))], "\(bad)")

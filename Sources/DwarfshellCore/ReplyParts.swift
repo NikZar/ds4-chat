@@ -118,6 +118,15 @@ public enum ReplyPart: Equatable, Sendable {
     static func request(_ lines: [String], root: String? = nil) -> ReplyPart? {
         let lines = lines.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         if lines.first?.lowercased().hasPrefix("chart:") == true { return chart(lines) }
+        // A model sometimes writes the key once, alone, and a choice on each line under it.
+        if let head = lines.first?.trimmingCharacters(in: .whitespaces).lowercased(), head == "choice:" || head == "choices:" {
+            let all = lines.dropFirst().map { l -> String? in
+                var t = l.trimmingCharacters(in: .whitespaces)[...]
+                if t.hasPrefix("- ") || t.hasPrefix("* ") { t = t.dropFirst(2) }
+                return words(String(t), longestChoice)
+            }
+            return (1...mostChoices).contains(all.count) && !all.contains(nil) && Set(all).count == all.count ? .choices(all.compactMap(\.self)) : nil
+        }
         var pairs: [(key: String, value: String)] = []
         for l in lines where !l.trimmingCharacters(in: .whitespaces).isEmpty {
             guard let colon = l.firstIndex(of: ":") else { return nil }

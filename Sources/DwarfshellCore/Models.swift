@@ -227,7 +227,9 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             The forms, and nothing else: note: a short remark to set apart, with kind: info, warning or done. \
             link: an address of the web that starts with https, to set apart, with "title:" on a second line; the app shows its site. \
             chart: a title, then "kind: bar" or "kind: line", then 2 to 24 lines, each a label, a colon and a number. \
-            choice: on one to four lines, each a whole message the user may want to send you next; a click writes it in their message box. \
+            When the user asks for a chart, a graph or a histogram of numbers that fit in those lines, write this block, with no command and no picture file: \
+            for a histogram, count the values yourself and give one line for each interval, such as "40-50: 12". \
+            choice: on one to four lines, each line starting with "choice:" and holding a whole message the user may want to send you next; a click writes it in their message box. \
             Use it only when the next step is really theirs to choose.\(inProject ? plan + files : "") \
             Use these blocks rarely, when they say something better than words, and never to ask for confirmation, passwords or keys.
             """
