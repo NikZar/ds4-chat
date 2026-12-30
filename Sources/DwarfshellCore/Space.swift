@@ -146,7 +146,7 @@ extension Workshop {
         if let p = new.programs, p != now.size.programs {
             progress(.changing)
             let r = await Subprocess(limactl, inVM + ["sudo", "-n", "/snap/bin/lxc", "storage", "set", "workshop", "size=\(p)GiB"]).finish(within: .seconds(120))
-            guard r.status == 0 else { throw ChatError("The space for programs did not grow") }
+            guard r.status == 0 else { throw ChatError("The space for installed programs did not grow") }
         }
     }
 }

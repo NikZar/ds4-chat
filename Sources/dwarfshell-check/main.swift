@@ -15,7 +15,7 @@ import Foundation
 
 @MainActor func run() async throws -> Int32 {
     let arguments = CommandLine.arguments
-    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || arguments[3] == "sessions")) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
+    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || ["sessions", "browser"].contains(arguments[3]))) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
     let tmp = FileManager.default.temporaryDirectory.appending(path: "dwarfshell-check-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }
     let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count == 3 ? 32_768 : 4096, mtp: true,
@@ -108,12 +108,12 @@ import Foundation
         }
         do { try await w.check(arguments[2]) } catch is OutdatedEnvironment { try await w.prepare(arguments[2]) { print("     \($0)") } }
         if arguments.count == 4 {
-            await checkSessions(w, arguments[2], check)
+            if arguments[3] == "browser" { await checkBrowser(w, arguments[2], check) } else { await checkSessions(w, arguments[2], check) }
             if arguments[1] != "-" {
                 let e = ChatEngine(store: store, runner: w)
                 e.server.start(config)
                 check("server ready", await ready(e), "\(e.server.state)")
-                await checkSessionTurns(e, arguments[2], check)
+                if arguments[3] == "browser" { await checkBrowserTurns(e, arguments[2], check) } else { await checkSessionTurns(e, arguments[2], check) }
                 await e.shutdown()
             }
             return failed == 0 ? 0 : 1

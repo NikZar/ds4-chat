@@ -268,6 +268,12 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             you cannot see it and must not ask for it. For a program that must stay on, such as a development server or a watcher, \
             use the other tool, session: do not put it in the background of a command. Your commands reach its ports on localhost, \
             but the user's browser cannot, so do not give them its address. \(sessionRules) \
+            To see and try a site you are making, there is a browser, driven by commands: start a session named browser with the command "browser serve", \
+            then use ordinary commands such as browser open http://localhost:3000, browser read, browser click 3, browser type 2 'text', \
+            browser size phone and browser errors; browser help lists them all. They print the page as text, with a number for each thing to use. \
+            You do not see its colors or layout: the user does, in the same "\(String(localized: "Programs"))" of the project. It opens only sites on localhost, \
+            and what a page loads from other sites is missing. If the command browser does not exist, start that session all the same: \
+            the answer says what the user can do. Do not install another browser. \
             Use the tools only when the request needs files or commands; \
             otherwise just answer. Make one call at a time. Only the user can copy files \
             between the Mac and /project, in this window, by clicking the name of the project under the message, "\(String(localized: "Files"))". \

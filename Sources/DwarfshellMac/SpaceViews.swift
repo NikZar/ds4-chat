@@ -89,7 +89,7 @@ struct SpaceUse: View {
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             if let u = space.memory { row("Memory", u) }
-            if let u = space.disk { row("Disk: files, versions and programs", u) }
+            if let u = space.disk { row("Disk: files, versions and installed programs", u) }
             if let u = space.programs { row("Installed programs, on the same disk", u) }
             if space.savesNoVersions { notice("Little disk is left: the versions of the projects are no longer saved.") }
             Divider()
@@ -182,7 +182,7 @@ struct SpaceSettings: View {
             .onChange(of: disk) { if !s.programChoices(disk: disk).contains(programs) { programs = s.size.programs ?? 0 } }
             if s.size.programs != nil {
                 Picker(selection: $programs) { sizes(s.programChoices(disk: disk), programs) } label: {
-                    Text("Space for programs")
+                    Text("Space for installed programs")
                     Text("The part of the disk for what the agent installs. It can grow, never shrink.")
                 }
             }

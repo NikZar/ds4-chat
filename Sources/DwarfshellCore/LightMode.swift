@@ -134,7 +134,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
         try await check(job.project)
         let folder = try place(job.project), home = try home(job.project), exit = try door(), project = job.project
         let key = project + " " + job.command
-        guard let port = PortGuard.take(preferring: lock.withLock { lastPorts[key] }) else { throw ChatError("There is no free port for the session") }
+        guard let port = PortGuard.take(preferring: lock.withLock { lastPorts[key] }) else { throw ChatError("There is no free port for the program") }
         try Task.checkCancellation()
         let session = exit.begin(project, run: job.id, question: nil)
         let fence = Fence(folder: folder, home: home, port: exit.port, roots: trial.withLock { roots }, projectMark: mark(project), runMark: "\(tag).run.\(job.id)", listens: port.port, reaches: open(project))

@@ -288,6 +288,7 @@ extension Workshop {
     /// Its unit has the name of the commands' ones, so what stops those stops it too.
     public func startSession(_ job: CommandJob, onOutput: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess {
         let dir = try await folder(of: job.project), unit = "ds4-" + job.id
+        if job.command.trimmingCharacters(in: .whitespacesAndNewlines) == AgentBrowser.command { try await refreshBrowser(dir) }
         try Task.checkCancellation()
         let p = Subprocess(limactl, inVM + Self.inside(dir) + [
             "systemd-run", "--quiet", "--pipe", "--wait", "--collect", "--unit=\(unit)", "--uid=workshop", "--gid=workshop", "--working-directory=/project",

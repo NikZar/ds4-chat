@@ -41,7 +41,7 @@ struct AutonomyGuide: View {
             fact(.shieldAlert, "A thinner wall", "A virtual machine is another computer: here only the rules of macOS hold the agent. For code you do not trust, use an isolated project.")
             fact(.globe, "One site at a time", "Every new site waits for your yes, which covers reading and sending: the app does not look inside the connection. Your local network is never reached. The list of dangerous sites does not apply here.")
             fact(.warning, "What you open yourself", "A file changed by the agent is outside the fence once you open or run it yourself. Look at the changes before you do.")
-            fact(.terminal, "Sessions", "A program that stays on, like the preview of a site, is in the same fence. Only this Mac can reach it, not your network. It is in the project's “Sessions”, where you can stop it.")
+            fact(.terminal, "Running programs", "A program that stays on, like the preview of a site, is in the same fence. Only this Mac can reach it, not your network. It is in the project's “Programs”, where you can stop it.")
             fact(.repository, "Git", "The agent can commit in a repository that is already there. It cannot create one, or change its settings and hooks, because your own Git would run them.")
             fact(.history, "Going back", "Before each request that uses commands, the app copies the folder. What the agent has sent to a site cannot be taken back.")
         }
@@ -64,7 +64,7 @@ struct AutonomyGuide: View {
             Text("Always true").font(.headline)
             fact(.package, "Isolated from the Mac", "It works in the project's environment. It never touches the Mac's files, and sees only the copies you give it.")
             fact(.globe, "Never the local network", "It reaches only public sites, never the Mac or the devices at home. Every access is in the activity panel, and your keys go only to their own sites.")
-            fact(.terminal, "Sessions", "A program that stays on between one request and the next runs in the same environment, without your keys. It is in the project's “Sessions”, where you can stop it.")
+            fact(.terminal, "Running programs", "A program that stays on between one request and the next runs in the same environment, without your keys. It is in the project's “Programs”, where you can stop it.")
             fact(.block, "Blocked sites", "Sites on a public list of scams and malware, and those you block, are never reached, whatever you choose. The list stops known dangers, not data sent to an ordinary site.")
             fact(.history, "Going back", "Before each request that uses commands, the app copies the project's files. The copy does not include programs installed in the system.")
         }

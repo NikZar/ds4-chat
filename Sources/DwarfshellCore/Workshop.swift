@@ -81,7 +81,7 @@ public protocol CommandRunner: Sendable {
 
 extension CommandRunner {
     public func web(in _: String) async throws -> WebRules { WebRules() }
-    public func startSession(_: CommandJob, onOutput _: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess { throw ChatError("Sessions cannot run here") }
+    public func startSession(_: CommandJob, onOutput _: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess { throw ChatError("Programs that stay on cannot run here") }
 }
 
 /// Runs commands in the workshop of one project, inside the VM. There is no

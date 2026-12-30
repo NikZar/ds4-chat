@@ -27,6 +27,8 @@ enum Appearance: String, CaseIterable {
 final class AppModel {
     let engine: ChatEngine
     let setup: WorkshopSetup
+    /// The browser of the agent, project by project.
+    let browser: BrowserSetup
     let workshop: Workshop
     let light: LightMode
     /// The two together: each project goes to its own.
@@ -140,6 +142,7 @@ final class AppModel {
         for (p, s) in settings { light.set(s.lightFolder, for: p) }
         places = Places(workshop: workshop, light: light)
         setup = WorkshopSetup(places)
+        browser = BrowserSetup(workshop)
         space = SpaceMonitor(workshop)
         health = HealthMonitor(workshop)
         repository = Repository(workshop: workshop, folder: support.appending(path: "Repositories"))
@@ -610,10 +613,12 @@ final class AppModel {
     func deleteProject(_ project: String) async throws {
         guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
         guard !downloading.contains(project) else { throw ChatError("The code is still being downloaded: try again when it has finished") }
+        guard !browser.isAdding(project) else { throw ChatError("The browser is being added: try again when it has finished") }
         await engine.settle()
         guard await engine.sessions.stopAll(in: { $0 == project }) else { throw ChatError("A program of the project does not stop") }
         try await setup.delete(project)
         engine.sessions.forget(project: project)
+        browser.forget(project)
         try repository.forget(project)
         for k in settings(project).keys { try KeyStore().remove(project: project, name: k.name) }
         for c in engine.conversations where c.project == project { engine.delete(c.id); unread.remove(c.id) }
@@ -630,6 +635,7 @@ final class AppModel {
     func resizeSpace(to new: SpaceSize) async throws {
         guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
         guard downloading.isEmpty else { throw ChatError("The code is still being downloaded: try again when it has finished") }
+        guard !browser.isAdding else { throw ChatError("The browser is being added: try again when it has finished") }
         await engine.settle()
         guard await engine.sessions.stopAll(in: { !self.isLight($0) }) else { throw ChatError("A program of the project does not stop") }
         guard await Workshop.isQuiet(), engine.isAtRest else { throw ChatError("A project is being used: try again when it has finished") }

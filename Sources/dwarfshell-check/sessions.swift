@@ -50,20 +50,96 @@ import Foundation
     let id = e.newConversation(effort: .low)
     e.setProject(project, for: id)
     e.confirmsEverything = { _ in false }
-    func ask(_ t: String) async -> [Message] {
-        let before = e.conversation(id)!.messages.count, end = Date().addingTimeInterval(120)
-        e.send(t, to: id)
-        while Date() < end, !(e.activity == .idle && e.queue.isEmpty) {
-            for r in e.siteRequests { e.answer(r.id, .no) }
-            if e.activity == .confirming, let p = e.proposal { e.approve(p.id) }
-            try? await Task.sleep(for: .milliseconds(50))
-        }
-        let new = Array(e.conversation(id)!.messages.dropFirst(before))
-        for m in new { if let r = m.record { print("     \(r.session.map { "[\($0.action.rawValue)] " } ?? "$ ")\(r.command.replacing("\n", with: " ⏎ ").prefix(160)) → \(r.outcome) \(r.exitCode ?? -1)") } }
-        return new
-    }
+    func ask(_ t: String) async -> [Message] { await asked(t, id, e) }
     var m = await ask("Make the folder /tmp/ds4check with a page index.html that says Aurora, keep a web server on for it on port 4871, then check with curl that it answers.")
     check("a command goes to the workshop, the server to a session", e.sessions.on(project).count == 1 && m.contains { $0.record?.session == nil && $0.record?.failed == false && $0.text.contains("Aurora") }, m.last!.text)
     m = await ask("Thanks. Stop the server and delete /tmp/ds4check.")
     check("then it stops it", e.sessions.on(project).isEmpty, m.last!.text)
+}
+
+/// Real workshop with the browser in it, no model. It leaves nothing in the project.
+@MainActor func checkBrowser(_ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
+    func run(_ c: String) async -> String { await w.run(c, in: project, limit: 9000).output }
+    let page = """
+        <!doctype html><title>Aurora</title><script src="https://cdn.example.net/a.js"></script><script src="missing.js"></script>
+        <h1>Aurora</h1><label>Name <input id=n></label><button onclick="o.textContent='Hello '+n.value">Greet</button><p id=o></p>
+        <div style="position:relative"><button>Under</button><div style="position:absolute;inset:0">veil</div></div>
+        <script>throw new Error('early')</script>
+        """
+    do {
+        let before = await run("ls -A /project | sort"), setup = BrowserSetup(w)
+        await setup.refresh(project)
+        if setup.state(project) != .ready {
+            do { _ = try await w.startSession(CommandJob(AgentBrowser.command, in: project, limit: 900)) { _ in }; check("without it, a session is refused", false, "") }
+            catch { check("without it, a session is refused", "\(error)".contains("Only the user can add it"), "\(error)") }
+            // As the button does. The first time in the VM it downloads the browser.
+            setup.add(to: project)
+            var steps: [BrowserSetup.State] = []
+            while setup.isAdding(project) {
+                if steps.last != setup.state(project) { steps.append(setup.state(project)) }
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            check("the button adds it", setup.state(project) == .ready && steps.count > 1, "\(steps) \(setup.state(project))")
+        }
+        check("off, it says how to start it", await run("browser read").contains("browser serve"), "")
+        let site = try await w.startSession(CommandJob("mkdir -p /tmp/ds4check; cd /tmp/ds4check; printf %s '\(page.replacing("'", with: "'\\''"))' > index.html; exec python3 -m http.server 4871 --bind 127.0.0.1", in: project, limit: 900)) { _ in }
+        let b = try await w.startSession(CommandJob(AgentBrowser.command, in: project, limit: 900)) { _ in }
+        for _ in 0..<60 { if await run("[ -S /tmp/ds4-browser/socket ] && echo on") == "on\n" { break } }
+        var t = await run("browser open http://localhost:4871")
+        check("opens the page as text", t.contains("[1] textbox \"Name\"") && t.contains("heading \"Aurora\""), t)
+        check("says what does not load", t.contains("only localhost: cdn.example.net") && t.contains("Errors: 2"), "")
+        t = await run("browser type 1 'Ann Lee' && browser click 2 | tail -5")
+        check("types and clicks", t.contains("Hello Ann Lee"), "")
+        check("does not click what is covered", await run("browser click 3").contains("another element covers it"), "")
+        check("shows errors", await run("browser errors").contains("early"), "")
+        for u in ["https://example.com", "http://169.254.169.254", "file:///etc/passwd", "http://localhost.example.com"] {
+            let a = await run("browser open \(u)")
+            check("does not open \(u)", a.contains("only the project's own site"), a)
+        }
+        // From inside the page, where nobody looks at the address first. The guardian is the only one that could answer.
+        let g = await run("echo ${http_proxy##*@}").trimmingCharacters(in: .whitespacesAndNewlines)
+        t = await run("browser run \"fetch('http://\(g)/', {mode: 'no-cors'}).then(() => 'open', () => 'closed')\"")
+        check("a page does not reach the guardian", !g.isEmpty && t == "\"closed\"\n", t)
+        let p = await w.browserPicture(in: project)
+        check("the picture arrives", p?.address == "http://localhost:4871/" && p?.image.width == 1280 && p?.image.height == 800, "\(p?.address ?? "none")")
+        _ = await run("browser size phone")
+        let small = await w.browserPicture(in: project)
+        check("the size of a phone", small?.image.width == 390 && small?.image.height == 844, "\(small?.image.width ?? 0)")
+        t = await run("""
+            for p in $(pgrep -f 'type=[r]enderer'); do grep -H Seccomp: /proc/$p/status; [ "$(sudo readlink /proc/$p/ns/user)" != "$(readlink /proc/$$/ns/user)" ] && echo apart; done
+            """)
+        check("Chromium keeps its own fence", t.contains("Seccomp:\t2") && t.contains("apart"), t)
+        let ok = await b.stop(), ended = await site.stop()
+        check("it ends with its programs", ok && ended, "")
+        check("nothing is left on", await run("ps -eo args | grep -cE '[c]hrome-headless-shell|[b]rowser serve'") == "0\n", "")
+        check("nothing is left in the project", await run("rm -rf /tmp/ds4check; ls -A /project | sort") == before, "")
+    } catch { check("browser", false, "\(error)") }
+}
+
+@MainActor private func asked(_ t: String, _ id: UUID, _ e: ChatEngine) async -> [Message] {
+    let before = e.conversation(id)!.messages.count, end = Date().addingTimeInterval(120)
+    e.send(t, to: id)
+    while Date() < end, !(e.activity == .idle && e.queue.isEmpty) {
+        for r in e.siteRequests { e.answer(r.id, .no) }
+        if e.activity == .confirming, let p = e.proposal { e.approve(p.id) }
+        try? await Task.sleep(for: .milliseconds(50))
+    }
+    let new = Array(e.conversation(id)!.messages.dropFirst(before))
+    for m in new { if let r = m.record { print("     \(r.session.map { "[\($0.action.rawValue)] " } ?? "$ ")\(r.command.replacing("\n", with: " ⏎ ").prefix(160)) → \(r.outcome) \(r.exitCode ?? -1)") } }
+    return new
+}
+
+/// Real model. A page with a mistake that only shows when somebody uses it.
+@MainActor func checkBrowserTurns(_ e: ChatEngine, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
+    let id = e.newConversation(effort: .low)
+    e.setProject(project, for: id)
+    e.confirmsEverything = { _ in false }
+    var m = await asked("""
+        Make the folder /tmp/ds4check with an index.html that has a field called Name, a button Greet and an empty paragraph: the button writes "Hello " and the name \
+        in the paragraph. Keep a web server on for it on port 4871, then try the page in the browser with the name Ann and tell me what it shows.
+        """, id, e)
+    let used = m.compactMap(\.record).filter { $0.session == nil && $0.command.contains("browser ") && $0.exitCode == 0 }
+    check("tries its page in the browser", e.sessions.on(project).contains(where: \.isBrowser) && used.contains { $0.command.contains("click") } && m.contains { $0.role == .tool && $0.text.contains("Hello Ann") }, m.last!.text)
+    m = await asked("Thanks. Stop everything and delete /tmp/ds4check.", id, e)
+    check("then it stops everything", e.sessions.on(project).isEmpty, m.last!.text)
 }

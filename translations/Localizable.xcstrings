@@ -1085,7 +1085,7 @@
         }
       }
     },
-    "%lld sessions on" : {
+    "%lld running programs" : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1093,13 +1093,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Sitzung an"
+                  "value" : "%lld laufendes Programm"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Sitzungen an"
+                  "value" : "%lld laufende Programme"
                 }
               }
             }
@@ -1111,13 +1111,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld session on"
+                  "value" : "%lld running program"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld sessions on"
+                  "value" : "%lld running programs"
                 }
               }
             }
@@ -1129,13 +1129,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld sesión activa"
+                  "value" : "%lld programa en ejecución"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld sesiones activas"
+                  "value" : "%lld programas en ejecución"
                 }
               }
             }
@@ -1147,13 +1147,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld session active"
+                  "value" : "%lld programme en cours"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld sessions actives"
+                  "value" : "%lld programmes en cours"
                 }
               }
             }
@@ -1165,13 +1165,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld sessione accesa"
+                  "value" : "%lld programma in esecuzione"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld sessioni accese"
+                  "value" : "%lld programmi in esecuzione"
                 }
               }
             }
@@ -1435,6 +1435,34 @@
         }
       }
     },
+    "A browser for the agent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Browser für den Agenten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un navegador para el agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un navigateur pour l'agent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un browser per l'agente"
+          }
+        }
+      }
+    },
     "A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB. They do not include programs installed in the system." : {
       "localizations" : {
         "en" : {
@@ -1469,58 +1497,58 @@
         }
       }
     },
-    "A program that stays on between one request and the next runs in the same environment, without your keys. It is in the project's “Sessions”, where you can stop it." : {
+    "A program that stays on between one request and the next runs in the same environment, without your keys. It is in the project's “Programs”, where you can stop it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Programm, das zwischen zwei Anfragen anbleibt, läuft in derselben Umgebung, ohne deine Schlüssel. Du findest es unter „Sitzungen“ des Projekts und kannst es dort stoppen."
+            "value" : "Ein Programm, das zwischen zwei Anfragen anbleibt, läuft in derselben Umgebung, ohne deine Schlüssel. Du findest es unter „Programme“ des Projekts und kannst es dort stoppen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un programa que sigue encendido entre una petición y otra se ejecuta en el mismo entorno, sin tus claves. Está en “Sesiones” del proyecto, donde puedes detenerlo."
+            "value" : "Un programa que sigue encendido entre una petición y otra se ejecuta en el mismo entorno, sin tus claves. Está en “Programas” del proyecto, donde puedes detenerlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un programme qui reste allumé entre deux demandes tourne dans le même environnement, sans vos clés. Il est dans « Sessions » du projet, où vous pouvez l'arrêter."
+            "value" : "Un programme qui reste allumé entre deux demandes tourne dans le même environnement, sans vos clés. Il est dans « Programmes » du projet, où vous pouvez l'arrêter."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un programma che resta acceso tra una richiesta e l'altra gira nello stesso ambiente, senza le tue chiavi. Lo trovi in “Sessioni” del progetto, dove puoi fermarlo."
+            "value" : "Un programma che resta acceso tra una richiesta e l'altra gira nello stesso ambiente, senza le tue chiavi. Lo trovi in “Programmi” del progetto, dove puoi fermarlo."
           }
         }
       }
     },
-    "A program that stays on, like the preview of a site, is in the same fence. Only this Mac can reach it, not your network. It is in the project's “Sessions”, where you can stop it." : {
+    "A program that stays on, like the preview of a site, is in the same fence. Only this Mac can reach it, not your network. It is in the project's “Programs”, where you can stop it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Programm, das anbleibt, wie die Vorschau einer Website, ist im selben Zaun. Nur dieser Mac erreicht es, nicht dein Netzwerk. Du findest es unter „Sitzungen“ des Projekts und kannst es dort stoppen."
+            "value" : "Ein Programm, das anbleibt, wie die Vorschau einer Website, ist im selben Zaun. Nur dieser Mac erreicht es, nicht dein Netzwerk. Du findest es unter „Programme“ des Projekts und kannst es dort stoppen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un programa que sigue encendido, como la vista previa de un sitio, está en el mismo recinto. Solo este Mac puede acceder a él, no tu red. Está en “Sesiones” del proyecto, donde puedes detenerlo."
+            "value" : "Un programa que sigue encendido, como la vista previa de un sitio, está en el mismo recinto. Solo este Mac puede acceder a él, no tu red. Está en “Programas” del proyecto, donde puedes detenerlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un programme qui reste allumé, comme l'aperçu d'un site, est dans le même enclos. Seul ce Mac peut l'atteindre, pas votre réseau. Il est dans « Sessions » du projet, où vous pouvez l'arrêter."
+            "value" : "Un programme qui reste allumé, comme l'aperçu d'un site, est dans le même enclos. Seul ce Mac peut l'atteindre, pas votre réseau. Il est dans « Programmes » du projet, où vous pouvez l'arrêter."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un programma che resta acceso, come l'anteprima di un sito, è nello stesso recinto. Lo raggiunge solo questo Mac, non la tua rete. Lo trovi in “Sessioni” del progetto, dove puoi fermarlo."
+            "value" : "Un programma che resta acceso, come l'anteprima di un sito, è nello stesso recinto. Lo raggiunge solo questo Mac, non la tua rete. Lo trovi in “Programmi” del progetto, dove puoi fermarlo."
           }
         }
       }
@@ -1827,6 +1855,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vom Mac hinzufügen …"
+          }
+        }
+      }
+    },
+    "Add the browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir el navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter le navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi il browser"
+          }
+        }
+      }
+    },
+    "Adding the libraries it needs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die nötigen Bibliotheken werden hinzugefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadiendo las bibliotecas que necesita"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajout des bibliothèques nécessaires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungo le librerie che gli servono"
           }
         }
       }
@@ -3961,6 +4045,34 @@
         }
       }
     },
+    "Downloading the browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser wird geladen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando el navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement du navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarico il browser"
+          }
+        }
+      }
+    },
     "DS4  " : {
       "localizations" : {
         "en" : {
@@ -4816,25 +4928,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dwarfshell hat sie gestoppt"
+            "value" : "Dwarfshell hat es gestoppt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La detuvo Dwarfshell"
+            "value" : "Lo detuvo Dwarfshell"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dwarfshell l'a arrêtée"
+            "value" : "Dwarfshell l'a arrêté"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ha fermata Dwarfshell"
+            "value" : "L'ha fermato Dwarfshell"
           }
         }
       }
@@ -4844,25 +4956,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dwarfshell hat sie nach zwei Stunden ohne Aktivität gestoppt"
+            "value" : "Dwarfshell hat es nach zwei Stunden ohne Aktivität gestoppt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La detuvo Dwarfshell tras dos horas sin actividad"
+            "value" : "Lo detuvo Dwarfshell tras dos horas sin actividad"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dwarfshell l'a arrêtée après deux heures sans activité"
+            "value" : "Dwarfshell l'a arrêté après deux heures sans activité"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ha fermata Dwarfshell dopo due ore senza attività"
+            "value" : "L'ha fermato Dwarfshell dopo due ore senza attività"
           }
         }
       }
@@ -4946,19 +5058,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminada"
+            "value" : "Terminado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminée"
+            "value" : "Terminé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finita"
+            "value" : "Finito"
           }
         }
       }
@@ -5167,58 +5279,58 @@
         }
       }
     },
-    "Files, sites, sessions and versions of “%@”" : {
+    "Files, sites, programs and versions of “%@”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dateien, Websites, Sitzungen und Versionen von “%@”"
+            "value" : "Dateien, Websites, Programme und Versionen von “%@”"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archivos, sitios, sesiones y versiones de “%@”"
+            "value" : "Archivos, sitios, programas y versiones de “%@”"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fichiers, sites, sessions et versions de “%@”"
+            "value" : "Fichiers, sites, programmes et versions de “%@”"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "File, siti, sessioni e versioni di “%@”"
+            "value" : "File, siti, programmi e versioni di “%@”"
           }
         }
       }
     },
-    "Files, sites, sessions, versions, repository and keys of “%@”" : {
+    "Files, sites, programs, versions, repository and keys of “%@”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dateien, Websites, Sitzungen, Versionen, Repository und Schlüssel von “%@”"
+            "value" : "Dateien, Websites, Programme, Versionen, Repository und Schlüssel von “%@”"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archivos, sitios, sesiones, versiones, repositorio y claves de “%@”"
+            "value" : "Archivos, sitios, programas, versiones, repositorio y claves de “%@”"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fichiers, sites, sessions, versions, dépôt et clés de “%@”"
+            "value" : "Fichiers, sites, programmes, versions, dépôt et clés de “%@”"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "File, siti, sessioni, versioni, repository e chiavi di “%@”"
+            "value" : "File, siti, programmi, versioni, repository e chiavi di “%@”"
           }
         }
       }
@@ -6044,25 +6156,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie hat sich selbst beendet"
+            "value" : "Es hat sich selbst beendet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminó por sí sola"
+            "value" : "Terminó por sí solo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elle s'est terminée toute seule"
+            "value" : "Il s'est terminé tout seul"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È finita da sola"
+            "value" : "È finito da solo"
           }
         }
       }
@@ -6072,25 +6184,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie hat sich selbst beendet, mit Fehler %lld"
+            "value" : "Es hat sich selbst beendet, mit Fehler %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminó por sí sola, con el error %lld"
+            "value" : "Terminó por sí solo, con el error %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elle s'est terminée toute seule, avec l'erreur %lld"
+            "value" : "Il s'est terminé tout seul, avec l'erreur %lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È finita da sola, con errore %lld"
+            "value" : "È finito da solo, con errore %lld"
           }
         }
       }
@@ -6251,6 +6363,34 @@
         }
       }
     },
+    "It is Google's Chrome for tests. It downloads %@ once for all projects, from Google, and takes about 400 MB in each project that has it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ist Googles Chrome für Tests. Es lädt einmal für alle Projekte %@ von Google und belegt etwa 400 MB in jedem Projekt, das es hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es el Chrome de Google para pruebas. Descarga %@ de Google, una vez para todos los proyectos, y ocupa unos 400 MB en cada proyecto que lo tiene."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est le Chrome de Google pour les tests. Il télécharge %@ depuis Google, une fois pour tous les projets, et occupe environ 400 Mo dans chaque projet qui l'a."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È Chrome di Google per le prove. Scarica %@ da Google, una volta per tutti i progetti, e occupa circa 400 MB in ogni progetto che lo ha."
+          }
+        }
+      }
+    },
     "It lights up, with its reflection on the ground, only when there is something for you." : {
       "localizations" : {
         "en" : {
@@ -6290,25 +6430,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie bleibt nach der Antwort an, bis du oder der Agent sie stoppt oder zwei Stunden nichts passiert. Sie erreicht nur bereits erlaubte Websites."
+            "value" : "Es bleibt nach der Antwort an, bis du oder der Agent es stoppt oder zwei Stunden nichts passiert. Es erreicht nur bereits erlaubte Websites."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sigue encendida después de la respuesta, hasta que tú o el agente la detengáis, o tras dos horas sin actividad. Solo accede a los sitios ya permitidos."
+            "value" : "Sigue encendido después de la respuesta, hasta que tú o el agente lo detengáis, o tras dos horas sin actividad. Solo accede a los sitios ya permitidos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elle reste allumée après la réponse, jusqu'à ce que vous ou l'agent l'arrêtiez, ou après deux heures sans activité. Elle n'atteint que les sites déjà autorisés."
+            "value" : "Il reste allumé après la réponse, jusqu'à ce que vous ou l'agent l'arrêtiez, ou après deux heures sans activité. Il n'atteint que les sites déjà autorisés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resta accesa dopo la risposta, finché non la fermate tu o l'agente, o dopo due ore senza attività. Raggiunge solo i siti già permessi."
+            "value" : "Resta acceso dopo la risposta, finché non lo fermate tu o l'agente, o dopo due ore senza attività. Raggiunge solo i siti già permessi."
           }
         }
       }
@@ -6318,25 +6458,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie bleibt nach der Antwort an, bis du sie auf dem Mac stoppst oder zwei Stunden nichts passiert."
+            "value" : "Es bleibt nach der Antwort an, bis du es auf dem Mac stoppst oder zwei Stunden nichts passiert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sigue encendida después de la respuesta, hasta que la detengas en el Mac o tras dos horas sin actividad."
+            "value" : "Sigue encendido después de la respuesta, hasta que lo detengas en el Mac o tras dos horas sin actividad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elle reste allumée après la réponse, jusqu'à ce que vous l'arrêtiez sur le Mac ou après deux heures sans activité."
+            "value" : "Il reste allumé après la réponse, jusqu'à ce que vous l'arrêtiez sur le Mac ou après deux heures sans activité."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resta accesa dopo la risposta, finché non la fermi sul Mac o dopo due ore senza attività."
+            "value" : "Resta acceso dopo la risposta, finché non lo fermi sul Mac o dopo due ore senza attività."
           }
         }
       }
@@ -6405,6 +6545,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es kann dann jede Projektdatei an diese Website senden."
+          }
+        }
+      }
+    },
+    "Its libraries could not be added: the project must be able to read ports.ubuntu.com" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Bibliotheken konnten nicht hinzugefügt werden: Das Projekt muss ports.ubuntu.com lesen dürfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido añadir sus bibliotecas: el proyecto debe poder leer ports.ubuntu.com"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'ajouter ses bibliothèques : le projet doit pouvoir lire ports.ubuntu.com"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile aggiungere le sue librerie: il progetto deve poter leggere ports.ubuntu.com"
           }
         }
       }
@@ -7667,30 +7835,58 @@
         }
       }
     },
-    "No sessions" : {
+    "No page is open yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Sitzungen"
+            "value" : "Noch ist keine Seite geöffnet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ninguna sesión"
+            "value" : "Todavía no hay ninguna página abierta."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune session"
+            "value" : "Aucune page n'est encore ouverte."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nessuna sessione"
+            "value" : "Nessuna pagina ancora aperta."
+          }
+        }
+      }
+    },
+    "No running programs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine laufenden Programme"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún programa en ejecución"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun programme en cours d'exécution"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun programma in esecuzione"
           }
         }
       }
@@ -7910,19 +8106,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encendida desde las %@"
+            "value" : "Encendido desde las %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allumée depuis %@"
+            "value" : "Allumé depuis %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accesa dalle %@"
+            "value" : "Acceso dalle %@"
           }
         }
       }
@@ -8389,6 +8585,34 @@
         }
       }
     },
+    "Preparing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird vorbereitet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparo"
+          }
+        }
+      }
+    },
     "Preparing the isolated environment" : {
       "localizations" : {
         "en" : {
@@ -8553,30 +8777,30 @@
         }
       }
     },
-    "Programs that the agent leaves on between one request and the next, such as the preview of a site. They end when you stop them, when Dwarfshell closes, or after two hours without activity." : {
+    "Running programs: the agent leaves them on between one request and the next, such as the preview of a site. They end when you stop them, when Dwarfshell closes, or after two hours without activity." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programme, die der Agent zwischen zwei Anfragen anlässt, wie die Vorschau einer Website. Sie enden, wenn du sie stoppst, wenn Dwarfshell schließt oder nach zwei Stunden ohne Aktivität."
+            "value" : "Laufende Programme: Der Agent lässt sie zwischen zwei Anfragen an, wie die Vorschau einer Website. Sie enden, wenn du sie stoppst, wenn Dwarfshell schließt oder nach zwei Stunden ohne Aktivität."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programas que el agente deja encendidos entre una petición y otra, como la vista previa de un sitio. Terminan cuando los detienes, cuando cierras Dwarfshell o tras dos horas sin actividad."
+            "value" : "Programas en ejecución: el agente los deja encendidos entre una petición y otra, como la vista previa de un sitio. Terminan cuando los detienes, cuando cierras Dwarfshell o tras dos horas sin actividad."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programmes que l'agent laisse allumés entre deux demandes, comme l'aperçu d'un site. Ils se terminent quand vous les arrêtez, quand Dwarfshell se ferme ou après deux heures sans activité."
+            "value" : "Programmes en cours d'exécution : l'agent les laisse allumés entre deux demandes, comme l'aperçu d'un site. Ils se terminent quand vous les arrêtez, quand Dwarfshell se ferme ou après deux heures sans activité."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programmi che l'agente lascia accesi tra una richiesta e l'altra, come l'anteprima di un sito. Finiscono quando li fermi, quando chiudi Dwarfshell o dopo due ore senza attività."
+            "value" : "Programmi in esecuzione: l'agente li lascia accesi tra una richiesta e l'altra, come l'anteprima di un sito. Finiscono quando li fermi, quando chiudi Dwarfshell o dopo due ore senza attività."
           }
         }
       }
@@ -8679,6 +8903,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vorhandene Projekte ändern sich nicht: Bestätigungen wählst du unter der Nachricht, Websites im Fenster des Projekts."
+          }
+        }
+      }
+    },
+    "Putting the browser in the project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser kommt ins Projekt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poniendo el navegador en el proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation du navigateur dans le projet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metto il browser nel progetto"
           }
         }
       }
@@ -8887,30 +9139,30 @@
         }
       }
     },
-    "Read the session “%@”" : {
+    "Read the program “%@”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sitzung “%@” lesen"
+            "value" : "Programm “%@” lesen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leer la sesión “%@”"
+            "value" : "Leer el programa “%@”"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lire la session “%@”"
+            "value" : "Lire le programme “%@”"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leggi la sessione “%@”"
+            "value" : "Leggi il programma “%@”"
           }
         }
       }
@@ -10335,58 +10587,58 @@
         }
       }
     },
-    "Sessions" : {
+    "Programs" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sitzungen"
+            "value" : "Programme"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sesiones"
+            "value" : "Programas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sessions"
+            "value" : "Programmes"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sessioni"
+            "value" : "Programmi"
           }
         }
       }
     },
-    "Sessions cannot run here" : {
+    "Programs that stay on cannot run here" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sitzungen können hier nicht laufen"
+            "value" : "Hier können Programme nicht weiterlaufen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las sesiones no pueden funcionar aquí"
+            "value" : "Aquí los programas no pueden quedarse en ejecución"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les sessions ne peuvent pas fonctionner ici"
+            "value" : "Ici, les programmes ne peuvent pas rester en cours d'exécution"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qui le sessioni non possono funzionare"
+            "value" : "Qui i programmi non possono restare in esecuzione"
           }
         }
       }
@@ -10893,58 +11145,58 @@
         }
       }
     },
-    "Start the session “%@”" : {
+    "Start the program “%@”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sitzung “%@” starten"
+            "value" : "Programm “%@” starten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar la sesión “%@”"
+            "value" : "Iniciar el programa “%@”"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Démarrer la session “%@”"
+            "value" : "Démarrer le programme “%@”"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avvia la sessione “%@”"
+            "value" : "Avvia il programma “%@”"
           }
         }
       }
     },
-    "Start this session, “%@”?" : {
+    "Start the program “%@”?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Sitzung starten, “%@”?"
+            "value" : "Programm “%@” starten?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Iniciar esta sesión, “%@”?"
+            "value" : "¿Iniciar el programa “%@”?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Démarrer cette session, “%@” ?"
+            "value" : "Démarrer le programme “%@” ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avviare questa sessione, “%@”?"
+            "value" : "Avviare il programma “%@”?"
           }
         }
       }
@@ -11255,30 +11507,30 @@
         }
       }
     },
-    "Stop the session “%@”" : {
+    "Stop the program “%@”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sitzung “%@” stoppen"
+            "value" : "Programm “%@” stoppen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detener la sesión “%@”"
+            "value" : "Detener el programa “%@”"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arrêter la session “%@”"
+            "value" : "Arrêter le programme “%@”"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ferma la sessione “%@”"
+            "value" : "Ferma il programma “%@”"
           }
         }
       }
@@ -11385,30 +11637,198 @@
         }
       }
     },
-    "The agent stopped it" : {
+    "The agent opens the site it is making, reads it and tries it, and here you see what it sees. It stays in the isolated environment and opens only this project's site, not the Internet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Agent hat sie gestoppt"
+            "value" : "Der Agent öffnet die Website, an der er arbeitet, liest sie und probiert sie aus. Hier siehst du, was er sieht. Er bleibt in der isolierten Umgebung und öffnet nur die Website dieses Projekts, nicht das Internet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La detuvo el agente"
+            "value" : "El agente abre el sitio que está haciendo, lo lee y lo prueba, y aquí ves lo que ve. Se queda en el entorno aislado y solo abre el sitio de este proyecto, no Internet."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'agent l'a arrêtée"
+            "value" : "L'agent ouvre le site qu'il crée, le lit et l'essaie, et vous voyez ici ce qu'il voit. Il reste dans l'environnement isolé et n'ouvre que le site de ce projet, pas Internet."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'ha fermata l'agente"
+            "value" : "L'agente apre il sito che sta facendo, lo legge e lo prova, e qui vedi quello che vede. Resta nell'ambiente isolato e apre solo il sito di questo progetto, non Internet."
+          }
+        }
+      }
+    },
+    "The agent stopped it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent hat es gestoppt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo detuvo el agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent l'a arrêté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ha fermato l'agente"
+          }
+        }
+      }
+    },
+    "The browser cannot be downloaded" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser kann nicht geladen werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede descargar el navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur ne peut pas être téléchargé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser non si può scaricare"
+          }
+        }
+      }
+    },
+    "The browser does not start in the project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser startet im Projekt nicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador no arranca en el proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur ne démarre pas dans le projet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser non parte nel progetto"
+          }
+        }
+      }
+    },
+    "The browser is being added: try again when it has finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser wird gerade hinzugefügt: Versuch es danach erneut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador se está añadiendo: inténtalo de nuevo cuando termine"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur est en cours d'ajout : réessayez ensuite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser è in arrivo: riprova quando ha finito"
+          }
+        }
+      }
+    },
+    "The browser of the agent does not answer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser des Agenten antwortet nicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador del agente no responde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur de l'agent ne répond pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser dell'agente non risponde"
+          }
+        }
+      }
+    },
+    "The downloaded browser is not the expected one: it was thrown away" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der geladene Browser ist nicht der erwartete: Er wurde gelöscht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador descargado no es el esperado: se ha eliminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur téléchargé n'est pas celui attendu : il a été supprimé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser scaricato non è quello atteso: è stato buttato"
           }
         }
       }
@@ -12969,6 +13389,34 @@
         }
       }
     },
+    "The page the agent sees, as a picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Seite, die der Agent sieht, als Bild"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página que ve el agente, como imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La page que voit l'agent, en image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pagina che vede l'agente, come immagine"
+          }
+        }
+      }
+    },
     "The project already contains files: a repository needs an empty project" : {
       "localizations" : {
         "en" : {
@@ -14062,7 +14510,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es gibt keine Bestätigung, dass sie gestoppt ist: Versuch es noch einmal."
+            "value" : "Es gibt keine Bestätigung, dass es gestoppt ist: Versuch es noch einmal."
           }
         },
         "es" : {
@@ -14074,13 +14522,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien ne confirme qu'elle s'est arrêtée : réessayez."
+            "value" : "Rien ne confirme qu'il s'est arrêté : réessayez."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non c'è conferma che si sia fermata: riprova."
+            "value" : "Non c'è conferma che si sia fermato: riprova."
           }
         }
       }
@@ -14119,30 +14567,30 @@
         }
       }
     },
-    "There is no free port for the session" : {
+    "There is no free port for the program" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für die Sitzung ist kein Port frei"
+            "value" : "Für das Programm ist kein Port frei"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay ningún puerto libre para la sesión"
+            "value" : "No hay ningún puerto libre para el programa"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun port n'est libre pour la session"
+            "value" : "Aucun port n'est libre pour le programme"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non c'è una porta libera per la sessione"
+            "value" : "Non c'è una porta libera per il programma"
           }
         }
       }
@@ -14657,6 +15105,34 @@
         }
       }
     },
+    "Update the browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser aktualisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar el navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour le navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna il browser"
+          }
+        }
+      }
+    },
     "Use an address like https://github.com/name/project" : {
       "localizations" : {
         "en" : {
@@ -14925,6 +15401,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Worüber sprechen wir?"
+          }
+        }
+      }
+    },
+    "What the agent sees" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was der Agent sieht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que ve el agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que voit l'agent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quello che vede l'agente"
           }
         }
       }
@@ -15336,25 +15840,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast sie gestoppt"
+            "value" : "Du hast es gestoppt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La detuviste tú"
+            "value" : "Lo detuviste tú"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous l'avez arrêtée"
+            "value" : "Vous l'avez arrêté"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'hai fermata tu"
+            "value" : "L'hai fermato tu"
           }
         }
       }
@@ -23675,36 +24179,36 @@
         }
       }
     },
-    "Disk: files, versions and programs" : {
+    "Disk: files, versions and installed programs" : {
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disk: files, versions and programs"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disco: file, versioni e programmi"
+            "value" : "Festplatte: Dateien, Versionen, installierte Programme"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disco: archivos, versiones y programas"
+            "value" : "Disco: archivos, versiones y programas instalados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disque : fichiers, versions et programmes"
+            "value" : "Disque : fichiers, versions et programmes installés"
           }
         },
-        "de" : {
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Festplatte: Dateien, Versionen, Programme"
+            "value" : "Disco: file, versioni e programmi installati"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk: files, versions and installed programs"
           }
         }
       }
@@ -24151,36 +24655,36 @@
         }
       }
     },
-    "Space for programs" : {
+    "Space for installed programs" : {
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Space for programs"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spazio per i programmi"
+            "value" : "Platz für installierte Programme"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Espacio para programas"
+            "value" : "Espacio para programas instalados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Espace pour les programmes"
+            "value" : "Espace pour les programmes installés"
           }
         },
-        "de" : {
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Platz für Programme"
+            "value" : "Spazio per i programmi installati"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space for installed programs"
           }
         }
       }
@@ -24253,36 +24757,36 @@
         }
       }
     },
-    "The space for programs did not grow" : {
+    "The space for installed programs did not grow" : {
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The space for programs did not grow"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo spazio per i programmi non è aumentato"
+            "value" : "Der Platz für installierte Programme ist nicht gewachsen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El espacio para programas no ha aumentado"
+            "value" : "El espacio para programas instalados no ha aumentado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'espace pour les programmes n'a pas augmenté"
+            "value" : "L'espace pour les programmes installés n'a pas augmenté"
           }
         },
-        "de" : {
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Platz für Programme ist nicht gewachsen"
+            "value" : "Lo spazio per i programmi installati non è aumentato"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The space for installed programs did not grow"
           }
         }
       }
@@ -28925,6 +29429,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "An"
+          }
+        }
+      }
+    },
+    "Running programs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufende Programme"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programas en ejecución"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmes en cours d'exécution"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmi in esecuzione"
           }
         }
       }

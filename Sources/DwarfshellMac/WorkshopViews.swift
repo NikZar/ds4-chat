@@ -40,7 +40,7 @@ struct ProposalCard: View {
     var body: some View {
         let running = model.engine.activity != .confirming, isLight = model.isLight(proposal.project)
         VStack(alignment: .leading, spacing: 10) {
-            Label(!running && proposal.session?.action == .start ? "Start this session, “\(proposal.session?.name ?? "")”?" : !running ? "Run this command?" : isLight ? "Running on the Mac, in the folder of “\(model.title(proposal.project))”" : "Running in the workshop “\(proposal.project)”", jelly: .terminal)
+            Label(!running && proposal.session?.action == .start ? "Start the program “\(proposal.session?.name ?? "")”?" : !running ? "Run this command?" : isLight ? "Running on the Mac, in the folder of “\(model.title(proposal.project))”" : "Running in the workshop “\(proposal.project)”", jelly: .terminal)
                 .font(.headline)
             CommandText(command: proposal.command)
             if let w = proposal.warning, !running { Label(w, jelly: .warning).font(.callout).foregroundStyle(.orange) }
@@ -67,9 +67,9 @@ struct ProposalCard: View {
 extension SessionUse {
     var text: Text {
         switch action {
-        case .start: Text("Start the session “\(name)”")
-        case .read: Text("Read the session “\(name)”")
-        case .stop: Text("Stop the session “\(name)”")
+        case .start: Text("Start the program “\(name)”")
+        case .read: Text("Read the program “\(name)”")
+        case .stop: Text("Stop the program “\(name)”")
         }
     }
 }
@@ -113,7 +113,7 @@ struct ProjectPicker: View {
                 .help("In a project the model can propose commands, which run only in its isolated workshop or in the folder you chose")
             } else if project != nil {
                 FooterButton(title: title, jelly: .package) { showing = true }
-                    .help(project.map(model.isLight) == true ? "Files, sites, sessions and versions of “\(title)”" : "Files, sites, sessions, versions, repository and keys of “\(title)”")
+                    .help(project.map(model.isLight) == true ? "Files, sites, programs and versions of “\(title)”" : "Files, sites, programs, versions, repository and keys of “\(title)”")
             } else {
                 Label(title, jelly: .thread, plain: true).labelStyle(.titleAndIcon).foregroundStyle(.secondary).fixedSize()
             }

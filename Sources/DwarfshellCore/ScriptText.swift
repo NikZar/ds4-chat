@@ -30,6 +30,14 @@ public enum ScriptText {
         case "denied": String(localized: "denied")
         case "no answer": String(localized: "no answer")
         case "too many questions": String(localized: "too many questions")
+        // add-browser.sh
+        case "Downloading the browser": String(localized: "Downloading the browser")
+        case "Adding the libraries it needs": String(localized: "Adding the libraries it needs")
+        case "Putting the browser in the project": String(localized: "Putting the browser in the project")
+        case "The browser cannot be downloaded": String(localized: "The browser cannot be downloaded")
+        case "The downloaded browser is not the expected one: it was thrown away": String(localized: "The downloaded browser is not the expected one: it was thrown away")
+        case "Its libraries could not be added: the project must be able to read ports.ubuntu.com": String(localized: "Its libraries could not be added: the project must be able to read ports.ubuntu.com")
+        case "The browser does not start in the project": String(localized: "The browser does not start in the project")
         // prepare-*.sh
         case "Checking the isolation": String(localized: "Checking the isolation")
         case "Installing LXD": String(localized: "Installing LXD")

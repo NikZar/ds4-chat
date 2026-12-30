@@ -11,8 +11,8 @@ struct SessionsView: View {
     var body: some View {
         let newest = model.engine.sessions.of(project).reversed(), all = newest.filter(\.isOn) + newest.filter { !$0.isOn }, shown = all.first { $0.id == selected } ?? all.first { $0.isOn } ?? all.first
         VStack(alignment: .leading, spacing: 12) {
-            Text("Programs that the agent leaves on between one request and the next, such as the preview of a site. They end when you stop them, when Dwarfshell closes, or after two hours without activity.")
-                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if shown?.isBrowser != true || shown?.isOn != true { Text("Running programs: the agent leaves them on between one request and the next, such as the preview of a site. They end when you stop them, when Dwarfshell closes, or after two hours without activity.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             if let shown {
                 if all.count > 1 {
                     ScrollView(.horizontal) {
@@ -22,13 +22,93 @@ struct SessionsView: View {
                 }
                 SessionMirror(session: shown).id(shown.id)
             } else {
-                ContentUnavailableView { Label("No sessions", jelly: .terminal) } description: {
+                ContentUnavailableView { Label("No running programs", jelly: .terminal) } description: {
                     Text(model.isLight(project) ? "Ask the agent, for example, to keep a preview of the site on while you work."
                          : "Ask the agent, for example, to keep the site or its tests on while it works.")
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            if !model.isLight(project) { BrowserRow(project: project) }
         }
+        // Here and not in the row, which shows nothing until this has answered.
+        .task(id: model.setup.state(project)) { if !model.isLight(project) { await model.browser.refresh(project) } }
+    }
+}
+
+/// Adds the browser that the agent uses to see the project's site. Once it is there, nothing is left to say.
+private struct BrowserRow: View {
+    @Environment(AppModel.self) private var model
+    let project: String
+
+    var body: some View {
+        let state = model.browser.state(project)
+        Group {
+            switch state {
+            case .unknown, .ready: EmptyView()
+            case .missing, .old, .failed, .adding:
+                HStack(alignment: .top, spacing: 12) {
+                    Image(jelly: .globe, size: 22)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("A browser for the agent").fontWeight(.medium)
+                        Text("The agent opens the site it is making, reads it and tries it, and here you see what it sees. It stays in the isolated environment and opens only this project's site, not the Internet.")
+                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        if case .failed(let why) = state { Label(why, jelly: .warning).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+                        if case .adding(let step) = state {
+                            HStack(spacing: 8) { ProgressView().controlSize(.small); Text(verbatim: step).font(.callout) }
+                        } else {
+                            Text("It is Google's Chrome for tests. It downloads \(Int64(AgentBrowser.bytes).formatted(.byteCount(style: .file))) once for all projects, from Google, and takes about 400 MB in each project that has it.")
+                                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if !model.browser.isAdding(project) {
+                        Button(state == .old ? "Update the browser" : "Add the browser") { model.browser.add(to: project) }
+                            .disabled(model.browser.isAdding || model.setup.isPreparing || model.engine.sessions.on(project).contains(where: \.isBrowser))
+                    }
+                }
+                .padding(12).background(.primary.opacity(0.04), in: .rect(cornerRadius: 10))
+            }
+        }
+    }
+}
+
+/// The latest picture of the agent's browser. A picture, not a page: a click does nothing.
+private struct BrowserMirror: View {
+    @Environment(AppModel.self) private var model
+    let project: String
+    @State private var picture: BrowserPicture?
+    @State private var image: CGImage?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text("What the agent sees").font(.caption.weight(.medium))
+                if let a = picture?.address, !a.isEmpty { Text(verbatim: a).font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle) }
+            }
+            ZStack {
+                if let image, picture?.address.isEmpty == false {
+                    Image(decorative: image, scale: 1).resizable().interpolation(.high).scaledToFit()
+                        .allowsHitTesting(false).accessibilityElement().accessibilityLabel(Text("The page the agent sees, as a picture"))
+                } else { Text("No page is open yet.").font(.callout).foregroundStyle(.secondary) }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity).padding(6)
+            .background(.background.secondary, in: .rect(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+        }
+        .task {
+            while !Task.isCancelled {
+                if let new = await model.workshop.browserPicture(in: project), new != picture { image = new.image.cgImage; picture = new }
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+    }
+}
+
+extension PlainPNG {
+    var cgImage: CGImage? {
+        guard let p = CGDataProvider(data: pixels as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4, space: space,
+                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue), provider: p, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
 }
 
@@ -68,7 +148,7 @@ private struct SessionMirror: View {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 7) { SessionDot(isOn: session.isOn); Text(verbatim: session.name).font(.headline).lineLimit(1) }
-                    Text(verbatim: Workshop.visible(session.command)).font(.system(.callout, design: .monospaced)).lineLimit(2).textSelection(.enabled).help(Text(verbatim: Workshop.visible(session.command)))
+                    if !session.isBrowser { Text(verbatim: Workshop.visible(session.command)).font(.system(.callout, design: .monospaced)).lineLimit(2).textSelection(.enabled).help(Text(verbatim: Workshop.visible(session.command))) }
                     status.font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 8)
@@ -78,6 +158,7 @@ private struct SessionMirror: View {
                 }
             }
             if failed { Label("There is no confirmation that it stopped: try again.", jelly: .warning).font(.callout).foregroundStyle(.orange) }
+            if session.isBrowser, session.isOn { BrowserMirror(project: session.project) }
             ScrollView {
                 Text(verbatim: text.isEmpty ? String(localized: "It has not written anything yet.") : text)
                     .font(.system(.caption, design: .monospaced)).foregroundStyle(text.isEmpty ? .secondary : .primary)
@@ -85,7 +166,7 @@ private struct SessionMirror: View {
             }
             // The latest lines, but a short text begins at the top.
             .defaultScrollAnchor(.bottom).defaultScrollAnchor(.top, for: .alignment)
-            .frame(maxHeight: .infinity)
+            .frame(maxHeight: session.isBrowser && session.isOn ? 60 : .infinity)
             .background(.background.secondary, in: .rect(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
             .accessibilityLabel(Text("What the program has written"))
@@ -129,7 +210,7 @@ struct SessionsButton: View {
         let n = model.engine.sessions.on(project).count
         Group {
             if n > 0 {
-                FooterButton(title: String(localized: "\(n) sessions on"), jelly: .terminal, short: short) { isOpen = true }
+                FooterButton(title: String(localized: "\(n) running programs"), jelly: .terminal, short: short) { isOpen = true }
                     .help("Programs that stay on: look at what they write, or stop them")
             }
         }

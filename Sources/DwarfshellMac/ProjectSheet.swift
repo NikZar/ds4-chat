@@ -10,7 +10,7 @@ struct ProjectSheet: View {
             switch self {
             case .files: "Files"
             case .sites: "Sites"
-            case .sessions: "Sessions"
+            case .sessions: "Programs"
             case .versions: "Versions"
             case .repository: "Repository"
             case .keys: "Keys"
@@ -59,7 +59,8 @@ struct ProjectSheet: View {
             HStack { Spacer(); Button("Close") { dismiss() }.keyboardShortcut(.cancelAction) }
         }
         .padding(20)
-        .frame(width: 620, height: 560)
+        // The page that the agent sees needs room.
+        .frame(width: 620, height: tab == .sessions && model.engine.sessions.on(project).contains(where: \.isBrowser) ? 740 : 560)
         .task { await model.setup.refresh(project) }
     }
 
