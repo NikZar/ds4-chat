@@ -1,0 +1,80 @@
+{
+  "notes" : {
+    "closesPackages" : false,
+    "confirmsEverything" : true,
+    "doors" : [
+
+    ],
+    "habits" : {
+
+    },
+    "keys" : [
+
+    ],
+    "lightFolder" : "/Users/someone/Notes",
+    "startingPacks" : [
+
+    ],
+    "startsReading" : false
+  },
+  "site" : {
+    "closesPackages" : true,
+    "color" : "blue",
+    "confirmsEverything" : true,
+    "doors" : [
+      {
+        "access" : "login",
+        "actions" : [
+          {
+            "detail" : "Returns a file of the user.",
+            "isFree" : true,
+            "isShown" : true,
+            "name" : "get_file",
+            "saysItReads" : true,
+            "schema" : "{\"properties\":{\"key\":{\"description\":\"The key of the file\",\"type\":\"string\"}},\"required\":[\"key\"],\"type\":\"object\"}",
+            "title" : "Get a file"
+          },
+          {
+            "detail" : "Deletes a file.",
+            "isFree" : false,
+            "isShown" : false,
+            "name" : "delete_file",
+            "saysItReads" : false,
+            "schema" : "{\"type\":\"object\"}"
+          }
+        ],
+        "id" : "figma",
+        "needsAccess" : true,
+        "scope" : "files:read",
+        "title" : "Figma",
+        "url" : "https://mcp.figma.com/mcp"
+      }
+    ],
+    "emoji" : "🎨",
+    "favoriteSince" : 820000050,
+    "habits" : {
+      "example.org" : {
+        "last" : "00000000-0000-4000-8000-000000000701",
+        "times" : 3
+      }
+    },
+    "keys" : [
+      {
+        "host" : "api.example.com",
+        "name" : "SALES_API_KEY"
+      }
+    ],
+    "repository" : {
+      "base" : "0f3a9c1",
+      "branch" : "main",
+      "sent" : "7b2e4d8",
+      "url" : "https://github.com/someone/site.git"
+    },
+    "startingPacks" : [
+      "programming",
+      "design"
+    ],
+    "startsReading" : true,
+    "title" : "Il sito È"
+  }
+}
