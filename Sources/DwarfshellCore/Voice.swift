@@ -20,7 +20,7 @@ public enum Voice {
     /// macOS downloads the language from Apple and keeps it for every app.
     public static func install(_ language: String, progress: @escaping @Sendable (Double) -> Void) async throws {
         guard #available(macOS 26, *), let l = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: language)) else {
-            throw ChatError("This language is not available")
+            throw Problem("This language is not available")
         }
         guard let r = try await AssetInventory.assetInstallationRequest(supporting: [SpeechTranscriber(locale: l, preset: .progressiveTranscription)]) else { return }
         let watch = r.progress.observe(\.fractionCompleted) { p, _ in progress(p.fractionCompleted) }
@@ -59,9 +59,9 @@ public final class VoiceSession: @unchecked Sendable {
     private var converter: AVAudioConverter?
 
     public init(language: String) async throws {
-        guard let l = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: language)) else { throw ChatError("This language is not available") }
+        guard let l = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: language)) else { throw Problem("This language is not available") }
         transcriber = SpeechTranscriber(locale: l, preset: .progressiveTranscription)
-        guard let f = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else { throw ChatError("The speech model is not ready") }
+        guard let f = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else { throw Problem("The speech model is not ready") }
         format = f
         analyzer = SpeechAnalyzer(modules: [transcriber])
         let (stream, input) = AsyncStream<AnalyzerInput>.makeStream()
@@ -119,13 +119,13 @@ public final class Microphone: @unchecked Sendable {
     /// `level` goes from 0 to 1.
     public func start(_ sound: @escaping @Sendable (AVAudioPCMBuffer) -> Void, level: @escaping @Sendable (Double) -> Void) throws {
         let node = engine.inputNode, f = node.outputFormat(forBus: 0)
-        guard f.sampleRate > 0, f.channelCount > 0 else { throw ChatError("No microphone found") }
+        guard f.sampleRate > 0, f.channelCount > 0 else { throw Problem("No microphone found") }
         node.installTap(onBus: 0, bufferSize: 4096, format: f) { b, _ in
             sound(b)
             level(Self.level(b))
         }
         engine.prepare()
-        do { try engine.start() } catch { stop(); throw ChatError("The microphone does not start: \(error.localizedDescription)") }
+        do { try engine.start() } catch { stop(); throw Problem("The microphone does not start: \(error.localizedDescription)") }
     }
 
     public func stop() {

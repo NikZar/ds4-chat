@@ -60,10 +60,10 @@ import Testing
 
     @Test func damagedArchivesAreRefused() {
         var broken = entry("a", "hello"); broken[0] = 66
-        #expect(throws: ChatError.self) { try extract([broken]) }
-        #expect(throws: ChatError.self) { try extract([entry("a", "hello")], end: false) }
-        #expect(throws: ChatError.self) { try extract([entry("a", size: "77777777777")]) }
-        #expect(throws: ChatError.self) { try extract([Data([0x1F, 0x8B]) + Data(repeating: 7, count: 2000)]) }
+        #expect(throws: Problem.self) { try extract([broken]) }
+        #expect(throws: Problem.self) { try extract([entry("a", "hello")], end: false) }
+        #expect(throws: Problem.self) { try extract([entry("a", size: "77777777777")]) }
+        #expect(throws: Problem.self) { try extract([Data([0x1F, 0x8B]) + Data(repeating: 7, count: 2000)]) }
     }
 
     @Test func freeNames() throws {

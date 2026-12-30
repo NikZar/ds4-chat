@@ -75,8 +75,8 @@ public protocol CommandRunner: Sendable {
 
 extension CommandRunner {
     public func web(in _: String) async throws -> WebRules { WebRules() }
-    public func receive(_: Data, name _: String, kind _: String, in _: String) async throws -> String { throw ChatError("Copying into the project failed. \("")") }
-    public func startSession(_: CommandJob, onOutput _: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess { throw ChatError("Programs that stay on cannot run here") }
+    public func receive(_: Data, name _: String, kind _: String, in _: String) async throws -> String { throw Problem("Copying into the project failed. \("")") }
+    public func startSession(_: CommandJob, onOutput _: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess { throw Problem("Programs that stay on cannot run here") }
 }
 
 /// How long a command has been running, apart from the time it spent waiting for the

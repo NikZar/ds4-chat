@@ -339,21 +339,21 @@ public final class ChatEngine {
         let ctx = contextSize
         guard let client = server.client, let c = conversation(job.conversation) else { throw CancellationError() }
         guard let text = Recapper.material(c, request: job.id, budget: Recapper.budget(ctx)) else {
-            throw ChatError("There is nothing to tell about this request")
+            throw Problem("There is nothing to tell about this request")
         }
         let messages = [WireMessage(role: "system", text: Recapper.instructions), WireMessage(role: "user", text: text)]
         let room = ctx - messages.reduce(0) { $0 + Tokens.estimate($1.text) + 8 } - 64
         var said = "", finish = "", loops = LoopDetector()
         for try await e in client.stream(messages, effort: .low, maxTokens: max(min(room, 6000), 256)) {
             switch e {
-            case .reasoning(let s): if loops.append(s) { throw ChatError("The model could not write it") }
+            case .reasoning(let s): if loops.append(s) { throw Problem("The model could not write it") }
             case .content(let s): said += s
             case .finish(let s): finish = s
             default: break
             }
         }
         try Task.checkCancellation()
-        guard finish == "stop", let recap = Recap(said) else { throw ChatError("The model could not write it") }
+        guard finish == "stop", let recap = Recap(said) else { throw Problem("The model could not write it") }
         return recap
     }
 
@@ -848,7 +848,7 @@ public final class ChatEngine {
             do {
                 await self.tracking?.value
                 // They would write on files that are going back, and read what is not there any more.
-                guard await self.sessions.stopAll(in: { $0 == project }) else { throw ChatError("A program of the project does not stop") }
+                guard await self.sessions.stopAll(in: { $0 == project }) else { throw Problem("A program of the project does not stop") }
                 _ = try await runner.restore(snapshot, in: project)
                 for c in self.conversations where c.project == project && !c.messages.isEmpty {
                     self.update(c.id) {
@@ -984,7 +984,7 @@ public final class ChatEngine {
         let room = ctx - c.contextUsed - Tokens.estimate(Compactor.prompt) - 64
         let limit = min(room, Compactor.summaryBudget(ctx) + Compactor.thinkingTokens)
         do {
-            guard limit >= 256 else { throw ChatError("there is no room left for the summary") }
+            guard limit >= 256 else { throw Problem("there is no room left for the summary") }
             var summary = "", finish = ""
             for try await e in client.stream(c.wireMessages(upTo: end) + [ask], effort: c.effort, maxTokens: limit,
                                            tool: c.project != nil, light: c.isLight == true, sessions: c.hasSessions == true, doors: c.doorTools ?? []) {
@@ -993,7 +993,7 @@ public final class ChatEngine {
             }
             try Task.checkCancellation()
             summary = summary.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard finish == "stop", !summary.isEmpty else { throw ChatError("incomplete summary") }
+            guard finish == "stop", !summary.isEmpty else { throw Problem("incomplete summary") }
             let start = Compactor.tailStart(Array(c.messages[..<end]), from: c.compaction?.tailStart ?? 0, ctx: ctx)
             update(id) {
                 $0.compaction = Compaction(summary: summary, tailStart: start, date: Date())

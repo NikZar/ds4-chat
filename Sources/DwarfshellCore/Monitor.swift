@@ -56,7 +56,7 @@ extension Workshop {
     public func accesses(in project: String) async throws -> [WebAccess] {
         struct Answer: Decodable { var entries: [WebAccess] }
         guard let a = try? JSONDecoder().decode(Answer.self, from: Data(try await tell(project, .log, limit: 4 << 20).utf8)) else {
-            throw ChatError("The access log cannot be read")
+            throw Problem("The access log cannot be read")
         }
         return a.entries
     }

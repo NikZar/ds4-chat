@@ -51,7 +51,7 @@ extension Workshop {
     func browserState(in project: String) async throws -> BrowserState {
         let r = await Subprocess(limactl, inVM + Self.inside(try await folder(of: project)) + ["sh", "-c", AgentScript.browserVersion]).finish(within: .seconds(20))
         // A workshop that does not answer is not one without a browser.
-        guard r.status == 0 else { throw ChatError("The browser of the agent does not answer") }
+        guard r.status == 0 else { throw Problem("The browser of the agent does not answer") }
         let v = r.output.trimmingCharacters(in: .whitespacesAndNewlines)
         if v == "none" { return .missing }
         return try addBrowserScript().contains("\nversion=\(v)\n") ? .ready : .old
@@ -66,7 +66,7 @@ extension Workshop {
         }
         let r = await p.finish(within: .seconds(2400))
         guard r.status == 0 else {
-            throw ChatError(ScriptText.shown(VisibleText.of(String((r.output.split(separator: "\n").last { !$0.isEmpty } ?? "").prefix(300)))))
+            throw Problem(ScriptText.shown(VisibleText.of(String((r.output.split(separator: "\n").last { !$0.isEmpty } ?? "").prefix(300)))))
         }
     }
 
@@ -75,7 +75,7 @@ extension Workshop {
         let r = await Subprocess(limactl, inVM + Self.inside(dir) + ["sh", "-c", AgentScript.replaceBrowserCommands],
                                  input: try browserCode()).finish(within: .seconds(20))
         if r.status == 9 { throw Sessions.Refusal(text: AgentBrowser.missing) }
-        guard r.status == 0 else { throw ChatError("The browser of the agent does not answer") }
+        guard r.status == 0 else { throw Problem("The browser of the agent does not answer") }
     }
 
     /// Nil when the browser is off or busy.
@@ -200,7 +200,7 @@ public final class BrowserSetup {
         while isAdding, !isAdding(project) { try await Task.sleep(for: .milliseconds(300)) }
         if state(project) != .ready { add(to: project) }
         while isAdding(project) { try await Task.sleep(for: .milliseconds(300)) }
-        if case .failed(let why) = state(project) { throw ChatError(why) }
+        if case .failed(let why) = state(project) { throw Problem(why) }
     }
 
     public func forget(_ project: String) { states[project] = nil }

@@ -44,15 +44,15 @@ final class DoorSetup {
     /// What the agent reads in a service must not leave without a question.
     private func checkWeb() async throws {
         guard !model.isLight(project) else { return }
-        guard let mode = try? await model.places.web(in: project).mode else { throw ChatError("The environment of the project must be ready first") }
-        guard mode != .open else { throw ChatError("This project has the open web: what the agent reads in a service could leave without a question. Choose a safer web in the “Sites” tab first") }
+        guard let mode = try? await model.places.web(in: project).mode else { throw Problem("The environment of the project must be ready first") }
+        guard mode != .open else { throw Problem("This project has the open web: what the agent reads in a service could leave without a question. Choose a safer web in the “Sites” tab first") }
     }
 
     private func connect(_ door: Door) async throws {
         var door = door
         door.take(try await keeper.actions(of: door, in: project))
         try Task.checkCancellation()
-        guard !door.actions.isEmpty else { throw ChatError("The service offers no actions that the app can use") }
+        guard !door.actions.isEmpty else { throw Problem("The service offers no actions that the app can use") }
         door.needsAccess = false
         // The choices made meanwhile are kept.
         model.change(project) { s in
@@ -87,7 +87,7 @@ final class DoorSetup {
             var d = d
             d.access = .token
             try await keeper.use(token: token, for: d, in: project)
-            do { try await connect(d) } catch DoorProblem.needsAccess { throw ChatError("The service does not accept this token") }
+            do { try await connect(d) } catch DoorProblem.needsAccess { throw Problem("The service does not accept this token") }
         }
     }
 

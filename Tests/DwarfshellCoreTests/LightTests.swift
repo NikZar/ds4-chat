@@ -188,7 +188,7 @@ final class TrialSites: @unchecked Sendable {
         process.standardOutput = out
         try process.run()
         let ports = String(decoding: out.fileHandleForReading.availableData, as: UTF8.self).split(whereSeparator: \.isWhitespace).compactMap { Int($0) }
-        guard ports.count == 2 else { throw ChatError("no trial sites" as String) }
+        guard ports.count == 2 else { throw Problem("no trial sites" as String) }
         (tls, plain) = (ports[0], ports[1])
     }
     deinit { process.terminate() }
@@ -333,7 +333,7 @@ final class Asked: @unchecked Sendable {
         #expect(try await m.snapshots(of: "test").count >= 2)
         for i in 0..<25 { try write("a", "\(i)"); _ = try await m.snapshot("test") }
         #expect(try await m.snapshots(of: "test").count == LightCopies.keep)
-        await #expect(throws: ChatError.self) { try await m.restore(first, in: "test") }
+        await #expect(throws: Problem.self) { try await m.restore(first, in: "test") }
     }
 
     @Test func deletingLeavesTheFolderOfTheUser() async throws {

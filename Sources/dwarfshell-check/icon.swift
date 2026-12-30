@@ -6,7 +6,7 @@ func drawIcon(_ folder: URL) throws -> Int32 {
     func write(_ image: CGImage?, _ path: String) throws {
         let to = folder.appending(path: path)
         try FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
-        guard let image, let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { throw ChatError("The drawing failed") }
+        guard let image, let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { throw Problem("The drawing failed") }
         try png.write(to: to)
     }
     let off = IconPose(IconState(fire: .off))

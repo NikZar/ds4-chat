@@ -328,7 +328,7 @@ private final class SessionRunner: CommandRunner, @unchecked Sendable {
         e.scripted.addBrowser = { _ in
             added += 1
             if waits { try await Task.sleep(for: .seconds(50)) }
-            if fails { throw ChatError("no network") }
+            if fails { throw Problem("no network") }
             isThere = true
         }
         func idle() -> Bool { e.queue.isEmpty && e.activity == .idle }

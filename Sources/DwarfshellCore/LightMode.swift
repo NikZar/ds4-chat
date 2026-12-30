@@ -46,16 +46,16 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
 
     /// The folder, unless it has gone or has become something else.
     private func place(_ project: String) throws -> String {
-        guard ProjectName.isValid(project), let f = folder(of: project) else { throw ChatError("Invalid project or VM name") }
-        guard let now = RealPath.of(URL(filePath: f)) else { throw ChatError("The folder of the project is not there any more, or macOS does not let Dwarfshell read it: \(f)") }
-        guard now == f else { throw ChatError("The folder of the project has become a link to another one: it will not be used") }
+        guard ProjectName.isValid(project), let f = folder(of: project) else { throw Problem("Invalid project or VM name") }
+        guard let now = RealPath.of(URL(filePath: f)) else { throw Problem("The folder of the project is not there any more, or macOS does not let Dwarfshell read it: \(f)") }
+        guard now == f else { throw Problem("The folder of the project has become a link to another one: it will not be used") }
         return f
     }
 
     public func check(_ project: String) async throws {
         _ = try place(project)
         let ok = await Task.detached { [self] in isSafe() }.value
-        guard ok else { throw ChatError("The fence of macOS did not pass its test, so light projects cannot run commands") }
+        guard ok else { throw Problem("The fence of macOS did not pass its test, so light projects cannot run commands") }
     }
 
     /// Once for each launch of the app.
@@ -80,7 +80,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
     private func home(_ project: String) throws -> String {
         let h = caches.appending(path: project)
         try FileManager.default.createDirectory(at: h.appending(path: "tmp"), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        guard let real = RealPath.of(h) else { throw ChatError("The caches of the project cannot be created") }
+        guard let real = RealPath.of(h) else { throw Problem("The caches of the project cannot be created") }
         return real
     }
 
@@ -135,7 +135,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
         try await check(job.project)
         let folder = try place(job.project), home = try home(job.project), exit = try door(), project = job.project
         let key = project + " " + job.command
-        guard let port = PortGuard.take(preferring: lock.withLock { lastPorts[key] }) else { throw ChatError("There is no free port for the program") }
+        guard let port = PortGuard.take(preferring: lock.withLock { lastPorts[key] }) else { throw Problem("There is no free port for the program") }
         try Task.checkCancellation()
         let session = exit.begin(project, run: job.id, question: nil)
         let fence = Fence(folder: folder, home: home, port: exit.port, roots: trial.withLock { roots }, projectMark: mark(project), runMark: "\(tag).run.\(job.id)", listens: port.port, reaches: open(project))
@@ -166,7 +166,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
     private func door() throws -> LightFilter {
         try lock.withLock {
             if let filter { return filter }
-            guard let f = makeFilter(sites) else { throw ChatError("The site control does not answer") }
+            guard let f = makeFilter(sites) else { throw Problem("The site control does not answer") }
             filter = f
             return f
         }
@@ -177,7 +177,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
     /// Nothing may write while the files are copied.
     private func still(_ project: String) async throws -> String {
         let f = try place(project), m = mark(project)
-        guard await Task.detached(operation: { Fence.end(m) }).value else { throw ChatError("A program of the project does not stop") }
+        guard await Task.detached(operation: { Fence.end(m) }).value else { throw Problem("A program of the project does not stop") }
         return f
     }
 
@@ -211,13 +211,13 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
 
     /// The user's folder stays as it is: only what the app keeps about it goes.
     public func delete(_ project: String) async throws {
-        guard ProjectName.isValid(project) else { throw ChatError("Invalid project or VM name") }
+        guard ProjectName.isValid(project) else { throw Problem("Invalid project or VM name") }
         let m = mark(project)
-        guard await Task.detached(operation: { Fence.end(m) }).value else { throw ChatError("A program of the project does not stop") }
+        guard await Task.detached(operation: { Fence.end(m) }).value else { throw Problem("A program of the project does not stop") }
         try await copies.forget(project)
         try sites.forget(project)
         let h = caches.appending(path: project).path
         LightCopies.remove(h)
-        guard !LightCopies.exists(h) else { throw ChatError("The caches of the project cannot be deleted") }
+        guard !LightCopies.exists(h) else { throw Problem("The caches of the project cannot be deleted") }
     }
 }

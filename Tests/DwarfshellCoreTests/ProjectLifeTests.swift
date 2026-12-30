@@ -13,7 +13,7 @@ private final class StartPlace: ProjectStartPlace, @unchecked Sendable {
     private func note(_ what: String) async throws {
         lock.withLock { said.append(what) }
         while lock.withLock({ held }) { try await Task.sleep(for: .milliseconds(5)) }
-        if lock.withLock({ broken.contains(what.split(separator: " ")[0].description) }) { throw ChatError("no \(what)") }
+        if lock.withLock({ broken.contains(what.split(separator: " ")[0].description) }) { throw Problem("no \(what)") }
     }
 
     func closePackages(in project: String) async throws { try await note("packages \(project)") }

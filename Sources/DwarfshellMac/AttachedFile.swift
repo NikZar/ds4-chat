@@ -9,17 +9,17 @@ enum AttachedFile {
         let name = u.lastPathComponent
         if UTType(filenameExtension: u.pathExtension)?.conforms(to: .image) == true {
             guard let i = NSImage(contentsOf: u), let a = encode(i, name: name)
-            else { throw ChatError("the image cannot be read") }
+            else { throw Problem("the image cannot be read") }
             return a
         }
         // ds4-agent also bounds what a single read can add to the context.
         let limit = min(128 * 1024, context * 3 / 2)
         let size = try u.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         guard size <= limit else {
-            throw ChatError("the file is \(size / 1024) KB; with this context the maximum is \(limit / 1024) KB")
+            throw Problem("the file is \(size / 1024) KB; with this context the maximum is \(limit / 1024) KB")
         }
         guard let s = String(data: try Data(contentsOf: u), encoding: .utf8), !s.contains("\0")
-        else { throw ChatError("it is neither a UTF-8 text file nor an image") }
+        else { throw Problem("it is neither a UTF-8 text file nor an image") }
         return Attachment(name: name, text: s)
     }
 

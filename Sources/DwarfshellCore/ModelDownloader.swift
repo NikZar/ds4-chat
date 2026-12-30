@@ -110,14 +110,14 @@ public final class ModelDownloader {
             let missing = f.bytes - Self.size(part), gib = SetupStatus.gib
             let free = (try? folder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage).flatMap { $0 } ?? .max
             guard free > Int64(missing + gib) else {
-                throw ChatError(String(localized: "The disk is too full: free \((missing + gib - Int(free)) / gib + 1) GB more, then try again."))
+                throw Problem(String(localized: "The disk is too full: free \((missing + gib - Int(free)) / gib + 1) GB more, then try again."))
             }
             try await fetch(f, to: part)
             state = .checking
             guard try await Self.digest(of: part) == f.sha256 else {
                 try? files.removeItem(at: part)
                 received = 0
-                throw ChatError(String(localized: "The downloaded file is damaged and was deleted. Download it again."))
+                throw Problem(String(localized: "The downloaded file is damaged and was deleted. Download it again."))
             }
             try Task.checkCancellation()
             try? files.removeItem(at: place)
@@ -142,7 +142,7 @@ public final class ModelDownloader {
             do {
                 try await Transfer(f, part, configuration) { n in Task { @MainActor in self.arrived(n) } }.run()
             } catch let e as Transfer.Refused where !e.isPassing {
-                throw ChatError(String(localized: "The site of the model answered with the error \(e.status)."))
+                throw Problem(String(localized: "The site of the model answered with the error \(e.status)."))
             } catch {
                 try Task.checkCancellation()
                 empty = Self.size(part) > before ? 0 : empty + 1

@@ -102,15 +102,15 @@ import Testing
         let new = SpaceSize(memory: 6, disk: 30, programs: 12)
         // Refused by Lima: it goes back on.
         let (w, asked) = try make(["fails-edit": ""])
-        await #expect(throws: ChatError.self) { try await w.resize(to: new) { _ in } }
+        await #expect(throws: Problem.self) { try await w.resize(to: new) { _ in } }
         #expect(asked().count == 3 && asked().last?.hasPrefix("start") == true)
         // It does not stop: never forced, never changed.
         let (w2, asked2) = try make(["stuck": ""])
-        await #expect(throws: ChatError.self) { try await w2.resize(to: new) { _ in } }
+        await #expect(throws: Problem.self) { try await w2.resize(to: new) { _ in } }
         #expect(asked2() == ["stop --tty=false dwarfshell-linux"])
         // A choice that cannot be undone, or does not fit, asks for nothing.
         let (w3, asked3) = try make()
-        await #expect(throws: ChatError.self) { try await w3.resize(to: SpaceSize(memory: 4, disk: 20, programs: 12)) { _ in } }
+        await #expect(throws: Problem.self) { try await w3.resize(to: SpaceSize(memory: 4, disk: 20, programs: 12)) { _ in } }
         #expect(asked3().isEmpty)
     }
 }

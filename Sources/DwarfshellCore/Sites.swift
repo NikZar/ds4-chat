@@ -82,7 +82,7 @@ extension Workshop {
 
     public func setWeb(_ mode: WebMode, in project: String) async throws -> WebMode {
         let now = try await guardian(project, .web(mode)).mode
-        guard now == mode else { throw ChatError("The site control does not answer") }
+        guard now == mode else { throw Problem("The site control does not answer") }
         return now
     }
 
@@ -95,7 +95,7 @@ extension Workshop {
     public func closePackages(in project: String) async throws {
         var left: [Site] = []
         for h in Site.packages { left = try await setSite(h, nil, in: project) }
-        guard !left.contains(where: { Site.packages.contains($0.host) }) else { throw ChatError("The package sites cannot be removed") }
+        guard !left.contains(where: { Site.packages.contains($0.host) }) else { throw Problem("The package sites cannot be removed") }
     }
 
     /// The browser has gone off: the pages the user opened in it close.
@@ -107,13 +107,13 @@ extension Workshop {
     }
 
     private func guardian(_ project: String, _ request: GuardianRequest) async throws -> WebRules {
-        guard let r = GuardianReply(try await tell(project, request)) else { throw ChatError("The site control does not answer") }
+        guard let r = GuardianReply(try await tell(project, request)) else { throw Problem("The site control does not answer") }
         return r.rules
     }
 
     func tell(_ project: String, _ request: GuardianRequest, limit: Int = 100_000) async throws -> String {
         let r = await Subprocess(limactl, inVM + Self.control, input: try request.line(for: project), limit: limit).finish(within: .seconds(20))
-        guard r.status == 0 else { throw ChatError("The site control does not answer") }
+        guard r.status == 0 else { throw Problem("The site control does not answer") }
         return r.output
     }
 

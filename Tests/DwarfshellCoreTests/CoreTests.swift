@@ -25,7 +25,7 @@ private func message(_ r: Message.Role, tokens: Int) -> Message {
         #expect(try ChatClient.parse(#"data: {"choices":[{"delta":{"content":"è"},"finish_reason":null}]}"#) == [.content("è")])
         #expect(try ChatClient.parse(#"data: {"choices":[],"usage":{"prompt_tokens":9,"completion_tokens":2,"prompt_tokens_details":{"cached_tokens":7}}}"#)
             == [.usage(prompt: 9, cached: 7, completion: 2)])
-        #expect(throws: ChatError.self) { try ChatClient.parse(#"data: {"error":{"message":"no"}}"#) }
+        #expect(throws: Problem.self) { try ChatClient.parse(#"data: {"error":{"message":"no"}}"#) }
     }
 
     @Test func prefillProgress() {

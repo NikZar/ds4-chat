@@ -30,7 +30,7 @@ private final class Service: @unchecked Sendable {
 final class PocketSafe: DoorSafe, @unchecked Sendable {
     private let lock = NSLock()
     private var all: [String: DoorSecret] = [:]
-    func secret(_ p: String, _ d: String) throws -> DoorSecret { try lock.withLock { guard let s = all[p + "/" + d] else { throw ChatError("no secret") }; return s } }
+    func secret(_ p: String, _ d: String) throws -> DoorSecret { try lock.withLock { guard let s = all[p + "/" + d] else { throw Problem("no secret") }; return s } }
     func keep(_ s: DoorSecret, _ p: String, _ d: String) throws { lock.withLock { all[p + "/" + d] = s } }
     func remove(_ p: String, _ d: String) throws { lock.withLock { all[p + "/" + d] = nil } }
     var count: Int { lock.withLock { all.count } }
@@ -309,7 +309,7 @@ private final class WebRunner: CommandRunner, @unchecked Sendable {
     func snapshot(_: String) async throws -> String { "copy" }
     func restore(_: String, in _: String) async throws -> String { "before" }
     func changes(since _: String, in _: String) async throws -> FileChanges { FileChanges(listed: [], others: 0) }
-    func web(in _: String) async throws -> WebRules { guard let m = lock.withLock({ now }) else { throw ChatError("off") }; return WebRules(mode: m) }
+    func web(in _: String) async throws -> WebRules { guard let m = lock.withLock({ now }) else { throw Problem("off") }; return WebRules(mode: m) }
 }
 
 /// From the model's call to the service and back.

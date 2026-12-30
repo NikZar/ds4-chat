@@ -89,13 +89,13 @@ public actor DoorKeeper {
 
     public func use(token: String, for door: Door, in project: String) async throws {
         let t = token.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard Self.isToken(t) else { throw ChatError("The token must be one word, without spaces or accented letters") }
+        guard Self.isToken(t) else { throw Problem("The token must be one word, without spaces or accented letters") }
         try await keep(DoorSecret(token: t), Key(project: project, door: door.id))
     }
 
     /// `open` shows a page in the user's browser. `page` is what they read there at the end.
     public func signIn(to door: Door, in project: String, challenge: String?, page: String, open: @escaping @Sendable (URL) async -> Void) async throws {
-        guard let port = ReturnPort() else { throw ChatError("There is no free port for the program") }
+        guard let port = ReturnPort() else { throw Problem("There is no free port for the program") }
         let login = DoorLogin(door: door, wire: wire)
         let a = try await login.begin(challenge: challenge, back: port.address)
         await open(a.page)

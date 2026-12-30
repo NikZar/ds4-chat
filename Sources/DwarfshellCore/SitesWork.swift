@@ -46,7 +46,7 @@ public final class SitesWork {
             let r = try await web.places.add(h, in: web.project)
             switch r.refused {
             case .list: self.doubtful = h
-            case .user: throw ChatError("You have blocked this site: unblock it first")
+            case .user: throw Problem("You have blocked this site: unblock it first")
             case nil: break
             }
             return r

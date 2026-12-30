@@ -34,7 +34,7 @@ private final class HoldingRunner: CommandRunner, @unchecked Sendable {
     func snapshot(_: String) async throws -> String { lock.withLock { copies += 1 }; return "copy" }
     func restore(_: String, in _: String) async throws -> String { "before" }
     func changes(since _: String, in _: String) async throws -> FileChanges { FileChanges(listed: [], others: 0) }
-    func startSession(_: CommandJob, onOutput _: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess { throw ChatError("no sessions here") }
+    func startSession(_: CommandJob, onOutput _: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess { throw Problem("no sessions here") }
 }
 
 /// What the user writes while the agent works, against a stand-in server.

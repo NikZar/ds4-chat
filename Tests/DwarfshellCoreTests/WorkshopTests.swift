@@ -266,7 +266,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     func snapshot(_: String) async throws -> String {
         lock.withLock { copies += 1 }
-        if let snapshotProblem { throw ChatError(snapshotProblem) }
+        if let snapshotProblem { throw Problem(snapshotProblem) }
         return "copy"
     }
     func restore(_ s: String, in _: String) async throws -> String { lock.withLock { ran.append("restore " + s) }; return "before" }
@@ -499,7 +499,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         let r = FakeRunner()
         let (e, id, _) = try start(r, "go")
         e.scripted.confirmsEverything = { _ in false }
-        e.scripted.keys = { _ in throw ChatError("Cannot do it") }
+        e.scripted.keys = { _ in throw Problem("Cannot do it") }
         try await until { idle(e) }
         #expect(r.commands.isEmpty && e.conversation(id)!.messages.last?.error?.contains("Cannot do it") == true)
         await e.shutdown()

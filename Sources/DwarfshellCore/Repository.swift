@@ -74,7 +74,7 @@ public struct Repository: Sendable {
         ]).finish(within: .seconds(seconds))
         guard r.status == 0 else {
             let why = r.output.split(separator: "\n").first { $0.contains("rejected") } ?? r.output.split(separator: "\n").last { $0.contains("fatal:") || $0.contains("error:") } ?? Substring(String(localized: "not responding"))
-            throw ChatError("Git: \(VisibleText.of(String(why.prefix(300))))")
+            throw Problem("Git: \(VisibleText.of(String(why.prefix(300))))")
         }
         return r.output
     }
@@ -92,18 +92,18 @@ public struct Repository: Sendable {
         _ = try await git(["clone", "--quiet", "--bare", "--single-branch", "--no-tags", "--", link.url, fresh.path], protocols: protocols, seconds: 900)
         var link = link
         let b = try await line(["-C", fresh.path, "symbolic-ref", "--short", "HEAD"])
-        guard b.wholeMatch(of: #/[A-Za-z0-9_][A-Za-z0-9._\/\-]*/#) != nil else { throw ChatError("The main branch has a name that cannot be used") }
-        guard let base = try? await line(["-C", fresh.path, "rev-parse", "--verify", "HEAD^{commit}"]) else { throw ChatError("The repository is empty") }
+        guard b.wholeMatch(of: #/[A-Za-z0-9_][A-Za-z0-9._\/\-]*/#) != nil else { throw Problem("The main branch has a name that cannot be used") }
+        guard let base = try? await line(["-C", fresh.path, "rev-parse", "--verify", "HEAD^{commit}"]) else { throw Problem("The repository is empty") }
         let bundle = t.url.appending(path: "in.bundle"), out = t.url.appending(path: "out")
         _ = try await git(["-C", fresh.path, "bundle", "create", "--quiet", bundle.path, "refs/heads/\(b)"], seconds: 600)
         let size = (try FileManager.default.attributesOfItem(atPath: bundle.path)[.size] as? Int) ?? 0
-        guard size <= Workshop.transferLimit else { throw ChatError("The repository is larger than 1 GB") }
+        guard size <= Workshop.transferLimit else { throw Problem("The repository is larger than 1 GB") }
         let r = try await workshop.transfer(workshop.limactl, workshop.script(AgentScript.unpackRepository, project, [b]), input: bundle, output: out, limit: 1 << 20)
         switch r.status {
         case 0: break
-        case 18: throw ChatError("The project already contains files: a repository needs an empty project")
-        case 19: throw ChatError("The repository contains a .workshop folder, reserved for the isolated environment")
-        default: throw ChatError("The code cannot be put into the project. \(r.message)")
+        case 18: throw Problem("The project already contains files: a repository needs an empty project")
+        case 19: throw Problem("The repository contains a .workshop folder, reserved for the isolated environment")
+        default: throw Problem("The code cannot be put into the project. \(r.message)")
         }
         try? FileManager.default.removeItem(at: m)
         try FileManager.default.moveItem(at: fresh, to: m)
@@ -113,16 +113,16 @@ public struct Repository: Sendable {
 
     /// Forgets the Mac's copy of the code. The repository itself is not touched.
     public func forget(_ project: String) throws {
-        guard ProjectName.isValid(project) else { throw ChatError("Invalid project or VM name") }
+        guard ProjectName.isValid(project) else { throw Problem("Invalid project or VM name") }
         if FileManager.default.fileExists(atPath: mirror(project).path) { try FileManager.default.removeItem(at: mirror(project)) }
     }
 
     /// Brings out the files as they are now, committed or not.
     public func changes(_ link: RepositoryLink, project: String) async throws -> Changes {
-        guard let base = link.base else { throw ChatError("The code is not in the project yet") }
+        guard let base = link.base else { throw Problem("The code is not in the project yet") }
         let m = mirror(project).path, t = try TemporaryFolder(), bundle = t.url.appending(path: "out.bundle")
         let r = try await workshop.transfer(workshop.limactl, workshop.script(AgentScript.packChanges, project, [base]), output: bundle, limit: Workshop.transferLimit)
-        guard r.status == 0 else { throw ChatError("The changes cannot be read. \(r.message)") }
+        guard r.status == 0 else { throw Problem("The changes cannot be read. \(r.message)") }
         _ = try await git(["-C", m, "-c", "fetch.fsckObjects=true", "-c", "gc.auto=0", "fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules",
                            bundle.path, "+refs/ds4/outgoing:refs/ds4/incoming"], protocols: "file", seconds: 300)
         let tree = try await line(["-C", m, "rev-parse", "--verify", "refs/ds4/incoming^{tree}"]), parent = link.sent ?? base
@@ -140,18 +140,18 @@ public struct Repository: Sendable {
     /// Sends what was looked at, as one commit by the user, to the project's
     /// own branch. Only a button calls this.
     public func send(_ c: Changes, message: String, _ link: RepositoryLink, project: String) async throws -> RepositoryLink {
-        guard c.parent == link.sent ?? link.base, !c.files.isEmpty else { throw ChatError("The changes must be read again before sending them") }
+        guard c.parent == link.sent ?? link.base, !c.files.isEmpty else { throw Problem("The changes must be read again before sending them") }
         let m = mirror(project).path, name = "refs/heads/" + Self.branch(for: project)
         let commit = try await git(["-C", m, "commit-tree", c.tree, "-p", c.parent, "-F", "-"], input: Data(message.utf8))
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard commit.wholeMatch(of: #/[0-9a-f]{40,64}/#) != nil else { throw ChatError("Git: set your Git name and email on the Mac") }
+        guard commit.wholeMatch(of: #/[0-9a-f]{40,64}/#) != nil else { throw Problem("Git: set your Git name and email on the Mac") }
         // Refused if someone else has written to that branch. It may also be
         // gone, as after a pull request: then it is made again.
         let there = try await git(["-C", m, "ls-remote", "--", link.url, name], protocols: protocols)
         let expected = there.contains(name) ? link.sent ?? "" : ""
         do { _ = try await git(["-C", m, "push", "--quiet", "--force-with-lease=\(name):\(expected)", "--", link.url, "\(commit):\(name)"], protocols: protocols, seconds: 300) }
-        catch let e as ChatError where e.localizedDescription.contains("rejected") {
-            throw ChatError("Not sent: the branch “\(Self.branch(for: project))” already has other work, or the repository does not allow it")
+        catch let e as Problem where e.localizedDescription.contains("rejected") {
+            throw Problem("Not sent: the branch “\(Self.branch(for: project))” already has other work, or the repository does not allow it")
         }
         var link = link
         link.sent = commit

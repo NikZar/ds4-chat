@@ -83,12 +83,12 @@ public struct Space: Sendable, Equatable {
 extension Workshop {
     /// Never starts the VM. Throws `MissingVM` when there is none.
     public func space() async throws -> Space {
-        guard FileManager.default.isExecutableFile(atPath: limactl) else { throw ChatError("Lima is not installed") }
+        guard FileManager.default.isExecutableFile(atPath: limactl) else { throw Problem("Lima is not installed") }
         let list = await Subprocess(limactl, ["list", "--format", "{{.Name}} {{.Status}} {{.Memory}} {{.Disk}} {{.Dir}}"]).finish(within: .seconds(15))
-        guard list.status == 0 else { throw ChatError("Lima does not answer") }
+        guard list.status == 0 else { throw Problem("Lima does not answer") }
         let rows = list.output.split(separator: "\n").map { $0.split(separator: " ", maxSplits: 4).map(String.init) }
         guard let row = rows.first(where: { $0.first == vm }) else { throw MissingVM(name: vm) }
-        guard row.count == 5, let memory = Int(row[2]), let disk = Int(row[3]) else { throw ChatError("Lima does not answer") }
+        guard row.count == 5, let memory = Int(row[2]), let disk = Int(row[3]) else { throw Problem("Lima does not answer") }
         let image = URL(filePath: row[4]).appending(path: "disk")
         let occupied = try? image.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize
         let free = try? URL(filePath: row[4]).resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity
@@ -102,7 +102,7 @@ extension Workshop {
         let script = try Data(contentsOf: scripts.appending(path: "usage.py"))
         let r = await Subprocess(limactl, inVM + ["python3", "-I", "-"], input: script).finish(within: .seconds(30))
         guard r.status == 0, let line = r.output.split(separator: "\n").last,
-              let a = try? JSONDecoder().decode(Answer.self, from: Data(line.utf8)) else { throw ChatError("The virtual machine \(vm) does not answer") }
+              let a = try? JSONDecoder().decode(Answer.self, from: Data(line.utf8)) else { throw Problem("The virtual machine \(vm) does not answer") }
         s.memory = .init(free: a.memoryFree, total: memory)
         s.disk = .init(free: a.diskFree, total: disk)
         if let p = a.programs { s.programs = .init(free: p.free, total: p.size); s.size.programs = p.size / Space.gib }
@@ -127,26 +127,26 @@ extension Workshop {
     /// when the change fails. It is never forced to stop.
     public func resize(to new: SpaceSize, progress: @escaping @Sendable (ResizeStep) -> Void) async throws {
         let now = try await space()
-        guard now.allows(new) else { throw ChatError("There is no longer enough room for this choice: try again") }
+        guard now.allows(new) else { throw Problem("There is no longer enough room for this choice: try again") }
         if new.memory != now.size.memory || new.disk != now.size.disk {
             if now.isOn {
                 progress(.stopping)
                 let r = await Subprocess(limactl, ["stop", "--tty=false", vm]).finish(within: .seconds(240))
-                guard r.status == 0, try await !space().isOn else { throw ChatError("The virtual machine does not stop: nothing has changed") }
+                guard r.status == 0, try await !space().isOn else { throw Problem("The virtual machine does not stop: nothing has changed") }
             }
             progress(.changing)
             let edit = await Subprocess(limactl, ["edit", "--tty=false", "--memory=\(new.memory)", "--disk=\(new.disk)", vm]).finish(within: .seconds(60))
             if now.isOn {
                 progress(.starting)
                 let r = await Subprocess(limactl, ["start", "--tty=false", vm]).finish(within: .seconds(660))
-                guard r.status == 0 else { throw ChatError("The virtual machine does not start again. Try “Prepare the environment” in a project") }
+                guard r.status == 0 else { throw Problem("The virtual machine does not start again. Try “Prepare the environment” in a project") }
             }
-            guard edit.status == 0 else { throw ChatError("Lima did not accept the change: nothing has changed") }
+            guard edit.status == 0 else { throw Problem("Lima did not accept the change: nothing has changed") }
         }
         if let p = new.programs, p != now.size.programs {
             progress(.changing)
             let r = await Subprocess(limactl, inVM + ["sudo", "-n", "/snap/bin/lxc", "storage", "set", "workshop", "size=\(p)GiB"]).finish(within: .seconds(120))
-            guard r.status == 0 else { throw ChatError("The space for installed programs did not grow") }
+            guard r.status == 0 else { throw Problem("The space for installed programs did not grow") }
         }
     }
 }

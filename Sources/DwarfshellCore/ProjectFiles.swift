@@ -48,10 +48,10 @@ public struct NameConflict: LocalizedError, Equatable {
 /// Files are copied, never shared: the workshop must not see any Mac folder.
 extension LightMode {
     public func files(in project: String, folders: [Data]) async throws -> ProjectTree {
-        guard let f = folder(of: project) else { throw ChatError("The project files cannot be read") }
+        guard let f = folder(of: project) else { throw Problem("The project files cannot be read") }
         // Reading a folder can wait for a disk.
         let t = await Task.detached { LightFiles.list(f, folders) }.value
-        guard !folders.contains(Data()) || t[Data()] != nil else { throw ChatError("The project files cannot be read") }
+        guard !folders.contains(Data()) || t[Data()] != nil else { throw Problem("The project files cannot be read") }
         return t
     }
 
@@ -77,7 +77,7 @@ extension Workshop {
         let asked = t.url.appending(path: "folders"), out = t.url.appending(path: "list")
         try Data(folders.flatMap { "./".utf8 + $0 + [0] }).write(to: asked)
         let r = try await transfer(limactl, script(AgentScript.listFiles, project), input: asked, output: out, limit: 32 << 20)
-        guard r.status == 0 else { throw ChatError("The project files cannot be read") }
+        guard r.status == 0 else { throw Problem("The project files cannot be read") }
         var tree = ProjectTree(), now: Data?
         let parts = try Data(contentsOf: out).split(separator: 0, omittingEmptySubsequences: false)
         for (kind, value) in zip(parts, parts.dropFirst()).enumerated().filter({ $0.offset % 2 == 0 }).map(\.element) {
@@ -95,9 +95,9 @@ extension Workshop {
     public func add(_ urls: [URL], to project: String, replacing: Bool) async throws {
         let names = urls.map(\.lastPathComponent)
         guard !urls.isEmpty else { return }
-        guard Set(names).count == names.count else { throw ChatError("You chose two items with the same name") }
+        guard Set(names).count == names.count else { throw Problem("You chose two items with the same name") }
         if let n = names.first(where: { Self.reserved.contains($0) || $0.hasPrefix(".ds4-import.") }) {
-            throw ChatError("“\(n)” is a name reserved for the isolated environment")
+            throw Problem("“\(n)” is a name reserved for the isolated environment")
         }
         let t = try TemporaryFolder()
         let archive = t.url.appending(path: "in.tar"), out = t.url.appending(path: "out")
@@ -106,21 +106,21 @@ extension Workshop {
             urls.flatMap { ["-C", $0.deletingLastPathComponent().path, "./" + $0.lastPathComponent] }
         let packed = try await transfer("/usr/bin/tar", arguments, output: archive, limit: Self.transferLimit)
         if packed.message.contains("Operation not permitted") || packed.message.contains("Permission denied") {
-            throw ChatError("macOS does not let Dwarfshell read these files. You can allow it in System Settings, Privacy & Security, Files & Folders")
+            throw Problem("macOS does not let Dwarfshell read these files. You can allow it in System Settings, Privacy & Security, Files & Folders")
         }
-        guard packed.status == 0 else { throw ChatError("The chosen files cannot be read. \(packed.message)") }
+        guard packed.status == 0 else { throw Problem("The chosen files cannot be read. \(packed.message)") }
         let r = try await transfer(limactl, script(AgentScript.unpackFiles, project, [replacing ? "1" : "0"]), input: archive, output: out, limit: 4 << 20)
         if r.status == 17 {
             throw NameConflict(names: try Data(contentsOf: out).split(separator: 0).map { VisibleText.of(String(decoding: $0, as: UTF8.self)) })
         }
-        guard r.status == 0 else { throw ChatError("Copying into the project failed. \(r.message)") }
+        guard r.status == 0 else { throw Problem("Copying into the project failed. \(r.message)") }
     }
 
 
     /// The path that the script has chosen.
     static func received(_ name: String, _ kind: String, status: Int, _ output: String) throws -> String {
         guard status == 0, let n = Int(output.trimmingCharacters(in: .whitespacesAndNewlines)) else {
-            throw ChatError("Copying into the project failed. \(VisibleText.of(String(output.prefix(300))))")
+            throw Problem("Copying into the project failed. \(VisibleText.of(String(output.prefix(300))))")
         }
         return "received/\(name)-\(n).\(kind)"
     }
@@ -140,7 +140,7 @@ extension Workshop {
         let list = t.url.appending(path: "names"), archive = t.url.appending(path: "out.tar"), staging = t.url.appending(path: "files")
         try Data(items.flatMap { Data("./".utf8) + $0.id + [0] }).write(to: list)
         let r = try await transfer(limactl, script(AgentScript.packFiles, project), input: list, output: archive, limit: Self.transferLimit)
-        guard r.status == 0 else { throw ChatError("Copying from the project failed. \(r.message)") }
+        guard r.status == 0 else { throw Problem("Copying from the project failed. \(r.message)") }
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
         let skipped = try await Task.detached { try Untar.extract(archive, to: staging) }.value
         var saved: [URL] = []
@@ -187,12 +187,12 @@ extension Workshop {
         var problem: Error?
         while p.isRunning, problem == nil {
             if Task.isCancelled { problem = CancellationError() }
-            else if size(output) > limit || size(errors) > 4 << 20 { problem = ChatError("Too much data: the maximum at a time is 1 GB") }
-            else if clock.now > end { problem = ChatError("Copying is taking too long") }
+            else if size(output) > limit || size(errors) > 4 << 20 { problem = Problem("Too much data: the maximum at a time is 1 GB") }
+            else if clock.now > end { problem = Problem("Copying is taking too long") }
             else { try? await Task.sleep(for: .milliseconds(30)) }
         }
         if p.isRunning { p.terminate(); p.waitUntilExit() }
-        if problem == nil, size(output) > limit { problem = ChatError("Too much data: the maximum at a time is 1 GB") }
+        if problem == nil, size(output) > limit { problem = Problem("Too much data: the maximum at a time is 1 GB") }
         if let problem { throw problem }
         let text = String(decoding: (try? Data(contentsOf: errors)) ?? Data(), as: UTF8.self)
         return (Int(p.terminationStatus), VisibleText.of(String((text.split(separator: "\n").last ?? "").prefix(300))))
@@ -213,7 +213,7 @@ final class TemporaryFolder {
 enum Untar {
     /// Returns how many entries were left out.
     static func extract(_ archive: URL, to root: URL) throws -> Int {
-        let bad = ChatError("The archive received from the project is not valid")
+        let bad = Problem("The archive received from the project is not valid")
         let f = try FileHandle(forReadingFrom: archive)
         defer { try? f.close() }
         func read(_ n: Int) throws -> Data {
@@ -228,7 +228,7 @@ enum Untar {
             let h = try read(512)
             if h.allSatisfy({ $0 == 0 }) { break }
             entries += 1
-            guard entries <= 200_000 else { throw ChatError("Too many files: the maximum at a time is 200,000") }
+            guard entries <= 200_000 else { throw Problem("Too many files: the maximum at a time is 200,000") }
             let sum = h.enumerated().reduce(0) { $0 + ((148..<156).contains($1.offset) ? 32 : Int($1.element)) }
             guard octal(h[148..<156]) == sum, let size = octal(h[124..<136]), let mode = octal(h[100..<108]) else { throw bad }
             let padding = (512 - size % 512) % 512

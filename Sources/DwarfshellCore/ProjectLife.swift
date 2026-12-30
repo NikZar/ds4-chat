@@ -129,12 +129,12 @@ public final class ProjectLife {
     /// Returns the chats that went with it.
     @discardableResult
     public func delete(_ project: String) async throws -> [UUID] {
-        guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
-        guard !downloading.contains(project) else { throw ChatError("The code is still being downloaded: try again when it has finished") }
-        guard !browser.isAdding(project) else { throw ChatError("The browser is being added: try again when it has finished") }
+        guard engine.isAtRest else { throw Problem("The agent is working: wait for it to finish, or stop it") }
+        guard !downloading.contains(project) else { throw Problem("The code is still being downloaded: try again when it has finished") }
+        guard !browser.isAdding(project) else { throw Problem("The browser is being added: try again when it has finished") }
         onDelete?(project)
         await engine.settle()
-        guard await engine.sessions.stopAll(in: { $0 == project }) else { throw ChatError("A program of the project does not stop") }
+        guard await engine.sessions.stopAll(in: { $0 == project }) else { throw Problem("A program of the project does not stop") }
         try await setup.delete(project)
         engine.sessions.forget(project: project)
         browser.forget(project)

@@ -59,14 +59,14 @@ public struct Workshop: CommandRunner {
 
     /// Throws unless the VM is on and can be trusted.
     private func checkVM(_ project: String) async throws {
-        guard ProjectName.isValid(project), ProjectName.isValid(vm) else { throw ChatError("Invalid project or VM name") }
+        guard ProjectName.isValid(project), ProjectName.isValid(vm) else { throw Problem("Invalid project or VM name") }
         switch await vmState() {
         case .on: return
-        case .noLima: throw ChatError("Lima is not installed")
-        case .noAnswer: throw ChatError("Lima does not answer")
+        case .noLima: throw Problem("Lima is not installed")
+        case .noAnswer: throw Problem("Lima does not answer")
         case .missing: throw MissingVM(name: vm)
-        case .off: throw ChatError("The virtual machine \(vm) is off")
-        case .exposed: throw ChatError("The virtual machine \(vm) can read folders of the Mac: it will not be used")
+        case .off: throw Problem("The virtual machine \(vm) is off")
+        case .exposed: throw Problem("The virtual machine \(vm) can read folders of the Mac: it will not be used")
         }
     }
 
@@ -83,14 +83,14 @@ public struct Workshop: CommandRunner {
         switch ProjectHealth(status: r.status) {
         case .ready:
             let dir = r.output.split(separator: "\n").last.map(String.init) ?? ""
-            guard dir.hasPrefix("/"), dir.hasSuffix("/projects/\(project)") else { throw ChatError("Unexpected answer from the virtual machine") }
+            guard dir.hasPrefix("/"), dir.hasSuffix("/projects/\(project)") else { throw Problem("Unexpected answer from the virtual machine") }
             return dir
-        case .networkOpen: throw ChatError("The rules that isolate the network are not active")
-        case .notPrepared: throw ChatError("The environment of the project \(project) has not been prepared yet")
-        case .stopped: throw ChatError("The workshop of the project \(project) is off")
+        case .networkOpen: throw Problem("The rules that isolate the network are not active")
+        case .notPrepared: throw Problem("The environment of the project \(project) has not been prepared yet")
+        case .stopped: throw Problem("The workshop of the project \(project) is off")
         case .outdated: throw OutdatedEnvironment()
-        case .noGuardian: throw ChatError("The site control is not ready for the project \(project)")
-        case .noAnswer: throw ChatError("The virtual machine \(vm) does not answer")
+        case .noGuardian: throw Problem("The site control is not ready for the project \(project)")
+        case .noAnswer: throw Problem("The virtual machine \(vm) does not answer")
         }
     }
 
@@ -163,7 +163,7 @@ public struct Workshop: CommandRunner {
         let r = await p.finish(within: .seconds(1800))
         guard r.status == 0 else {
             let last = r.output.split(separator: "\n").last { !$0.isEmpty }.map(String.init) ?? ""
-            throw ChatError("Preparation failed. \(ScriptText.shown(last))")
+            throw Problem("Preparation failed. \(ScriptText.shown(last))")
         }
         try await check(project)
     }
@@ -177,7 +177,7 @@ public struct Workshop: CommandRunner {
         let r = await p.finish(within: .seconds(1800))
         guard r.status == 0, await vmState() == .on else {
             let last = r.output.split(separator: "\n").last { !$0.isEmpty }.map(String.init) ?? ""
-            throw ChatError("Preparation failed. \(ScriptText.shown(last))")
+            throw Problem("Preparation failed. \(ScriptText.shown(last))")
         }
     }
 
@@ -189,7 +189,7 @@ public struct Workshop: CommandRunner {
         let r = await Subprocess(limactl, inVM + ["bash", "-s", project], input: script).finish(within: .seconds(300))
         guard r.status == 0 else {
             let last = r.output.split(separator: "\n").last.map(String.init) ?? ""
-            throw ChatError("The project was not deleted completely. \(ScriptText.shown(VisibleText.of(String(last.prefix(200)))))")
+            throw Problem("The project was not deleted completely. \(ScriptText.shown(VisibleText.of(String(last.prefix(200)))))")
         }
     }
 

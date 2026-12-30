@@ -46,7 +46,7 @@ actor LightCopies {
     }
 
     func changes(_ project: String, _ source: String, since id: String) throws -> FileChanges {
-        guard list(project).contains(id), let old = entries(project, id) else { throw ChatError("This copy no longer exists") }
+        guard list(project).contains(id), let old = entries(project, id) else { throw Problem("This copy no longer exists") }
         let now = try Self.look(source)
         var listed: [FileChange] = [], others = 0
         for path in try Self.compare(source, now, copy(project, id), old).sorted() {
@@ -61,7 +61,7 @@ actor LightCopies {
 
     /// Puts the files back. Returns the copy made just before, to undo this too.
     func restore(_ project: String, _ source: String, _ id: String) throws -> String {
-        guard list(project).contains(id), let old = entries(project, id) else { throw ChatError("This copy no longer exists") }
+        guard list(project).contains(id), let old = entries(project, id) else { throw Problem("This copy no longer exists") }
         // Kept aside first: making the new copy may delete the oldest one.
         let aside = folder.appending(path: project + "/.restore." + UUID().uuidString)
         defer { Self.remove(aside.path) }
@@ -79,7 +79,7 @@ actor LightCopies {
             for n in differ where Self.exists(aside.path + "/" + n) { try Self.clone(aside.path + "/" + n, work + "/new/" + n, bytes: 0) }
             for n in differ {
                 for (from, to) in [(source + "/" + n, work + "/old/" + n), (work + "/new/" + n, source + "/" + n)] where Self.exists(from) {
-                    guard rename(from, to) == 0 else { throw ChatError("Some files cannot be put back: \(String(cString: strerror(errno)))") }
+                    guard rename(from, to) == 0 else { throw Problem("Some files cannot be put back: \(String(cString: strerror(errno)))") }
                     moved.append((from, to))
                 }
             }
@@ -95,7 +95,7 @@ actor LightCopies {
     func forget(_ project: String) throws {
         let here = folder.appending(path: project)
         Self.remove(here.path)
-        guard !Self.exists(here.path) else { throw ChatError("The saved versions cannot be deleted") }
+        guard !Self.exists(here.path) else { throw Problem("The saved versions cannot be deleted") }
     }
 
     // MARK: Pieces
@@ -112,23 +112,23 @@ actor LightCopies {
 
     /// Everything in a folder, without following links nor entering other disks.
     static func look(_ root: String) throws -> [String: Entry] {
-        guard let c = strdup(root) else { throw ChatError("The project files cannot be read") }
+        guard let c = strdup(root) else { throw Problem("The project files cannot be read") }
         defer { free(c) }
         var paths: [UnsafeMutablePointer<CChar>?] = [c, nil], out: [String: Entry] = [:]
-        guard let f = fts_open(&paths, FTS_PHYSICAL | FTS_NOCHDIR | FTS_XDEV, nil) else { throw ChatError("The project files cannot be read") }
+        guard let f = fts_open(&paths, FTS_PHYSICAL | FTS_NOCHDIR | FTS_XDEV, nil) else { throw Problem("The project files cannot be read") }
         defer { fts_close(f) }
         let skip = root.utf8.count + 1
         while let e = fts_read(f)?.pointee {
             guard e.fts_level > 0 else {
-                if Int32(e.fts_info) == FTS_DNR || Int32(e.fts_info) == FTS_NS { throw ChatError("The project files cannot be read") }
+                if Int32(e.fts_info) == FTS_DNR || Int32(e.fts_info) == FTS_NS { throw Problem("The project files cannot be read") }
                 continue
             }
             if Int32(e.fts_info) == FTS_DP { continue }
             let path = String(String(cString: e.fts_path).utf8.dropFirst(skip)) ?? ""
             if e.fts_level == 1, path.hasPrefix(".dwarfshell-restore-") { fts_set(f, fts_children(f, 0), 0); continue }
-            guard let s = e.fts_statp?.pointee, ![FTS_NS, FTS_ERR].contains(Int32(e.fts_info)) else { throw ChatError("Some files of the project cannot be read: \(VisibleText.of(path))") }
+            guard let s = e.fts_statp?.pointee, ![FTS_NS, FTS_ERR].contains(Int32(e.fts_info)) else { throw Problem("Some files of the project cannot be read: \(VisibleText.of(path))") }
             out[path] = Entry(mode: s.st_mode, size: s.st_size, node: s.st_ino, changed: Int64(s.st_ctimespec.tv_sec) * 1_000_000_000 + Int64(s.st_ctimespec.tv_nsec))
-            guard out.count <= mostFiles else { throw ChatError("The project has too many files") }
+            guard out.count <= mostFiles else { throw Problem("The project has too many files") }
         }
         return out
     }
@@ -167,10 +167,10 @@ actor LightCopies {
     private static func clone(_ from: String, _ to: String, bytes: Int64) throws {
         if clonefile(from, to, UInt32(CLONE_NOFOLLOW)) == 0 { return }
         let why = errno
-        guard why == EXDEV || why == ENOTSUP else { throw ChatError("The files cannot be copied: \(String(cString: strerror(why)))") }
+        guard why == EXDEV || why == ENOTSUP else { throw Problem("The files cannot be copied: \(String(cString: strerror(why)))") }
         // Another disk: every byte is copied.
-        guard bytes <= mostOnAnotherDisk else { throw ChatError("The project is larger than 1 GB and is on another disk") }
-        guard copyfile(from, to, nil, copyfile_flags_t(COPYFILE_ALL | COPYFILE_RECURSIVE | COPYFILE_NOFOLLOW)) == 0 else { throw ChatError("The files cannot be copied: \(String(cString: strerror(errno)))") }
+        guard bytes <= mostOnAnotherDisk else { throw Problem("The project is larger than 1 GB and is on another disk") }
+        guard copyfile(from, to, nil, copyfile_flags_t(COPYFILE_ALL | COPYFILE_RECURSIVE | COPYFILE_NOFOLLOW)) == 0 else { throw Problem("The files cannot be copied: \(String(cString: strerror(errno)))") }
     }
 
     /// Also what the project had made read-only. Never through links.

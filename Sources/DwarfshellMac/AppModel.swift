@@ -599,12 +599,12 @@ final class AppModel {
 
     /// May restart the VM, so nothing may be at work in any project.
     func resizeSpace(to new: SpaceSize) async throws {
-        guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
-        guard projectLife.downloading.isEmpty else { throw ChatError("The code is still being downloaded: try again when it has finished") }
-        guard !browser.isAdding else { throw ChatError("The browser is being added: try again when it has finished") }
+        guard engine.isAtRest else { throw Problem("The agent is working: wait for it to finish, or stop it") }
+        guard projectLife.downloading.isEmpty else { throw Problem("The code is still being downloaded: try again when it has finished") }
+        guard !browser.isAdding else { throw Problem("The browser is being added: try again when it has finished") }
         await engine.settle()
-        guard await engine.sessions.stopAll(in: { !self.isLight($0) }) else { throw ChatError("A program of the project does not stop") }
-        guard await Workshop.isQuiet(), engine.isAtRest else { throw ChatError("A project is being used: try again when it has finished") }
+        guard await engine.sessions.stopAll(in: { !self.isLight($0) }) else { throw Problem("A program of the project does not stop") }
+        guard await Workshop.isQuiet(), engine.isAtRest else { throw Problem("A project is being used: try again when it has finished") }
         defer { Task { await space.measure() } }
         try await setup.hold { try await space.resize(to: new) }
     }

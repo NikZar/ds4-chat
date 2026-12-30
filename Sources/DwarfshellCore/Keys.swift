@@ -64,7 +64,7 @@ public struct KeyStore: Sendable {
         guard s == errSecSuccess || s == errSecItemNotFound else { throw problem(s) }
     }
 
-    private func problem(_ s: OSStatus) -> ChatError {
-        ChatError("The keychain did not give the key: \(SecCopyErrorMessageString(s, nil) as String? ?? String(localized: "error \(s)"))")
+    private func problem(_ s: OSStatus) -> Problem {
+        Problem("The keychain did not give the key: \(SecCopyErrorMessageString(s, nil) as String? ?? String(localized: "error \(s)"))")
     }
 }

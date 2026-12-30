@@ -50,13 +50,13 @@ public final class LimaInstaller {
 
         try await Transfer(file, archive, configuration) { _ in }.run()
         guard try await ModelDownloader.digest(of: archive) == file.sha256 else {
-            throw ChatError(String(localized: "The downloaded file is damaged and was deleted. Download it again."))
+            throw Problem(String(localized: "The downloaded file is damaged and was deleted. Download it again."))
         }
         let tar = await Subprocess("/usr/bin/tar", ["-xzf", archive.path, "-C", new.path]).finish(within: .seconds(120))
         try? files.removeItem(at: archive)
         // It must run here before it takes its place.
         let version = await Subprocess(new.appending(path: "bin/limactl").path, ["--version"]).finish(within: .seconds(60))
-        guard tar.status == 0, version.status == 0 else { throw ChatError(String(localized: "Lima was downloaded, but it does not start on this Mac.")) }
+        guard tar.status == 0, version.status == 0 else { throw Problem(String(localized: "Lima was downloaded, but it does not start on this Mac.")) }
         try? files.removeItem(at: folder)
         try files.moveItem(at: new, to: folder)
     }

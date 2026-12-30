@@ -47,7 +47,7 @@ public final class WorkshopSetup {
     /// Runs something that may restart the VM, then brings back the projects
     /// that were ready. New preparations wait for the end.
     public func hold(_ change: () async throws -> Void) async throws {
-        guard !isPreparing else { throw ChatError("An environment is being prepared: try again when it is ready") }
+        guard !isPreparing else { throw Problem("An environment is being prepared: try again when it is ready") }
         isHeld = true
         let ready = states.filter { $0.value == .ready && workshop.needsVM($0.key) }.keys.sorted()
         // Their windows say that commands and files must wait.
@@ -80,7 +80,7 @@ public final class WorkshopSetup {
 
     /// While this lasts, nothing can prepare the project again.
     public func delete(_ project: String) async throws {
-        guard !isPreparing else { throw ChatError("An environment is being prepared: try again when it is ready") }
+        guard !isPreparing else { throw Problem("An environment is being prepared: try again when it is ready") }
         states[project] = .deleting
         defer { states[project] = nil; next() }
         try await workshop.delete(project)

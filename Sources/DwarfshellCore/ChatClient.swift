@@ -36,15 +36,6 @@ public enum ChatEvent: Sendable, Equatable {
     case usage(prompt: Int, cached: Int, completion: Int)
 }
 
-public struct ChatError: LocalizedError, Sendable {
-    public var errorDescription: String?
-    /// Words of the app, which are translated.
-    public init(_ s: LocalizedStringResource) { errorDescription = String(localized: s) }
-    /// Text that comes from elsewhere.
-    @_disfavoredOverload
-    public init(_ s: String) { errorDescription = s }
-}
-
 public struct ChatClient: Sendable {
     let base: URL
     private let session: URLSession
@@ -66,7 +57,7 @@ public struct ChatClient: Sendable {
         let root = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         guard let models = root?["data"] as? [[String: Any]],
               let ctx = models.first?["context_length"] as? Int
-        else { throw ChatError("Unexpected answer from ds4-server") }
+        else { throw Problem("Unexpected answer from ds4-server") }
         return (models.first?["id"] as? String, ctx)
     }
 
@@ -95,7 +86,7 @@ public struct ChatClient: Sendable {
                     guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                         var body = ""
                         for try await l in bytes.lines { body += l }
-                        throw ChatError(Self.errorMessage(Data(body.utf8)) ?? String(localized: "ds4-server error"))
+                        throw Problem(Self.errorMessage(Data(body.utf8)) ?? String(localized: "ds4-server error"))
                     }
                     var done = false
                     for try await line in bytes.lines {
@@ -103,7 +94,7 @@ public struct ChatClient: Sendable {
                         for e in try Self.parse(line) { out.yield(e) }
                     }
                     try Task.checkCancellation()
-                    if !done { throw ChatError("ds4-server closed the connection") }
+                    if !done { throw Problem("ds4-server closed the connection") }
                     out.finish()
                 } catch {
                     out.finish(throwing: error)
@@ -122,7 +113,7 @@ public struct ChatClient: Sendable {
     static func parse(_ line: String) throws -> [ChatEvent] {
         guard line.hasPrefix("data: ") else { return [] }
         let data = Data(line.dropFirst(6).utf8)
-        if let e = errorMessage(data) { throw ChatError(e) }
+        if let e = errorMessage(data) { throw Problem(e) }
         guard let o = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
         var out: [ChatEvent] = []
         for c in o["choices"] as? [[String: Any]] ?? [] {

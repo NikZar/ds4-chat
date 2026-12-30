@@ -32,7 +32,7 @@ extension Workshop {
         let script = try Data(contentsOf: scripts.appending(path: "copies.py"))
         let r = await Subprocess(limactl, inVM + ["python3", "-I", "-", op, project] + more, input: script).finish(within: .seconds(400))
         let last = r.output.split(separator: "\n").last.map(String.init) ?? ""
-        guard r.status == 0 else { throw ChatError("Safety copy: \(ScriptText.shown(VisibleText.of(String(last.prefix(200)))))") }
+        guard r.status == 0 else { throw Problem("Safety copy: \(ScriptText.shown(VisibleText.of(String(last.prefix(200)))))") }
         return try JSONDecoder().decode(T.self, from: Data(last.utf8))
     }
 }

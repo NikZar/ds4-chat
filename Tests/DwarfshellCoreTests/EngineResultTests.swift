@@ -9,7 +9,7 @@ private final class NamedRunner: CommandRunner, @unchecked Sendable {
     var ran: [String] { lock.withLock { commands } }
     func set(copyFails: Bool, checkFails: Bool = false) { lock.withLock { self.copyFails = copyFails; self.checkFails = checkFails } }
 
-    func check(_: String) async throws { if lock.withLock({ checkFails }) { throw ChatError("the VM is off") } }
+    func check(_: String) async throws { if lock.withLock({ checkFails }) { throw Problem("the VM is off") } }
     func run(_ job: CommandJob, question _: SiteQuestion?) async -> CommandResult {
         lock.withLock { commands.append(job.command) }
         return switch job.command {
@@ -25,7 +25,7 @@ private final class NamedRunner: CommandRunner, @unchecked Sendable {
         default: CommandResult(outcome: .finished, exitCode: 0, output: "ok")
         }
     }
-    func snapshot(_: String) async throws -> String { if lock.withLock({ copyFails }) { throw ChatError("The disk is full") }; return "copy" }
+    func snapshot(_: String) async throws -> String { if lock.withLock({ copyFails }) { throw Problem("The disk is full") }; return "copy" }
     func restore(_: String, in _: String) async throws -> String { "before" }
     func changes(since _: String, in _: String) async throws -> FileChanges { FileChanges(listed: [], others: 0) }
 }
@@ -136,7 +136,7 @@ private final class NamedRunner: CommandRunner, @unchecked Sendable {
         all += try await scene("the user stops the reply at the question", Self.run("ok", "ok"), [.stop], on: e)
         e.scripted.confirmsEverything = { _ in false }
 
-        e.scripted.keys = { _ in throw ChatError("The package sites cannot be removed") }
+        e.scripted.keys = { _ in throw Problem("The package sites cannot be removed") }
         all += try await scene("the settings of the project do not apply", Self.run("ok", "ok"), on: e)
         e.scripted.keys = { _ in [] }
 
