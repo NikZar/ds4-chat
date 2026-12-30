@@ -120,6 +120,11 @@ public struct Message: Codable, Identifiable, Sendable, Equatable {
     public var recap: Recap?
     /// Text for the model that follows the user's own words.
     public var note: String?
+    /// For a user's message: from here on the model runs with another steering than before in this chat. Never sent to the model.
+    public var steeringChanged: Bool?
+    /// For a user's message: written while the agent worked, and read before its next step.
+    /// It belongs to the request that was under way: copies, recaps and limits stay with that one.
+    public var correction: Bool?
     public var interrupted = false
     public var truncated = false
     public var error: String?
@@ -142,6 +147,9 @@ public struct Message: Codable, Identifiable, Sendable, Equatable {
         if let note { parts.append(note) }
         return parts.joined(separator: "\n\n")
     }
+
+    /// A message of the user that starts a request of its own.
+    public var isRequest: Bool { role == .user && correction != true }
 
     var failed: Bool { role == .assistant && error != nil && text.isEmpty && toolCalls == nil }
 
@@ -190,6 +198,8 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
     public var compaction: Compaction?
     /// Something the model must know with the next message.
     public var pendingNote: String?
+    /// The steering the model had at the last request, as `ModelTuning.steeringMark`. What was read with it stays as it was.
+    public var steering: String?
     public var contextUsed = 0
 
     public init(systemPrompt: String, effort: Effort) {

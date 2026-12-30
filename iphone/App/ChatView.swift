@@ -9,6 +9,8 @@ struct ChatView: View {
     /// Nil until the user chooses: then the Mac's own holds.
     @State private var reasoning: Reasoning?
     @State private var showsSettings = false
+    /// What is being written. Here, because a no to a command can take it along.
+    @State private var text = ""
 
     private var chat: UUID? { if case .chat(let id) = place { id } else { nil } }
     private var project: String? {
@@ -20,8 +22,8 @@ struct ChatView: View {
         Transcript(chat: chat)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 10) {
-                    if let q = mac.state.question, q.chat == chat { QuestionCard(question: q, project: mac.state.projects.first { $0.id == q.project }?.title ?? q.project).id(q.id) }
-                    Composer(chat: chat, project: project, reasoning: reasoning, started: started)
+                    if let q = mac.state.question, q.chat == chat { QuestionCard(question: q, project: mac.state.projects.first { $0.id == q.project }?.title ?? q.project, written: $text).id(q.id) }
+                    Composer(chat: chat, project: project, reasoning: reasoning, started: started, text: $text)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8).background(.bar)
             }
@@ -52,7 +54,12 @@ private struct Transcript: View {
                 if mac.hasEarlier { Text("Earlier messages are on the Mac").font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity) }
                 ForEach(mac.messages) { MessageRow(message: $0) }
                 LiveReply(chat: chat)
-                ForEach(mac.state.waiting.filter { $0.chat == chat }) { w in UserBubble(text: w.text, files: []).opacity(0.5) }
+                ForEach(mac.state.waiting.filter { $0.chat == chat }) { w in
+                    // Not read yet. A Mac from before does not say when it will be.
+                    UserBubble(text: w.text, files: [], note: w.entersAtNextStep.map { enters in
+                        !enters ? "In line: after this work" : mac.state.question?.chat == chat ? "Enters after your answer" : "Enters at the next step"
+                    }).opacity(0.5)
+                }
             }
             .padding()
         }
@@ -95,8 +102,8 @@ private struct MessageRow: View {
 
     var body: some View {
         switch message.kind {
-        case .user: UserBubble(text: message.text, files: message.files)
-        case .command: CommandRow(command: message.command ?? "", output: message.text, outcome: message.outcome ?? .notRun, exitCode: message.exitCode)
+        case .user: UserBubble(text: message.text, files: message.files, note: message.correction == true ? "Read by the agent while it worked" : nil)
+        case .command: CommandRow(command: message.command ?? "", output: message.text, outcome: message.outcome ?? .notRun, exitCode: message.exitCode, skippedForCorrection: message.skippedForCorrection == true)
         case .model:
             VStack(alignment: .leading, spacing: 6) {
                 if !message.text.isEmpty { MarkdownText(text: message.text) }
@@ -111,14 +118,19 @@ private struct MessageRow: View {
 private struct UserBubble: View {
     let text: String
     let files: [String]
+    /// When the agent reads it, or that it has, for a message written while it worked.
+    var note: LocalizedStringResource?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(files.enumerated()), id: \.offset) { _, f in Label { Text(verbatim: f) } icon: { Image(systemName: "paperclip") }.font(.footnote) }
-            if !text.isEmpty { Text(verbatim: text).textSelection(.enabled) }
+        VStack(alignment: .trailing, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(files.enumerated()), id: \.offset) { _, f in Label { Text(verbatim: f) } icon: { Image(systemName: "paperclip") }.font(.footnote) }
+                if !text.isEmpty { Text(verbatim: text).textSelection(.enabled) }
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(.accent.opacity(0.15), in: .rect(cornerRadius: 18))
+            if let note { Text(note).font(.caption).foregroundStyle(.secondary) }
         }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .background(.accent.opacity(0.15), in: .rect(cornerRadius: 18))
         .frame(maxWidth: .infinity, alignment: .trailing).padding(.leading, 40)
     }
 }
@@ -128,6 +140,7 @@ private struct CommandRow: View {
     let output: String
     let outcome: ChatMessage.Outcome
     let exitCode: Int?
+    var skippedForCorrection = false
 
     var body: some View {
         DisclosureGroup {
@@ -147,7 +160,8 @@ private struct CommandRow: View {
     }
 
     private var label: LocalizedStringResource {
-        switch outcome {
+        if skippedForCorrection { return "Skipped for your correction" }
+        return switch outcome {
         case .finished: exitCode == 0 ? "Ran" : "Finished with error \(exitCode ?? -1)"
         case .refused: "Declined"
         case .stopped: "Stopped"
@@ -173,6 +187,8 @@ private struct QuestionCard: View {
     @Environment(MacClient.self) private var mac
     let question: MacQuestion
     let project: String
+    /// What the user is writing below.
+    @Binding var written: String
     @State private var answering = false
     @State private var problem: String?
     @State private var seen = false
@@ -197,15 +213,25 @@ private struct QuestionCard: View {
                 else { Button("Run") { answer(true) }.buttonStyle(.borderedProminent).disabled(!seen) }
             }
             .controlSize(.large).tint(.waiting).disabled(answering)
+            // Writing alone never answers. With a no, what is written can go along as what to do instead.
+            if case .command = question.subject, mac.state.corrects == true, !correction.isEmpty, correction.utf8.count <= Link.longestText {
+                Button("Decline and Send What You Wrote") { answer(false, correction: correction) }
+                    .buttonStyle(.bordered).tint(.waiting).disabled(answering).frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .padding(14).background(.waiting.opacity(0.12), in: .rect(cornerRadius: 18))
         .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(.waiting.opacity(0.5)) }
     }
 
-    private func answer(_ yes: Bool) {
+    private var correction: String { written.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func answer(_ yes: Bool, correction: String? = nil) {
         answering = true; problem = nil
         Task {
-            do { try await mac.answer(question, allows: yes) } catch {
+            do {
+                try await mac.answer(question, allows: yes, correction: correction)
+                if let correction, written.trimmingCharacters(in: .whitespacesAndNewlines) == correction { written = "" }
+            } catch {
                 answering = false
                 if !error.isCancelled { problem = error is LinkError ? String(localized: "The Mac is no longer asking this.") : error.localizedDescription }
                 return
@@ -242,7 +268,7 @@ private struct Composer: View {
     let project: String?
     let reasoning: Reasoning?
     let started: (UUID) -> Void
-    @State private var text = ""
+    @Binding var text: String
     @State private var sending = false
     @State private var failed = false
     /// Kept when sending fails, so that trying again cannot ask twice.
@@ -253,24 +279,36 @@ private struct Composer: View {
             if failed { Text("The Mac did not confirm. Your message is still here: try again.").font(.footnote).foregroundStyle(.waiting) }
             if mac.status != .connected { Text("Not connected to the Mac").font(.footnote).foregroundStyle(.secondary) }
             HStack(alignment: .bottom, spacing: 8) {
-                TextField("Message", text: $text, axis: .vertical).lineLimit(1...6)
+                TextField(corrects ? "Correct it while it works" : "Message", text: $text, axis: .vertical).lineLimit(1...6)
                     .padding(.horizontal, 14).padding(.vertical, 9).background(.fill.tertiary, in: .rect(cornerRadius: 20))
                 if let chat, mac.state.active == chat {
                     Button("Stop", systemImage: "stop.circle.fill") { mac.stopReply(chat) }.foregroundStyle(.red).font(.system(size: 32))
                 }
-                Button("Send", systemImage: "arrow.up.circle.fill") { Task { await send() } }
-                    .foregroundStyle(.tint).font(.system(size: 32))
-                    .disabled(sending || mac.status != .connected || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || text.utf8.count > Link.longestText)
+                let off = sending || mac.status != .connected || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || text.utf8.count > Link.longestText
+                if corrects {
+                    // A touch sends it for the agent's next step. Holding offers to wait for the end.
+                    Menu {
+                        Button("Send when it has finished", systemImage: "clock") { Task { await send(later: true) } }
+                        Button("Send for its next step", systemImage: "arrow.up") { Task { await send() } }
+                    } label: { Label("Send", systemImage: "arrow.up.circle.fill") } primaryAction: { Task { await send() } }
+                        .foregroundStyle(.tint).font(.system(size: 32)).disabled(off)
+                } else {
+                    Button("Send", systemImage: "arrow.up.circle.fill") { Task { await send() } }
+                        .foregroundStyle(.tint).font(.system(size: 32)).disabled(off)
+                }
             }
             .labelStyle(.iconOnly).buttonStyle(.plain)
         }
     }
 
-    private func send() async {
+    /// The agent is at work on this chat, on a Mac that reads what is written before its next step.
+    private var corrects: Bool { chat != nil && mac.state.active == chat && mac.state.corrects == true }
+
+    private func send(later: Bool = false) async {
         sending = true; failed = false
         defer { sending = false }
-        var a = PhoneRequest.Ask(chat: chat, project: chat == nil ? project : nil, text: text, reasoning: chat == nil ? reasoning : nil)
-        if let last, last.text == a.text, last.chat == a.chat, last.reasoning == a.reasoning { a = last }
+        var a = PhoneRequest.Ask(chat: chat, project: chat == nil ? project : nil, text: text, reasoning: chat == nil ? reasoning : nil, later: later && corrects ? true : nil)
+        if let last, last.text == a.text, last.chat == a.chat, last.reasoning == a.reasoning, last.later == a.later { a = last }
         last = a
         guard let id = await mac.ask(a) else { failed = true; return }
         last = nil

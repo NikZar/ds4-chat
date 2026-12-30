@@ -126,11 +126,17 @@ private struct ModelSettings: View {
                     ForEach([8192, 16_384, 32_768, 65_536], id: \.self) { Text("\($0) tokens").tag($0) }
                 }
                 Toggle("Faster generation (MTP)", isOn: $model.mtp)
+                Text("A larger context uses more memory.").font(.callout).foregroundStyle(.secondary)
+            }
+            AdvancedModelSettings()
+            Section {
                 HStack {
-                    Text("Context and MTP change when the model restarts. A larger context uses more memory.")
+                    // Never in the middle of the agent's work: the model restarts when nothing is under way.
+                    Text(model.appliesAtRest ? "It will apply as soon as the agent has finished." : model.needsApply ? "The changes on this page hold when the model restarts, for every chat." : "What is on this page holds for every chat, from when the model starts.")
                         .font(.callout).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Restart the Model") { model.restart() }
+                    if model.appliesAtRest { Button("Cancel") { model.cancelApply() } }
+                    else { Button("Apply") { model.apply() }.buttonStyle(.borderedProminent).disabled(!model.needsApply) }
                 }
             }
             Section {
@@ -145,6 +151,65 @@ private struct ModelSettings: View {
             }
         }
         .settingsForm()
+    }
+}
+
+/// What ds4 changes in how it runs the model. It shows as active only what ds4 really does for
+/// the model that is loaded: for the others ds4 would take the option and do nothing.
+private struct AdvancedModelSettings: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        let name = model.modelName, server = model.engine.server
+        let running = server.state == .stopped ? [] : server.config?.tuning ?? []
+        Section("Advanced") {
+            LabeledContent("Model loaded") { name.map { Text(verbatim: $0) } ?? Text("Not loaded yet") }
+            LabeledContent {
+                HStack {
+                    if let f = model.tuning.steeringFile {
+                        Text(verbatim: URL(filePath: f).lastPathComponent).lineLimit(1).truncationMode(.middle).help(f)
+                        Button("Remove") { model.tuning.steeringFile = nil }
+                    }
+                    Button("Choose…") { model.chooseSteeringFile() }
+                }
+            } label: {
+                Text("Steering")
+                Text("A file of directions tones down or accentuates a trait of the model, such as how much it writes. Each file is made for one model.")
+            }
+            if model.tuning.steeringFile != nil {
+                Slider(value: $model.tuning.steering, in: ModelTuning.steeringRange, step: 0.25) { Text("Strength") } minimumValueLabel: { Text("Tone down") } maximumValueLabel: { Text("Accentuate") }
+            }
+            let steering = model.tuning.steering(for: name)
+            if steering != .off || model.tuning.steeringFile != nil { status(steering, isOn: !ModelTuning.steeringMark(running).isEmpty) }
+            Link("How steering works and how to make a file, in the guide of ds4", destination: ModelTuning.guide).font(.callout)
+            Slider(value: Binding { Double(model.tuning.power) } set: { model.tuning.power = Int($0) }, in: Double(ModelTuning.powerRange.lowerBound)...Double(ModelTuning.powerRange.upperBound), step: 10) {
+                Text("Power")
+                Text("Less keeps the Mac cooler and quieter, and the replies slower.")
+            } minimumValueLabel: { Text("Quieter") } maximumValueLabel: { Text("Faster") }
+            switch model.tuning.power(for: name) {
+            case .full: EmptyView()
+            case .unknownModel: note("The model has not been loaded yet. Load it once: then the app knows whether ds4 can do this for it.", warns: false)
+            case .unsupported(let m): note("ds4 does not support this for \(m) yet: nothing changes. It will work when ds4 does.", warns: true)
+            case .ready(let p): note(running.contains("--power") ? "Active: \(p)% of the power." : "Ready: \(p)% of the power, when you apply.", warns: false)
+            }
+        }
+    }
+
+    @ViewBuilder private func status(_ s: ModelTuning.Steering, isOn: Bool) -> some View {
+        switch s {
+        case .off: note("Not active: the strength is at zero.", warns: false)
+        case .unknownModel: note("The model has not been loaded yet. Load it once: then the app knows whether ds4 can do this for it.", warns: false)
+        case .unsupported(let m): note("ds4 does not support this for \(m) yet: nothing changes. It will work when ds4 does.", warns: true)
+        case .missingFile: note("The file is not there any more.", warns: true)
+        case .wrongFile(let m): note("This file is not for \(m): it has another size. Nothing changes.", warns: true)
+        // The number of ds4, for who follows its guide: there a positive one takes the direction away.
+        case .ready(_, let ffn): note(isOn ? "Active. For ds4 the strength is \(ffn.formatted(.number.precision(.fractionLength(2))))." : "Ready, when you apply. For ds4 the strength is \(ffn.formatted(.number.precision(.fractionLength(2)))).", warns: false)
+        }
+    }
+
+    private func note(_ text: LocalizedStringResource, warns: Bool) -> some View {
+        Group { if warns { Label(text, jelly: .warning).foregroundStyle(.orange) } else { Text(text).foregroundStyle(.secondary) } }.font(.callout)
     }
 }
 

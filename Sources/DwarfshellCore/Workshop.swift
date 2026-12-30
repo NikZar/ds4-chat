@@ -21,6 +21,8 @@ public struct CommandRecord: Codable, Sendable, Equatable {
     public var session: SessionUse?
     /// Set when it was an action of a service. Then `command` says it in words.
     public var door: DoorUse?
+    /// It did not start because the user wrote a correction first.
+    public var skippedForCorrection: Bool?
 
     /// It did not get to its end, or ended with an error.
     public var failed: Bool { outcome != .finished || exitCode != 0 }

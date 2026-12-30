@@ -36,8 +36,11 @@ public enum PhoneRequest: Codable, Sendable, Equatable {
         public var text: String
         /// Only for a new chat: the first message fixes it.
         public var reasoning: Reasoning?
-        public init(id: UUID = UUID(), chat: UUID?, project: String? = nil, text: String, reasoning: Reasoning? = nil) {
-            self.id = id; self.chat = chat; self.project = project; self.text = text; self.reasoning = reasoning
+        /// True to wait for the end of the work under way. Otherwise the agent reads it before its
+        /// next step. Nil from a phone from before, and a Mac from before does not read it.
+        public var later: Bool?
+        public init(id: UUID = UUID(), chat: UUID?, project: String? = nil, text: String, reasoning: Reasoning? = nil, later: Bool? = nil) {
+            self.id = id; self.chat = chat; self.project = project; self.text = text; self.reasoning = reasoning; self.later = later
         }
     }
 
@@ -57,8 +60,11 @@ public enum PhoneRequest: Codable, Sendable, Equatable {
         public var allows: Bool
         /// Made after Face ID. Needed only to allow.
         public var signature: Data?
-        public init(question: UUID, allows: Bool, signature: Data? = nil) {
-            self.question = question; self.allows = allows; self.signature = signature
+        /// Only with a no to a command: what to do instead, which the agent reads right after.
+        /// It never goes with a yes. A Mac from before does not read it.
+        public var correction: String?
+        public init(question: UUID, allows: Bool, signature: Data? = nil, correction: String? = nil) {
+            self.question = question; self.allows = allows; self.signature = signature; self.correction = correction
         }
     }
 }
@@ -111,7 +117,10 @@ public struct MacState: Codable, Sendable, Equatable {
     }
     public struct Waiting: Codable, Sendable, Equatable, Identifiable {
         public var id: UUID, chat: UUID, text: String
-        public init(id: UUID, chat: UUID, text: String) { self.id = id; self.chat = chat; self.text = text }
+        /// True when the agent reads it before its next step, false when it waits for the end of
+        /// the work. Nil on a Mac from before.
+        public var entersAtNextStep: Bool?
+        public init(id: UUID, chat: UUID, text: String, entersAtNextStep: Bool? = nil) { self.id = id; self.chat = chat; self.text = text; self.entersAtNextStep = entersAtNextStep }
     }
 
     public var name = ""
@@ -129,6 +138,8 @@ public struct MacState: Codable, Sendable, Equatable {
     public var newReasoning: Reasoning?
     /// The user in iCloud, only for this app, when the Mac sends notices there.
     public var cloudUser: String?
+    /// The Mac reads `later` of a message and `correction` of an answer. Nil on a Mac from before.
+    public var corrects: Bool?
     public init() {}
 }
 
@@ -163,6 +174,10 @@ public struct ChatMessage: Codable, Sendable, Equatable, Identifiable {
     public var error: String?
     public var interrupted = false
     public var truncated = false
+    /// For a user's message: the agent read it while it worked. Nil on a Mac from before.
+    public var correction: Bool?
+    /// For a command: it did not start because of a correction. Its outcome is `notRun`, which a phone from before knows.
+    public var skippedForCorrection: Bool?
     public init(id: UUID = UUID(), kind: Kind, text: String) { self.id = id; self.kind = kind; self.text = text }
 }
 

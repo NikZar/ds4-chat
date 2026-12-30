@@ -147,7 +147,7 @@ Only one ds4 can run at a time.
 | Sessions | One file per chat, plus the server's KV cache on disk (4 GiB at most) |
 | Compaction | A summary and the latest exchanges in full, as in the agent. It starts a little before 85% (at 74% with 64K, at 61% with 32K) because over HTTP the reasoning of the summary has no separate limit, so room is needed for that too, and for a whole reply. If a reply is cut short all the same, what comes before is summarized and the reply starts again, once. It runs after the reply, while the user reads |
 | Room for the reply | Every reply leaves enough free for a summary |
-| Message queue | You can write while the model works; waiting messages leave together |
+| Message queue | You can write while the model works. In the chat it is working on, the agent reads you before its next step: see [Correcting the agent while it works](#correcting-the-agent-while-it-works). Elsewhere, and when you ask for it, waiting messages leave together when it has finished |
 | Date and time | Only once, at the start of the chat |
 | Reading progress | Taken from the server's log, because the API does not expose it |
 | Freeing the memory | Without use for 5 minutes (the time is in the settings) the server quits and gives back about 36 GB; it starts again when the window comes to the front. On an M3 Max it takes about 1 second if macOS still has the file in memory, about 13 if it must read it all from disk. Chats continue from the cache on disk |
@@ -425,6 +425,93 @@ sequenceDiagram
 ```
 
 In a light project the workshop is the fence, and the guardian is the filter inside the app: see [Light projects](#light-projects).
+
+### Correcting the agent while it works
+
+What you write in a chat while its agent works is a correction: "use blue, not green". The agent reads it
+before its next step, without stopping and starting again. Command-Return, or "After this work" on the
+waiting message, keeps it for the end instead, as a new request. "Stop" still ends everything at once.
+
+```mermaid
+sequenceDiagram
+    participant U as You
+    participant A as Dwarfshell
+    participant M as Model
+    participant W as Workshop
+    M->>A: asks for three commands
+    A->>W: starts the first
+    U->>A: writes a correction
+    Note over A: waits: "Enters at the next step"
+    W-->>A: result of the first
+    A-->>M: result of the first
+    A-->>M: the other two: not executed, the user wrote a correction
+    A->>M: the correction, at the end of the chat
+    M->>A: goes on, knowing it
+```
+
+- **When it enters.** The command that is running ends first. The others of the same reply do not start,
+  and each gets its result, "Skipped for your correction". While the model thinks or writes, the
+  correction enters when that reply ends. Nothing is cut short: for that there is "Stop".
+- **Nothing is read again.** The correction is added at the end of the chat, as a message of yours, so
+  the model keeps all it has already read.
+- **Never a yes, never a no.** While a command or a site waits for your answer, what you write waits
+  too: "Enters after your answer". Only the buttons answer. When something is written, the question
+  about a command offers "Decline and Send What You Wrote": a no, with what to do instead.
+- **The same request.** A correction does not start a request: the copy of the files, the recap, the
+  limit of commands and the limit of sites stay with the message that started the work.
+- **In the chat.** Until the agent reads it, the message waits above the box, where you can still edit
+  it or keep it for later. Then it takes its place among the commands, where it entered, marked
+  "Read by the agent while it worked".
+
+From an iPhone it is the same: a touch on "Send" corrects, holding it offers to wait for the end, and
+the question about a command has "Decline and Send What You Wrote". The Mac and the iPhone still speak
+version 1: these are values that may be missing, so an iPhone app 0.1.0 goes on working with a new Mac.
+From there a message sent while the agent works is a correction too, shown as an ordinary message.
+
+### Advanced settings of the model
+
+"Advanced", in the settings of the model, has what ds4 can change in how it runs a model. It holds for
+every chat, because the server is one.
+
+- **Steering.** ds4 calls it [directional steering](https://github.com/antirez/ds4/blob/main/dir-steering/README.md):
+  a file of directions, made for one model with the tools of ds4, and a strength, to tone down or
+  accentuate a trait, such as how much the model writes. You choose the file by hand.
+- **Power.** How hard the GPU works: less keeps the Mac cooler and quieter, and the replies slower.
+
+ds4 takes these options for any model, also where they do nothing. So the app passes them only to a
+model that ds4 says it changes, and tells you when it does not:
+
+| Model, as ds4 names it | Steering | Power |
+| --- | --- | --- |
+| `deepseek-v4-flash` | yes, a file of 43 × 4096 | yes |
+| `deepseek-v4-pro` | no | yes |
+| `deepseek-v4.1-flash` | yes, 40 × 5120 | no |
+| `glm-5.3-flash` | yes, 45 × 4096 | no |
+| `qwen3.8-flash-next` | yes, 48 × 2560 | no |
+| `mistral-5-nano`, the one the app downloads, and the others | not yet | not yet |
+
+The list is in `ModelTuning.swift`, taken from ds4 at the commit in `DS4_COMMIT`: when ds4 supports
+another model, it changes there. A file of the wrong size for the model is not passed either. The app
+learns which model a file is the first time ds4 loads it.
+
+```mermaid
+flowchart LR
+    S["Settings: file, strength, power"] --> Q{"Does ds4 change<br/>this model with it?"}
+    Q -- no --> N["Nothing is passed:<br/>the page says why"]
+    Q -- yes --> P["Apply"]
+    P --> R{"Is the agent at rest?"}
+    R -- no --> T["Waits for it to finish"] --> R
+    R -- yes --> L["The model restarts<br/>with the new settings"]
+```
+
+"Apply" never stops the agent: the model restarts when nothing is under way. The context and MTP change
+the same way. In a chat that goes on after the steering changed, a line says where: what the model had
+already read of it stays as it was, also in the cache on disk. Nothing that asks for a yes or sets a
+limit reads these settings.
+
+Not tried with a model that ds4 steers: the Mac it was built on runs Mistral 5 Nano. There the app
+was seen to learn the name of the model and to pass it nothing. The rest, the refusal of a wrong file
+and the strength as ds4 wants it, is covered by the tests, which need no model.
 
 ### Running programs
 
@@ -1075,6 +1162,7 @@ swift run dwarfshell-check ../ds4         # with the real model, about a minute
 swift run dwarfshell-check ../ds4 test    # real commands in the project "test", approved automatically
 swift run dwarfshell-check ../ds4 light   # a light project, with the real model and no VM
 swift run dwarfshell-check ../ds4 sessions # only the running programs of a light project, with the real model
+swift run dwarfshell-check ../ds4 correct  # a correction written while the agent works, in a light project, with the real model
 swift run dwarfshell-check ../ds4 show     # only what a reply asks the app to draw, in a light project, with the real model
 swift run dwarfshell-check ../ds4 doors   # the doors, with the real model and a stand-in service; "doors real" also asks DeepWiki, on the Internet; "doors figma" the Figma open on this Mac
 swift run dwarfshell-check - test files   # only the files that come and go in an isolated project, without a model

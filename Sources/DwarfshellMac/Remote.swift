@@ -23,7 +23,7 @@ extension AppModel: RemoteDesk {
     func remoteChat(_ id: UUID) -> Conversation? { engine.conversation(id) }
     func remoteLive() -> Live? { engine.remoteLive }
 
-    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?) -> UUID? {
+    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?, later: Bool) -> UUID? {
         if let project, !projects.contains(project) { return nil }
         let id: UUID
         if let chat {
@@ -33,17 +33,17 @@ extension AppModel: RemoteDesk {
             id = engine.newConversation(effort: reasoning.flatMap { Effort(rawValue: $0.rawValue) } ?? newEffort)
             engine.setProject(project, for: id)
         }
-        engine.send(text, to: id)
+        engine.send(text, to: id, later: later)
         return id
     }
 
     func remoteStop(_ chat: UUID) { engine.stop(chat) }
 
-    func remoteAnswer(_ key: String, allows: Bool) -> Bool {
+    func remoteAnswer(_ key: String, allows: Bool, correction: String?) -> Bool {
         guard engine.question?.id == key, let p = engine.proposal else { return false }
         if engine.activity == .confirming {
             guard !isLight(p.project), !p.addsBrowser, p.door == nil else { return false }
-            if allows { engine.approve(p.id) } else { engine.refuse(p.id) }
+            if allows { engine.approve(p.id) } else if let correction { engine.refuse(p.id, correcting: correction) } else { engine.refuse(p.id) }
         } else {
             guard let r = engine.siteRequests.first else { return false }
             answer(r, allows ? .once : .no)

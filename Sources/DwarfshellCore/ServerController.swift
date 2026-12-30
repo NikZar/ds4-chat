@@ -10,10 +10,12 @@ public struct ServerConfig: Sendable, Equatable {
     public var mtp: Bool
     public var cache: URL
     public var cacheMB: Int
+    /// From `ModelTuning`: only what ds4 does for the model that is there.
+    public var tuning: [String]
 
-    public init(folder: URL, engine: URL? = nil, context: Int, mtp: Bool, cache: URL, cacheMB: Int = 4096) {
+    public init(folder: URL, engine: URL? = nil, context: Int, mtp: Bool, cache: URL, cacheMB: Int = 4096, tuning: [String] = []) {
         self.folder = folder; self.engine = engine ?? folder; self.context = context; self.mtp = mtp
-        self.cache = cache; self.cacheMB = cacheMB
+        self.cache = cache; self.cacheMB = cacheMB; self.tuning = tuning
     }
 }
 
@@ -27,6 +29,12 @@ public final class ServerController {
     /// Read from the server log: the HTTP stream carries only keepalives.
     public private(set) var prefill: Double?
     public private(set) var log: [String] = []
+    /// The model as ds4 names it, known once it has answered. It stays while the model rests.
+    public private(set) var model: String?
+    /// What the server that is running, or the last one, was started with.
+    public private(set) var config: ServerConfig?
+    /// The steering the model is running with, or nothing.
+    public var steeringMark: String { process == nil ? "" : ModelTuning.steeringMark(config?.tuning ?? []) }
     @ObservationIgnored public private(set) var client: ChatClient?
     @ObservationIgnored public var onReady: (@MainActor () -> Void)?
 
@@ -63,6 +71,7 @@ public final class ServerController {
         }
         generation += 1
         let run = generation
+        config = c
         log = []
         prefill = nil
         state = .starting
@@ -73,7 +82,7 @@ public final class ServerController {
         p.arguments = ["-c", Self.supervisor, "dwarfshell", binary.path,
                        "--host", "127.0.0.1", "--port", "\(port)", "--ctx", "\(c.context)",
                        "--kv-disk-dir", c.cache.path, "--kv-disk-space-mb", "\(c.cacheMB)",
-                       "--kv-cache-continued-interval-tokens", "4096"] + (c.mtp ? ["--mtp"] : [])
+                       "--kv-cache-continued-interval-tokens", "4096"] + (c.mtp ? ["--mtp"] : []) + c.tuning
         p.standardInput = input
         p.standardOutput = output
         p.standardError = output
@@ -119,8 +128,9 @@ public final class ServerController {
                 let c = ChatClient(port: port)
                 Task {
                     do {
-                        let ctx = try await c.contextLength()
+                        let (name, ctx) = try await c.model()
                         guard run == self.generation, self.state == .starting else { return }
+                        self.model = name
                         self.client = c
                         self.state = .ready(context: ctx)
                         self.onReady?()

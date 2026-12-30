@@ -85,6 +85,13 @@ final class AppModel {
     var folder: String { didSet { defaults.set(folder, forKey: "folder") } }
     var context: Int { didSet { defaults.set(context, forKey: "context") } }
     var mtp: Bool { didSet { defaults.set(mtp, forKey: "mtp") } }
+    /// What ds4 changes in how it runs the model, for every chat. Like the context, it holds from the next start of the model.
+    var tuning: ModelTuning { didSet { defaults.set(try? JSONEncoder().encode(tuning), forKey: "modelTuning") } }
+    /// The model that each file turned out to be, once ds4 has loaded it: needed before the next start.
+    private var knownModels: [String: String] { didSet { defaults.set(knownModels, forKey: "knownModels") } }
+    /// "Apply" was pressed while the agent worked: the model restarts when it has finished.
+    private(set) var appliesAtRest = false
+    @ObservationIgnored private var applying: Task<Void, Never>?
     /// How new chats start. The empty chat on screen follows, unless it has a level of its own.
     var newEffort: Effort {
         didSet {
@@ -127,6 +134,8 @@ final class AppModel {
         folder = defaults.string(forKey: "folder") ?? Self.findFolder() ?? ""
         context = defaults.integer(forKey: "context")
         mtp = defaults.bool(forKey: "mtp")
+        tuning = defaults.data(forKey: "modelTuning").flatMap { try? JSONDecoder().decode(ModelTuning.self, from: $0) } ?? ModelTuning()
+        knownModels = defaults.dictionary(forKey: "knownModels") as? [String: String] ?? [:]
         newEffort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
         appearance = Appearance(saved: defaults.string(forKey: "appearance"))
         if let d = defaults.data(forKey: "newProject"), let s = try? JSONDecoder().decode(ProjectStart.self, from: d) { newProject = s } else {
@@ -188,6 +197,8 @@ final class AppModel {
             return try await Task.detached { try wanted.map { KeyGrant(key: $0, value: try KeyStore().value(project: project, name: $0.name)) } }.value
         }
         unread.formIntersection(engine.conversations.map(\.id))
+        let pump = engine.server.onReady
+        engine.server.onReady = { [weak self] in self?.learnModel(); pump?() }
         engine.onAnswer = { [weak self] id in
             guard let self else { return }
             if !self.engine.queue.contains(where: { $0.conversation == id }) { self.onFinished?(id); self.onFinishedForPhones?(id) }
@@ -347,14 +358,68 @@ final class AppModel {
     func start() {
         isResting = false
         idle.used()
-        guard let engineFolder, !lacksModel else { openWelcome(.engine); return }
-        engine.server.start(ServerConfig(folder: modelFolder, engine: engineFolder, context: context, mtp: mtp,
-                                         cache: support.appending(path: "Cache")))
+        guard let config else { openWelcome(.engine); return }
+        engine.server.start(config)
     }
 
+    /// What the model would start with now.
+    private var config: ServerConfig? {
+        guard let engineFolder, !lacksModel else { return nil }
+        return ServerConfig(folder: modelFolder, engine: engineFolder, context: context, mtp: mtp,
+                            cache: support.appending(path: "Cache"), tuning: tuning.arguments(for: modelName))
+    }
+
+    /// The file of the model, to remember which model it is.
+    private var modelKey: String {
+        let f = modelFolder.appending(path: "ds4flash.gguf").resolvingSymlinksInPath()
+        return "\(f.path) \(ModelTuning.bytes(f.path) ?? 0)"
+    }
+
+    /// As ds4 names it. Nil until it has been loaded once.
+    var modelName: String? { knownModels[modelKey] }
+
+    /// ds4 has loaded it and said which model it is.
+    func learnModel() {
+        guard case .ready = engine.server.state, let name = engine.server.model, knownModels[modelKey] != name else { return }
+        knownModels[modelKey] = name
+    }
+
+    /// The settings of the model differ from those it runs with.
+    var needsApply: Bool {
+        guard let now = engine.server.config, engine.server.state != .stopped || isResting else { return false }
+        return config.map { $0 != now } ?? false
+    }
+
+    /// Never stops the agent: the model restarts with the new settings as soon as nothing is under way.
+    func apply() {
+        guard applying == nil else { return }
+        applying = Task {
+            while !Task.isCancelled, !(engine.isAtRest && engine.recaps.isEmpty && engine.activity == .idle) {
+                appliesAtRest = true
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+            appliesAtRest = false; applying = nil
+            guard !Task.isCancelled else { return }
+            await engine.server.stop()
+            start()
+        }
+    }
+
+    func cancelApply() { applying?.cancel(); applying = nil; appliesAtRest = false }
+
+    /// At once, stopping what is under way: for when the model does not answer.
     func restart() {
+        cancelApply()
         engine.stop()
         Task { await engine.server.stop(); start() }
+    }
+
+    func chooseSteeringFile() {
+        let p = NSOpenPanel()
+        p.canChooseDirectories = false
+        p.allowsMultipleSelection = false
+        p.message = String(localized: "Choose a file of directions (.f32) made for the model you use")
+        if p.runModal() == .OK, let u = p.url { tuning.steeringFile = u.path }
     }
 
     private static func limit(_ minutes: Double) -> Duration? { minutes > 0 ? .seconds(minutes * 60) : nil }
@@ -417,6 +482,11 @@ final class AppModel {
         }
         selection = engine.newConversation(effort: newEffort)
         if let openProject { setProject(openProject) }
+    }
+
+    func newChat(in project: String) {
+        openProject = project
+        newChat()
     }
 
     func delete(_ id: UUID) {
@@ -528,7 +598,7 @@ final class AppModel {
         // It may have gone away while the user was clicking.
         guard engine.siteRequests.contains(r) else { return }
         let chat = engine.conversations.first { $0.id == engine.proposal?.conversation }
-        change(r.project) { $0.learn(r, a, message: chat?.messages.last { $0.role == .user }?.id) }
+        change(r.project) { $0.learn(r, a, message: chat?.messages.last(where: \.isRequest)?.id) }
         engine.answer(r.id, a)
     }
 
@@ -761,10 +831,23 @@ final class AppModel {
         } catch { repositoryProblems[project] = error.localizedDescription }
     }
 
-    func send() {
+    /// While the agent works on this chat it reads the message before its next step; `later`, when it has finished.
+    func send(later: Bool = false) {
         guard let selection else { return }
         dictation.cancel()
-        engine.send(draft, attachments: attachments, to: selection)
+        engine.send(draft, attachments: attachments, to: selection, later: later)
+        draft = ""
+        attachments = []
+    }
+
+    /// Something is written that could go with a no.
+    var hasDraft: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !attachments.isEmpty }
+
+    /// A no to what the agent asks, with what is written as what to do instead.
+    func declineAndCorrect(_ p: ChatEngine.Proposal) {
+        guard hasDraft, p.conversation == selection else { return }
+        dictation.cancel()
+        engine.refuse(p.id, correcting: draft, attachments: attachments)
         draft = ""
         attachments = []
     }

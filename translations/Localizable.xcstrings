@@ -1497,6 +1497,62 @@
         }
       }
     },
+    "A file of directions tones down or accentuates a trait of the model, such as how much it writes. Each file is made for one model." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un file di direzioni attenua o accentua un tratto del modello, per esempio quanto scrive. Ogni file è fatto per un solo modello."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un archivo de direcciones atenúa o acentúa un rasgo del modelo, por ejemplo cuánto escribe. Cada archivo está hecho para un solo modelo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un fichier de directions atténue ou accentue un trait du modèle, par exemple la longueur de ses réponses. Chaque fichier est fait pour un seul modèle."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Richtungsdatei schwächt eine Eigenschaft des Modells ab oder verstärkt sie, zum Beispiel wie viel es schreibt. Jede Datei ist für genau ein Modell gemacht."
+          }
+        }
+      }
+    },
+    "A larger context uses more memory." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un contesto più grande usa più memoria."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un contexto más grande usa más memoria."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un contexte plus grand utilise plus de mémoire."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein größerer Kontext braucht mehr Speicher."
+          }
+        }
+      }
+    },
     "A program that stays on between one request and the next runs in the same environment, without your keys. It is in the project's “Programs”, where you can stop it." : {
       "localizations" : {
         "de" : {
@@ -1757,6 +1813,90 @@
         }
       }
     },
+    "Accentuate" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accentua"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acentuar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accentuer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verstärken"
+          }
+        }
+      }
+    },
+    "Active. For ds4 the strength is %@." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva. Per ds4 la forza è %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa. Para ds4 la fuerza es %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active. Pour ds4, la force est %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiv. Für ds4 ist die Stärke %@."
+          }
+        }
+      }
+    },
+    "Active: %lld%% of the power." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva: %lld%% della potenza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa: %lld%% de la potencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active : %lld%% de la puissance."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiv: %lld%% der Leistung."
+          }
+        }
+      }
+    },
     "Activity" : {
       "localizations" : {
         "de" : {
@@ -1905,6 +2045,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiungo le librerie che gli servono"
+          }
+        }
+      }
+    },
+    "Advanced" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avanzate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avanzado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avancé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erweitert"
+          }
+        }
+      }
+    },
+    "After this work" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo questo lavoro"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de este trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après ce travail"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dieser Arbeit"
           }
         }
       }
@@ -2345,6 +2541,34 @@
         }
       }
     },
+    "Apply" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applica"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anwenden"
+          }
+        }
+      }
+    },
     "As they cool they change color, because the color of a hot body depends on its temperature. The icon uses this scale as a thermometer." : {
       "localizations" : {
         "en" : {
@@ -2431,6 +2655,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chiedi all'agente, per esempio, di tenere acceso il sito o i suoi test mentre lavora."
+          }
+        }
+      }
+    },
+    "At the next step" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al prossimo passo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el siguiente paso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À la prochaine étape"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim nächsten Schritt"
           }
         }
       }
@@ -3097,6 +3349,34 @@
         }
       }
     },
+    "Choose a file of directions (.f32) made for the model you use" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un file di direzioni (.f32) fatto per il modello che usi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un archivo de direcciones (.f32) hecho para el modelo que usas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un fichier de directions (.f32) fait pour le modèle que vous utilisez"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine Richtungsdatei (.f32), die für dein Modell gemacht ist"
+          }
+        }
+      }
+    },
     "Choose the folder that contains ds4-server" : {
       "localizations" : {
         "en" : {
@@ -3641,40 +3921,6 @@
         }
       }
     },
-    "Context and MTP change when the model restarts. A larger context uses more memory." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Context and MTP change when the model restarts. A larger context uses more memory."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contesto e MTP cambiano al riavvio del modello. Un contesto più grande usa più memoria."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El contexto y MTP cambian al reiniciar el modelo. Un contexto más grande usa más memoria."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le contexte et MTP changent au redémarrage du modèle. Un contexte plus grand utilise plus de mémoire."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kontext und MTP ändern sich beim Neustart des Modells. Ein größerer Kontext braucht mehr Speicher."
-          }
-        }
-      }
-    },
     "Context used" : {
       "localizations" : {
         "en" : {
@@ -4015,6 +4261,34 @@
         }
       }
     },
+    "Correct it while it works: it reads you at its next step" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correggilo mentre lavora: ti legge al prossimo passo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrígelo mientras trabaja: te lee en su siguiente paso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrigez-le pendant qu’il travaille : il vous lit à sa prochaine étape"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korrigiere ihn bei der Arbeit: Er liest dich beim nächsten Schritt"
+          }
+        }
+      }
+    },
     "Create" : {
       "localizations" : {
         "en" : {
@@ -4151,6 +4425,34 @@
         }
       }
     },
+    "Decline and Send What You Wrote" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rifiuta e invia quello che hai scritto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar y enviar lo que has escrito"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refuser et envoyer ce que vous avez écrit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ablehnen und das Geschriebene senden"
+          }
+        }
+      }
+    },
     "Downloading the browser" : {
       "localizations" : {
         "de" : {
@@ -4209,6 +4511,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DS4  "
+          }
+        }
+      }
+    },
+    "ds4 does not support this for %@ yet: nothing changes. It will work when ds4 does." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4 non lo supporta ancora per %@: non cambia nulla. Funzionerà quando ds4 lo supporterà."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4 todavía no lo admite para %@: no cambia nada. Funcionará cuando ds4 lo admita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4 ne le prend pas encore en charge pour %@ : rien ne change. Cela fonctionnera quand ds4 le fera."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4 unterstützt das für %@ noch nicht: Es ändert sich nichts. Es funktioniert, sobald ds4 es kann."
           }
         }
       }
@@ -5181,6 +5511,62 @@
         }
       }
     },
+    "Enters after your answer" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entra dopo la tua risposta"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entra después de tu respuesta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre après votre réponse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommt nach deiner Antwort"
+          }
+        }
+      }
+    },
+    "Enters at the next step" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entra al prossimo passo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entra en el siguiente paso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre à la prochaine étape"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommt beim nächsten Schritt"
+          }
+        }
+      }
+    },
     "Everything sent" : {
       "localizations" : {
         "en" : {
@@ -5279,6 +5665,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Experiment"
+          }
+        }
+      }
+    },
+    "Faster" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più veloce"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más rápido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus rapide"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneller"
           }
         }
       }
@@ -5517,6 +5931,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordner …"
+          }
+        }
+      }
+    },
+    "From here on the model runs with another steering. What it had already read stays as it was." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da qui il modello lavora con un’altra regolazione. Quello che aveva già letto resta com’era."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de aquí el modelo trabaja con otro ajuste. Lo que ya había leído queda como estaba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À partir d’ici, le modèle travaille avec un autre réglage. Ce qu’il avait déjà lu reste tel quel."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab hier arbeitet das Modell mit einer anderen Einstellung. Was es schon gelesen hatte, bleibt, wie es war."
           }
         }
       }
@@ -5821,6 +6263,34 @@
         }
       }
     },
+    "How steering works and how to make a file, in the guide of ds4" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come funziona lo steering e come si crea un file, nella guida di ds4"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo funciona el steering y cómo se crea un archivo, en la guía de ds4"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment fonctionne le steering et comment créer un fichier, dans le guide de ds4"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie Steering funktioniert und wie man eine Datei erstellt, in der Anleitung von ds4"
+          }
+        }
+      }
+    },
     "Icon" : {
       "localizations" : {
         "en" : {
@@ -5885,6 +6355,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idee"
+          }
+        }
+      }
+    },
+    "In line" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In coda"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En file d’attente"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Warteschlange"
+          }
+        }
+      }
+    },
+    "In line: after this work" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In coda: dopo questo lavoro"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cola: después de este trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En file d’attente : après ce travail"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Warteschlange: nach dieser Arbeit"
           }
         }
       }
@@ -6457,6 +6983,62 @@
         }
       }
     },
+    "It waits for the agent to finish, and starts a new request" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspetta che l’agente finisca, e apre una nuova richiesta"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera a que el agente termine y abre una nueva petición"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il attend que l’agent ait fini, puis ouvre une nouvelle demande"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet, bis der Agent fertig ist, und beginnt eine neue Anfrage"
+          }
+        }
+      }
+    },
+    "It will apply as soon as the agent has finished." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si applicherà appena l’agente avrà finito."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se aplicará en cuanto el agente haya terminado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce sera appliqué dès que l’agent aura fini."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird angewendet, sobald der Agent fertig ist."
+          }
+        }
+      }
+    },
     "It will be able to download, but not to send files or forms." : {
       "localizations" : {
         "en" : {
@@ -6611,40 +7193,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oben in der Seitenleiste behalten"
-          }
-        }
-      }
-    },
-    "Keep writing: it will be sent when this one ends" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep writing: it will be sent when this one ends"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scrivi intanto: lo invio appena finisce"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe mientras tanto: se enviará al terminar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Écrivez déjà : ce sera envoyé dès la fin"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schreib ruhig weiter: Wird danach gesendet"
           }
         }
       }
@@ -6815,6 +7363,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mehr dazu:"
+          }
+        }
+      }
+    },
+    "Less keeps the Mac cooler and quieter, and the replies slower." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con meno, il Mac resta più fresco e silenzioso e le risposte sono più lente."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con menos, el Mac se mantiene más fresco y silencioso y las respuestas son más lentas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec moins, le Mac reste plus frais et plus silencieux, et les réponses sont plus lentes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit weniger bleibt der Mac kühler und leiser, und die Antworten kommen langsamer."
           }
         }
       }
@@ -7087,6 +7663,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modell"
+          }
+        }
+      }
+    },
+    "Model loaded" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modello caricato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo cargado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle chargé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geladenes Modell"
           }
         }
       }
@@ -7957,6 +8561,34 @@
         }
       }
     },
+    "Not active: the strength is at zero." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non attiva: la forza è a zero."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No activa: la fuerza está a cero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactive : la force est à zéro."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht aktiv: Die Stärke steht auf null."
+          }
+        }
+      }
+    },
     "Not chosen" : {
       "localizations" : {
         "en" : {
@@ -8015,6 +8647,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "non cifrato"
+          }
+        }
+      }
+    },
+    "Not loaded yet" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora caricato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no cargado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore chargé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht geladen"
           }
         }
       }
@@ -8661,6 +9321,34 @@
         }
       }
     },
+    "Power" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potenza"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puissance"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leistung"
+          }
+        }
+      }
+    },
     "Preparation failed. %@" : {
       "localizations" : {
         "en" : {
@@ -8917,6 +9605,146 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Programmi che restano accesi: guarda cosa scrivono, o fermali"
+          }
+        }
+      }
+    },
+    "Quieter" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più silenzioso"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más silencioso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus silencieux"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leiser"
+          }
+        }
+      }
+    },
+    "Read by the agent while it worked" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letta dall’agente mentre lavorava"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leída por el agente mientras trabajaba"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lu par l’agent pendant qu’il travaillait"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Agenten bei der Arbeit gelesen"
+          }
+        }
+      }
+    },
+    "Ready, when you apply. For ds4 the strength is %@." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronta, quando applichi. Per ds4 la forza è %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista, cuando apliques. Para ds4 la fuerza es %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête, quand vous appliquez. Pour ds4, la force est %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit, sobald du anwendest. Für ds4 ist die Stärke %@."
+          }
+        }
+      }
+    },
+    "Ready: %lld%% of the power, when you apply." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronta: %lld%% della potenza, quando applichi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista: %lld%% de la potencia, cuando apliques."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête : %lld%% de la puissance, quand vous appliquez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit: %lld%% der Leistung, sobald du anwendest."
+          }
+        }
+      }
+    },
+    "Return to correct it at its next step, Command-Return to send when it has finished, Option-Return for a new line" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invio per correggerlo al prossimo passo, Comando-Invio per inviare quando ha finito, Opzione-Invio per andare a capo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retorno para corregirlo en su siguiente paso, Comando-Retorno para enviar cuando haya terminado, Opción-Retorno para una línea nueva"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour pour le corriger à sa prochaine étape, Commande-Retour pour envoyer quand il a fini, Option-Retour pour aller à la ligne"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingabetaste, um ihn beim nächsten Schritt zu korrigieren, Befehl-Eingabetaste, um zu senden, wenn er fertig ist, Wahl-Eingabetaste für eine neue Zeile"
           }
         }
       }
@@ -10657,6 +11485,62 @@
         }
       }
     },
+    "Send when it has finished" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia quando ha finito"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar cuando haya terminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer quand il a fini"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden, wenn er fertig ist"
+          }
+        }
+      }
+    },
+    "Send: it reads it at its next step" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia: lo legge al prossimo passo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar: lo lee en su siguiente paso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer : il le lit à sa prochaine étape"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden: Er liest es beim nächsten Schritt"
+          }
+        }
+      }
+    },
     "Sending" : {
       "localizations" : {
         "en" : {
@@ -11271,6 +12155,34 @@
         }
       }
     },
+    "Skipped for your correction" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltato per la tua correzione"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitido por tu corrección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorée à cause de votre correction"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wegen deiner Korrektur übersprungen"
+          }
+        }
+      }
+    },
     "Stars have no flames" : {
       "localizations" : {
         "en" : {
@@ -11493,6 +12405,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bleibt im Schlüsselbund des Mac"
+          }
+        }
+      }
+    },
+    "Steering" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steering"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steering"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steering"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steering"
           }
         }
       }
@@ -11763,6 +12703,34 @@
         }
       }
     },
+    "Strength" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forza"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuerza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Force"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stärke"
+          }
+        }
+      }
+    },
     "Summarizing the conversation to free up space…" : {
       "localizations" : {
         "en" : {
@@ -11831,6 +12799,34 @@
         }
       }
     },
+    "The agent does not do this, and reads what you wrote instead" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’agente non lo fa, e legge invece quello che hai scritto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente no lo hace, y lee en su lugar lo que has escrito"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’agent ne le fait pas, et lit à la place ce que vous avez écrit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent tut das nicht und liest stattdessen, was du geschrieben hast"
+          }
+        }
+      }
+    },
     "The agent has worked since you read these changes. Read them again to send the latest ones." : {
       "localizations" : {
         "de" : {
@@ -11883,6 +12879,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'agente apre il sito che sta facendo, lo legge e lo prova, e qui vedi quello che vede. Può aprire anche pagine di Internet, ma l'app ti chiede il permesso per ogni nuovo sito. Resta nell'ambiente isolato."
+          }
+        }
+      }
+    },
+    "The agent reads it before its next step" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’agente lo legge prima del prossimo passo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente lo lee antes de su siguiente paso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’agent le lit avant sa prochaine étape"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent liest es vor seinem nächsten Schritt"
           }
         }
       }
@@ -12163,6 +13187,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il browser dell'agente non risponde"
+          }
+        }
+      }
+    },
+    "The changes on this page hold when the model restarts, for every chat." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modifiche di questa pagina valgono quando il modello riparte, per tutte le chat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios de esta página valen cuando el modelo se reinicia, para todos los chats."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les changements de cette page s’appliquent au redémarrage du modèle, pour toutes les discussions."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Änderungen auf dieser Seite gelten, sobald das Modell neu startet, für alle Chats."
           }
         }
       }
@@ -12803,6 +13855,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Umgebung des Projekts %@ wurde noch nicht vorbereitet"
+          }
+        }
+      }
+    },
+    "The file is not there any more." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file non c’è più."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo ya no está."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier n’est plus là."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist nicht mehr da."
           }
         }
       }
@@ -13475,6 +14555,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Mikrofon startet nicht: %@"
+          }
+        }
+      }
+    },
+    "The model has not been loaded yet. Load it once: then the app knows whether ds4 can do this for it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello non è ancora stato caricato. Caricalo una volta: poi l’app sa se ds4 può farlo per lui."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo aún no se ha cargado. Cárgalo una vez: después la app sabe si ds4 puede hacerlo para él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle n’a pas encore été chargé. Chargez-le une fois : l’app saura ensuite si ds4 peut le faire pour lui."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell wurde noch nicht geladen. Lade es einmal: Dann weiß die App, ob ds4 das dafür kann."
           }
         }
       }
@@ -15087,6 +16195,34 @@
         }
       }
     },
+    "This file is not for %@: it has another size. Nothing changes." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file non è per %@: ha un’altra dimensione. Non cambia nulla."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no es para %@: tiene otro tamaño. No cambia nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier n’est pas pour %@ : il a une autre taille. Rien ne change."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei ist nicht für %@: Sie hat eine andere Größe. Es ändert sich nichts."
+          }
+        }
+      }
+    },
     "This language is not available" : {
       "localizations" : {
         "en" : {
@@ -15219,6 +16355,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zusammen"
+          }
+        }
+      }
+    },
+    "Tone down" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attenua"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atenuar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atténuer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschwächen"
           }
         }
       }
@@ -15789,6 +16953,34 @@
         }
       }
     },
+    "What is on this page holds for every chat, from when the model starts." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quello che c’è in questa pagina vale per tutte le chat, da quando il modello parte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que hay en esta página vale para todos los chats, desde que el modelo arranca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui figure sur cette page vaut pour toutes les discussions, dès le démarrage du modèle."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was auf dieser Seite steht, gilt für alle Chats, sobald das Modell startet."
+          }
+        }
+      }
+    },
     "What shall we talk about?" : {
       "localizations" : {
         "en" : {
@@ -16277,6 +17469,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'hai fermato tu"
+          }
+        }
+      }
+    },
+    "You wrote this while the agent was working. It read it before its next step." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’hai scritto mentre l’agente lavorava. L’ha letto prima del passo successivo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo escribiste mientras el agente trabajaba. Lo leyó antes de su siguiente paso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous l’avez écrit pendant que l’agent travaillait. Il l’a lu avant son étape suivante."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast das geschrieben, während der Agent arbeitete. Er hat es vor seinem nächsten Schritt gelesen."
           }
         }
       }
@@ -39109,6 +40329,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etichetta"
+          }
+        }
+      }
+    },
+    "New chat in this project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Chat in diesem Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New chat in this project"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo chat en este proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau chat dans ce projet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova chat in questo progetto"
           }
         }
       }

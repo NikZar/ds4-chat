@@ -38,7 +38,12 @@ public final class ChatEngine {
         public let conversation: UUID
         public let text: String
         public let attachments: [Attachment]
+        /// Asked to wait for the end of the work under way. The others are read before the agent's next step.
+        public var later = false
     }
+    /// For the model, after a message written while it worked.
+    static let correctionNote = "[The user wrote this while you were working. Take it into account from now on. Commands of your last reply that had not started were not executed.]"
+    static let skippedForCorrection = "Not executed: the user wrote a correction before this command started. Read it, then decide what to do."
 
     public private(set) var conversations: [Conversation] = []
     public private(set) var queue: [Queued] = []
@@ -93,6 +98,8 @@ public final class ChatEngine {
     @ObservationIgnored private var recapping: Task<Void, Never>?
     @ObservationIgnored private var request = Request()
     @ObservationIgnored private var tracking: Task<Void, Never>?
+    /// The chat whose agent reads, between one step and the next, what the user writes meanwhile.
+    public private(set) var steering: UUID?
 
     /// Programs that stay on between one request and the next.
     public let sessions: Sessions
@@ -201,11 +208,40 @@ public final class ChatEngine {
 
     /// Never blocks: messages wait while the model loads or works, and all
     /// those waiting for one conversation go out together, as in ds4-agent.
-    public func send(_ text: String, attachments: [Attachment] = [], to id: UUID) {
+    /// While the agent works on that conversation it reads them before its next
+    /// step, unless they are `later`: those wait for the end, as a new request.
+    public func send(_ text: String, attachments: [Attachment] = [], to id: UUID, later: Bool = false) {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty || !attachments.isEmpty, conversation(id) != nil else { return }
-        queue.append(Queued(conversation: id, text: t, attachments: attachments))
+        queue.append(Queued(conversation: id, text: t, attachments: attachments, later: later))
         pump()
+    }
+
+    /// Whether a waiting message will be read at the agent's next step, and not at the end of its work.
+    public func entersAtNextStep(_ q: Queued) -> Bool { !q.later && steering == q.conversation }
+
+    /// The user changes their mind about a message that is still waiting.
+    public func setLater(_ later: Bool, for id: UUID) {
+        guard let i = queue.firstIndex(where: { $0.id == id }) else { return }
+        queue[i].later = later
+    }
+
+    private func hasCorrection(_ id: UUID) -> Bool { queue.contains { $0.conversation == id && !$0.later } }
+
+    /// What the user wrote meanwhile becomes one message at the end of the chat, so
+    /// that nothing already read changes. It starts no request: the limits, the copy
+    /// of the project and the recap stay with the one under way. It is never an
+    /// answer to a question about a command or a site. False when there is none.
+    private func deliverCorrection(_ id: UUID) -> Bool {
+        let batch = queue.filter { $0.conversation == id && !$0.later }
+        guard !batch.isEmpty, !Task.isCancelled, conversation(id) != nil else { return false }
+        queue.removeAll { q in batch.contains { $0.id == q.id } }
+        var m = Message(role: .user, text: batch.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n\n"), attachments: batch.flatMap(\.attachments))
+        m.correction = true
+        m.note = Self.correctionNote
+        update(id) { $0.messages.append(m) }
+        save(id)
+        return true
     }
 
     public func unqueue(_ id: UUID) -> Queued? {
@@ -236,7 +272,7 @@ public final class ChatEngine {
     public func regenerate(_ id: UUID) {
         guard canRegenerate(id), server.client != nil else { return }
         // What is told about the old reply does not hold for the new one.
-        if let asked = conversation(id)?.messages.last(where: { $0.role == .user })?.id {
+        if let asked = conversation(id)?.messages.last(where: \.isRequest)?.id {
             cancelRecap(asked)
             update(id) { c in if let i = c.messages.firstIndex(where: { $0.id == asked }) { c.messages[i].recap = nil } }
         }
@@ -355,6 +391,10 @@ public final class ChatEngine {
         var message = message
         message.note = c.pendingNote
         update(id) { $0.pendingNote = nil }
+        // What the model has already read of this chat keeps the steering of then: the chat says where it changed.
+        let mark = server.steeringMark
+        if !c.messages.isEmpty, (c.steering ?? "") != mark { message.steeringChanged = true }
+        update(id) { $0.steering = mark.isEmpty ? nil : mark }
         let ctx = contextSize
         // From here on the head of the prompt does not change any more.
         if c.messages.isEmpty, let project = c.project, doorKeeper != nil {
@@ -397,14 +437,19 @@ public final class ChatEngine {
     /// Reply, run what the user approves, and reply again until the model is done.
     private func converse(_ id: UUID) async {
         var again = true
+        steering = id
+        defer { steering = nil }
         while await makeRoom(id) {
             let calls = await reply(id)
             if calls.isEmpty {
+                // A whole reply, and the user has written meanwhile: the agent reads it and goes on.
+                if let last = conversation(id)?.messages.last, last.error == nil, !last.interrupted, !last.truncated, deliverCorrection(id) { continue }
                 guard again, await makeRoomForCutReply(id) else { return }
                 again = false
                 continue
             }
             guard await handle(calls, id) else { return }
+            _ = deliverCorrection(id)
         }
     }
 
@@ -445,6 +490,12 @@ public final class ChatEngine {
     /// The answer counts only for the command the user was looking at.
     public func approve(_ p: Proposal.ID) { decide(p, .run) }
     public func refuse(_ p: Proposal.ID) { decide(p, .refuse) }
+    /// A no, with what to do instead: the agent reads it right after the refusal.
+    public func refuse(_ p: Proposal.ID, correcting text: String, attachments: [Attachment] = []) {
+        guard let now = proposal, now.id == p, decision != nil else { return }
+        send(text, attachments: attachments, to: now.conversation)
+        decide(p, .refuse)
+    }
     /// Only for an action of a service: from now on it runs without asking, in this project.
     public func approveAlways(_ p: Proposal.ID) { if proposal?.id == p, proposal?.door != nil { decide(p, .always) } }
 
@@ -492,17 +543,19 @@ public final class ChatEngine {
         var skip = false, problem: String?
         for call in calls {
             var started: Date?, job: CommandJob?, unanswered: [String] = []
-            var door: DoorUse?
+            var door: DoorUse?, corrected = false
             func add(_ outcome: CommandRecord.Outcome, _ text: String, exit: Int? = nil) {
                 var m = Message(role: .tool, text: text)
                 m.record = CommandRecord(callID: call.id, command: door?.shown ?? call.command ?? call.session?.command ?? call.shown, outcome: outcome, exitCode: exit,
                                          startedAt: started ?? Date(), seconds: started.map { Date().timeIntervalSince($0) }, runID: job?.id,
-                                         unanswered: unanswered.isEmpty ? nil : unanswered, session: call.session, door: door)
+                                         unanswered: unanswered.isEmpty ? nil : unanswered, session: call.session, door: door, skippedForCorrection: corrected ? true : nil)
                 update(id) { $0.messages.append(m); $0.contextUsed += m.estimatedTokens }
                 save(id)
             }
             if Task.isCancelled { add(.notRun, "Not executed: the user stopped the reply."); continue }
             if skip { add(.notRun, "Not executed, because an earlier command of the same reply was not completed."); continue }
+            // Written before this command started: the agent reads it first. One that waits for a yes, or runs, is not touched.
+            if hasCorrection(id) { corrected = true; add(.notRun, Self.skippedForCorrection); continue }
             if let tool = conversation(id)?.doorTools?.first(where: { $0.name == call.name }), let project = conversation(id)?.project {
                 let r = await use(tool, call, id, project, limit: min(9000, contextSize * 3 / 8) / calls.count)
                 door = r.use; started = r.started
@@ -783,7 +836,7 @@ public final class ChatEngine {
     /// copy waits for it, so that later commands are not counted here.
     private func track(_ id: UUID) {
         guard let runner, let c = conversation(id), let project = c.project,
-              let m = c.messages.last(where: { $0.role == .user }), let s = m.snapshot else { return }
+              let m = c.messages.last(where: \.isRequest), let s = m.snapshot else { return }
         let before = tracking
         tracking = Task {
             await before?.value
@@ -803,7 +856,7 @@ public final class ChatEngine {
         do {
             let s = try await runner.snapshot(project)
             update(id) { c in
-                guard let i = c.messages.lastIndex(where: { $0.role == .user }), c.messages[i].snapshot == nil else { return }
+                guard let i = c.messages.lastIndex(where: \.isRequest), c.messages[i].snapshot == nil else { return }
                 c.messages[i].snapshot = s
             }
             save(id)

@@ -220,6 +220,7 @@ struct DoorCard: View {
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("No") { model.engine.refuse(proposal.id) }
+                DeclineAndCorrect(proposal: proposal)
                 Spacer()
                 Button("Always allow in the project") { model.engine.approveAlways(proposal.id) }
                     .help("Only this action, whatever it sends. You can change it in the project's “Doors” tab.")

@@ -288,7 +288,7 @@ public final class RemoteHost {
             if let done = asked[a.id] { try await s.channel.send(MacMessage.received(a.id, chat: done)); return }
             desk.remoteUsed()
             guard a.text.utf8.count <= Link.longestText, !a.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                  let chat = desk.remoteAsk(a.text, chat: a.chat, project: a.project, reasoning: a.reasoning) else {
+                  let chat = desk.remoteAsk(a.text, chat: a.chat, project: a.project, reasoning: a.reasoning, later: a.later == true) else {
                 try await s.channel.send(MacMessage.rejected(a.id)); return
             }
             asked[a.id] = chat; askedOrder.append(a.id)
@@ -358,7 +358,10 @@ public final class RemoteHost {
         }
         // Used, whatever happens next.
         question = nil
-        guard desk?.remoteAnswer(now.key, allows: a.allows) == true else { return }
+        // What comes with a yes is not read: only Face ID says yes, and nothing else rides on it.
+        var correction = a.allows ? nil : a.correction?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let c = correction, c.isEmpty || c.utf8.count > Link.longestText { correction = nil }
+        guard desk?.remoteAnswer(now.key, allows: a.allows, correction: correction) == true else { return }
         switch now.question.subject {
         case .command: note(p.name, a.allows ? .allowedCommand : .refused, now.question.project)
         case .site(let host, _, _, _): note(p.name, a.allows ? .allowedSite : .refused, host)

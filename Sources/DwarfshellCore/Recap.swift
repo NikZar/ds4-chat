@@ -114,8 +114,8 @@ enum Recapper {
 
     /// Nil when the request has no reply to tell about.
     static func material(_ c: Conversation, request: Message.ID, budget: Int) -> String? {
-        guard let start = c.messages.firstIndex(where: { $0.id == request && $0.role == .user }) else { return nil }
-        let rest = c.messages[(start + 1)...].prefix { $0.role != .user }
+        guard let start = c.messages.firstIndex(where: { $0.id == request && $0.isRequest }) else { return nil }
+        let rest = c.messages[(start + 1)...].prefix { !$0.isRequest }
         guard rest.contains(where: { !$0.text.isEmpty || $0.toolCalls != nil }) else { return nil }
         var text = ""
         for cut in cuts {
@@ -128,7 +128,7 @@ enum Recapper {
     private static func write(_ before: ArraySlice<Message>, _ request: Message, _ rest: [Message], _ cut: Cut) -> String {
         var out: [String] = []
         // "Yes, go on" means nothing without what came before.
-        if let asked = before.last(where: { $0.role == .user }), let said = before.last(where: { $0.role == .assistant && !$0.text.isEmpty }) {
+        if let asked = before.last(where: \.isRequest), let said = before.last(where: { $0.role == .assistant && !$0.text.isEmpty }) {
             out.append("<before>\nThe person had asked: \(clip(asked.text, 500))\nThe agent had replied: \(clip(said.text, 1200))\n</before>")
         }
         let files = request.attachments.map(\.name)
@@ -136,7 +136,8 @@ enum Recapper {
 
         var results: [String: Message] = [:], steps: [String] = []
         for m in rest { if let r = m.record { results[r.callID] = m } }
-        for m in rest where m.role == .assistant && m.toolCalls != nil {
+        for m in rest where m.correction == true || (m.role == .assistant && m.toolCalls != nil) {
+            if m.correction == true { steps.append("the person corrected the agent while it worked: " + clip(m.text, cut.command)); continue }
             var s: [String] = []
             if !m.reasoning.isEmpty { s.append("thought: " + clip(m.reasoning, cut.thought)) }
             if !m.text.isEmpty { s.append("told the person: " + clip(m.text, cut.thought)) }

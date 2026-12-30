@@ -198,10 +198,10 @@ private struct Transcript: View {
 extension Transcript {
     /// Opens the panel on what came of the request that this reply answers, and has it written if it is missing.
     fileprivate func recap(_ reply: Message.ID, in id: UUID) {
-        guard let c = model.engine.conversation(id), let asked = c.messages.prefix(while: { $0.id != reply }).last(where: { $0.role == .user }) else { return }
+        guard let c = model.engine.conversation(id), let asked = c.messages.prefix(while: { $0.id != reply }).last(where: \.isRequest) else { return }
         UserDefaults.standard.set(false, forKey: "activityWholeProject")
         UserDefaults.standard.set(true, forKey: "activity.recap")
-        model.recapShown = asked.id == c.messages.last(where: { $0.role == .user })?.id ? nil : asked.id
+        model.recapShown = asked.id == c.messages.last(where: \.isRequest)?.id ? nil : asked.id
         model.show(.activity)
         if asked.recap == nil { model.recap(asked.id, in: c.id) }
     }
@@ -332,9 +332,17 @@ private struct Composer: View {
             ServerBanner()
             WorkshopBanner()
             ForEach(engine.queue.filter { $0.conversation == model.selection }) { q in
+                // Still the user's: it can change, or wait for the end, until the agent reads it.
+                let enters = engine.entersAtNextStep(q)
                 HStack {
-                    Label(q.text.isEmpty ? String(localized: "Attachment") : q.text, jelly: .clock, plain: true).lineLimit(1)
+                    Label(q.text.isEmpty ? String(localized: "Attachment") : q.text, jelly: enters ? .send : .clock, plain: true).lineLimit(1)
+                    Text(!busyHere ? "In line" : !enters ? "In line: after this work" : engine.waitsForUser(q.conversation) ? "Enters after your answer" : "Enters at the next step")
+                        .font(.caption).lineLimit(1).fixedSize()
                     Spacer()
+                    if busyHere {
+                        Button(q.later ? "At the next step" : "After this work") { engine.setLater(!q.later, for: q.id) }.buttonStyle(.link)
+                            .help(q.later ? "The agent reads it before its next step" : "It waits for the agent to finish, and starts a new request")
+                    }
                     Button("Edit") { model.editQueued(q.id) }.buttonStyle(.link)
                 }
                 .font(.callout).foregroundStyle(.secondary)
@@ -370,7 +378,7 @@ private struct Composer: View {
             // One field that never changes identity, or it would lose the cursor:
             // when the text wraps, it moves above the buttons.
             ZStack(alignment: .bottom) {
-                TextField(speaking ? "Listening…" : busyHere ? "Keep writing: it will be sent when this one ends" : "Write a message",
+                TextField(speaking ? "Listening…" : busyHere ? "Correct it while it works: it reads you at its next step" : "Write a message",
                           text: $model.draft, axis: .vertical)
                     .textFieldStyle(.plain).lineLimit(1...12)
                     // Still being heard: the last words may change.
@@ -383,7 +391,7 @@ private struct Composer: View {
                     .padding(.vertical, 5.5)
                     .padding(.leading, tall ? 6 : 34).padding(.trailing, tall ? 6 : busyHere ? 102 : 68)
                     .padding(.bottom, tall ? 34 : 0)
-                    .help("Return to send, Option-Return for a new line")
+                    .help(busyHere ? "Return to correct it at its next step, Command-Return to send when it has finished, Option-Return for a new line" : "Return to send, Option-Return for a new line")
                 HStack(spacing: 6) {
                     Button("Attach files", jelly: .attach, plain: true, size: 18) { model.chooseFiles() }
                         .labelStyle(.iconOnly).buttonStyle(.jelly).frame(width: 28, height: 28)
@@ -396,8 +404,13 @@ private struct Composer: View {
                             .labelStyle(.iconOnly).buttonStyle(.jelly).help("Stop (⌘.)")
                     }
                     let empty = model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.attachments.isEmpty
+                    if busyHere {
+                        // Has no place on screen: the line of the waiting message offers the same.
+                        Button("Send when it has finished") { if !empty { sent += 1 }; model.send(later: true) }
+                            .keyboardShortcut(.return, modifiers: .command).frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
+                    }
                     Button { send() } label: { MovingIcon(jelly: .send, size: 28, plays: sent) }
-                        .buttonStyle(.jelly).help("Send").accessibilityLabel("Send")
+                        .buttonStyle(.jelly).help(busyHere ? "Send: it reads it at its next step" : "Send").accessibilityLabel("Send")
                         .opacity(empty ? 0.35 : 1).disabled(empty)
                         .animation(.easeOut(duration: 0.25).delay(empty ? 0.3 : 0), value: empty)
                 }

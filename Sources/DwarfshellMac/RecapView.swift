@@ -8,7 +8,7 @@ struct RecapSection: View {
     @AppStorage("activity.recap") private var isOpen = true
     @State private var plays = 0
 
-    private var requests: [Message] { chat.messages.filter { $0.role == .user } }
+    private var requests: [Message] { chat.messages.filter(\.isRequest) }
 
     var body: some View {
         if let asked = requests.last(where: { $0.id == model.recapShown }) ?? requests.last {
@@ -120,7 +120,7 @@ private struct RecapView: View {
     }
 
     private var counted: String {
-        let after = chat.messages.drop { $0.id != request.id }.dropFirst().prefix { $0.role != .user }
+        let after = chat.messages.drop { $0.id != request.id }.dropFirst().prefix { !$0.isRequest }
         let records = after.compactMap(\.record), failed = records.count(where: \.failed)
         return records.isEmpty ? String(localized: "No commands")
             : [String(localized: "\(records.count) commands"), failed > 0 ? String(localized: "\(failed) failed") : nil].compactMap(\.self).joined(separator: " · ")

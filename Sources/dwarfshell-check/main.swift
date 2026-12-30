@@ -8,6 +8,7 @@
 //        dwarfshell-check - phone                (a trial Mac for the iPhone app: the model is a stand-in and nothing runs)
 //        dwarfshell-check /path/to/ds4 light     (a light project in a trial folder; needs no VM)
 //        dwarfshell-check /path/to/ds4 sessions  (only the sessions of a light project)
+//        dwarfshell-check /path/to/ds4 correct   (a correction written while the agent works, in a light project)
 //        dwarfshell-check /path/to/ds4 show      (only what a reply asks the app to draw, in a light project)
 //        dwarfshell-check /path/to/ds4 doors     (the doors, with a stand-in service; "doors real" also reads a public one,
 //                                                 "doors figma" the Figma that is open on this Mac)
@@ -48,7 +49,7 @@ import Foundation
         try await servePhone(tmp)
         return 0
     }
-    if arguments.count >= 3, ["light", "sessions", "doors", "show"].contains(arguments[2]) {
+    if arguments.count >= 3, ["light", "sessions", "doors", "show", "correct"].contains(arguments[2]) {
         let folder = tmp.appending(path: "site"), light = LightMode(support: tmp.appending(path: "support"), caches: tmp.appending(path: "caches"))
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("The launch is on 14 March.\n".utf8).write(to: folder.appending(path: "notes.txt"))
@@ -73,6 +74,34 @@ import Foundation
             let new = Array(e.conversation(id)!.messages.dropFirst(before))
             for m in new { if let r = m.record { print("     $ \(r.command.replacing("\n", with: " ⏎ ").prefix(200)) → \(r.outcome) \(r.exitCode ?? -1)") } }
             return new
+        }
+        if arguments[2] == "correct" {
+            // What is written while the agent works is read at its next step, and nothing starts again.
+            check("ds4 says which model it is", e.server.model != nil, e.server.model ?? "")
+            // The example of ds4, with less power: nothing of it may reach a model that ds4 does not change with it.
+            var tuning = ModelTuning()
+            tuning.steeringFile = config.folder.appending(path: "dir-steering/out/verbosity.f32").path; tuning.steering = 1; tuning.power = 50
+            let known = ModelTuning.shapes[e.server.model ?? ""] != nil
+            check("tuning goes only to a model that ds4 changes with it", known || tuning.arguments(for: e.server.model).isEmpty, "\(tuning.steering(for: e.server.model)) \(tuning.power(for: e.server.model))")
+            e.send("Run the command `sleep 12`, alone. Then make a file colour.txt that holds the word green. Then tell me in one line what you did.", to: id)
+            let running = await wait(120) { e.activity == .running }
+            check("the first command is running", running, "\(e.activity)")
+            let asked = e.conversation(id)!.messages.count
+            e.send("Change of plan: the file must hold the word blue, not green.", to: id)
+            check("it waits for the next step", e.queue.count == 1 && e.entersAtNextStep(e.queue[0]))
+            _ = await wait(240) { e.activity == .idle && e.queue.isEmpty }
+            let all = e.conversation(id)!.messages
+            for m in all { if let r = m.record { print("     $ \(r.command.replacing("\n", with: " ⏎ ").prefix(200)) → \(r.outcome) \(r.exitCode ?? -1)\(r.skippedForCorrection == true ? " (skipped for the correction)" : "")") } }
+            let at = all.firstIndex { $0.correction == true }
+            check("the correction is in the chat, as read while it worked", at != nil && at! >= asked, "\(at ?? -1)")
+            check("it did not start a request", all.filter(\.isRequest).count == 1)
+            let before: [CommandRecord] = all.prefix(at ?? 0).compactMap { $0.record }
+            let slept = before.contains { (r: CommandRecord) in r.command.contains("sleep") && r.outcome == .finished }
+            check("the sleep ended before it", slept)
+            let made = (try? String(contentsOf: folder.appending(path: "colour.txt"), encoding: .utf8)) ?? ""
+            check("the file follows the correction", made.lowercased().contains("blue") && !made.lowercased().contains("green"), made)
+            check("the model went on and answered", all.last?.role == .assistant && !(all.last?.text.isEmpty ?? true), String(all.last?.text.prefix(200) ?? ""))
+            await e.shutdown(); light.endEverything(); return failed == 0 ? 0 : 1
         }
         if arguments[2] == "doors" {
             try await checkDoors(e, "light", real: arguments.count > 3 && arguments[3] == "real", figma: arguments.count > 3 && arguments[3] == "figma", check)

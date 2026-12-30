@@ -58,18 +58,18 @@ import Foundation
     func remoteQuestion() -> (key: String, question: MacQuestion)? { engine.remoteQuestion }
     func remoteChat(_ id: UUID) -> Conversation? { engine.conversation(id) }
     func remoteLive() -> Live? { engine.remoteLive }
-    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?) -> UUID? {
+    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?, later: Bool) -> UUID? {
         if let project, !remoteState().projects.contains(where: { $0.id == project }) { return nil }
         if let chat, engine.conversation(chat) == nil { return nil }
         let id = chat ?? engine.newConversation(effort: reasoning.flatMap { Effort(rawValue: $0.rawValue) } ?? .low)
         if chat == nil { engine.setProject(project, for: id) }
-        engine.send(text, to: id)
+        engine.send(text, to: id, later: later)
         return id
     }
     func remoteStop(_ chat: UUID) { engine.stop(chat) }
-    func remoteAnswer(_ key: String, allows: Bool) -> Bool {
+    func remoteAnswer(_ key: String, allows: Bool, correction: String?) -> Bool {
         guard engine.question?.id == key, let p = engine.proposal else { return false }
-        if engine.activity == .confirming { if allows { engine.approve(p.id) } else { engine.refuse(p.id) } }
+        if engine.activity == .confirming { if allows { engine.approve(p.id) } else if let correction { engine.refuse(p.id, correcting: correction) } else { engine.refuse(p.id) } }
         else if let r = engine.siteRequests.first { engine.answer(r.id, allows ? .once : .no) }
         return true
     }

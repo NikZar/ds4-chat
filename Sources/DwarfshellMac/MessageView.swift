@@ -26,6 +26,10 @@ struct MessageView: View, Equatable {
 
     private var user: some View {
         VStack(alignment: .trailing, spacing: 6) {
+            if message.steeringChanged == true {
+                Text("From here on the model runs with another steering. What it had already read stays as it was.")
+                    .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .center).padding(.bottom, 4)
+            }
             ForEach(message.attachments) { a in
                 if a.kind == .image, let d = a.data, let i = NSImage(data: d) {
                     Image(nsImage: i).resizable().scaledToFit().frame(maxWidth: 260, maxHeight: 200)
@@ -38,6 +42,10 @@ struct MessageView: View, Equatable {
                 Text(message.text).textSelection(.enabled)
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .background(.primary.opacity(0.07), in: .rect(cornerRadius: 12))
+            }
+            if message.correction == true {
+                Label("Read by the agent while it worked", jelly: .check, plain: true).font(.caption).foregroundStyle(.secondary)
+                    .help("You wrote this while the agent was working. It read it before its next step.")
             }
             if let s = message.snapshot, let project {
                 Button("Go back to before this request", jelly: .undo, plain: true, size: 13) { restoring = s }

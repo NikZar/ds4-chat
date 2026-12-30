@@ -56,11 +56,26 @@ struct ProposalCard: View {
                     Text(isLight ? "On the Mac, only in the folder of “\(model.title(proposal.project))”" : "Only in the workshop “\(proposal.project)”, never on the Mac").font(.callout).foregroundStyle(.secondary)
                     Spacer()
                     Button("Decline") { model.engine.refuse(proposal.id) }
+                    DeclineAndCorrect(proposal: proposal)
                     Button(proposal.session?.action == .start ? "Start" : "Run") { model.engine.approve(proposal.id) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
                 }
             }
         }
         .noticeCard(running ? .iconCommand : .iconWaiting)
+    }
+}
+
+/// A no with what the user has written as what to do instead. It comes only when something
+/// is written: writing alone never answers a question, neither with a yes nor with a no.
+struct DeclineAndCorrect: View {
+    @Environment(AppModel.self) private var model
+    let proposal: ChatEngine.Proposal
+
+    var body: some View {
+        if model.hasDraft, proposal.conversation == model.selection {
+            Button("Decline and Send What You Wrote") { model.declineAndCorrect(proposal) }
+                .help("The agent does not do this, and reads what you wrote instead")
+        }
     }
 }
 
@@ -152,6 +167,7 @@ extension SessionUse {
 
 extension CommandRecord {
     var label: (String, Jelly) {
+        if skippedForCorrection == true { return (String(localized: "Skipped for your correction"), .circleX) }
         if let unanswered { return (String(localized: "Permission not given in time: \(unanswered.joined(separator: ", "))"), .clock) }
         return switch outcome {
         case .finished: exitCode == 0 ? (String(localized: "Ran"), Jelly.check) : (String(localized: "Finished with error \(exitCode ?? -1)"), .circleAlert)

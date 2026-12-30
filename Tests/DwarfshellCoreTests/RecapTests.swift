@@ -172,7 +172,8 @@ import Testing
             e.send("slow", to: id)
             try await until("slow at work") { self.log(dir).contains("slow") }
             e.recap(first, in: id)
-            e.send("third", to: id)
+            // For later, or the agent would read it as a correction of "slow": here it is the queue that counts.
+            e.send("third", to: id, later: true)
             try await Task.sleep(for: .milliseconds(200))
             #expect(e.writingRecap == nil && e.recaps.count == 1 && !log(dir).contains("recap"))
             try touch(dir, "go"); try touch(dir, "answer")

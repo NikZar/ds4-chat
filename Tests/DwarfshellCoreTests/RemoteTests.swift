@@ -32,6 +32,8 @@ struct TestKeys: PhoneKeys {
     func remoteLive() -> Live? { live }
     var changed: [ProjectChange] = []
     var reasonings: [Reasoning?] = []
+    var laters: [Bool] = []
+    var corrections: [String?] = []
     var slow = false
     func remoteSettings(_ project: String) async -> ProjectPage? { project == "site" || project == "other" ? ProjectPage(project: project, asksEverything: !changed.contains(.asksEverything(false)), web: .chosen) : nil }
     func remoteChange(_ c: ProjectChange, in project: String) async -> ChangeProblem? {
@@ -40,17 +42,19 @@ struct TestKeys: PhoneKeys {
         changed.append(c)
         return nil
     }
-    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?) -> UUID? {
+    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?, later: Bool) -> UUID? {
         reasonings.append(reasoning)
+        laters.append(later)
         guard project == nil || project == "site" else { return nil }
         if let chat, remoteChat(chat) == nil { return nil }
         asked.append(text)
         return chat ?? UUID()
     }
     func remoteStop(_ chat: UUID) { stopped.append(chat) }
-    func remoteAnswer(_ key: String, allows: Bool) -> Bool {
+    func remoteAnswer(_ key: String, allows: Bool, correction: String?) -> Bool {
         guard question?.key == key else { return false }
         answers.append("\(key) \(allows)")
+        corrections.append(correction)
         question = nil
         return true
     }
@@ -284,6 +288,83 @@ struct TestKeys: PhoneKeys {
         #expect(try await result(off, good) == .refused)
         #expect(d.changed == [off])
         c.close(); h.stop()
+    }
+
+    @Test(.timeLimit(.minutes(1))) func correctionsTravel() async throws {
+        let p = Place(), d = Desk(), k = TestKeys()
+        var chat = Conversation(systemPrompt: "", effort: .low)
+        var skipped = Message(role: .tool, text: "not run")
+        skipped.record = CommandRecord(callID: "1", command: "ls", outcome: .notRun, skippedForCorrection: true)
+        var said = Message(role: .user, text: "use blue"); said.correction = true; said.note = "a note for the model"
+        chat.messages = [Message(role: .user, text: "hello"), skipped, said]
+        d.chats = [chat]
+        d.state.corrects = true
+        d.state.waiting = [.init(id: UUID(), chat: chat.id, text: "soon", entersAtNextStep: true)]
+        let h = try await host(p, d), m = try await pair(h, k), c = try await connect(m, k)
+        try await wait { c.state.corrects == true && c.state.waiting.first?.entersAtNextStep == true }
+        c.open(chat.id)
+        try await wait { c.isLoaded }
+        #expect(c.messages.map(\.correction) == [nil, nil, true] && c.messages[1].skippedForCorrection == true && c.messages[1].outcome == .notRun)
+        // Before the next step unless the phone says later.
+        #expect(await c.ask(.init(chat: chat.id, text: "now")) == chat.id)
+        #expect(await c.ask(.init(chat: chat.id, text: "after", later: true)) == chat.id)
+        #expect(d.laters == [false, true])
+        // What to do instead goes with a no, and never with a yes.
+        d.ask("one")
+        try await wait { c.state.question != nil }
+        try await c.answer(c.state.question!, allows: false, correction: " use blue \n")
+        try await wait { d.answers == ["one false"] }
+        let first = c.state.question
+        d.ask("two")
+        try await wait { c.state.question != nil && c.state.question != first }
+        try await c.answer(c.state.question!, allows: true, correction: "and this")
+        try await wait { d.answers == ["one false", "two true"] }
+        #expect(d.corrections == ["use blue", nil])
+        // A phone that sends it with a yes all the same gets the yes alone.
+        c.stop()
+        try await wait { h.connected.isEmpty }
+        d.ask("three")
+        let me = m.membership.device, (r, challenge) = try await raw(m, k)
+        try await r.send(PhoneRequest.hello(device: me, signature: try await k.signSession(Trust.session(mac: m.mac, device: me, challenge: challenge))))
+        var q: MacQuestion?
+        while q == nil { if case .state(let s) = try await r.receive(MacMessage.self) { q = s.question } }
+        let s = try await k.signApproval(Trust.approval(q!, mac: m.mac, device: me))
+        try await r.send(PhoneRequest.answer(.init(question: q!.id, allows: true, signature: s, correction: "hidden")))
+        try await wait { d.answers.count == 3 }
+        #expect(d.answers[2] == "three true" && d.corrections == ["use blue", nil, nil])
+        r.close(); h.stop()
+    }
+
+    /// What iPhone 0.1.0 knows of each message, to read what a new Mac writes.
+    private struct OldWaiting: Codable { var id: UUID, chat: UUID, text: String }
+    private struct OldMessage: Codable { var id: UUID, kind: ChatMessage.Kind, text: String, files: [String], command: String?, outcome: ChatMessage.Outcome?, exitCode: Int?, error: String?, interrupted: Bool, truncated: Bool }
+    private struct OldAsk: Codable { var id: UUID, chat: UUID?, project: String?, text: String, reasoning: Reasoning? }
+    private struct OldAnswer: Codable { var question: UUID, allows: Bool, signature: Data? }
+
+    /// Corrections add only values that may be missing: iPhone 0.1.0 and a new Mac still read each other, with version 1.
+    @Test func correctionsKeepTheVersionBefore() throws {
+        #expect(Link.version == 1)
+        let enc = JSONEncoder(), dec = JSONDecoder()
+        func text<T: Encodable>(_ v: T) throws -> String { String(decoding: try enc.encode(v), as: UTF8.self) }
+        // Without the new values, a message is written exactly as before.
+        let plain = try text(PhoneRequest.ask(.init(chat: nil, text: "x"))) + (try text(PhoneRequest.answer(.init(question: UUID(), allows: false))))
+            + (try text(MacState.Waiting(id: UUID(), chat: UUID(), text: "x"))) + (try text(ChatMessage(kind: .user, text: "x"))) + (try text(MacState()))
+        for new in ["later", "orrect", "entersAtNextStep", "skipped"] { #expect(!plain.contains(new), "\(new)") }
+        // What 0.1.0 writes, a new Mac reads.
+        let id = UUID()
+        let ask = try dec.decode(PhoneRequest.self, from: enc.encode(["ask": ["_0": OldAsk(id: id, chat: nil, project: nil, text: "x", reasoning: nil)]]))
+        #expect(ask == .ask(.init(id: id, chat: nil, text: "x")))
+        let answer = try dec.decode(PhoneRequest.self, from: enc.encode(["answer": ["_0": OldAnswer(question: id, allows: false, signature: nil)]]))
+        #expect(answer == .answer(.init(question: id, allows: false)))
+        // What a new Mac writes, 0.1.0 reads: the new values are left aside, and no outcome is new.
+        var m = ChatMessage(kind: .command, text: "not run"); m.outcome = .notRun; m.skippedForCorrection = true; m.correction = true
+        let old = try dec.decode(OldMessage.self, from: enc.encode(m))
+        #expect(old.outcome == .notRun && old.text == "not run")
+        #expect(try dec.decode(OldWaiting.self, from: enc.encode(MacState.Waiting(id: id, chat: id, text: "x", entersAtNextStep: true))).text == "x")
+        // A command skipped for a correction travels with an outcome that 0.1.0 knows.
+        #expect(Conversation.remoteOutcome(.notRun) == .notRun)
+        var s = MacState(); s.corrects = true
+        #expect(try text(s).contains("corrects"))
     }
 
     /// The app of before must go on working with a new Mac, and the reverse.

@@ -44,6 +44,8 @@ public final class DemoMac {
     private var pages: [String: ProjectPage] = [:]
     /// What is still to be answered, one at a time like the real model.
     private var queue: [MacState.Waiting] = []
+    /// Messages written while the agent worked on their chat.
+    private var corrections: Set<UUID> = []
     private var work: Task<Void, Never>?
     private var answer: CheckedContinuation<Bool, Never>?
     private var asksSite = false
@@ -85,6 +87,7 @@ public final class DemoMac {
     func connect() -> any Line {
         let l = DemoLine(self)
         line = l; open = nil
+        state.corrects = true
         l.say(.challenge(.random(32), mac: paired.mac, version: Link.version))
         return l
     }
@@ -97,7 +100,15 @@ public final class DemoMac {
         case .open(let id): open = id; show()
         case .ask(let a): ask(a, l)
         case .stop(let id): if state.active == id { stop() }
-        case .answer(let a): if state.question?.id == a.question, !a.allows || a.signature != nil { answered(a.allows) }
+        case .answer(let a):
+            guard let q = state.question, q.id == a.question, !a.allows || a.signature != nil else { break }
+            // What to do instead comes only with a no, and the agent reads it after the refusal.
+            if !a.allows, let c = a.correction, !c.isEmpty {
+                let id = UUID()
+                queue.append(.init(id: id, chat: q.chat, text: c, entersAtNextStep: true)); corrections.insert(id)
+                state.waiting = queue
+            }
+            answered(a.allows)
         case .settings(let p): if let page = pages[p] { l.say(.settings(page)) }
         case .change(let c): change(c, l)
         }
@@ -118,7 +129,10 @@ public final class DemoMac {
             messages[chat] = []
         }
         guard messages[chat] != nil else { l.say(.rejected(a.id)); return }
-        queue.append(.init(id: a.id, chat: chat, text: a.text))
+        // Written while the agent works on this chat: it reads it before going on, unless it is for later.
+        let enters = state.active == chat && work != nil && a.later != true
+        if enters { corrections.insert(a.id) }
+        queue.append(.init(id: a.id, chat: chat, text: a.text, entersAtNextStep: enters))
         state.waiting = queue
         l.say(.received(a.id, chat: chat))
         if let q = state.question, q.chat != chat, let work, let answer {
@@ -141,7 +155,9 @@ public final class DemoMac {
         let q = queue.remove(at: i)
         state.waiting = queue
         state.active = q.chat; state.activity = .reading
-        write(.init(kind: .user, text: q.text), in: q.chat)
+        var asked = ChatMessage(kind: .user, text: q.text)
+        if corrections.remove(q.id) != nil { asked.correction = true }
+        write(asked, in: q.chat)
         work = Task { [weak self] in await self?.reply(to: q.chat); self?.ended() }
     }
 

@@ -58,13 +58,16 @@ public struct ChatClient: Sendable {
         session = URLSession(configuration: c)
     }
 
-    public func contextLength() async throws -> Int {
+    public func contextLength() async throws -> Int { try await model().context }
+
+    /// The model that is loaded, as ds4 names it, and how much it can read.
+    public func model() async throws -> (name: String?, context: Int) {
         let (data, _) = try await session.data(from: base.appending(path: "v1/models"))
         let root = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         guard let models = root?["data"] as? [[String: Any]],
               let ctx = models.first?["context_length"] as? Int
         else { throw ChatError("Unexpected answer from ds4-server") }
-        return ctx
+        return (models.first?["id"] as? String, ctx)
     }
 
     /// Cancelling the consuming task closes the connection, which is how

@@ -219,10 +219,11 @@ public final class MacClient {
     public func stopReply(_ id: UUID) { tell(.stop(id)) }
 
     /// Allowing asks for Face ID, and throws if the user does not pass it.
-    public func answer(_ q: MacQuestion, allows: Bool) async throws {
+    /// A `correction` is what to do instead: it goes only with a no, to a Mac that reads it.
+    public func answer(_ q: MacQuestion, allows: Bool, correction: String? = nil) async throws {
         let s = allows ? try await keys.signApproval(Trust.approval(q, mac: paired.mac, device: paired.membership.device)) : nil
         guard status == .connected, state.question == q else { throw LinkError(why: "gone") }
-        tell(.answer(.init(question: q.id, allows: allows, signature: s)))
+        tell(.answer(.init(question: q.id, allows: allows, signature: s, correction: allows || state.corrects != true ? nil : correction)))
     }
 
     public func showSettings(of project: String) {

@@ -11,10 +11,12 @@ public protocol RemoteDesk: AnyObject {
     func remoteChat(_ id: UUID) -> Conversation?
     func remoteLive() -> Live?
     /// Nil when the chat or the project does not exist.
-    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?) -> UUID?
+    /// `later` waits for the end of the work under way. Otherwise the agent reads it before its next step.
+    func remoteAsk(_ text: String, chat: UUID?, project: String?, reasoning: Reasoning?, later: Bool) -> UUID?
     func remoteStop(_ chat: UUID)
     /// Once, never for good. False when the question is not there any more.
-    func remoteAnswer(_ key: String, allows: Bool) -> Bool
+    /// A `correction` goes only with a no to a command.
+    func remoteAnswer(_ key: String, allows: Bool, correction: String?) -> Bool
     /// Nil when the project does not exist. It may wait for the guardian.
     func remoteSettings(_ project: String) async -> ProjectPage?
     /// Already checked and signed. Nil when it is done.
@@ -64,7 +66,8 @@ extension ChatEngine {
         s.active = activeConversation
         s.chats = conversations.filter { !$0.messages.isEmpty }.sorted { $0.updatedAt > $1.updatedAt }.prefix(200)
             .map { .init(id: $0.id, title: $0.title, project: $0.project, updatedAt: $0.updatedAt, reasoning: Reasoning(rawValue: $0.effort.rawValue)) }
-        s.waiting = queue.map { .init(id: $0.id, chat: $0.conversation, text: $0.text) }
+        s.waiting = queue.map { .init(id: $0.id, chat: $0.conversation, text: $0.text, entersAtNextStep: entersAtNextStep($0)) }
+        s.corrects = true
     }
 
     /// Only its own reply: another chat may be working.
@@ -109,6 +112,8 @@ extension Places {
 
 extension Conversation {
     static let remoteMessages = 80, remoteText = 100_000
+    /// Only the outcomes that every phone knows.
+    static func remoteOutcome(_ o: CommandRecord.Outcome) -> ChatMessage.Outcome { ChatMessage.Outcome(rawValue: o.rawValue) ?? .notRun }
 
     /// What a phone shows: no reasoning, no notes for the model, files by name only.
     func remoteMessages() -> (all: [ChatMessage], hasEarlier: Bool) {
@@ -117,9 +122,10 @@ extension Conversation {
             if c.text.count > Self.remoteText { c.text = String(c.text.prefix(Self.remoteText)) + "…" }
             c.files = m.attachments.map(\.name)
             c.command = m.record?.command
-            c.outcome = m.record.map { ChatMessage.Outcome(rawValue: $0.outcome.rawValue) ?? .notRun }
+            c.outcome = m.record.map { Self.remoteOutcome($0.outcome) }
             c.exitCode = m.record?.exitCode
             c.error = m.error; c.interrupted = m.interrupted; c.truncated = m.truncated
+            c.correction = m.correction; c.skippedForCorrection = m.record?.skippedForCorrection
             // A reply that only proposes a command, perhaps with its plan written again: the command follows.
             if m.role == .assistant, m.text.isEmpty || (m.toolCalls?.isEmpty == false && ReplyPart.isOnlyPlan(m.text)), m.error == nil, !m.interrupted, !m.truncated { return nil }
             return c
