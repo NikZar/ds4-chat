@@ -10,7 +10,7 @@ final class AppModel {
     let browser: BrowserSetup
     let workshop: Workshop
     /// Talks to the services of the projects, and keeps their tokens.
-    let doorKeeper = DoorKeeper()
+    let doorKeeper: DoorKeeper
     let light: LightMode
     /// The two together: each project goes to its own.
     let places: Places
@@ -122,27 +122,29 @@ final class AppModel {
         remote = RemoteHost(folder: support)
         unread = preferences.unread
         lima = LimaInstaller(support: support)
-        workshop = Workshop(places: LimaInstaller.places(in: support), scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
-        light = LightMode(support: support.appending(path: "Light"), caches: caches)
-        projectStore = ProjectStore(defaults: preferences.defaults, light: light)
-        places = Places(workshop: workshop, light: light)
-        setup = WorkshopSetup(places)
-        browser = BrowserSetup(workshop)
-        space = SpaceMonitor(workshop)
-        health = HealthMonitor(workshop)
-        repository = Repository(workshop: workshop, folder: support.appending(path: "Repositories"))
+        let parts: AppParts
         do {
-            engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")), runner: places)
+            parts = try AppParts(support: support, caches: caches, limactl: LimaInstaller.places(in: support),
+                                 scripts: Bundle.main.resourceURL!.appending(path: "workshop"), defaults: preferences.defaults)
         } catch {
             fatalError("Cannot create the conversations folder: \(error)")
         }
-        projectLife = ProjectLife(engine: engine, store: projectStore, places: places, setup: setup, browser: browser, repository: repository, doorKeeper: doorKeeper)
+        workshop = parts.workshop
+        light = parts.light
+        projectStore = parts.projectStore
+        places = parts.places
+        setup = parts.setup
+        browser = parts.browser
+        repository = parts.repository
+        doorKeeper = parts.doorKeeper
+        engine = parts.engine
+        projectLife = parts.projectLife
+        space = SpaceMonitor(workshop)
+        health = HealthMonitor(workshop)
         modelLife = ModelLife(engine: engine, preferences: preferences, folders: folders, cache: support.appending(path: "Cache"))
         modelLife.onMissing = { [weak self] in self?.openWelcome(.engine) }
         modelLife.isBusyElsewhere = { [dictation] in dictation.state != .idle }
         engine.commandsPerRequest = commandsPerRequest
-        engine.host = projectLife
-        engine.doorKeeper = doorKeeper
         projectLife.onDelete = { [weak self] project in
             guard let self else { return }
             self.filesWorks.removeValue(forKey: project)?.cancel()

@@ -3,7 +3,7 @@ import DwarfshellCore
 import Foundation
 
 /// The doors with the real model, against the stand-in service of the tests. With "real" also a public one, only read.
-@MainActor func checkDoors(_ e: ChatEngine, _ project: String, real: Bool, figma: Bool, _ check: @MainActor (String, Bool, String) -> Void) async throws {
+@MainActor func checkDoors(_ e: ChatEngine, _ project: String, _ k: DoorKeeper, _ store: ProjectStore, real: Bool, figma: Bool, _ check: @MainActor (String, Bool, String) -> Void) async throws {
     let p = Process(), out = Pipe(), input = Pipe()
     p.executableURL = URL(filePath: "/usr/bin/python3")
     p.arguments = ["Tests/DwarfshellCoreTests/service.py"]
@@ -11,7 +11,6 @@ import Foundation
     try p.run()
     defer { p.terminate() }
     let port = String(decoding: out.fileHandleForReading.availableData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-    let k = DoorKeeper()
     var doors = [Door(id: "notes", title: "Notes", url: URL(string: "http://127.0.0.1:\(port)/sse/mcp")!)]
     if real { doors.append(Door(id: "deepwiki", title: "DeepWiki", url: URL(string: "https://mcp.deepwiki.com/mcp")!)) }
     if figma { doors = [Door(id: "figma", title: "Figma", url: URL(string: "http://127.0.0.1:3845/mcp")!)] }
@@ -21,10 +20,8 @@ import Foundation
         print("     \(doors[i].title): \(doors[i].actions.map(\.name).joined(separator: ", "))")
     }
     if !figma { await checkDoorSecrets("http://127.0.0.1:\(port)", check) }
-    e.doorKeeper = k
-    e.scripted.doors = { _ in doors }
-    e.scripted.changeDoor = { _, id, f in if let i = doors.firstIndex(where: { $0.id == id }) { f(&doors[i]) } }
-    e.scripted.confirmsEverything = { _ in false }
+    // Kept as the app keeps them: the engine reads them from the settings of the project.
+    store.change(project) { $0.doors = doors }
     let id = e.newConversation(effort: .low)
     e.setProject(project, for: id)
     func ask(_ t: String, _ yes: Bool = true) async -> (new: [Message], asked: [DoorUse]) {

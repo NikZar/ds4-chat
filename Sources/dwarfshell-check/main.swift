@@ -50,15 +50,21 @@ import Foundation
         return 0
     }
     if arguments.count >= 3, ["light", "sessions", "doors", "show", "correct"].contains(arguments[2]) {
-        let folder = tmp.appending(path: "site"), light = LightMode(support: tmp.appending(path: "support"), caches: tmp.appending(path: "caches"))
+        // The parts joined as the app joins them, in folders and settings of their own. No key is read from the Keychain of the app.
+        let suite = "dwarfshell-check-\(UUID().uuidString)", defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let parts = try AppParts(support: tmp.appending(path: "support"), caches: tmp.appending(path: "caches"), limactl: ["/opt/homebrew/bin/limactl"],
+                                 scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"), defaults: defaults,
+                                 keys: KeyStore(service: "Dwarfshell check"))
+        let folder = tmp.appending(path: "site"), light = parts.light
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("The launch is on 14 March.\n".utf8).write(to: folder.appending(path: "notes.txt"))
         let real = try URL(filePath: folder.path).resourceValues(forKeys: [.canonicalPathKey]).canonicalPath ?? folder.path
-        light.set(real, for: "light")
+        parts.projectStore.addLight("light", folder: real)
+        // A light project starts by asking for every command: here only what leaves the project is asked.
+        parts.projectStore.change("light") { $0.confirmsEverything = false }
         try await light.check("light")
-        let e = ChatEngine(store: store, runner: light)
-        e.scripted.lightFolder = { _ in real }
-        e.scripted.confirmsEverything = { _ in false }
+        let e = parts.engine
         e.server.start(config)
         check("server ready", await ready(e), "\(e.server.state)")
         let id = e.newConversation(effort: .low)
@@ -104,7 +110,7 @@ import Foundation
             await e.shutdown(); light.endEverything(); return failed == 0 ? 0 : 1
         }
         if arguments[2] == "doors" {
-            try await checkDoors(e, "light", real: arguments.count > 3 && arguments[3] == "real", figma: arguments.count > 3 && arguments[3] == "figma", check)
+            try await checkDoors(e, "light", parts.doorKeeper, parts.projectStore, real: arguments.count > 3 && arguments[3] == "real", figma: arguments.count > 3 && arguments[3] == "figma", check)
             await e.shutdown(); light.endEverything(); return failed == 0 ? 0 : 1
         }
         if arguments[2] == "show" {

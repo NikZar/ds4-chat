@@ -17,6 +17,7 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/ProjectSettings.swift` | What the Mac remembers of a project, and how new ones start |
 | `Sources/DwarfshellCore/ProjectStore.swift` | Keeps the projects, their settings and the pinned ones in the preferences, and is the only one that tells the light projects where their folder is |
 | `Sources/DwarfshellCore/ProjectLife.swift` | A project from when it is created to when it is deleted: its name, the values it starts with, the code it begins with, and everything that goes when it goes |
+| `Sources/DwarfshellCore/AppParts.swift` | The parts that work without a window, joined as they must be: the two places of a project, the projects, the engine. The app and `dwarfshell-check` both start from it |
 | `Sources/DwarfshellMac/AppModel.swift` | What the views know of the app: which chat and which project are on screen, the message being written, and the way to everything else |
 | `Sources/DwarfshellCore/Preferences.swift`, `Sources/DwarfshellMac/AppearanceLook.swift` | What the user chose for the whole app and what the window was showing, under the names they have always had in the preferences of macOS. The second says what macOS calls the light and the dark look |
 | `Sources/DwarfshellCore/ModelLife.swift`, `Sources/DwarfshellCore/EngineFolders.swift` | The model in memory: with what it starts, when it starts again, when it rests and comes back. And where ds4 and its model are on the Mac |
