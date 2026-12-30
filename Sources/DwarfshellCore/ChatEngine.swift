@@ -540,166 +540,46 @@ public final class ChatEngine {
         }
     }
 
+    /// How one call ended: what the model reads, what is kept of it, and what it means for the calls after it.
+    private struct CallResult {
+        var outcome: CommandRecord.Outcome, text: String, exit: Int?
+        /// The action of a service, as the user reads it.
+        var door: DoorUse?
+        /// When it started, if it got that far, and the id of the command that ran.
+        var started: Date?, runID: String?
+        /// Sites the app was still asking about when the command ended.
+        var unanswered: [String] = []
+        /// It did not start because the user wrote a correction first.
+        var corrected = false
+        /// The other calls of the same reply do not start.
+        var endsTheRest = false
+        /// Why the turn cannot go on: the user reads it in place of the next reply.
+        var problem: String?
+        init(_ o: CommandRecord.Outcome, _ t: String, exit: Int? = nil, door: DoorUse? = nil, started: Date? = nil, endsTheRest: Bool = false, problem: String? = nil) {
+            outcome = o; text = t; self.exit = exit; self.door = door; self.started = started; self.endsTheRest = endsTheRest; self.problem = problem
+        }
+    }
+
     /// Every call gets a result, whatever happens. False ends the turn.
     private func handle(_ calls: [ToolCall], _ id: UUID) async -> Bool {
         defer { proposal = nil }
         let isLight = conversation(id)?.project.flatMap(lightFolder) != nil
         var skip = false, problem: String?
         for call in calls {
-            var started: Date?, job: CommandJob?, unanswered: [String] = []
-            var door: DoorUse?, corrected = false
-            func add(_ outcome: CommandRecord.Outcome, _ text: String, exit: Int? = nil) {
-                var m = Message(role: .tool, text: text)
-                m.record = CommandRecord(callID: call.id, command: door?.shown ?? call.command ?? call.session?.command ?? call.shown, outcome: outcome, exitCode: exit,
-                                         startedAt: started ?? Date(), seconds: started.map { Date().timeIntervalSince($0) }, runID: job?.id,
-                                         unanswered: unanswered.isEmpty ? nil : unanswered, session: call.session, door: door, skippedForCorrection: corrected ? true : nil)
-                update(id) { $0.messages.append(m); $0.contextUsed += m.estimatedTokens }
-                save(id)
-            }
-            if Task.isCancelled { add(.notRun, ResultText.stoppedReply); continue }
-            if skip { add(.notRun, ResultText.earlierNotCompleted); continue }
+            var r: CallResult
+            if Task.isCancelled { r = CallResult(.notRun, ResultText.stoppedReply) }
+            else if skip { r = CallResult(.notRun, ResultText.earlierNotCompleted) }
             // Written before this command started: the agent reads it first. One that waits for a yes, or runs, is not touched.
-            if hasCorrection(id) { corrected = true; add(.notRun, ResultText.skippedForCorrection); continue }
-            if let tool = conversation(id)?.doorTools?.first(where: { $0.name == call.name }), let project = conversation(id)?.project {
-                let r = await use(tool, call, id, project, limit: min(9000, contextSize * 3 / 8) / calls.count)
-                door = r.use; started = r.started
-                add(r.outcome, r.text, exit: r.exit)
-                proposal = nil
-                if r.endsTheRest { skip = true }
-                continue
-            }
-            let use = conversation(id)?.hasSessions == true ? call.session : nil
-            guard let command = call.command ?? use.map({ $0.command ?? $0.shown }) else {
-                add(.notRun, call.name == ToolCall.sessionName && conversation(id)?.hasSessions == true
-                    ? ResultText.invalidSession : ResultText.invalidCommand)
-                continue
-            }
-            guard let runner, let project = conversation(id)?.project else {
-                add(.notRun, ResultText.noWorkshop)
-                skip = true
-                continue
-            }
-            var p = Proposal(conversation: id, project: project, command: command, session: use)
-            sessions.use(project)
-            let limit = min(9000, contextSize * 3 / 8) / calls.count
-            // Reading or ending what the user has let start changes nothing that needs a yes.
-            let isFree = use != nil && use?.action != .start
-            if let use, use.action == .start {
-                do { try sessions.check(use.name, project) } catch {
-                    add(.notRun, ResultText.notExecuted(((error as? Sessions.Refusal)?.text ?? "") + "."))
-                    continue
-                }
-            }
-            var isAgreed = false
-            if !isLight, use?.action == .start, AgentBrowser.isIt(command), !request.refusedBrowser, await lacksBrowser(project), !Task.isCancelled {
-                p.addsBrowser = true
-                let answer = await ask(about: p)
-                if answer == .run {
-                    activity = .running
-                    do { try await addBrowser(project); isAgreed = true } catch {
-                        add(.notRun, Task.isCancelled ? ResultText.browserOnItsWay : ResultText.browserFailed(error))
-                        request.refusedBrowser = true
-                        proposal = nil
-                        continue
-                    }
-                } else {
-                    request.refusedBrowser = true
-                    add(answer == .stop ? .notRun : .refused, answer == .stop ? ResultText.stoppedReply : ResultText.browserNotWanted)
-                    proposal = nil
-                    continue
-                }
-                p = Proposal(conversation: id, project: project, command: command, session: use)
-            }
-            if Task.isCancelled { add(.notRun, ResultText.stoppedReply); continue }
-            if !isFree, !request.saved, let why = await save(project, id, runner) {
-                if Task.isCancelled { add(.notRun, ResultText.stoppedReply); continue }
-                do { try await runner.check(project) } catch {
-                    add(.notRun, ResultText.workshopNotAvailable)
-                    problem = error.localizedDescription
-                    skip = true
-                    continue
-                }
-                request.problem = why
-            }
-            if request.commands >= commandsPerRequest {
-                p.warning = String(localized: "It has already run \(request.commands) commands for this request. If you say yes, it can go on.")
-            } else if !isFree, let why = request.problem { p.warning = String(localized: "\(why). You will not be able to go back.") }
-            let decided: Decision
-            if p.warning == nil, isFree || isAgreed || !confirmsEverything(project) {
-                proposal = p
-                decided = Task.isCancelled ? .stop : .run
-            } else {
-                decided = await ask(about: p)
-                if decided == .run, request.commands >= commandsPerRequest { request.commands = 0 }
-            }
-            request.commands += 1
-            switch decided {
-            case .stop: add(.notRun, ResultText.stoppedReply)
-            case .refuse:
-                add(.refused, ResultText.refused(use, isLight: isLight))
-                skip = true
-            case .run, .always:
-                activity = .running
-                started = Date()
-                var j = CommandJob(command, in: project, limit: limit)
-                // For a session too: it also puts the first rules of a new project in place. It gets no key.
-                do { if !isFree { j.keys = try await keys(project) } } catch {
-                    add(.notRun, ResultText.settingsNotApplied)
-                    problem = error.localizedDescription
-                    skip = true
-                    continue
-                }
-                if let use {
-                    if use.action == .start { j.keys = []; job = j }
-                    do {
-                        switch use.action {
-                        case .start:
-                            let r = try await sessions.start(use.name, j)
-                            add(.finished, r.text, exit: r.exit ?? 0)
-                        case .read: add(.finished, try await sessions.read(use.name, in: project, limit: limit).text, exit: 0)
-                        case .stop:
-                            let r = try await sessions.stop(use.name, in: project, limit: limit)
-                            add(.finished, (r.confirmed ? "" : ResultText.stopNotConfirmed) + r.text, exit: r.confirmed ? 0 : 1)
-                        }
-                    } catch let e as Sessions.Refusal {
-                        add(.notRun, ResultText.notExecuted(e.text + "."))
-                    } catch {
-                        if Task.isCancelled { add(.stopped, ResultText.sessionNotReady) } else {
-                            add(.notRun, ResultText.workshopNotAvailable)
-                            problem = error.localizedDescription
-                            skip = true
-                        }
-                    }
-                    proposal = nil
-                    continue
-                }
-                j.browserIsOn = sessions.on(project).contains(where: \.isBrowser)
-                job = j
-                request.asking = []
-                let r = await runner.run(j) {
-                    await self.ask(about: $0)
-                }
-                proposal = nil
-                let late = r.outcome == .finished || r.outcome == .timedOut ? request.asking : []
-                unanswered = late
-                let output = ResultText.output(r.output, late: late), doubt = ResultText.doubt(r)
-                switch r.outcome {
-                // ssh reports a lost connection as 255.
-                case .finished where r.exitCode == 255:
-                    add(.finished, ResultText.connectionLost(output), exit: 255)
-                case .finished: add(.finished, ResultText.finished(r, output), exit: r.exitCode)
-                case .timedOut: add(.timedOut, ResultText.timedOut(doubt, output)); skip = true
-                case .stopped: add(.stopped, ResultText.stopped(doubt, output))
-                case .notRun, .refused:
-                    add(.notRun, ResultText.workshopNotAvailable)
-                    problem = r.output
-                    skip = true
-                }
-                if !r.stopConfirmed {
-                    alert = isLight ? String(localized: "There is no confirmation that the command stopped: it may still be running on the Mac, inside its fence.")
-                        : String(localized: "There is no confirmation that the command stopped: it may still be running in the workshop, never on the Mac.")
-                }
-            }
+            else if hasCorrection(id) { r = CallResult(.notRun, ResultText.skippedForCorrection); r.corrected = true }
+            else { r = await carryOut(call, id, isLight: isLight, limit: min(9000, contextSize * 3 / 8) / calls.count) }
+            var m = Message(role: .tool, text: r.text)
+            m.record = CommandRecord(callID: call.id, command: r.door?.shown ?? call.command ?? call.session?.command ?? call.shown, outcome: r.outcome, exitCode: r.exit,
+                                     startedAt: r.started ?? Date(), seconds: r.started.map { Date().timeIntervalSince($0) }, runID: r.runID,
+                                     unanswered: r.unanswered.isEmpty ? nil : r.unanswered, session: call.session, door: r.door, skippedForCorrection: r.corrected ? true : nil)
+            update(id) { $0.messages.append(m); $0.contextUsed += m.estimatedTokens }
+            save(id)
+            if r.endsTheRest { skip = true }
+            if let why = r.problem { problem = why }
         }
         if Task.isCancelled { fail(id, nil); return false }
         if let problem {
@@ -710,31 +590,161 @@ public final class ChatEngine {
         return true
     }
 
-    private struct DoorAnswer {
-        var outcome: CommandRecord.Outcome, text: String, exit: Int?, use: DoorUse?, started: Date?, endsTheRest = false
-        init(_ o: CommandRecord.Outcome, _ t: String, exit: Int? = nil, use: DoorUse? = nil, started: Date? = nil, endsTheRest: Bool = false) {
-            outcome = o; text = t; self.exit = exit; self.use = use; self.started = started; self.endsTheRest = endsTheRest
+    /// Finds what a call asks for: an action of a service, a session or a command.
+    private func carryOut(_ call: ToolCall, _ id: UUID, isLight: Bool, limit: Int) async -> CallResult {
+        if let tool = conversation(id)?.doorTools?.first(where: { $0.name == call.name }), let project = conversation(id)?.project {
+            let r = await service(tool, call, id, project, limit: limit)
+            proposal = nil
+            return r
         }
+        let use = conversation(id)?.hasSessions == true ? call.session : nil
+        guard let command = call.command ?? use.map({ $0.command ?? $0.shown }) else {
+            return CallResult(.notRun, call.name == ToolCall.sessionName && conversation(id)?.hasSessions == true ? ResultText.invalidSession : ResultText.invalidCommand)
+        }
+        guard let runner, let project = conversation(id)?.project else { return CallResult(.notRun, ResultText.noWorkshop, endsTheRest: true) }
+        return await start(command, use, id, project, runner, isLight: isLight, limit: limit)
+    }
+
+    /// What a command and a session have in common before they start: the browser to add, the copy
+    /// of the project, the yes of the user and the settings of the project. Then each goes its way.
+    private func start(_ command: String, _ use: SessionUse?, _ id: UUID, _ project: String, _ runner: any CommandRunner, isLight: Bool, limit: Int) async -> CallResult {
+        var p = Proposal(conversation: id, project: project, command: command, session: use)
+        sessions.use(project)
+        // Reading or ending what the user has let start changes nothing that needs a yes.
+        let isFree = use != nil && use?.action != .start
+        if let use, use.action == .start {
+            do { try sessions.check(use.name, project) } catch {
+                return CallResult(.notRun, ResultText.notExecuted(((error as? Sessions.Refusal)?.text ?? "") + "."))
+            }
+        }
+        var isAgreed = false
+        if !isLight, use?.action == .start, AgentBrowser.isIt(command), !request.refusedBrowser, await lacksBrowser(project), !Task.isCancelled {
+            p.addsBrowser = true
+            let answer = await ask(about: p)
+            if answer == .run {
+                activity = .running
+                do { try await addBrowser(project); isAgreed = true } catch {
+                    let r = CallResult(.notRun, Task.isCancelled ? ResultText.browserOnItsWay : ResultText.browserFailed(error))
+                    request.refusedBrowser = true
+                    proposal = nil
+                    return r
+                }
+            } else {
+                request.refusedBrowser = true
+                proposal = nil
+                return CallResult(answer == .stop ? .notRun : .refused, answer == .stop ? ResultText.stoppedReply : ResultText.browserNotWanted)
+            }
+            p = Proposal(conversation: id, project: project, command: command, session: use)
+        }
+        if Task.isCancelled { return CallResult(.notRun, ResultText.stoppedReply) }
+        if !isFree, !request.saved, let why = await save(project, id, runner) {
+            if Task.isCancelled { return CallResult(.notRun, ResultText.stoppedReply) }
+            do { try await runner.check(project) } catch {
+                return CallResult(.notRun, ResultText.workshopNotAvailable, endsTheRest: true, problem: error.localizedDescription)
+            }
+            request.problem = why
+        }
+        if request.commands >= commandsPerRequest {
+            p.warning = String(localized: "It has already run \(request.commands) commands for this request. If you say yes, it can go on.")
+        } else if !isFree, let why = request.problem { p.warning = String(localized: "\(why). You will not be able to go back.") }
+        let decided: Decision
+        if p.warning == nil, isFree || isAgreed || !confirmsEverything(project) {
+            proposal = p
+            decided = Task.isCancelled ? .stop : .run
+        } else {
+            decided = await ask(about: p)
+            if decided == .run, request.commands >= commandsPerRequest { request.commands = 0 }
+        }
+        request.commands += 1
+        switch decided {
+        case .stop: return CallResult(.notRun, ResultText.stoppedReply)
+        case .refuse: return CallResult(.refused, ResultText.refused(use, isLight: isLight), endsTheRest: true)
+        case .run, .always: break
+        }
+        activity = .running
+        let started = Date()
+        var job = CommandJob(command, in: project, limit: limit)
+        // For a session too: it also puts the first rules of a new project in place. It gets no key.
+        do { if !isFree { job.keys = try await keys(project) } } catch {
+            return CallResult(.notRun, ResultText.settingsNotApplied, started: started, endsTheRest: true, problem: error.localizedDescription)
+        }
+        if let use { return await session(use, job, started, limit: limit) }
+        return await execute(job, started, runner, isLight: isLight)
+    }
+
+    /// Starts, reads or ends a program that stays on.
+    private func session(_ use: SessionUse, _ job: CommandJob, _ started: Date, limit: Int) async -> CallResult {
+        var job = job, r: CallResult
+        if use.action == .start { job.keys = [] }
+        do {
+            switch use.action {
+            case .start:
+                let s = try await sessions.start(use.name, job)
+                r = CallResult(.finished, s.text, exit: s.exit ?? 0)
+            case .read: r = CallResult(.finished, try await sessions.read(use.name, in: job.project, limit: limit).text, exit: 0)
+            case .stop:
+                let s = try await sessions.stop(use.name, in: job.project, limit: limit)
+                r = CallResult(.finished, (s.confirmed ? "" : ResultText.stopNotConfirmed) + s.text, exit: s.confirmed ? 0 : 1)
+            }
+        } catch let e as Sessions.Refusal {
+            r = CallResult(.notRun, ResultText.notExecuted(e.text + "."))
+        } catch {
+            if Task.isCancelled { r = CallResult(.stopped, ResultText.sessionNotReady) } else {
+                r = CallResult(.notRun, ResultText.workshopNotAvailable, endsTheRest: true, problem: error.localizedDescription)
+            }
+        }
+        r.started = started
+        if use.action == .start { r.runID = job.id }
+        proposal = nil
+        return r
+    }
+
+    /// Runs a command to its end, answering the questions about sites that come up meanwhile.
+    private func execute(_ job: CommandJob, _ started: Date, _ runner: any CommandRunner, isLight: Bool) async -> CallResult {
+        var job = job
+        job.browserIsOn = sessions.on(job.project).contains(where: \.isBrowser)
+        request.asking = []
+        let r = await runner.run(job) {
+            await self.ask(about: $0)
+        }
+        proposal = nil
+        let late = r.outcome == .finished || r.outcome == .timedOut ? request.asking : []
+        let output = ResultText.output(r.output, late: late), doubt = ResultText.doubt(r)
+        var result: CallResult
+        switch r.outcome {
+        // ssh reports a lost connection as 255.
+        case .finished where r.exitCode == 255: result = CallResult(.finished, ResultText.connectionLost(output), exit: 255)
+        case .finished: result = CallResult(.finished, ResultText.finished(r, output), exit: r.exitCode)
+        case .timedOut: result = CallResult(.timedOut, ResultText.timedOut(doubt, output), endsTheRest: true)
+        case .stopped: result = CallResult(.stopped, ResultText.stopped(doubt, output))
+        case .notRun, .refused: result = CallResult(.notRun, ResultText.workshopNotAvailable, endsTheRest: true, problem: r.output)
+        }
+        result.started = started; result.runID = job.id; result.unanswered = late
+        if !r.stopConfirmed {
+            alert = isLight ? String(localized: "There is no confirmation that the command stopped: it may still be running on the Mac, inside its fence.")
+                : String(localized: "There is no confirmation that the command stopped: it may still be running in the workshop, never on the Mac.")
+        }
+        return result
     }
 
     /// An action of a service. Nothing here enters the workshop, and nothing of the
     /// workshop decides: what the user allows is read now, not when the chat began.
-    private func use(_ tool: DoorTool, _ call: ToolCall, _ id: UUID, _ project: String, limit: Int) async -> DoorAnswer {
+    private func service(_ tool: DoorTool, _ call: ToolCall, _ id: UUID, _ project: String, limit: Int) async -> CallResult {
         guard let o = try? JSONSerialization.jsonObject(with: Data((call.arguments.isEmpty ? "{}" : call.arguments).utf8)) as? [String: Any], call.arguments.utf8.count <= 256 * 1024 else {
-            return DoorAnswer(.notRun, ResultText.invalidArguments)
+            return CallResult(.notRun, ResultText.invalidArguments)
         }
         func current() -> Door? { doors(project).first { d in d.id == tool.door && d.actions.contains { $0.name == tool.action && $0.isShown } } }
         guard let keeper = doorKeeper, let door = current(), let known = door.actions.first(where: { $0.name == tool.action }) else {
-            return DoorAnswer(.notRun, ResultText.actionTakenAway)
+            return CallResult(.notRun, ResultText.actionTakenAway)
         }
         var use = DoorUse(title: door.title, place: door.place, action: known.shownTitle, arguments: DoorUse.tidy(o), saysItReads: known.saysItReads)
         let stopped = ResultText.stoppedReply
         // With the whole web open, what the agent reads there could leave without a question.
         if lightFolder(project) == nil {
             guard let mode = try? await runner?.web(in: project).mode else {
-                return DoorAnswer(.notRun, Task.isCancelled ? stopped : ResultText.environmentSilent, use: use)
+                return CallResult(.notRun, Task.isCancelled ? stopped : ResultText.environmentSilent, door: use)
             }
-            guard mode != .open else { return DoorAnswer(.notRun, ResultText.servicesClosed, use: use) }
+            guard mode != .open else { return CallResult(.notRun, ResultText.servicesClosed, door: use) }
         }
         var p = Proposal(conversation: id, project: project, command: use.shown)
         p.door = use
@@ -746,11 +756,11 @@ public final class ChatEngine {
             let now = try await keeper.actions(of: door, in: project)
             changeDoor(project, door.id) { changed = $0.take(now).contains(tool.action); $0.needsAccess = false }
         } catch {
-            if Task.isCancelled { return DoorAnswer(.notRun, stopped, use: use) }
-            return DoorAnswer(.notRun, ResultText.notExecuted(doorFailure(error, door, project)), use: use)
+            if Task.isCancelled { return CallResult(.notRun, stopped, door: use) }
+            return CallResult(.notRun, ResultText.notExecuted(doorFailure(error, door, project)), door: use)
         }
         guard let action = current()?.actions.first(where: { $0.name == tool.action }) else {
-            return DoorAnswer(.notRun, ResultText.actionGone, use: use)
+            return CallResult(.notRun, ResultText.actionGone, door: use)
         }
         use.action = action.shownTitle; use.saysItReads = action.saysItReads
         p = Proposal(conversation: id, project: project, command: use.shown)
@@ -766,14 +776,14 @@ public final class ChatEngine {
         }
         request.commands += 1
         switch decided {
-        case .stop: return DoorAnswer(.notRun, stopped, use: use)
+        case .stop: return CallResult(.notRun, stopped, door: use)
         case .refuse:
-            return DoorAnswer(.refused, ResultText.actionRefused, use: use, endsTheRest: true)
+            return CallResult(.refused, ResultText.actionRefused, door: use, endsTheRest: true)
         case .always, .run: break
         }
         // The question may have waited for hours.
         guard let still = current(), still.url == door.url, still.actions.contains(where: { $0.isSame(as: action) }) else {
-            return DoorAnswer(.notRun, ResultText.changedMeanwhile, use: use)
+            return CallResult(.notRun, ResultText.changedMeanwhile, door: use)
         }
         if decided == .always { changeDoor(project, door.id) { d in if let i = d.actions.firstIndex(where: { $0.isSame(as: action) }) { d.actions[i].isFree = true } } }
         activity = .running
@@ -783,13 +793,13 @@ public final class ChatEngine {
             let images = await receive(r.images, tool.door, id, project)
             let all = Data(VisibleText.of(r.text).utf8), head = limit * 2 / 3
             let text = all.count <= limit ? String(decoding: all, as: UTF8.self) : Workshop.clip(head: all.prefix(head), tail: all.suffix(limit - head), omitted: all.count - limit)
-            return DoorAnswer(.finished, ResultText.done(r, images, text), exit: r.failed ? 1 : 0, use: use, started: started)
+            return CallResult(.finished, ResultText.done(r, images, text), exit: r.failed ? 1 : 0, door: use, started: started)
         } catch {
-            if Task.isCancelled { return DoorAnswer(.stopped, ResultText.serviceStopped, use: use, started: started) }
+            if Task.isCancelled { return CallResult(.stopped, ResultText.serviceStopped, door: use, started: started) }
             if error as? DoorProblem == .unknown {
-                return DoorAnswer(.timedOut, ResultText.serviceLate, use: use, started: started)
+                return CallResult(.timedOut, ResultText.serviceLate, door: use, started: started)
             }
-            return DoorAnswer(.finished, ResultText.notDone(doorFailure(error, door, project)), exit: 1, use: use, started: started)
+            return CallResult(.finished, ResultText.notDone(doorFailure(error, door, project)), exit: 1, door: use, started: started)
         }
     }
 
