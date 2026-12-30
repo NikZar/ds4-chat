@@ -57,6 +57,11 @@ final class AppModel {
     /// Chats that got an answer while the user was looking elsewhere.
     private(set) var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
     var draft = ""
+    /// Something the app must tell the user, about what they have just asked of it. What goes wrong in a chat is told by the engine.
+    var alert: String?
+    /// What the window shows: the app's own first, then the engine's.
+    var shownAlert: String? { alert ?? engine.alert }
+    func closeAlert() { if alert != nil { alert = nil } else { engine.alert = nil } }
     /// The request whose recap is in the panel. Nil means the latest.
     var recapShown: Message.ID?
     /// The panel on the right, with everything about the project of the chat.
@@ -541,8 +546,8 @@ final class AppModel {
             change(project) { $0.lightFolder = new }
             engine.moveFolder(of: project, from: old, to: new)
             Task { await setup.refresh(project) }
-        } catch let e as LightFolderProblem { engine.alert = [e.title { look($0).title }, e.why, e.advice].joined(separator: "\n\n") }
-        catch { engine.alert = error.localizedDescription }
+        } catch let e as LightFolderProblem { alert = [e.title { look($0).title }, e.why, e.advice].joined(separator: "\n\n") }
+        catch { alert = error.localizedDescription }
     }
 
     /// On top of the sidebar, in the order the user gave them.
@@ -615,14 +620,14 @@ final class AppModel {
 
     func setWebMode(_ m: WebMode, _ project: String) async {
         guard m != .open || settings(project).doors.isEmpty else {
-            engine.alert = String(localized: "This project has doors: with the open web, what the agent reads in a service could leave without a question. Close the doors first, or choose a safer web.")
+            alert = String(localized: "This project has doors: with the open web, what the agent reads in a service could leave without a question. Close the doors first, or choose a safer web.")
             return
         }
         // The user's choice comes after the starting one, and replaces it.
         _ = try? await starting[project]?.value
         if settings(project).startsReading { change(project) { $0.startsReading = false } }
         do { webModes[project] = try await workshop.setWeb(m, in: project) } catch {
-            engine.alert = error.localizedDescription
+            alert = error.localizedDescription
             await readWebMode(project)
         }
     }
@@ -861,7 +866,7 @@ final class AppModel {
     func attach(_ urls: [URL]) {
         for u in urls {
             do { attachments.append(try AttachedFile.load(u, context: context)) }
-            catch { engine.alert = "\(u.lastPathComponent): \(error.localizedDescription)" }
+            catch { alert = "\(u.lastPathComponent): \(error.localizedDescription)" }
         }
     }
 }

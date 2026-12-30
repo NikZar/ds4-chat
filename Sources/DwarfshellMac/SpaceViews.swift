@@ -217,7 +217,7 @@ struct SpaceSettings: View {
         problem = nil
         Task { do { try await model.resizeSpace(to: new) } catch {
             // The user may have gone back to the chats meanwhile.
-            if model.settingsPage == .space { problem = error.localizedDescription } else { model.engine.alert = error.localizedDescription }
+            if model.settingsPage == .space { problem = error.localizedDescription } else { model.alert = error.localizedDescription }
         } }
     }
 }

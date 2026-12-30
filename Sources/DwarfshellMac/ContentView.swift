@@ -11,16 +11,15 @@ struct ContentView: View {
 
     var body: some View {
         @Bindable var model = model
-        @Bindable var engine = model.engine
         Group { if let page = model.welcomePage { WelcomeView(page: page) } else { main } }
             .ignoresSafeArea(.container, edges: .top)
             .background(TallTitleBar())
             .tint(.iconModel)
             .navigationTitle(model.current.map { $0.title.isEmpty ? String(localized: "New chat") : $0.title } ?? "Dwarfshell")
             .sheet(isPresented: $model.namesFirstProject) { NewProjectSheet(opens: true) }
-            .alert("Dwarfshell", isPresented: Binding { engine.alert != nil } set: { if !$0 { engine.alert = nil } }) {
+            .alert("Dwarfshell", isPresented: Binding { model.shownAlert != nil } set: { if !$0 { model.closeAlert() } }) {
                 Button("OK") {}
-            } message: { Text(engine.alert ?? "") }
+            } message: { Text(model.shownAlert ?? "") }
     }
 
     private var main: some View {
