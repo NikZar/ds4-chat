@@ -120,8 +120,8 @@ extension Conversation {
             c.outcome = m.record.map { ChatMessage.Outcome(rawValue: $0.outcome.rawValue) ?? .notRun }
             c.exitCode = m.record?.exitCode
             c.error = m.error; c.interrupted = m.interrupted; c.truncated = m.truncated
-            // A reply that only proposes a command: the command follows.
-            if m.role == .assistant, m.text.isEmpty, m.error == nil, !m.interrupted, !m.truncated { return nil }
+            // A reply that only proposes a command, perhaps with its plan written again: the command follows.
+            if m.role == .assistant, m.text.isEmpty || (m.toolCalls?.isEmpty == false && ReplyPart.isOnlyPlan(m.text)), m.error == nil, !m.interrupted, !m.truncated { return nil }
             return c
         }
         return (Array(shown.suffix(Self.remoteMessages)), shown.count > Self.remoteMessages)

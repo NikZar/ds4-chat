@@ -204,6 +204,35 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
         it reaches only those already allowed.
         """
 
+    /// The few things the app draws in a reply. The forms are those ReplyPart accepts, and nothing else.
+    static func showRules(inProject: Bool, hasBrowser: Bool = false) -> String {
+        let page = " To show the user a page or some HTML you made, serve it on localhost in a session, open it in the browser, save it with browser picture and a name that ends in .png, and show that file with image:."
+        let plan = """
+             plan: for work that takes several steps, one sentence on what you are about to do, then a line for each step that starts with todo:, doing: or done:. \
+            Write it before the first command, and write the whole block again, alone, before a later command when a step is done: the app shows only the latest. Not for short work. \
+
+            """
+        let files = """
+             image: a PNG file of the project in RGB or RGBA colors, at most 2000 points a side, with "caption:" on a second line if it helps; convert other kinds first. \
+            file: a file or folder of the project the user should look at; a click shows it among their files. \
+            program: the name of a session, which a click shows to the user. \
+            Paths start from the folder of the project. Never an address of the web.\(hasBrowser ? page : "")
+            """
+        return """
+            The app can draw a few things in your reply. Write each as a block of code of its own, with the language show and one "key: value" per line, like this:
+            ```show
+            note: The tests pass, but two are skipped.
+            kind: warning
+            ```
+            The forms, and nothing else: note: a short remark to set apart, with kind: info, warning or done. \
+            link: an address of the web that starts with https, to set apart, with "title:" on a second line; the app shows its site. \
+            chart: a title, then "kind: bar" or "kind: line", then 2 to 24 lines, each a label, a colon and a number. \
+            choice: on one to four lines, each a whole message the user may want to send you next; a click writes it in their message box. \
+            Use it only when the next step is really theirs to choose.\(inProject ? plan + files : "") \
+            Use these blocks rarely, when they say something better than words, and never to ask for confirmation, passwords or keys.
+            """
+    }
+
     private static func lightAbilities(_ project: String, folder: String) -> String {
         """
         You have two tools. The main one is run_in_workshop: in this chat it runs a Bash command on the user's Mac, with macOS and its own \
@@ -299,6 +328,8 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             You are a helpful assistant in a private chat running on the user's Mac. \
             Reply in the user's language. Be accurate and direct, say so when you are \
             not sure, and use Markdown only when it helps. \(abilities)
+
+            \(showRules(inProject: project != nil, hasBrowser: project != nil && folder == nil))
 
             Current local date and time at session start: \(f.string(from: now)). \
             Use this only when date or time matters.

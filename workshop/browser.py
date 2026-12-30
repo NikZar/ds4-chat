@@ -10,7 +10,7 @@ through the guardian of the sites and without localhost. To change side Chromium
 starts again empty, so a page of the Internet finds nothing of the project, nor cookies.
 """
 import collections, fcntl, hashlib, json, os, queue, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from urllib.parse import unquote, urlsplit
 
 HERE = "/tmp/ds4-browser"
@@ -19,6 +19,7 @@ PROGRAM = os.environ.get("DS4_BROWSER_PROGRAM", "/opt/ds4-browser/chrome-headles
 PAGE = 6000
 PATIENCE = 330   # a page may wait for the user, who has 300 seconds
 AUTHORITY = "/usr/local/share/ca-certificates/ds4.crt"
+LONGEST = 2000   # what the app shows, a side
 SIZES = {"desktop": (1280, 800, False), "tablet": (820, 1180, True), "phone": (390, 844, True)}
 HELP = """browser open URL        open a page of the project's site, such as http://localhost:3000,
                        or of the Internet: the app asks the user for every new site
@@ -30,6 +31,8 @@ browser back | reload
 browser size phone | tablet | desktop
 browser errors          what the page wrote in its console and what did not load
 browser run SCRIPT      the value of a piece of JavaScript in the page
+browser picture F.png   save the page as a picture in the project, from its top and at most 2000 points
+                       down, to show it to the user
 browser ask HOST       ask the user to let the parts of a page come from HOST too
 browser ask HOST send  ask the user to let the pages send data to HOST, only for this command:
                        write what sends after it, with &&
@@ -284,7 +287,7 @@ class Browser:
 
     def do(self, words):
         name, rest = (words[0] if words else "help"), words[1:]
-        if name not in ("open", "read", "click", "type", "key", "back", "reload", "size", "errors", "run", "ask"): return HELP
+        if name not in ("open", "read", "click", "type", "key", "back", "reload", "size", "errors", "run", "ask", "picture"): return HELP
         if name == "errors": return self.errors()
         if name == "ask":
             if not rest or len(rest) > 2 or rest[1:] not in ([], ["send"]) or not re.fullmatch(r"[A-Za-z0-9.-]+", rest[0]) or is_local(rest[0]): raise Trouble("use: browser ask static.example.org, or browser ask example.org send")
@@ -293,6 +296,14 @@ class Browser:
             if not ok: raise Trouble(text.rstrip(".") or "the guardian does not answer")
             if rest[1:]: return "The user allowed it, but only for this command. What sends must be in the same one, such as: browser ask example.org send && browser click 3"
             return "The user allowed it. Now use browser reload, or do again what did not work."
+        if name == "picture":
+            if self.tab.fresh: raise Trouble("no page is open: use browser open first")
+            self.settle()
+            # As wide as the window, as long as what the page holds.
+            m = self.page("Page.getLayoutMetrics").get("cssContentSize", {})
+            w, h = SIZES[self.size][0], max(1, min(LONGEST, int(-(-(m.get("height") or SIZES[self.size][1]) // 1))))
+            return json.dumps({"width": w, "height": h, "whole": int(m.get("height") or 0) <= LONGEST, "data": self.page(
+                "Page.captureScreenshot", 30, format="png", captureBeyondViewport=True, clip={"x": 0, "y": 0, "width": w, "height": h, "scale": 1})["data"]})
         if name == "open":
             if len(rest) != 1: raise Trouble("use: browser open http://localhost:3000, or browser open https://example.org")
             url = rest[0]
@@ -511,10 +522,25 @@ def ask(words):
         while d := s.recv(1 << 16): data += d
     a = json.loads(data or b'{"error": "the browser has ended"}')
     if "error" in a: sys.exit("Not done: " + a["error"] + ".")
-    print(a["text"])
+    return a["text"]
+
+
+def picture(words):
+    """The browser draws, and this command writes the file: where the agent is, with its own rights."""
+    if len(words) != 1 or not words[0].lower().endswith(".png"): sys.exit("Not done: use browser picture page.png.")
+    a = json.loads(ask(["picture"])); data = b64decode(a["data"])
+    try:
+        with open(words[0], "wb") as f: f.write(data)
+    except OSError as e: sys.exit(f"Not done: the file cannot be written ({e.strerror}).")
+    where = os.path.realpath(words[0])
+    print(f"Saved {words[0]}, {a['width']} by {a['height']} points." + ("" if a["whole"] else f" The page is longer: this is its first {LONGEST} points."))
+    if len(data) > 9 << 20: print("It is too large for the app to show: try browser size phone, or a simpler page.")
+    elif where.startswith("/project/"): print('To show it to the user, write in your reply a block of code in the language show with the line "image: ' + where[9:] + '".')
+    else: print("The app shows only files of /project: save it there to show it to the user.")
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["serve"]: serve()
     elif not sys.argv[1:] or sys.argv[1] in ("help", "-h", "--help"): print(HELP)
-    else: ask(sys.argv[1:])
+    elif sys.argv[1] == "picture": picture(sys.argv[2:])
+    else: print(ask(sys.argv[1:]))

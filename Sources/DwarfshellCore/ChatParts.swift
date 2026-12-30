@@ -8,6 +8,8 @@ public struct ChatStep: Identifiable, Sendable, Equatable {
     public var call: ToolCall?
     /// The message with the result. Nil while the command has not ended.
     public var result: Message?
+    /// The plan the agent wrote before this command, when it said nothing else.
+    public var plan: ReplyPart?
 
     public var failed: Bool { result?.record?.failed ?? false }
 }
@@ -45,15 +47,17 @@ public enum ChatPart: Identifiable, Sendable, Equatable {
             case .assistant:
                 let calls = m.toolCalls ?? []
                 var reasoning = m.reasoning
+                // A plan written again before a command is not a reply: it would cut the steps at every command.
+                let plan = !calls.isEmpty && ReplyPart.isOnlyPlan(m.text) ? ReplyPart.plan(in: m.text) : nil
                 // What the agent tells the user is never put away with the steps.
-                if calls.isEmpty || !m.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || m.error != nil || m.interrupted || m.truncated {
+                if calls.isEmpty || (plan == nil && !m.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) || m.error != nil || m.interrupted || m.truncated {
                     if !reasoning.isEmpty { run.append(ChatStep(id: m.id.uuidString, reasoning: reasoning)) }
                     close()
                     all.append(.reply(m))
                     reasoning = ""
                 }
                 for (n, call) in calls.enumerated() {
-                    run.append(ChatStep(id: "\(m.id.uuidString) \(n)", reasoning: n == 0 ? reasoning : "", call: call))
+                    run.append(ChatStep(id: "\(m.id.uuidString) \(n)", reasoning: n == 0 ? reasoning : "", call: call, plan: n == 0 ? plan : nil))
                 }
             }
         }

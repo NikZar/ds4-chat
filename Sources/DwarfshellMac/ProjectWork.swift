@@ -48,6 +48,34 @@ final class FilesWork {
         }
     }
 
+    /// What a card of the chat points at, for the list to bring into view. The count tells one click from the next.
+    private(set) var revealed: (id: ProjectItem.ID, count: Int)?
+
+    /// Opens the folders down to a file or folder and chooses it. The model wrote the path, and the file may be new or gone:
+    /// each folder is read again, and a name counts however macOS has stored its accents.
+    func reveal(_ path: String) {
+        Task {
+            var folder = Data(), found: ProjectItem?
+            let names = path.split(separator: "/").map(String.init)
+            do {
+                for (i, n) in names.enumerated() {
+                    found = nil
+                    guard let inside = try await list([folder])[folder] else { break }
+                    tree[folder] = inside
+                    guard let item = inside.first(where: { $0.id == (folder.isEmpty ? Data(n.utf8) : folder + [47] + Data(n.utf8)) })
+                        ?? inside.first(where: { String(decoding: $0.id.dropFirst(folder.isEmpty ? 0 : folder.count + 1), as: UTF8.self).precomposedStringWithCanonicalMapping == n.precomposedStringWithCanonicalMapping }),
+                        i == names.count - 1 || item.isFolder else { break }
+                    found = item
+                    if i < names.count - 1 { expanded.insert(item.id); folder = item.id }
+                }
+            } catch { problem = error.localizedDescription; return }
+            guard let found else { problem = String(localized: "“\(Workshop.visible(path))” is not in the project any more."); return }
+            problem = nil
+            selection = [found.id]
+            revealed = (found.id, (revealed?.count ?? 0) + 1)
+        }
+    }
+
     private func list(_ folders: [Data]) async throws -> ProjectTree {
         guard let f = folder() else { return try await workshop.files(in: project, folders: folders) }
         let t = await Task.detached { LightFiles.list(f, folders) }.value

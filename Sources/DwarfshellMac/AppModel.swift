@@ -69,6 +69,9 @@ final class AppModel {
     var shownProgram: Sessions.Session.ID?
     /// Projects whose browser is in a window of its own.
     var detachedBrowsers: Set<String> = []
+    /// Counts the texts that replies put in the message box, which then takes the keyboard.
+    private(set) var proposals = 0
+    @ObservationIgnored private var pictures: [String: PlainPNG] = [:]
     @ObservationIgnored private var filesWorks: [String: FilesWork] = [:]
     @ObservationIgnored private var repositoryWorks: [String: RepositoryWork] = [:]
     @ObservationIgnored private var doorSetups: [String: DoorSetup] = [:]
@@ -599,6 +602,42 @@ final class AppModel {
         filesWorks[project] = w
         return w
     }
+    // MARK: What a reply asks to show
+
+    /// A file named in a reply: in the panel, with its folders open, chosen.
+    func reveal(_ path: String, in project: String) {
+        show(.files)
+        filesWork(project).reveal(path)
+    }
+
+    /// A session named in a reply. Nil if the project never had one of that name.
+    func program(_ name: String, in project: String) -> Sessions.Session? {
+        engine.sessions.on(project).last { $0.name == name } ?? engine.sessions.of(project).last { $0.name == name }
+    }
+
+    /// A reply proposed it. It goes after what the user was writing, and only they send it.
+    func propose(_ text: String) {
+        draft = [draft.trimmingCharacters(in: .whitespacesAndNewlines), text].filter { !$0.isEmpty }.joined(separator: "\n")
+        proposals += 1
+    }
+
+    /// A picture among the files of a project, read again each time: the agent may have changed it.
+    /// Only the plain kind of PNG, which the app reads by itself: the file is the agent's.
+    func picture(_ path: String, in project: String) async -> PlainPNG? {
+        let key = project + "\u{0}" + path, folder = settings(project).lightFolder, workshop = workshop
+        let image = await Task.detached { () -> PlainPNG? in
+            let limit = 9 << 20
+            let data = if let folder { LightFiles.read(folder, path, limit: limit) } else { await workshop.read(path, in: project, limit: limit) }
+            return data.flatMap { PlainPNG($0) }
+        }.value
+        // Each can be 16 MB once read. Those on screen are read again when needed.
+        if pictures.count >= 8, pictures[key] == nil { pictures.removeAll() }
+        pictures[key] = image
+        return image
+    }
+    /// The one read last, to show meanwhile.
+    func knownPicture(_ path: String, in project: String) -> PlainPNG? { pictures[project + "\u{0}" + path] }
+
     func repositoryWork(_ project: String) -> RepositoryWork {
         if let w = repositoryWorks[project] { return w }
         let w = RepositoryWork(self, project)

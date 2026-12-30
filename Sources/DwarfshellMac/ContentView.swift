@@ -140,15 +140,19 @@ private struct Transcript: View {
                     if first > 0 {
                         Button("Show earlier messages") { shown += Self.page }.buttonStyle(.link).font(.callout).frame(maxWidth: .infinity)
                     }
+                    let plans = ReplyPart.plans(in: parts)
                     let told = Set(zip(parts, parts.dropFirst()).filter { $0.0.hasCommands }.map(\.1.id))
                     ForEach(parts.dropFirst(first)) { part in
                         switch part {
                         case .user(let m): MessageView(message: m, live: false, project: c.project, regenerate: nil).equatable()
-                        case .steps(let s, _): StepsView(steps: s, live: live && part.id == steps).equatable()
+                        case .steps(let s, _):
+                            if let p = plans.above[part.id] { ShownPart(part: p, project: c.project, answers: false, plan: (true, live && plans.current == part.id)) }
+                            StepsView(steps: s, live: live && part.id == steps).equatable()
                         // Nothing to say yet: it would take an empty space. The line of the steps speaks for it.
                         case .reply(let m) where live && m.id == last && m.text.isEmpty && engine.activity != .answering: EmptyView()
                         case .reply(let m):
-                            MessageView(message: m, live: live && m.id == last, project: c.project,
+                            MessageView(message: m, live: live && m.id == last, project: c.project, isLatest: m.id == last,
+                                        plan: (!plans.hidden.contains(m.id), false),
                                         regenerate: m.id == last && engine.canRegenerate(c.id) ? { @MainActor in engine.regenerate(c.id) } : nil,
                                         recap: c.project != nil && told.contains(part.id) ? { @MainActor in recap(m.id, in: c.id) } : nil).equatable()
                         case .summary(let s): CompactionMark(summary: s)
@@ -411,6 +415,7 @@ private struct Composer: View {
         .padding(.horizontal, WindowLayout.chatMargin).padding(.top, 10).padding(.bottom, 10)
         .onAppear { focused = true }
         .onChange(of: model.selection) { focused = true; model.dictation.stop() }
+        .onChange(of: model.proposals) { focused = true }
         .onChange(of: model.settingsPage == nil) { _, back in focused = back }
     }
 }

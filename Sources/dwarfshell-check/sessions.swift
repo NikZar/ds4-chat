@@ -104,6 +104,11 @@ import Foundation
         check("a page does not reach the guardian", !g.isEmpty && t == "\"closed\"\n", t)
         let p = await w.browserPicture(in: project)
         check("the picture arrives", p?.address == "http://localhost:4871/" && p?.image.width == 1280 && p?.image.height == 800, "\(p?.address ?? "none")")
+        t = await run("cd /project && browser picture ds4check-page.png")
+        let saved = await w.read("ds4check-page.png", in: project, limit: 9 << 20).flatMap { PlainPNG($0) }
+        check("saves the page as a picture the app can show", t.contains("image: ds4check-page.png") && saved?.width == 1280 && saved?.height == 800, "\(t) \(saved?.height ?? 0)")
+        t = await run("cd /tmp && browser picture out.png; browser picture a.jpg; rm -f /tmp/out.png /project/ds4check-page.png")
+        check("says when a picture cannot be shown", t.contains("only files of /project") && t.contains("use browser picture page.png"), t)
         _ = await run("browser size phone")
         let small = await w.browserPicture(in: project)
         check("the size of a phone", small?.image.width == 390 && small?.image.height == 844, "\(small?.image.width ?? 0)")
@@ -218,6 +223,13 @@ import Foundation
         """, id, e)
     let used = m.compactMap(\.record).filter { $0.session == nil && $0.command.contains("browser ") && $0.exitCode == 0 }
     check("tries its page in the browser", e.sessions.on(project).contains(where: \.isBrowser) && used.contains { $0.command.contains("click") } && m.contains { $0.role == .tool && $0.text.contains("Hello Ann") }, m.last!.text)
+    m = await asked("Now show me that page as a picture, in your reply.", id, e)
+    let w = Workshop(scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"))
+    let shown = m.filter { $0.role == .assistant }.flatMap { ReplyPart.parts($0.text) }.compactMap { if case .image(let p, _) = $0 { p } else { nil } }
+    var picture: PlainPNG?
+    if let p = shown.last { picture = await w.read(p, in: project, limit: 9 << 20).flatMap { PlainPNG($0) }; print("     image: \(p), \(picture?.width ?? 0) by \(picture?.height ?? 0)") }
+    check("shows its page as a picture", picture != nil, m.last!.text)
+    if let p = shown.last { _ = await w.run("rm -f -- '\(p.replacing("'", with: ""))'", in: project, limit: 900) }
     m = await asked("Now open https://example.com in the browser and tell me where its link leads.", id, e, .page)
     let web = m.compactMap(\.record).filter { $0.command.contains("browser") && $0.command.contains("example.com") }
     check("opens a page of the Internet", !web.isEmpty && m.contains { $0.role == .tool && $0.text.contains("Example Domain") } && m.last!.text.contains("iana"), m.last!.text)

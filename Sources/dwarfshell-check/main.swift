@@ -8,6 +8,7 @@
 //        dwarfshell-check - phone                (a trial Mac for the iPhone app: the model is a stand-in and nothing runs)
 //        dwarfshell-check /path/to/ds4 light     (a light project in a trial folder; needs no VM)
 //        dwarfshell-check /path/to/ds4 sessions  (only the sessions of a light project)
+//        dwarfshell-check /path/to/ds4 show      (only what a reply asks the app to draw, in a light project)
 //        dwarfshell-check /path/to/ds4 doors     (the doors, with a stand-in service; "doors real" also reads a public one,
 //                                                 "doors figma" the Figma that is open on this Mac)
 //        dwarfshell-check - PROJECT files        (only the files that come and go, in an isolated project)
@@ -21,7 +22,7 @@ import Foundation
     guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || ["sessions", "browser", "files"].contains(arguments[3]) || arguments[2] == "doors")) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
     let tmp = FileManager.default.temporaryDirectory.appending(path: "dwarfshell-check-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }
-    let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count == 3 || arguments[2] == "doors" ? 32_768 : 4096, mtp: true,
+    let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count >= 3 ? 32_768 : 4096, mtp: true,
                               cache: tmp.appending(path: "kv"), cacheMB: 1024)
     let store = try ConversationStore(folder: tmp.appending(path: "chats"))
     var failed = 0
@@ -47,7 +48,7 @@ import Foundation
         try await servePhone(tmp)
         return 0
     }
-    if arguments.count >= 3, ["light", "sessions", "doors"].contains(arguments[2]) {
+    if arguments.count >= 3, ["light", "sessions", "doors", "show"].contains(arguments[2]) {
         let folder = tmp.appending(path: "site"), light = LightMode(support: tmp.appending(path: "support"), caches: tmp.appending(path: "caches"))
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("The launch is on 14 March.\n".utf8).write(to: folder.appending(path: "notes.txt"))
@@ -75,6 +76,32 @@ import Foundation
         }
         if arguments[2] == "doors" {
             try await checkDoors(e, "light", real: arguments.count > 3 && arguments[3] == "real", figma: arguments.count > 3 && arguments[3] == "figma", check)
+            await e.shutdown(); light.endEverything(); return failed == 0 ? 0 : 1
+        }
+        if arguments[2] == "show" {
+            // The smallest picture of the plain kind: two red points.
+            let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGP4z8AARAAI/gH/xp559wAAAABJRU5ErkJggg==")!
+            try png.write(to: folder.appending(path: "logo.png"))
+            check("the picture is one the app can read", LightFiles.read(real, "logo.png", limit: 1 << 20).flatMap { PlainPNG($0) }?.width == 2)
+            var m = await ask("The project has a picture, logo.png. Show it to me in your reply, then point me to notes.txt.")
+            var parts = ReplyPart.parts(m.last!.text, root: real)
+            check("shows a picture of the project", parts.contains { if case .image(let p, _) = $0 { p == "logo.png" } else { false } }, m.last!.text)
+            check("points to a file", parts.contains(.file(path: "notes.txt")), m.last!.text)
+            m = await ask("I must choose between moving the launch to April and keeping 14 March. Say in one line what changes, with a warning set apart, and offer me the two answers to click.")
+            parts = ReplyPart.parts(m.last!.text, root: real)
+            check("sets a note apart", parts.contains { if case .note = $0 { true } else { false } }, m.last!.text)
+            check("offers choices", parts.contains { if case .choices(let c) = $0 { c.count == 2 } else { false } }, m.last!.text)
+            check("leaves no block undrawn", !parts.contains { if case .text(let t) = $0 { t.contains("```show") } else { false } }, m.last!.text)
+            m = await ask("Three pages took 120, 340 and 95 milliseconds to load: home, shop and about. Show me that as a chart, and set apart a link to https://example.org/speed with a title.")
+            parts = ReplyPart.parts(m.last!.text, root: real)
+            check("draws a chart", parts.contains { if case .chart(_, _, _, let p) = $0 { p.map(\.value) == [120, 340, 95] } else { false } }, m.last!.text)
+            check("sets a link apart", parts.contains { if case .link(let u, let t) = $0 { u.absoluteString == "https://example.org/speed" && !t.isEmpty } else { false } }, m.last!.text)
+            m = await ask("Make three files, one after the other, each with its own command: a.txt with the word one, b.txt with two, c.txt with three. It is work of several steps: show me your plan as you go.")
+            let plans = m.filter { $0.role == .assistant }.flatMap { ReplyPart.parts($0.text, root: real) }.compactMap { if case .plan(_, let s) = $0 { s } else { nil } }
+            for p in plans { print("     plan: " + p.map { "\($0.state.rawValue) \($0.text)" }.joined(separator: " | ")) }
+            check("shows its plan before working", plans.first?.count ?? 0 >= 3 && plans.first?.contains { $0.state == .done } == false, m.map(\.text).joined(separator: " ⏎ "))
+            check("writes it again as it goes on", plans.count > 1 && plans.last?.allSatisfy { $0.state == .done } == true, "\(plans.count)")
+            check("and does the work", (try? String(contentsOf: folder.appending(path: "c.txt"), encoding: .utf8))?.contains("three") == true, "")
             await e.shutdown(); light.endEverything(); return failed == 0 ? 0 : 1
         }
         await checkLightSessions(e, folder, { await ask($0) }, check)

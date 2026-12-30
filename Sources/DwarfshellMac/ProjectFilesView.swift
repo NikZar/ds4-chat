@@ -76,6 +76,19 @@ struct FileTree<Actions: View>: View {
 
     var body: some View {
         let rows = work.rows
+        ScrollViewReader { scroll in
+        list(rows)
+            // A file shown from the chat may be far down. The panel may also open for it.
+            // After the list has its new rows.
+            .task(id: work.revealed?.count) {
+                guard let r = work.revealed, work.selection == [r.id] else { return }
+                try? await Task.sleep(for: .milliseconds(150))
+                if !Task.isCancelled { withAnimation { scroll.scrollTo(r.id, anchor: .center) } }
+            }
+        }
+    }
+
+    private func list(_ rows: [FilesWork.Row]) -> some View {
         List(rows, selection: $work.selection) { r in
             let isOpen = work.expanded.contains(r.id)
             HStack(spacing: 4) {
