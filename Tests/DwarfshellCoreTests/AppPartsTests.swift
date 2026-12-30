@@ -5,9 +5,8 @@ import Testing
 /// The joints between the parts, which the app and `dwarfshell-check` share.
 @Suite @MainActor struct AppPartsTests {
     @Test func theEngineAsksTheProjectsOfTheSameParts() throws {
-        let tmp = FileManager.default.temporaryDirectory.appending(path: "parts-\(UUID().uuidString)"), suite = "dwarfshell-tests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite); try? FileManager.default.removeItem(at: tmp) }
+        let tmp = FileManager.default.temporaryDirectory.appending(path: "parts-\(UUID().uuidString)"), kept = TestDefaults(), defaults = kept.defaults
+        defer { kept.forget(); try? FileManager.default.removeItem(at: tmp) }
         let parts = try AppParts(support: tmp.appending(path: "support"), caches: tmp.appending(path: "caches"), limactl: ["/nowhere/limactl"],
                                  scripts: tmp, defaults: defaults, keys: KeyStore(service: "Dwarfshell tests"))
         #expect(parts.engine.host === parts.projectLife && parts.engine.doorKeeper === parts.doorKeeper)

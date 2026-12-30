@@ -3,9 +3,9 @@ import Testing
 @testable import DwarfshellCore
 
 @Suite @MainActor struct PreferencesTests {
-    private let name = "dwarfshell-tests-\(UUID().uuidString)"
-    private var defaults: UserDefaults { UserDefaults(suiteName: name)! }
-    private func forget() { defaults.removePersistentDomain(forName: name) }
+    private let kept = TestDefaults()
+    private var defaults: UserDefaults { kept.defaults }
+    private func forget() { kept.forget() }
 
     @Test func aNewMacStartsWithTheUsualValues() {
         defer { forget() }

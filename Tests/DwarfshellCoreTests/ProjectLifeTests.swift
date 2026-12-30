@@ -26,6 +26,8 @@ private final class StartPlace: ProjectStartPlace, @unchecked Sendable {
 
 @Suite @MainActor struct ProjectLifeTests {
     private let root = URL(filePath: RealPath.of(FileManager.default.temporaryDirectory)!).appending(path: "project life \(UUID().uuidString)")
+    private let kept = TestDefaults()
+    /// No key of the app is read: these are asked of a keychain name of their own, which holds none.
     private let suite = "dwarfshell-tests-\(UUID().uuidString)"
     private let web = StartPlace()
 
@@ -35,7 +37,7 @@ private final class StartPlace: ProjectStartPlace, @unchecked Sendable {
         // No VM here: what a test asks of it fails, and nothing is created.
         let workshop = Workshop(limactl: "/nowhere/limactl", scripts: URL(filePath: "/"))
         let places = Places(workshop: workshop, light: light)
-        let store = ProjectStore(defaults: UserDefaults(suiteName: suite)!, light: light)
+        let store = ProjectStore(defaults: kept.defaults, light: light)
         let engine = ChatEngine(store: try ConversationStore(folder: root.appending(path: "chats")), runner: places)
         let life = ProjectLife(engine: engine, store: store, places: places, web: web, setup: WorkshopSetup(places), browser: BrowserSetup(workshop),
                                repository: Repository(workshop: workshop, folder: root.appending(path: "repositories")), doorKeeper: DoorKeeper(),
@@ -44,7 +46,7 @@ private final class StartPlace: ProjectStartPlace, @unchecked Sendable {
     }
 
     private func clean() {
-        UserDefaults(suiteName: suite)!.removePersistentDomain(forName: suite)
+        kept.forget()
         try? FileManager.default.removeItem(at: root)
     }
 

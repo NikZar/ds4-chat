@@ -3,11 +3,11 @@ import Testing
 @testable import DwarfshellCore
 
 @Suite @MainActor struct ProjectStoreTests {
-    private let name = "dwarfshell-tests-\(UUID().uuidString)"
-    private var defaults: UserDefaults { UserDefaults(suiteName: name)! }
+    private let kept = TestDefaults()
+    private var defaults: UserDefaults { kept.defaults }
     private let folder = FileManager.default.temporaryDirectory.appending(path: "store \(UUID().uuidString)")
     private func light() -> LightMode { LightMode(support: folder.appending(path: "s"), caches: folder.appending(path: "c")) }
-    private func forget() { defaults.removePersistentDomain(forName: name); try? FileManager.default.removeItem(at: folder) }
+    private func forget() { kept.forget(); try? FileManager.default.removeItem(at: folder) }
 
     /// The preferences of who already uses the app, as version 0.9 left them.
     @Test func readsWhatIsAlreadySaved() throws {

@@ -51,7 +51,9 @@ import Foundation
     }
     if arguments.count >= 3, ["light", "sessions", "doors", "show", "correct"].contains(arguments[2]) {
         // The parts joined as the app joins them, in folders and settings of their own. No key is read from the Keychain of the app.
-        let suite = "dwarfshell-check-\(UUID().uuidString)", defaults = UserDefaults(suiteName: suite)!
+        // macOS takes a path as the name of some preferences: so they go away with the trial folder, and none is left among those of the Mac.
+        try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+        let suite = tmp.appending(path: "settings").path, defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let parts = try AppParts(support: tmp.appending(path: "support"), caches: tmp.appending(path: "caches"), limactl: ["/opt/homebrew/bin/limactl"],
                                  scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"), defaults: defaults,
