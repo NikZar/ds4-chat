@@ -15,8 +15,10 @@ struct NewProjectSheet: View {
     @State private var fromRepository = false
     @State private var url = ""
     @State private var folder: LightFolder?
-    @State private var folderProblem: String?
+    @State private var refused: Refused?
     @FocusState private var typesAddress: Bool
+
+    private struct Refused { let folder: URL, problem: LightFolderProblem }
 
     private var address: String { url.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var addressProblem: String? { address.isEmpty ? nil : Repository.problem(with: address) }
@@ -113,19 +115,24 @@ struct NewProjectSheet: View {
         Text("In which folder?").font(.title2.bold())
         Text("The agent will be able to read, change and delete everything in this folder, and nothing outside it. Choose one that you have, or create a new one.")
             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        HStack(spacing: 12) {
-            Image(jelly: .folder, size: 28).accessibilityHidden(true)
-            if let folder {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: URL(filePath: folder.path).lastPathComponent).fontWeight(.medium).lineLimit(1)
-                    Text(verbatim: (folder.path as NSString).abbreviatingWithTildeInPath).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).help(folder.path)
-                }
-            } else { Text("No folder chosen").foregroundStyle(.secondary) }
-            Spacer(minLength: 8)
-            Button(folder == nil ? "Choose the folder…" : "Change…") { choose() }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                Image(jelly: .folder, size: 28).grayscale(refused == nil ? 0 : 1).opacity(refused == nil ? 1 : 0.6).accessibilityHidden(true)
+                if let path = refused?.folder.path ?? folder?.path {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: URL(filePath: path).lastPathComponent).fontWeight(.medium).lineLimit(1)
+                        Text(verbatim: (path as NSString).abbreviatingWithTildeInPath).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).help(path)
+                    }
+                } else { Text("No folder chosen").foregroundStyle(.secondary) }
+                Spacer(minLength: 8)
+                // With a problem, the buttons are next to what to do about it.
+                if refused == nil { Button(folder == nil ? "Choose the folder…" : "Change…") { choose() } }
+            }
+            .padding(14)
+            if let refused { Divider(); explain(refused).padding(14) }
         }
-        .padding(14).background(.primary.opacity(0.05), in: .rect(cornerRadius: 12))
-        if let folderProblem { Label(folderProblem, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+        .background(refused == nil ? AnyShapeStyle(.primary.opacity(0.05)) : AnyShapeStyle(Color.iconWaiting.opacity(0.1)), in: .rect(cornerRadius: 12))
+        .overlay { if refused != nil { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.iconWaiting) } }
         if let folder, folder.items > 0 {
             Label("Already in this folder: \(folder.items) files or folders. The agent will be able to read, change and delete all of them.", jelly: .warning)
                 .foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
@@ -133,17 +140,46 @@ struct NewProjectSheet: View {
         if folder?.isGuarded == true { Note("macOS may ask whether Dwarfshell can use this place: without your yes, commands do not see the files.") }
     }
 
+    /// What is wrong, why, and the ways to go on.
+    private func explain(_ r: Refused) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(jelly: .warning, size: 22).frame(width: 28).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: r.problem.title { model.look($0).title }).font(.headline)
+                Text(verbatim: r.problem.why).font(.callout).foregroundStyle(.secondary)
+                Text(verbatim: r.problem.advice).font(.callout)
+                HStack {
+                    Button("Choose another folder…") { choose() }
+                    if case .used(let project, _) = r.problem { Button("Open that project") { dismiss(); model.open(project) } }
+                }
+                .padding(.top, 4)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+
     // MARK: Actions
 
     private func choose() {
-        guard let u = model.askFolder() else { return }
-        do { folder = try model.checkFolder(u); folderProblem = nil } catch { folder = nil; folderProblem = error.localizedDescription }
+        // Next to the refused one, or in it when it was only too wide.
+        let start = refused.map { $0.problem == .tooWide ? $0.folder : $0.folder.deletingLastPathComponent() }
+        guard let u = model.askFolder(from: start) else { return }
+        _ = check(u)
+    }
+
+    private func check(_ u: URL) -> LightFolder? {
+        do { folder = try model.checkFolder(u); refused = nil } catch { folder = nil; refused = Refused(folder: u, problem: error as? LightFolderProblem ?? .missing) }
+        return folder
     }
 
     private func create() {
         var checked: LightFolder?
         // Something may have changed since it was chosen.
-        if isLight, let folder { do { checked = try model.checkFolder(URL(filePath: folder.path)) } catch { self.folder = nil; folderProblem = error.localizedDescription; return } }
+        if isLight {
+            guard let folder, let f = check(URL(filePath: folder.path)) else { return }
+            checked = f
+        }
         model.createProject(look, repository: fromRepository && !isLight ? address : nil, folder: checked, opens: opens)
         dismiss()
     }

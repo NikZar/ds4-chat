@@ -115,22 +115,26 @@ final class LightPlace {
         for d in ["Documents/site", "Desktop", "Downloads", "Library/LaunchAgents/x", "Library/Mobile Documents/com~apple~CloudDocs/site", ".ssh", ".config/x", "code/site/inner", "code/app", "Applications/A.app"] {
             try fm.createDirectory(at: home.appending(path: d), withIntermediateDirectories: true)
         }
-        func why(_ p: String, kept: [URL] = [], others: [String] = []) -> String? {
-            do { _ = try LightFolder(home.appending(path: p), userHome: home, kept: kept, others: others); return nil } catch { return error.localizedDescription }
+        func why(_ p: String, kept: [URL] = [], others: [String: String] = [:]) -> LightFolderProblem? {
+            do { _ = try LightFolder(home.appending(path: p), userHome: home, kept: kept, others: others); return nil } catch { return error as? LightFolderProblem }
         }
         for p in ["", "Desktop", "Documents", "Downloads", "Library", "Library/LaunchAgents", "Library/LaunchAgents/x", "Library/Mobile Documents", "Library/Mobile Documents/com~apple~CloudDocs", ".ssh", ".config/x", "Applications/A.app", "missing"] {
             #expect(why(p) != nil, "\(p)")
         }
-        for p in ["Documents/site", "code", "code/site", "Library/Mobile Documents/com~apple~CloudDocs/site"] { #expect(why(p) == nil, "\(p): \(why(p) ?? "")") }
+        for p in ["Documents/site", "code", "code/site", "Library/Mobile Documents/com~apple~CloudDocs/site"] { #expect(why(p) == nil, "\(p)") }
         try fm.createSymbolicLink(at: home.appending(path: "code/link"), withDestinationURL: home.appending(path: ".ssh"))
         #expect(why("code/link") != nil)
         let real = try #require(RealPath.of(home))
         #expect(why("code", kept: [home.appending(path: "code/app")]) != nil && why("code/app", kept: [home.appending(path: "code/app")]) != nil && why("code/site", kept: [home.appending(path: "code/app")]) == nil)
-        #expect(why("code", others: [real + "/code/site"]) != nil && why("code/site/inner", others: [real + "/code/site"]) != nil && why("code/app", others: [real + "/code/site"]) == nil)
+        let others = [real + "/code/site": "shop"]
+        #expect(why("code/site", others: others) == .used(by: "shop", .same) && why("code/site/inner", others: others) == .used(by: "shop", .inside))
+        #expect(why("code", others: others) == .used(by: "shop", .around) && why("code/app", others: others) == nil)
+        #expect(why("Documents") == .tooWide && why(".ssh") == .settings && why("missing") == .missing)
+        #expect(LightFolderProblem.used(by: "shop", .same).title { $0 == "shop" ? "My shop" : $0 }.contains("My shop"))
         for p in ["/", "/Users", "/Volumes", "/System", "/Library", "/usr/local", "/private/tmp", "/Applications"] {
-            #expect(throws: ChatError.self) { try LightFolder(URL(filePath: p), userHome: home) }
+            #expect(throws: LightFolderProblem.self) { try LightFolder(URL(filePath: p), userHome: home) }
         }
-        #expect(throws: ChatError.self) { try LightFolder(t.url, userHome: home) }
+        #expect(throws: LightFolderProblem.self) { try LightFolder(t.url, userHome: home) }
         #expect(try LightFolder(home.appending(path: "Documents/site"), userHome: home).isGuarded && !LightFolder(home.appending(path: "code/site"), userHome: home).isGuarded)
         try Data().write(to: home.appending(path: "code/site/a"))
         #expect(try LightFolder(home.appending(path: "code/site"), userHome: home).items == 2)

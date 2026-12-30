@@ -31939,34 +31939,6 @@
         }
       }
     },
-    "Another light project already uses this folder, or one inside it" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un altro progetto leggero usa già questa cartella, o una al suo interno"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otro proyecto ligero ya usa esta carpeta, o una dentro de ella"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un autre projet léger utilise déjà ce dossier, ou un dossier qu'il contient"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein anderes leichtes Projekt nutzt diesen Ordner schon, oder einen darin"
-          }
-        }
-      }
-    },
     "Before each request that uses commands, the app copies the folder. What the agent has sent to a site cannot be taken back." : {
       "localizations" : {
         "it" : {
@@ -32131,62 +32103,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Befehle laufen auf deinem Mac und arbeiten mit deinen echten Dateien. macOS lässt sie weder außerhalb des Projektordners schreiben noch deine anderen Dateien, Schlüssel oder den Bildschirm lesen."
-          }
-        }
-      }
-    },
-    "Dwarfshell cannot write in this folder" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwarfshell non può scrivere in questa cartella"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwarfshell no puede escribir en esta carpeta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwarfshell ne peut pas écrire dans ce dossier"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwarfshell kann in diesen Ordner nicht schreiben"
-          }
-        }
-      }
-    },
-    "Dwarfshell itself, or its model, is in this folder: choose another one" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In questa cartella c'è Dwarfshell stesso, o il suo modello: scegline un'altra"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En esta carpeta está el propio Dwarfshell, o su modelo: elige otra"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwarfshell lui-même, ou son modèle, est dans ce dossier : choisissez-en un autre"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In diesem Ordner liegt Dwarfshell selbst oder sein Modell: Wähle einen anderen"
           }
         }
       }
@@ -32579,34 +32495,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es kann von dieser Website laden und ihr jede Datei des Ordners senden. Sag nur bei Websites Ja, denen du vertraust."
-          }
-        }
-      }
-    },
-    "macOS and your apps keep their settings here: choose another folder" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qui macOS e le tue app tengono le loro impostazioni: scegli un'altra cartella"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquí macOS y tus apps guardan sus ajustes: elige otra carpeta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS et vos apps gardent leurs réglages ici : choisissez un autre dossier"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier bewahren macOS und deine Apps ihre Einstellungen auf: Wähle einen anderen Ordner"
           }
         }
       }
@@ -33171,34 +33059,6 @@
         }
       }
     },
-    "The folder is not there, or macOS does not let Dwarfshell read it" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La cartella non c'è, o macOS non lascia che Dwarfshell la legga"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La carpeta no está, o macOS no deja que Dwarfshell la lea"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le dossier n'est pas là, ou macOS ne laisse pas Dwarfshell le lire"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Ordner ist nicht da, oder macOS lässt Dwarfshell ihn nicht lesen"
-          }
-        }
-      }
-    },
     "The folder of the project has become a link to another one: it will not be used" : {
       "localizations" : {
         "it" : {
@@ -33475,62 +33335,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Kopie gibt es nicht mehr"
-          }
-        }
-      }
-    },
-    "This folder belongs to macOS or to somebody else: choose one of yours" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa cartella è di macOS o di qualcun altro: scegline una tua"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta carpeta es de macOS o de otra persona: elige una tuya"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce dossier appartient à macOS ou à quelqu'un d'autre : choisissez-en un à vous"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Ordner gehört macOS oder jemand anderem: Wähle einen eigenen"
-          }
-        }
-      }
-    },
-    "This folder is too wide: choose or create one inside it" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa cartella è troppo ampia: scegline o creane una al suo interno"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta carpeta es demasiado amplia: elige o crea una dentro de ella"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce dossier est trop vaste : choisissez-en ou créez-en un à l'intérieur"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Ordner ist zu umfassend: Wähle oder erstelle einen darin"
           }
         }
       }
@@ -34203,6 +34007,650 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letzte Gespräche"
+          }
+        }
+      }
+    },
+    "This folder cannot be opened" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa cartella non si può aprire"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta no se puede abrir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier ne peut pas être ouvert"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner lässt sich nicht öffnen"
+          }
+        }
+      }
+    },
+    "This folder is too wide" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa cartella è troppo ampia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta es demasiado amplia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier est trop vaste"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner ist zu umfassend"
+          }
+        }
+      }
+    },
+    "macOS and your apps keep their settings here" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui macOS e le tue app tengono le loro impostazioni"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí macOS y tus apps guardan sus ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS et vos apps gardent leurs réglages ici"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier bewahren macOS und deine Apps ihre Einstellungen auf"
+          }
+        }
+      }
+    },
+    "This folder is not yours" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa cartella non è tua"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta no es tuya"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier n'est pas à vous"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner gehört dir nicht"
+          }
+        }
+      }
+    },
+    "Dwarfshell itself needs this folder" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa cartella serve a Dwarfshell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell necesita esta carpeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell a besoin de ce dossier"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell braucht diesen Ordner selbst"
+          }
+        }
+      }
+    },
+    "This folder cannot be changed" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa cartella non si può modificare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta no se puede modificar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier ne peut pas être modifié"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner lässt sich nicht ändern"
+          }
+        }
+      }
+    },
+    "The project “%@” already uses this folder" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto “%@” usa già questa cartella"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto “%@” ya usa esta carpeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet « %@ » utilise déjà ce dossier"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt „%@“ verwendet diesen Ordner schon"
+          }
+        }
+      }
+    },
+    "This folder is inside the one of the project “%@”" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa cartella è dentro quella del progetto “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta está dentro de la del proyecto “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier est dans celui du projet « %@ »"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner liegt in dem des Projekts „%@“"
+          }
+        }
+      }
+    },
+    "The folder of the project “%@” is inside this one" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cartella del progetto “%@” è dentro questa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carpeta del proyecto “%@” está dentro de esta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier du projet « %@ » est dans celui-ci"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner des Projekts „%@“ liegt in diesem"
+          }
+        }
+      }
+    },
+    "It is no longer there, or macOS does not let Dwarfshell read it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c'è più, o macOS non lascia che Dwarfshell la legga."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no está, o macOS no deja que Dwarfshell la lea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n'est plus là, ou macOS ne laisse pas Dwarfshell le lire."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er ist nicht mehr da, oder macOS lässt Dwarfshell ihn nicht lesen."
+          }
+        }
+      }
+    },
+    "It holds much more than one project, and the agent could change and delete all of it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene molto più di un progetto, e l'agente potrebbe modificare ed eliminare tutto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene mucho más que un proyecto, y el agente podría modificarlo y eliminarlo todo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il contient bien plus qu'un projet, et l'agent pourrait tout modifier et supprimer."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er enthält viel mehr als ein Projekt, und der Agent könnte alles ändern und löschen."
+          }
+        }
+      }
+    },
+    "A wrong change could break your apps, or let the agent out of the project." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una modifica sbagliata potrebbe rovinare le tue app, o lasciar uscire l'agente dal progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cambio equivocado podría estropear tus apps o dejar salir al agente del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une mauvaise modification pourrait abîmer vos apps, ou laisser l'agent sortir du projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine falsche Änderung könnte deine Apps beschädigen oder den Agenten aus dem Projekt lassen."
+          }
+        }
+      }
+    },
+    "It belongs to macOS or to another person who uses this Mac." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È di macOS o di un'altra persona che usa questo Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es de macOS o de otra persona que usa este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il appartient à macOS ou à une autre personne qui utilise ce Mac."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er gehört macOS oder einer anderen Person, die diesen Mac benutzt."
+          }
+        }
+      }
+    },
+    "The app or its model is in here, and the agent could damage it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene l'app o il suo modello, e l'agente potrebbe rovinarli."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene la app o su modelo, y el agente podría dañarlos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il contient l'app ou son modèle, et l'agent pourrait les abîmer."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er enthält die App oder ihr Modell, und der Agent könnte sie beschädigen."
+          }
+        }
+      }
+    },
+    "Its permissions let you read it but not write in it, so the agent could not work there." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I suoi permessi lasciano leggere ma non scrivere, quindi l'agente non potrebbe lavorarci."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus permisos dejan leer pero no escribir, así que el agente no podría trabajar en ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses autorisations permettent de lire mais pas d'écrire : l'agent ne pourrait pas y travailler."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Rechte erlauben Lesen, aber kein Schreiben: Der Agent könnte dort nicht arbeiten."
+          }
+        }
+      }
+    },
+    "Two agents would change the same files, and going back to an earlier version in one project would also undo the work of the other." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due agenti cambierebbero gli stessi file, e tornare a una versione precedente in un progetto annullerebbe anche il lavoro dell'altro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos agentes cambiarían los mismos archivos, y volver a una versión anterior en un proyecto desharía también el trabajo del otro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux agents modifieraient les mêmes fichiers, et revenir à une version antérieure dans un projet annulerait aussi le travail de l'autre."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Agenten würden dieselben Dateien ändern, und die Rückkehr zu einer früheren Version in einem Projekt würde auch die Arbeit des anderen rückgängig machen."
+          }
+        }
+      }
+    },
+    "Choose another folder. If this one is there, allow it in System Settings, under Privacy & Security." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un'altra cartella. Se questa c'è ancora, consentila in Impostazioni di Sistema, sotto Privacy e sicurezza."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige otra carpeta. Si esta sigue ahí, permítela en Ajustes del Sistema, en Privacidad y seguridad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un autre dossier. Si celui-ci existe encore, autorisez-le dans Réglages Système, sous Confidentialité et sécurité."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen anderen Ordner. Falls es diesen noch gibt, erlaube ihn in den Systemeinstellungen unter Datenschutz & Sicherheit."
+          }
+        }
+      }
+    },
+    "Choose a folder inside it, or create a new one there." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una cartella al suo interno, o creane lì una nuova."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una carpeta dentro de ella o crea allí una nueva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un dossier à l'intérieur, ou créez-y-en un nouveau."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Ordner darin oder lege dort einen neuen an."
+          }
+        }
+      }
+    },
+    "Choose one of your folders, for example inside Documents." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una delle tue cartelle, per esempio dentro Documenti."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una de tus carpetas, por ejemplo dentro de Documentos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un de vos dossiers, par exemple dans Documents."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen deiner Ordner, zum Beispiel in „Dokumente“."
+          }
+        }
+      }
+    },
+    "Choose another folder." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un'altra cartella."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige otra carpeta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un autre dossier."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen anderen Ordner."
+          }
+        }
+      }
+    },
+    "Choose another folder, or change the permissions of this one in the Finder." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un'altra cartella, o cambia i permessi di questa nel Finder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige otra carpeta o cambia los permisos de esta en el Finder."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un autre dossier, ou changez les autorisations de celui-ci dans le Finder."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen anderen Ordner oder ändere die Rechte von diesem im Finder."
+          }
+        }
+      }
+    },
+    "To go on with those files, open that project. For a new job, choose another folder." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per continuare su quei file, apri quel progetto. Per un lavoro nuovo, scegli un'altra cartella."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para seguir con esos archivos, abre ese proyecto. Para un trabajo nuevo, elige otra carpeta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour continuer sur ces fichiers, ouvrez ce projet. Pour un nouveau travail, choisissez un autre dossier."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um an diesen Dateien weiterzuarbeiten, öffne jenes Projekt. Für eine neue Arbeit wähle einen anderen Ordner."
+          }
+        }
+      }
+    },
+    "Open that project" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri il progetto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir le projet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt öffnen"
           }
         }
       }

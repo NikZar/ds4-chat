@@ -21,6 +21,7 @@ one for new features, the first for changes that break something you rely on. Th
 ### Changed
 - In the sidebar the projects that are not pinned are under "Other projects", closed until you open it, and the chats under "Recent conversations". Each title has a "+". When the pinned projects fill their rows, the "+" below them appears only with the pointer over them.
 - "New project" asks one thing at a time: name, color and icon, then where the agent works, then what the project starts with. Emojis are searched by name in the same window, in the language of the app or in English.
+- When a folder cannot become a light project, "New project" says why and what to do. If another project uses it, a button opens that project.
 - In the chat, the reasoning and the commands before a reply take one line, which also says what the agent is doing now. A click opens the steps, each with its reasoning, command and result.
 - A script is called "Python script" and not `python3 - <<'PY'`: the exact command is one click away, and whole when it needs your yes.
 - The settings are in three groups, "General", "Agent" and "Support", with simpler names: "AI model", "Chats and projects", "Memory and disk" (it was "Project space") and "App status". "Isolation" had one choice, now in "Chats and projects".

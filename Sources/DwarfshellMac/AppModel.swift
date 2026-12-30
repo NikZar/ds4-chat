@@ -407,12 +407,13 @@ final class AppModel {
     /// Checks a folder for a light project. The `project` that already has one may keep it.
     func checkFolder(_ u: URL, for project: String? = nil) throws -> LightFolder {
         try LightFolder(u, kept: [Bundle.main.bundleURL, support, modelFolder] + (engineFolder.map { [$0] } ?? []),
-                        others: projectSettings.compactMap { $0.key == project ? nil : $0.value.lightFolder })
+                        others: Dictionary(projectSettings.compactMap { p, s in p == project ? nil : s.lightFolder.map { ($0, p) } }) { a, _ in a })
     }
 
     /// Nil when the user changes their mind.
-    func askFolder() -> URL? {
+    func askFolder(from start: URL? = nil) -> URL? {
         let p = NSOpenPanel()
+        if let start { p.directoryURL = start }
         p.canChooseFiles = false
         p.canChooseDirectories = true
         p.canCreateDirectories = true
@@ -430,7 +431,8 @@ final class AppModel {
             light.set(new, for: project)
             engine.moveFolder(of: project, from: old, to: new)
             Task { await setup.refresh(project) }
-        } catch { engine.alert = error.localizedDescription }
+        } catch let e as LightFolderProblem { engine.alert = [e.title { look($0).title }, e.why, e.advice].joined(separator: "\n\n") }
+        catch { engine.alert = error.localizedDescription }
     }
 
     /// On top of the sidebar, in the order the user gave them.
