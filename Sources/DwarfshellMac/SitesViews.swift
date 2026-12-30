@@ -45,14 +45,12 @@ struct SiteCard: View {
 struct SitesView: View {
     @Environment(AppModel.self) private var model
     let project: String
-    @State private var rules: WebRules?
-    @State private var new = ""
-    @State private var problem: String?
-    @State private var busy = false
-    @State private var doubtful: String?
+    @State private var work = SitesWork()
     @State private var showsPacks = false
 
     var body: some View {
+        @Bindable var work = work
+        let problem = work.problem
         VStack(alignment: .leading, spacing: 12) {
             if !isLight {
                 ViewThatFits(in: .horizontal) {
@@ -73,7 +71,7 @@ struct SitesView: View {
                             HStack {
                                 Label { Text(verbatim: h).lineLimit(1).truncationMode(.middle) } icon: { Image(jelly: .block, size: 16) }
                                 Spacer()
-                                Button("Unblock") { run { try await model.places.block(h, false, in: project) } }.buttonStyle(.link)
+                                Button("Unblock") { work.unblock(h, web) }.buttonStyle(.link)
                             }
                         }
                     }
@@ -82,19 +80,19 @@ struct SitesView: View {
             .disabled(busy)
             .overlay { if rules == nil, problem == nil { ProgressView() } }
             if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
-            TextField("example.com", text: $new).onSubmit(add)
+            TextField("example.com", text: $work.new).onSubmit(add)
             HStack {
                 Spacer()
-                Button("Block", action: block).disabled(busy || new.isEmpty).help(isLight ? "In every light project" : "In every project, whatever the choice for the web")
-                Button("Allow", action: add).disabled(busy || new.isEmpty)
+                Button("Block", action: block).disabled(busy || work.new.isEmpty).help(isLight ? "In every light project" : "In every project, whatever the choice for the web")
+                Button("Allow", action: add).disabled(busy || work.new.isEmpty)
             }
             if let rules, !isLight { DangerousList(rules: rules) }
         }
         // Again when an answer in the chat, or the agent's work, may have changed them.
-        .task(id: [model.engine.siteRequests.isEmpty, model.engine.activity == .idle]) { if !busy { await reload() } }
-        .sheet(isPresented: $showsPacks) { SitePacksView(project: project, rules: $rules) }
-        .alert("This site is on the list of dangerous sites", isPresented: Binding { doubtful != nil } set: { if !$0 { doubtful = nil } }, presenting: doubtful) { h in
-            Button("Allow it anyway", role: .destructive) { run { try await model.places.add(h, trust: true, in: project) } }
+        .task(id: [model.engine.siteRequests.isEmpty, model.engine.activity == .idle]) { if !busy { await work.reload(web) } }
+        .sheet(isPresented: $showsPacks) { SitePacksView(project: project, kept: work) }
+        .alert("This site is on the list of dangerous sites", isPresented: Binding { work.doubtful != nil } set: { if !$0 { work.doubtful = nil } }, presenting: work.doubtful) { h in
+            Button("Allow it anyway", role: .destructive) { work.addAnyway(h, web) }
             Button("Cancel", role: .cancel) {}
         } message: { h in
             Text("\(h) is reported for scams, malware or similar. Lists can be wrong, but allow it only if you know the site.")
@@ -102,16 +100,10 @@ struct SitesView: View {
     }
 
     private var isLight: Bool { model.isLight(project) }
+    private var web: ProjectWeb { ProjectWeb(places: model.places, project: project) }
+    private var rules: WebRules? { work.rules }
+    private var busy: Bool { work.busy }
     private var packs: some View { Button("Site packs…") { showsPacks = true }.disabled(rules == nil || busy) }
-
-    /// In silence, and without touching what the user is writing.
-    private func reload() async {
-        do {
-            let new = try await model.places.web(in: project)
-            if !busy, new != rules { rules = new }
-            if rules != nil { problem = nil }
-        } catch { if rules == nil, !Task.isCancelled { problem = error.localizedDescription } }
-    }
 
     private func row(_ s: Site) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -146,46 +138,9 @@ struct SitesView: View {
         }
     }
 
-    private func typed() -> String? {
-        let h = Site.host(from: new)
-        if h == nil { problem = String(localized: "Write a name like example.com") }
-        return h
-    }
-
-    private func add() {
-        guard let h = typed() else { return }
-        guard rules?.sites.contains(where: { $0.host == h }) != true else { new = ""; return }
-        run {
-            let r = try await model.places.add(h, in: project)
-            switch r.refused {
-            case .list: doubtful = h
-            case .user: throw ChatError("You have blocked this site: unblock it first")
-            case nil: break
-            }
-            return r
-        }
-    }
-
-    private func block() {
-        guard let h = typed() else { return }
-        run { try await model.places.block(h, true, in: project) }
-    }
-
-    private func set(_ host: String, _ level: Site.Level?, subsites: Bool? = nil) {
-        run {
-            _ = try await model.places.setSite(host, level, subsites: subsites, in: project)
-            return try await model.places.web(in: project)
-        }
-    }
-
-    private func run(_ job: @escaping @MainActor () async throws -> WebRules) {
-        guard !busy else { return }
-        busy = true; problem = nil
-        Task {
-            do { rules = try await job(); new = "" } catch { problem = error.localizedDescription }
-            busy = false
-        }
-    }
+    private func add() { work.add(web) }
+    private func block() { work.block(web) }
+    private func set(_ host: String, _ level: Site.Level?, subsites: Bool? = nil) { work.set(host, level, subsites: subsites, web) }
 }
 
 /// The public list the guardian keeps, and how fresh it is.

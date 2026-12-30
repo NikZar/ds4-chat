@@ -9,10 +9,10 @@ struct ActivityView: View {
     let project: String
     let chat: UUID?
     @AppStorage("activityWholeProject") private var whole = false
-    @State private var web: [WebAccess] = []
-    @State private var problem: String?
+    @State private var visited = VisitedSites()
 
     var body: some View {
+        let web = visited.web, problem = visited.problem
         let s = ActivitySummary(project: project, chat: whole ? nil : chat, conversations: model.engine.conversations, web: web)
         VStack(alignment: .leading, spacing: 0) {
             SteadyScroll {
@@ -46,17 +46,7 @@ struct ActivityView: View {
             }
         }
         .task(id: [project, "\(ready)"]) {
-            web = []; problem = nil
-            while !Task.isCancelled {
-                do {
-                    // The same list again must not draw the panel again.
-                    let new = try await model.places.accesses(in: project)
-                    if new != web { web = new }
-                    if problem != nil { problem = nil }
-                }
-                catch { problem = String(localized: "The list of visited sites cannot be read right now") }
-                try? await Task.sleep(for: .seconds(model.engine.activity == .running ? 2 : 10))
-            }
+            await visited.watch(project, in: model.places) { .seconds(model.engine.activity == .running ? 2 : 10) }
         }
     }
 

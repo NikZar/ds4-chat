@@ -127,10 +127,10 @@ private struct BrowserRow: View {
 private struct BrowserMirror: View {
     @Environment(AppModel.self) private var model
     let project: String
-    @State private var picture: BrowserPicture?
-    @State private var image: CGImage?
+    @State private var mirror = BrowserMirrorWork()
 
     var body: some View {
+        let picture = mirror.picture, image = mirror.image
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 if let a = picture?.address, !a.isEmpty { Text(verbatim: a).font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle) }
@@ -146,12 +146,7 @@ private struct BrowserMirror: View {
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
             Spacer(minLength: 0)
         }
-        .task {
-            while !Task.isCancelled {
-                if let new = await model.workshop.browserPicture(in: project), new != picture { image = new.image.cgImage; picture = new }
-                try? await Task.sleep(for: .seconds(2))
-            }
-        }
+        .task { await mirror.watch(project, in: model.workshop) }
     }
 }
 

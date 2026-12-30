@@ -20,6 +20,7 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellMac/AppModel.swift` | What the views know of the app: which chat and which project are on screen, the message being written, and the way to everything else |
 | `Sources/DwarfshellMac/Preferences.swift` | What the user chose for the whole app and what the window was showing, under the names they have always had in the preferences of macOS |
 | `Sources/DwarfshellMac/ModelLife.swift`, `Sources/DwarfshellCore/EngineFolders.swift` | The model in memory: with what it starts, when it starts again, when it rests and comes back. And where ds4 and its model are on the Mac |
+| `Sources/DwarfshellMac/SitesWork.swift` | The work behind the views of the web of a project, apart from them: the sites and what the user changes in them, the site packs, the list of the visited sites and the picture of the agent's browser |
 | `Sources/DwarfshellMac/AttachedFile.swift` | Reads a file to send with a message: the text whole, an image made small enough |
 | `Sources/DwarfshellCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
 | `Sources/DwarfshellCore/SystemPrompt.swift`, `Sources/DwarfshellCore/ToolSchemas.swift`, `Sources/DwarfshellCore/ModelNotes.swift`, `Sources/DwarfshellCore/ToolResults.swift` | What the model reads, in English: the system prompt of each kind of chat, the tools, the notes after a message of the user, and what the app answers in place of a command or of a service |

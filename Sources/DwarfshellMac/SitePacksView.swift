@@ -29,9 +29,12 @@ struct SitePacksView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let project: String
-    @Binding var rules: WebRules?
-    @State private var working: SitePack?
-    @State private var notes: [SitePack: String] = [:]
+    /// The sites of the project, which the packs change.
+    let kept: SitesWork
+    @State private var work = SitePacksWork()
+    private var web: ProjectWeb { ProjectWeb(places: model.places, project: project) }
+    private var rules: WebRules? { kept.rules }
+    private var working: SitePack? { work.working }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -60,33 +63,18 @@ struct SitePacksView: View {
                 Text(p.title).fontWeight(.medium)
                 Text(verbatim: p.hosts.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
-                if let n = notes[p] { Label(n, jelly: .warning).font(.callout).fixedSize(horizontal: false, vertical: true) }
+                if let n = work.notes[p] { Label(n, jelly: .warning).font(.callout).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 8)
             if working == p { ProgressView().controlSize(.small) }
-            else if missing.isEmpty { Button("Remove") { work(p) { (try await model.workshop.remove(p, in: project), []) } }.disabled(working != nil) }
+            else if missing.isEmpty { Button("Remove") { work.remove(p, from: kept, web) }.disabled(working != nil) }
             else {
-                Button { work(p) { try await model.workshop.add(p, in: project) } } label: {
+                Button { work.add(p, to: kept, web) } label: {
                     if missing.count == p.hosts.count { Text("Add") } else { Text("Add the missing \(missing.count)") }
                 }
                 .disabled(working != nil || rules == nil)
             }
         }
         .padding(.vertical, 12)
-    }
-
-    private func work(_ p: SitePack, _ job: @escaping @MainActor () async throws -> (WebRules, [String])) {
-        working = p; notes[p] = nil
-        Task {
-            do {
-                let (r, refused) = try await job()
-                rules = r
-                if !refused.isEmpty { notes[p] = String(localized: "Not added, because they are blocked: \(refused.joined(separator: ", "))") }
-            } catch {
-                notes[p] = error.localizedDescription
-                if let r = try? await model.workshop.web(in: project) { rules = r }
-            }
-            working = nil
-        }
     }
 }

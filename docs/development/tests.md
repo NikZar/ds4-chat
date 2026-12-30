@@ -21,6 +21,7 @@ swift run dwarfshell-check - git          # repositories, with a fake GitHub on 
 
 `ModelTextTests.swift` and `SavedFormatTests.swift` compare what the app writes with the files in `Tests/Pinned`: the system prompts, the tools, a whole chat as the model reads it and the other texts for the model, then a chat and the settings of the projects as they are saved, and the names of the preferences. A model that has started a chat, and whoever already uses the app, go on reading those. When one changes on purpose, `DWARFSHELL_PIN=1 swift test` writes the files again, except the two in `Tests/Pinned/saved`: read the difference before keeping it.
 `PreferencesTests.swift` reads the preferences as a new Mac has them, as the user leaves them and as older versions wrote them. `ProjectLifeTests.swift` creates and deletes projects without a VM: a stand-in takes the place of the guardian for the values a project starts with, and a light project is deleted for real, in a temporary folder.
+`SitesWorkTests.swift` allows, blocks and removes sites as the "Sites" tab does, on a light project.
 `SourceFilesTests.swift` fails when [the list of the source files](source-files.md) names a file that is not there, or when `ScriptText.swift` translates a sentence that no script says any longer.
 `DoorTests.swift` talks to `service.py`, a stand-in for the services behind a door, with sign-in, renewals and deceptions.
 `LightTests.swift` tries to get out of the fence and around the filter, with real commands on this Mac.
