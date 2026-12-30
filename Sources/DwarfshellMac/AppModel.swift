@@ -2,26 +2,6 @@ import AppKit
 import DwarfshellCore
 import Observation
 
-enum Appearance: String, CaseIterable {
-    case system, light, dark
-    /// Up to version 0.1 the choice was saved in Italian.
-    init(saved s: String?) { self = Self(rawValue: s ?? "") ?? ["Chiaro": .light, "Scuro": .dark][s ?? ""] ?? .system }
-    var label: LocalizedStringResource {
-        switch self {
-        case .system: "Same as Mac"
-        case .light: "Light"
-        case .dark: "Dark"
-        }
-    }
-    var native: NSAppearance? {
-        switch self {
-        case .system: nil
-        case .light: NSAppearance(named: .aqua)
-        case .dark: NSAppearance(named: .darkAqua)
-        }
-    }
-}
-
 @MainActor @Observable
 final class AppModel {
     let engine: ChatEngine
@@ -43,7 +23,7 @@ final class AppModel {
     let remote: RemoteHost
     /// Nil without a developer account: see build.sh.
     let cloud = CloudNotices()
-    var notifiesPhones: Bool { didSet { defaults.set(notifiesPhones, forKey: "notifiesPhones") } }
+    var notifiesPhones: Bool { get { preferences.notifiesPhones } set { preferences.notifiesPhones = newValue } }
     private(set) var repositoryProblems: [String: String] = [:]
     /// The first steps take the place of the whole window.
     private(set) var welcomePage: WelcomePage? { didSet { markSeen() } }
@@ -53,9 +33,9 @@ final class AppModel {
     private var showsChat: Bool { settingsPage == nil && welcomePage == nil }
     /// Set when the user wants a project as soon as the first steps end.
     var namesFirstProject = false
-    var selection: UUID? { didSet { defaults.set(selection?.uuidString, forKey: "openChat"); settingsPage = nil; if welcomePage != nil { endWelcome() } } }
+    var selection: UUID? { didSet { preferences.openChat = selection; settingsPage = nil; if welcomePage != nil { endWelcome() } } }
     /// Chats that got an answer while the user was looking elsewhere.
-    private(set) var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
+    private(set) var unread: Set<UUID> { didSet { preferences.unread = unread } }
     var draft = ""
     /// Something the app must tell the user, about what they have just asked of it. What goes wrong in a chat is told by the engine.
     var alert: String?
@@ -65,12 +45,8 @@ final class AppModel {
     /// The request whose recap is in the panel. Nil means the latest.
     var recapShown: Message.ID?
     /// The panel on the right, with everything about the project of the chat.
-    var showsPanel = UserDefaults.standard.object(forKey: "showsActivity") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(showsPanel, forKey: "showsActivity") }
-    }
-    private var panelSection = ProjectSection(rawValue: UserDefaults.standard.string(forKey: "panelSection") ?? "") ?? .activity {
-        didSet { UserDefaults.standard.set(panelSection.rawValue, forKey: "panelSection") }
-    }
+    var showsPanel: Bool { didSet { preferences.showsPanel = showsPanel } }
+    private var panelSection: ProjectSection { didSet { preferences.panelSection = panelSection.rawValue } }
     /// The one to show first among the programs.
     var shownProgram: Sessions.Session.ID?
     /// Projects whose browser is in a window of its own.
@@ -85,42 +61,42 @@ final class AppModel {
     let downloader = ModelDownloader()
     let lima: LimaInstaller
     /// The project whose chats fill the sidebar.
-    var openProject: String? { didSet { defaults.set(openProject, forKey: "openProject") } }
+    var openProject: String? { didSet { preferences.openProject = openProject } }
     var attachments: [Attachment] = []
 
-    var folder: String { didSet { defaults.set(folder, forKey: "folder") } }
-    var context: Int { didSet { defaults.set(context, forKey: "context") } }
-    var mtp: Bool { didSet { defaults.set(mtp, forKey: "mtp") } }
+    var folder: String { get { preferences.folder } set { preferences.folder = newValue } }
+    var context: Int { get { preferences.context } set { preferences.context = newValue } }
+    var mtp: Bool { get { preferences.mtp } set { preferences.mtp = newValue } }
     /// What ds4 changes in how it runs the model, for every chat. Like the context, it holds from the next start of the model.
-    var tuning: ModelTuning { didSet { defaults.set(try? JSONEncoder().encode(tuning), forKey: "modelTuning") } }
-    /// The model that each file turned out to be, once ds4 has loaded it: needed before the next start.
-    private var knownModels: [String: String] { didSet { defaults.set(knownModels, forKey: "knownModels") } }
+    var tuning: ModelTuning { get { preferences.tuning } set { preferences.tuning = newValue } }
     /// "Apply" was pressed while the agent worked: the model restarts when it has finished.
     private(set) var appliesAtRest = false
     @ObservationIgnored private var applying: Task<Void, Never>?
     /// How new chats start. The empty chat on screen follows, unless it has a level of its own.
     var newEffort: Effort {
-        didSet {
-            defaults.set(newEffort.rawValue, forKey: "effort")
-            if let current, current.messages.isEmpty, current.effort == oldValue { engine.setEffort(newEffort, for: current.id) }
+        get { preferences.newEffort }
+        set {
+            let old = preferences.newEffort
+            preferences.newEffort = newValue
+            if let current, current.messages.isEmpty, current.effort == old { engine.setEffort(newValue, for: current.id) }
         }
     }
 
-    var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance"); NSApp.appearance = appearance.native } }
-    var newProject: ProjectStart { didSet { defaults.set(try? JSONEncoder().encode(newProject), forKey: "newProject") } }
-    var commandsPerRequest: Int { didSet { defaults.set(commandsPerRequest, forKey: "commandsPerRequest"); engine.commandsPerRequest = commandsPerRequest } }
+    var appearance: Appearance { get { preferences.appearance } set { preferences.appearance = newValue; NSApp.appearance = newValue.native } }
+    var newProject: ProjectStart { get { preferences.newProject } set { preferences.newProject = newValue } }
+    var commandsPerRequest: Int { get { preferences.commandsPerRequest } set { preferences.commandsPerRequest = newValue; engine.commandsPerRequest = newValue } }
 
-    var notifiesQuestions: Bool { didSet { defaults.set(notifiesQuestions, forKey: "notifiesQuestions") } }
-    var notifiesEnd: Bool { didSet { defaults.set(notifiesEnd, forKey: "notifiesEnd") } }
+    var notifiesQuestions: Bool { get { preferences.notifiesQuestions } set { preferences.notifiesQuestions = newValue } }
+    var notifiesEnd: Bool { get { preferences.notifiesEnd } set { preferences.notifiesEnd = newValue } }
     /// Off until the user wants it.
-    var allowsPhones: Bool { didSet { defaults.set(allowsPhones, forKey: "allowsPhones"); applyRemote() } }
-    var staysAwake: Bool { didSet { defaults.set(staysAwake, forKey: "staysAwake"); applyRemote() } }
+    var allowsPhones: Bool { get { preferences.allowsPhones } set { preferences.allowsPhones = newValue; applyRemote() } }
+    var staysAwake: Bool { get { preferences.staysAwake } set { preferences.staysAwake = newValue; applyRemote() } }
     @ObservationIgnored var awake: (any NSObjectProtocol)?
     /// A chat has nothing more to do.
     @ObservationIgnored var onFinished: ((UUID) -> Void)?
     @ObservationIgnored var onFinishedForPhones: ((UUID) -> Void)?
     /// Minutes without use before the model leaves the memory. 0: never.
-    var unloadAfter: Double { didSet { defaults.set(unloadAfter, forKey: "unloadAfter"); idle.limit = Self.limit(unloadAfter); idle.used() } }
+    var unloadAfter: Double { get { preferences.unloadAfter } set { preferences.unloadAfter = newValue; idle.limit = Self.limit(newValue); idle.used() } }
     /// The model left the memory by itself, and comes back by itself.
     private(set) var isResting = false
     @ObservationIgnored private var idle: IdleTimer
@@ -129,7 +105,8 @@ final class AppModel {
     /// The projects, their settings and the pinned ones, as they are kept.
     let projectStore: ProjectStore
 
-    @ObservationIgnored private let defaults = UserDefaults.standard
+    /// What the user chose for the whole app, and what the window was showing: the only place that knows under which names they are kept.
+    let preferences: Preferences
     /// Where the app keeps what must last, and where the programs of the light projects keep what they can make again.
     @ObservationIgnored private let support: URL
     @ObservationIgnored private let caches: URL
@@ -137,36 +114,17 @@ final class AppModel {
     init(support: URL = URL.applicationSupportDirectory.appending(path: "Dwarfshell"), caches: URL = URL.cachesDirectory.appending(path: "Dwarfshell/Light")) {
         self.support = support
         self.caches = caches
-        defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25, "unloadAfter": 5, "notifiesQuestions": true, "notifiesEnd": true, "notifiesPhones": true])
-        folder = defaults.string(forKey: "folder") ?? Self.findFolder() ?? ""
-        context = defaults.integer(forKey: "context")
-        mtp = defaults.bool(forKey: "mtp")
-        tuning = defaults.data(forKey: "modelTuning").flatMap { try? JSONDecoder().decode(ModelTuning.self, from: $0) } ?? ModelTuning()
-        knownModels = defaults.dictionary(forKey: "knownModels") as? [String: String] ?? [:]
-        newEffort = Effort(rawValue: defaults.string(forKey: "effort") ?? "") ?? .low
-        appearance = Appearance(saved: defaults.string(forKey: "appearance"))
-        if let d = defaults.data(forKey: "newProject"), let s = try? JSONDecoder().decode(ProjectStart.self, from: d) { newProject = s } else {
-            // Up to version 0.15 there were only these two.
-            var s = ProjectStart()
-            s.confirmsEverything = defaults.bool(forKey: "newConfirmsEverything")
-            s.allowsPackages = defaults.bool(forKey: "newAllowsPackages")
-            newProject = s
-        }
-        commandsPerRequest = max(1, defaults.integer(forKey: "commandsPerRequest"))
-        notifiesQuestions = defaults.bool(forKey: "notifiesQuestions")
-        notifiesEnd = defaults.bool(forKey: "notifiesEnd")
-        allowsPhones = defaults.bool(forKey: "allowsPhones")
-        notifiesPhones = defaults.bool(forKey: "notifiesPhones")
-        staysAwake = defaults.bool(forKey: "staysAwake")
+        let preferences = Preferences(folder: Self.findFolder())
+        self.preferences = preferences
+        showsPanel = preferences.showsPanel
+        panelSection = ProjectSection(rawValue: preferences.panelSection) ?? .activity
         remote = RemoteHost(folder: support)
-        let minutes = defaults.double(forKey: "unloadAfter")
-        unloadAfter = minutes
-        idle = IdleTimer(limit: Self.limit(minutes))
-        unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
+        idle = IdleTimer(limit: Self.limit(preferences.unloadAfter))
+        unread = preferences.unread
         lima = LimaInstaller(support: support)
         workshop = Workshop(places: LimaInstaller.places(in: support), scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
         light = LightMode(support: support.appending(path: "Light"), caches: caches)
-        projectStore = ProjectStore(defaults: defaults, light: light)
+        projectStore = ProjectStore(defaults: preferences.defaults, light: light)
         places = Places(workshop: workshop, light: light)
         setup = WorkshopSetup(places)
         browser = BrowserSetup(workshop)
@@ -208,11 +166,11 @@ final class AppModel {
             if self.setupStatus.canChat { self.start() }
         }
         // As the user left it. An empty chat is not kept: a new one takes its place.
-        let lastChat = defaults.string(forKey: "openChat").flatMap(UUID.init), lastProject = defaults.string(forKey: "openProject")
+        let lastChat = preferences.openChat, lastProject = preferences.openProject
         if let lastProject, projects.contains(lastProject) { openProject = lastProject }
         if let c = engine.conversation(lastChat), !c.messages.isEmpty { selection = c.id } else { newChat() }
         // Who already has chats knows the app: the Help menu shows the first steps again.
-        let isNew = defaults.object(forKey: "welcomed") == nil ? listed.isEmpty : !defaults.bool(forKey: "welcomed")
+        let isNew = preferences.welcomed.map { !$0 } ?? listed.isEmpty
         if isNew { welcomeIsFirst = true; welcomePage = .why } else if engineFolder == nil || lacksModel { welcomePage = .engine }
     }
 
@@ -275,7 +233,7 @@ final class AppModel {
     }
 
     func endWelcome(namingProject: Bool = false) {
-        defaults.set(true, forKey: "welcomed")
+        preferences.welcomed = true
         welcomePage = nil
         welcomeIsFirst = false
         namesFirstProject = namingProject
@@ -292,7 +250,7 @@ final class AppModel {
     /// Takes a ds4 that has just appeared, unless the current one works.
     private func adoptFolder() {
         // With a ds4 of its own the app does not look for others after a choice.
-        if Self.included != nil, defaults.object(forKey: "folder") != nil { return }
+        if Self.included != nil, preferences.hasChosenFolder { return }
         if !FileManager.default.isExecutableFile(atPath: folder + "/ds4-server"), let f = Self.findFolder() { folder = f }
     }
 
@@ -388,12 +346,12 @@ final class AppModel {
     }
 
     /// As ds4 names it. Nil until it has been loaded once.
-    var modelName: String? { knownModels[modelKey] }
+    var modelName: String? { preferences.knownModels[modelKey] }
 
     /// ds4 has loaded it and said which model it is.
     func learnModel() {
-        guard case .ready = engine.server.state, let name = engine.server.model, knownModels[modelKey] != name else { return }
-        knownModels[modelKey] = name
+        guard case .ready = engine.server.state, let name = engine.server.model, preferences.knownModels[modelKey] != name else { return }
+        preferences.knownModels[modelKey] = name
     }
 
     /// The settings of the model differ from those it runs with.
