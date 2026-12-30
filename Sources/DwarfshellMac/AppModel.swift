@@ -69,9 +69,6 @@ final class AppModel {
     var mtp: Bool { get { preferences.mtp } set { preferences.mtp = newValue } }
     /// What ds4 changes in how it runs the model, for every chat. Like the context, it holds from the next start of the model.
     var tuning: ModelTuning { get { preferences.tuning } set { preferences.tuning = newValue } }
-    /// "Apply" was pressed while the agent worked: the model restarts when it has finished.
-    private(set) var appliesAtRest = false
-    @ObservationIgnored private var applying: Task<Void, Never>?
     /// How new chats start. The empty chat on screen follows, unless it has a level of its own.
     var newEffort: Effort {
         get { preferences.newEffort }
@@ -96,11 +93,11 @@ final class AppModel {
     @ObservationIgnored var onFinished: ((UUID) -> Void)?
     @ObservationIgnored var onFinishedForPhones: ((UUID) -> Void)?
     /// Minutes without use before the model leaves the memory. 0: never.
-    var unloadAfter: Double { get { preferences.unloadAfter } set { preferences.unloadAfter = newValue; idle.limit = Self.limit(newValue); idle.used() } }
-    /// The model left the memory by itself, and comes back by itself.
-    private(set) var isResting = false
-    @ObservationIgnored private var idle: IdleTimer
-    @ObservationIgnored private var leaving: Task<Void, Never>?
+    var unloadAfter: Double { get { preferences.unloadAfter } set { preferences.unloadAfter = newValue; modelLife.unloadAfterChanged() } }
+    /// Where ds4 and its model are on this Mac.
+    let folders: EngineFolders
+    /// The model in memory: its start, its rest and its return.
+    let modelLife: ModelLife
 
     /// The projects, their settings and the pinned ones, as they are kept.
     let projectStore: ProjectStore
@@ -114,12 +111,13 @@ final class AppModel {
     init(support: URL = URL.applicationSupportDirectory.appending(path: "Dwarfshell"), caches: URL = URL.cachesDirectory.appending(path: "Dwarfshell/Light")) {
         self.support = support
         self.caches = caches
-        let preferences = Preferences(folder: Self.findFolder())
+        let folders = EngineFolders(app: Bundle.main.bundleURL, included: Self.included, stack: Self.stack, support: support)
+        self.folders = folders
+        let preferences = Preferences(folder: folders.find())
         self.preferences = preferences
         showsPanel = preferences.showsPanel
         panelSection = ProjectSection(rawValue: preferences.panelSection) ?? .activity
         remote = RemoteHost(folder: support)
-        idle = IdleTimer(limit: Self.limit(preferences.unloadAfter))
         unread = preferences.unread
         lima = LimaInstaller(support: support)
         workshop = Workshop(places: LimaInstaller.places(in: support), scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
@@ -136,6 +134,9 @@ final class AppModel {
         } catch {
             fatalError("Cannot create the conversations folder: \(error)")
         }
+        modelLife = ModelLife(engine: engine, preferences: preferences, folders: folders, cache: support.appending(path: "Cache"))
+        modelLife.onMissing = { [weak self] in self?.openWelcome(.engine) }
+        modelLife.isBusyElsewhere = { [dictation] in dictation.state != .idle }
         engine.commandsPerRequest = commandsPerRequest
         engine.confirmsEverything = { [weak self] in self?.settings($0).confirmsEverything ?? true }
         engine.lightFolder = { [weak self] in self?.settings($0).lightFolder }
@@ -153,7 +154,7 @@ final class AppModel {
         }
         unread.formIntersection(engine.conversations.map(\.id))
         let pump = engine.server.onReady
-        engine.server.onReady = { [weak self] in self?.learnModel(); pump?() }
+        engine.server.onReady = { [modelLife] in modelLife.learnModel(); pump?() }
         engine.onAnswer = { [weak self] id in
             guard let self else { return }
             if !self.engine.queue.contains(where: { $0.conversation == id }) { self.onFinished?(id); self.onFinishedForPhones?(id) }
@@ -174,49 +175,18 @@ final class AppModel {
         if isNew { welcomeIsFirst = true; welcomePage = .why } else if engineFolder == nil || lacksModel { welcomePage = .engine }
     }
 
-    /// Look for a ds4 checkout next to any folder that contains the app, then where the first steps put it.
-    private static func findFolder() -> String? {
-        var u = Bundle.main.bundleURL
-        while u.path != "/" {
-            u.deleteLastPathComponent()
-            let f = u.appending(path: "ds4")
-            if isUseful(f) { return f.path }
-        }
-        let f = stack.appending(path: "ds4")
-        return isUseful(f) ? f.path : nil
-    }
-
-    private static func hasServer(_ f: URL) -> Bool { FileManager.default.isExecutableFile(atPath: f.appending(path: "ds4-server").path) }
-
-    /// Next to the ds4 that comes with the app, another one is worth it only for its model.
-    private static func isUseful(_ f: URL) -> Bool { hasServer(f) && (included == nil || SetupStatus.modelBytes(in: f) > 0) }
-
     /// The ds4 inside the app. Nil if the app was built without it.
-    static let included: URL? = {
-        let f = Bundle.main.resourceURL!.appending(path: "ds4")
-        return hasServer(f) ? f : nil
-    }()
+    static let included = EngineFolders.included(in: Bundle.main.resourceURL!)
+    /// Where the first steps put ds4: next to the code of the app, or in the folder that the guide names.
+    static let stack = EngineFolders.stack(of: Bundle.main.bundleURL)
 
-    /// A folder that the user chose wins, as long as ds4 is there.
-    var usesIncluded: Bool { Self.included != nil && (folder.isEmpty || !Self.hasServer(URL(filePath: folder))) }
-    var engineFolder: URL? { usesIncluded ? Self.included : folder.isEmpty ? nil : URL(filePath: folder) }
+    var usesIncluded: Bool { folders.usesIncluded(folder) }
+    var engineFolder: URL? { folders.engine(folder) }
     /// Where the model is, or will be. The app itself cannot hold it: an update replaces the app.
-    var modelFolder: URL {
-        usesIncluded ? support.appending(path: "Model") : folder.isEmpty ? Self.stack.appending(path: "ds4") : URL(filePath: folder)
-    }
-    private var lacksModel: Bool { usesIncluded && SetupStatus.modelBytes(in: modelFolder) == 0 }
+    var modelFolder: URL { folders.model(folder) }
+    private var lacksModel: Bool { folders.lacksModel(folder) }
 
     func useIncluded() { folder = ""; readSetup(); restart() }
-
-    /// Where the first steps put ds4: next to the code of the app, or in the folder that the guide names.
-    static let stack: URL = {
-        var u = Bundle.main.bundleURL
-        while u.path != "/" {
-            u.deleteLastPathComponent()
-            if FileManager.default.fileExists(atPath: u.appending(path: "Sources/DwarfshellMac").path) { return u.deletingLastPathComponent() }
-        }
-        return URL.homeDirectory.appending(path: "ds4-stack")
-    }()
 
     /// The chat on screen is read, if the app is in front.
     func markSeen() {
@@ -251,7 +221,7 @@ final class AppModel {
     private func adoptFolder() {
         // With a ds4 of its own the app does not look for others after a choice.
         if Self.included != nil, preferences.hasChosenFolder { return }
-        if !FileManager.default.isExecutableFile(atPath: folder + "/ds4-server"), let f = Self.findFolder() { folder = f }
+        if !FileManager.default.isExecutableFile(atPath: folder + "/ds4-server"), let f = folders.find() { folder = f }
     }
 
     private func readSetup() {
@@ -325,64 +295,18 @@ final class AppModel {
 
     // MARK: Model
 
-    func start() {
-        isResting = false
-        idle.used()
-        guard let config else { openWelcome(.engine); return }
-        engine.server.start(config)
-    }
-
-    /// What the model would start with now.
-    private var config: ServerConfig? {
-        guard let engineFolder, !lacksModel else { return nil }
-        return ServerConfig(folder: modelFolder, engine: engineFolder, context: context, mtp: mtp,
-                            cache: support.appending(path: "Cache"), tuning: tuning.arguments(for: modelName))
-    }
-
-    /// The file of the model, to remember which model it is.
-    private var modelKey: String {
-        let f = modelFolder.appending(path: "ds4flash.gguf").resolvingSymlinksInPath()
-        return "\(f.path) \(ModelTuning.bytes(f.path) ?? 0)"
-    }
-
+    func start() { modelLife.start() }
     /// As ds4 names it. Nil until it has been loaded once.
-    var modelName: String? { preferences.knownModels[modelKey] }
-
-    /// ds4 has loaded it and said which model it is.
-    func learnModel() {
-        guard case .ready = engine.server.state, let name = engine.server.model, preferences.knownModels[modelKey] != name else { return }
-        preferences.knownModels[modelKey] = name
-    }
-
+    var modelName: String? { modelLife.modelName }
     /// The settings of the model differ from those it runs with.
-    var needsApply: Bool {
-        guard let now = engine.server.config, engine.server.state != .stopped || isResting else { return false }
-        return config.map { $0 != now } ?? false
-    }
-
+    var needsApply: Bool { modelLife.needsApply }
+    /// "Apply" was pressed while the agent worked: the model restarts when it has finished.
+    var appliesAtRest: Bool { modelLife.appliesAtRest }
     /// Never stops the agent: the model restarts with the new settings as soon as nothing is under way.
-    func apply() {
-        guard applying == nil else { return }
-        applying = Task {
-            while !Task.isCancelled, !(engine.isAtRest && engine.recaps.isEmpty && engine.activity == .idle) {
-                appliesAtRest = true
-                try? await Task.sleep(for: .milliseconds(300))
-            }
-            appliesAtRest = false; applying = nil
-            guard !Task.isCancelled else { return }
-            await engine.server.stop()
-            start()
-        }
-    }
-
-    func cancelApply() { applying?.cancel(); applying = nil; appliesAtRest = false }
-
+    func apply() { modelLife.apply() }
+    func cancelApply() { modelLife.cancelApply() }
     /// At once, stopping what is under way: for when the model does not answer.
-    func restart() {
-        cancelApply()
-        engine.stop()
-        Task { await engine.server.stop(); start() }
-    }
+    func restart() { modelLife.restart() }
 
     func chooseSteeringFile() {
         let p = NSOpenPanel()
@@ -392,30 +316,12 @@ final class AppModel {
         if p.runModal() == .OK, let u = p.url { tuning.steeringFile = u.path }
     }
 
-    private static func limit(_ minutes: Double) -> Duration? { minutes > 0 ? .seconds(minutes * 60) : nil }
-
+    /// The model left the memory by itself, and comes back by itself.
+    var isResting: Bool { modelLife.isResting }
     /// Frees the memory when nobody uses the app. Runs as long as the app does.
-    func watchIdle() async {
-        while !Task.isCancelled {
-            try? await Task.sleep(for: min(.seconds(15), (Self.limit(unloadAfter) ?? .seconds(60)) / 4), tolerance: .seconds(2))
-            let busy = engine.activity != .idle || !engine.queue.isEmpty || !engine.recaps.isEmpty || dictation.state != .idle
-            guard case .ready = engine.server.state, idle.isOver(busy: busy) else { continue }
-            isResting = true
-            leaving = Task { await engine.server.stop() }
-        }
-    }
-
+    func watchIdle() async { await modelLife.watchIdle() }
     /// The user is here: if the model was resting, it comes back.
-    func used() {
-        idle.used()
-        guard isResting else { return }
-        isResting = false
-        Task {
-            await leaving?.value
-            // Something else may have been asked in the meantime.
-            if engine.server.state == .stopped { start() }
-        }
-    }
+    func used() { modelLife.used() }
 
     /// Asked for by the user, so it also brings the model back.
     func recap(_ request: Message.ID, in chat: UUID) {
@@ -423,11 +329,7 @@ final class AppModel {
         engine.recap(request, in: chat)
     }
 
-    func unload() {
-        isResting = false
-        engine.stop()
-        Task { await engine.server.stop() }
-    }
+    func unload() { modelLife.unload() }
 
     func chooseFolder() {
         let p = NSOpenPanel()
