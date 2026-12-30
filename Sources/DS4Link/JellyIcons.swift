@@ -1,6 +1,6 @@
 // Icons by Minwook Shin, https://madeofjelly.com, under the MIT License: see
 // licenses/Jelly.txt. Only the ones this app uses.
-enum Jelly: String, CaseIterable {
+public enum Jelly: String, CaseIterable, Sendable {
     case sidebar = ##"<g><rect x="-11" y="-9.25" width="22" height="18.5" rx="5.1" fill="#977AFF"/><rect x="-8.4" y="-6.65" width="5" height="13.3" rx="2.2" fill="white"/><rect x="-1" y="-6.65" width="9.4" height="13.3" rx="2.35" fill="white"/></g>"##
     case newChat = ##"<g><path fill="#339CFF" d="M-10.6-1Q-10.6-10 0-10T10.6-1Q10.6 8 0 8L-2 7.9Q-9 12.8-8.4 8.9L-7.8 5.6Q-10.6 3.4-10.6-1"/><rect x="-4.3" y="-2.475" width="8.6" height="2.95" rx="1.475" fill="white"/><rect x="-1.475" y="-5.3" width="2.95" height="8.6" rx="1.47" fill="white"/></g>"##
     case canvas = ##"<g><g opacity="1"><rect x="-10" y="-10" width="18" height="18" rx="4" fill="#339CFF"/></g><g opacity="1"><rect x="-7" y="-6.05" width="9" height="2.1" rx="1.05" fill="white"/><rect x="-7" y="-2.05" width="5.8500000000000005" height="2.1" rx="1.05" fill="white"/></g><g opacity="1"><g transform="translate(5 5)rotate(42)scale(1)"><rect x="-2" y="-7" width="4" height="14" rx="2" fill="#FFC544"/></g></g></g>"##

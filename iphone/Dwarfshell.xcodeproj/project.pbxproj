@@ -10,7 +10,6 @@
 		012A851B9C3A14D750B6C410 /* Jelly.txt in Resources */ = {isa = PBXBuildFile; fileRef = 76A2C667F2699B035DB2A0F7 /* Jelly.txt */; };
 		0F112D498EACB09F66EFEA01 /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B35E15D733D208C08E8607C /* Vault.swift */; };
 		1314F000974CDEF220C79514 /* Icons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DC3A7F96905BA5407304641 /* Icons.swift */; };
-		1B9282647A4E90B3ED30822B /* JellyIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73DB6ED715C6C1817210F441 /* JellyIcons.swift */; };
 		25547BF4A92F3DE292E705FE /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A5E2C2C88B9304AAA196572C /* InfoPlist.xcstrings */; };
 		2773652F296B2A925A02E75B /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 73C1B7CEEFB0FA854EE51C4C /* AppIcon.icon */; };
 		395D95BCB5A3A52C69EF0EA4 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE635EAA984AF8C92F244F42 /* WelcomeView.swift */; };
@@ -19,7 +18,6 @@
 		9B0E8BA70F4624DF51839DAC /* CloudSubscriptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5764CB0B67A88E0E99C80B /* CloudSubscriptions.swift */; };
 		A240F26B9944F2B590EB8074 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 896ECD666F7B1766E7A61AA9 /* ChatView.swift */; };
 		A67630C2906DD820C295841E /* ProjectViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 728D4F513D95793E0E2BA113 /* ProjectViews.swift */; };
-		B0BE04C6E28CD9105B394F73 /* JellyColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4675A499EB78A42BEED45EF /* JellyColor.swift */; };
 		B2D05FC5A3CF90F259A44478 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 17A26565D77C74FF08F141E7 /* Localizable.xcstrings */; };
 		B496BF97722AB58C757F4E4C /* PhoneNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = E453CA13FD10C6FDBEACF2E2 /* PhoneNotifier.swift */; };
 		C57ED4FE2326BB74E9216D63 /* Demo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 486CBB24AAEE803654CE2613 /* Demo.swift */; };
@@ -38,18 +36,16 @@
 		6DC3A7F96905BA5407304641 /* Icons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Icons.swift; sourceTree = "<group>"; };
 		728D4F513D95793E0E2BA113 /* ProjectViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectViews.swift; sourceTree = "<group>"; };
 		73C1B7CEEFB0FA854EE51C4C /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
-		73DB6ED715C6C1817210F441 /* JellyIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = JellyIcons.swift; path = ../Sources/DwarfshellMac/JellyIcons.swift; sourceTree = "<group>"; };
 		76A2C667F2699B035DB2A0F7 /* Jelly.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = Jelly.txt; path = ../licenses/Jelly.txt; sourceTree = "<group>"; };
 		7B35E15D733D208C08E8607C /* Vault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault.swift; sourceTree = "<group>"; };
 		896ECD666F7B1766E7A61AA9 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
 		99046AE65E49BE1A3BD9EB26 /* MarkdownText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownText.swift; sourceTree = "<group>"; };
 		A5E2C2C88B9304AAA196572C /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		BC3B7C84B95DF524F4B1008E /* DwarfshellPhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DwarfshellPhoneApp.swift; sourceTree = "<group>"; };
-		D4675A499EB78A42BEED45EF /* JellyColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = JellyColor.swift; path = ../Sources/DwarfshellMac/JellyColor.swift; sourceTree = "<group>"; };
 		E453CA13FD10C6FDBEACF2E2 /* PhoneNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneNotifier.swift; sourceTree = "<group>"; };
 		E4EF3C822D256C0FA1E0B8FA /* Dwarfshell.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Dwarfshell.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EE635EAA984AF8C92F244F42 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
-		"TEMP_80D3444A-103A-4B5E-B570-EB3C8CF05DC5" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		"TEMP_98977FD7-3680-485B-A416-EF1F1CE6DACF" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -93,8 +89,6 @@
 			isa = PBXGroup;
 			children = (
 				76A2C667F2699B035DB2A0F7 /* Jelly.txt */,
-				D4675A499EB78A42BEED45EF /* JellyColor.swift */,
-				73DB6ED715C6C1817210F441 /* JellyIcons.swift */,
 			);
 			name = Shared;
 			sourceTree = "<group>";
@@ -139,10 +133,10 @@
 			path = App;
 			sourceTree = "<group>";
 		};
-		"TEMP_721A496C-AC68-4EE0-8DAC-EA77CD2A7F00" /* iphone */ = {
+		"TEMP_666A4115-8223-4B6F-A829-BDB733CC8ECF" /* iphone */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_80D3444A-103A-4B5E-B570-EB3C8CF05DC5" /* Signing.xcconfig */,
+				"TEMP_98977FD7-3680-485B-A416-EF1F1CE6DACF" /* Signing.xcconfig */,
 			);
 			path = iphone;
 			sourceTree = "<group>";
@@ -232,8 +226,6 @@
 				9683E0F5C8A505262CEE2DFA /* DwarfshellPhoneApp.swift in Sources */,
 				EA28C0C717D081AF4A3F0311 /* HomeView.swift in Sources */,
 				1314F000974CDEF220C79514 /* Icons.swift in Sources */,
-				B0BE04C6E28CD9105B394F73 /* JellyColor.swift in Sources */,
-				1B9282647A4E90B3ED30822B /* JellyIcons.swift in Sources */,
 				E1CCAEE693DBCABC031A4E27 /* MarkdownText.swift in Sources */,
 				B496BF97722AB58C757F4E4C /* PhoneNotifier.swift in Sources */,
 				A67630C2906DD820C295841E /* ProjectViews.swift in Sources */,
@@ -266,7 +258,7 @@
 		};
 		4740EDA658680A0BD219138A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_80D3444A-103A-4B5E-B570-EB3C8CF05DC5" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_98977FD7-3680-485B-A416-EF1F1CE6DACF" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -342,7 +334,7 @@
 		};
 		DF68DA06DF12A298EBFF2667 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_80D3444A-103A-4B5E-B570-EB3C8CF05DC5" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_98977FD7-3680-485B-A416-EF1F1CE6DACF" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

@@ -1,5 +1,7 @@
 // Made by icon/jelly-moves.mjs: do not change by hand. The movements of the Jelly icons, by
 // Minwook Shin, https://madeofjelly.com, under the MIT License: see licenses/Jelly.txt.
+import DS4Link
+
 extension Jelly {
     /// How it moves when the pointer arrives. See JellyFilm.
     var moves: String {

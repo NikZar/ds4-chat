@@ -1,3 +1,4 @@
+import DS4Link
 import SwiftUI
 
 /// The label of a button: its icon moves when the pointer arrives.

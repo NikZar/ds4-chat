@@ -152,11 +152,13 @@ function tidy(k, v) {
 }
 
 // The app must draw the same shapes that were recorded.
-const drawings = fs.readFileSync(path.join(root, 'Sources/DwarfshellMac/JellyIcons.swift'), 'utf8')
+const drawings = fs.readFileSync(path.join(root, 'Sources/DS4Link/JellyIcons.swift'), 'utf8')
 const ICONS = [...drawings.matchAll(/^    case (\w+) = /gm)].map(m => m[1])
 const shapes = s => s.replace(/ xmlns="[^"]*"|\n/g, '')
 let swift = `// Made by icon/jelly-moves.mjs: do not change by hand. The movements of the Jelly icons, by
 // Minwook Shin, https://madeofjelly.com, under the MIT License: see licenses/Jelly.txt.
+import DS4Link
+
 extension Jelly {
     /// How it moves when the pointer arrives. See JellyFilm.
     var moves: String {

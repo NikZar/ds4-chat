@@ -30,9 +30,10 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/ChatHost.swift` | What the engine asks about a project each time it needs it, in one protocol: who keeps the projects answers. And a host of fixed answers for the checks and the tests |
 | `Sources/DwarfshellCore/SystemPrompt.swift`, `Sources/DwarfshellCore/ToolSchemas.swift`, `Sources/DwarfshellCore/ModelNotes.swift`, `Sources/DwarfshellCore/ToolResults.swift` | What the model reads, in English: the system prompt of each kind of chat, the tools, the notes after a message of the user, and what the app answers in place of a command or of a service |
 | `Sources/DwarfshellCore/Models.swift` | A chat and its messages, as they are saved and as they are sent to the model |
-| `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. The only part that runs on both |
+| `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. And the icons they both draw. The only part that runs on both |
 | `Sources/DwarfshellCore/RemoteHost.swift`, `Sources/DwarfshellCore/RemoteDesk.swift`, `Sources/DwarfshellCore/RemoteStore.swift` | The Mac's side: who comes in, what they see and do, what is remembered |
 | `Sources/DwarfshellMac/Remote.swift` | Settings of the iPhones, the code, the sign that one is connected |
+| `Sources/DS4Link/JellyIcons.swift`, `Sources/DS4Link/JellyColor.swift` | The [Jelly](https://madeofjelly.com) icons, and the colour the user gives to one. Here because the Mac and the iPhone show the same ones |
 | `Sources/DS4Link/VectorIcon.swift` | Draws the Mac's icons on the iPhone, which cannot read them. A test compares each with the Mac's |
 | `Sources/DS4Link/DemoMac.swift`, `iphone/App/Demo.swift` | The invented Mac of the demo. It takes the place of the connection, so the screens are the real ones |
 | `Sources/DS4Link/Notice.swift` | The little that goes to iCloud |
@@ -66,7 +67,6 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellMac/PinnedProjects.swift`, `Sources/DwarfshellCore/PinnedOrder.swift` | Pinned projects, their order and the button for a new one |
 | `Sources/DwarfshellMac/ProjectLook.swift` | Name, color and icon of a project |
 | `Sources/DwarfshellMac/DeleteProjectSheet.swift`, `workshop/delete-project.sh` | Deletes a project for good, after its slug has been typed |
-| `Sources/DwarfshellMac/JellyIcons.swift` | [Jelly](https://madeofjelly.com) icons |
 | `Sources/DwarfshellMac/JellyFilm.swift`, `Sources/DwarfshellMac/JellyMoves.swift` | Their original movements, and what plays them. The second is written by `icon/jelly-moves.mjs`, which runs the code of Jelly and records it |
 | `translations/*.xcstrings`, `Sources/DwarfshellMac/AppLanguage.swift` | Texts in the various languages and choice of the language |
 | `Sources/DwarfshellCore/ScriptText.swift` | Translates the sentences that come from the VM's scripts |

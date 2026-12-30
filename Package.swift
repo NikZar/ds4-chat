@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS(.v15), .iOS(.v18)],
     products: [.library(name: "DS4Link", targets: ["DS4Link"])],
     targets: [
-        // What the Mac and the iPhone say to each other. The only part that runs on both.
+        // What the Mac and the iPhone say to each other, and the icons they both draw. The only part that runs on both.
         .target(name: "DS4Link"),
         // Finds the processes of a light project. In C, because Swift cannot call what it needs.
         .target(name: "CFence"),

@@ -17,9 +17,6 @@ targets:
       - Localizable.xcstrings
       - InfoPlist.xcstrings
       - ../icon/AppIcon.icon
-      # The Mac's own icons: see VectorIcon.swift.
-      - { path: ../Sources/DwarfshellMac/JellyIcons.swift, group: Shared }
-      - { path: ../Sources/DwarfshellMac/JellyColor.swift, group: Shared }
       - { path: ../licenses/Jelly.txt, group: Shared, buildPhase: resources }
     dependencies: [{ package: Dwarfshell, product: DS4Link }]
     settings:

@@ -1,3 +1,4 @@
+import DS4Link
 import SwiftUI
 
 /// The window is the sidebar's surface. What the user works on lies on top of

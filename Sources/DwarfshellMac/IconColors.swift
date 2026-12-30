@@ -1,3 +1,4 @@
+import DS4Link
 import SwiftUI
 
 /// The colours of the app's icon, with the same meaning in the window.
