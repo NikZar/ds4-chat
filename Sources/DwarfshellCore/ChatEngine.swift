@@ -15,6 +15,8 @@ public final class ChatEngine {
         public var warning: String?
         /// What it does with a session. Nil for an ordinary command.
         public var session: SessionUse?
+        /// The question is whether to add the browser it needs, and then start it.
+        public var addsBrowser = false
     }
 
     /// What one message of the user has led to so far.
@@ -22,6 +24,8 @@ public final class ChatEngine {
         var commands = 0, sites = 0, saved = false
         var asking: [String] = []
         var problem: String?
+        /// Asked once: after a no, the agent goes on without it.
+        var refusedBrowser = false
     }
     static let sitesPerRequest = 10
     /// After these many commands the app asks whether to go on.
@@ -50,6 +54,9 @@ public final class ChatEngine {
     /// The keys the user gave to a project. Asked before every command: when it
     /// throws, the command does not run.
     @ObservationIgnored public var keys: @Sendable (String) async throws -> [KeyGrant] = { _ in [] }
+    /// Whether a project surely has no browser for the agent, and how to add it after a yes.
+    @ObservationIgnored public var lacksBrowser: @MainActor (String) async -> Bool = { _ in false }
+    @ObservationIgnored public var addBrowser: @MainActor (String) async throws -> Void = { _ in }
     /// A chat has something new to read. Not called when the user stopped it.
     @ObservationIgnored public var onAnswer: (@MainActor (UUID) -> Void)?
     /// The reply on its way. Apart from the conversations, which half the window
@@ -505,6 +512,29 @@ public final class ChatEngine {
                     continue
                 }
             }
+            var isAgreed = false
+            if !isLight, use?.action == .start, AgentBrowser.isIt(command), !request.refusedBrowser, await lacksBrowser(project), !Task.isCancelled {
+                p.addsBrowser = true
+                let answer = await ask(about: p)
+                if answer == .run {
+                    activity = .running
+                    do { try await addBrowser(project); isAgreed = true } catch {
+                        add(.notRun, Task.isCancelled ? "Not executed: the user stopped the reply. The browser may still be on its way."
+                            : "Not executed: \(AgentBrowser.absent). The user agreed to add it, but it failed: \(error.localizedDescription). They can try again with the button under your reply. Go on without it, and say what you could not try.")
+                        request.refusedBrowser = true
+                        proposal = nil
+                        continue
+                    }
+                } else {
+                    request.refusedBrowser = true
+                    add(answer == .stop ? .notRun : .refused, answer == .stop ? "Not executed: the user stopped the reply."
+                        : "Not executed: \(AgentBrowser.absent), and the user does not want to add it now. Go on without it, do not install another one, and say what you could not try. If they change their mind, there is a button under your reply.")
+                    proposal = nil
+                    continue
+                }
+                p = Proposal(conversation: id, project: project, command: command, session: use)
+            }
+            if Task.isCancelled { add(.notRun, "Not executed: the user stopped the reply."); continue }
             if !isFree, !request.saved, let why = await save(project, id, runner) {
                 if Task.isCancelled { add(.notRun, "Not executed: the user stopped the reply."); continue }
                 do { try await runner.check(project) } catch {
@@ -519,7 +549,7 @@ public final class ChatEngine {
                 p.warning = String(localized: "It has already run \(request.commands) commands for this request. If you say yes, it can go on.")
             } else if !isFree, let why = request.problem { p.warning = String(localized: "\(why). You will not be able to go back.") }
             let decided: Decision
-            if p.warning == nil, isFree || !confirmsEverything(project) {
+            if p.warning == nil, isFree || isAgreed || !confirmsEverything(project) {
                 proposal = p
                 decided = Task.isCancelled ? .stop : .run
             } else {

@@ -445,8 +445,9 @@ stateDiagram-v2
     Ended --> [*]
 ```
 
-- "1 running program", under the message, opens the project's "Programs": what each program writes, as plain text, and "Stop". It is a mirror: nothing you type
-  there reaches the program.
+- "Running programs", in the panel on the right (⌥⌘A), lists them, with "Stop". With the panel
+  closed, its button has a green dot. A click opens the project's "Programs": what each one writes, as plain text. It is a mirror:
+  nothing you type there reaches the program.
 - Starting one asks like a command, and counts as one. Reading and stopping never ask.
 - A project can have 3 running programs, and the app 8 in all. Of what they write the app keeps the latest part, in memory only.
 - A running program gets no keys and does not ask for sites: it reaches only those already allowed. In an isolated project the guardian tells the projects apart, not their programs: while a command runs, it can also ask you about
@@ -466,7 +467,7 @@ project's workshop. It is never your browser, and light projects do not have it.
 ```mermaid
 flowchart LR
     model["The model"] -->|"proposes: browser open, click 3, type 2 …"| app["Dwarfshell"]
-    you(["You"]) -->|"Add the browser, once for each project"| app
+    you(["You"]) -->|"yes to the browser, once for each project"| app
     google(("Google")) -->|"one version, checked by its SHA-256"| store["Virtual machine:<br/>the download"]
     subgraph w["Workshop of the project"]
         cli["The command browser"] <-->|"local socket"| serve["The program browser serve"]
@@ -479,12 +480,13 @@ flowchart LR
     serve -->|"a picture, every two seconds,<br/>only while you look"| app
 ```
 
-- **You add it**, from "Programs" in the project. The VM downloads it, not the project, and throws it away unless it is exactly the file that was
+- **You add it.** The app asks when the agent first needs it, and with a yes the agent waits for it and goes on. After a "Not now" the agent does without, and
+  the button stays under its reply; it is also in "Programs" in the project. An iPhone is not asked. The VM downloads it, not the project, and throws it away unless it is exactly the file that was
   tried with this version of the app. The libraries come from Ubuntu, through the guardian. It takes about 400 MB in each project.
 - **It is a running program**, so it starts, stops and expires like the others and is one of the three of the project. Its commands are ordinary ones: they ask when the project
   asks, and a copy of the files comes first.
 - **The model reads text**, not pictures: titles, texts, and a number for each thing it can use, 6,000 characters at a time, with the errors of the page. It does not know how the page
-  looks. You do: "Programs" shows it, at the size of a desktop, a tablet or a phone.
+  looks. You do: "See the agent's browser" in the chat, or "Programs", shows it, at the size of a desktop, a tablet or a phone.
 - **Only `localhost`.** It does not use the guardian, and every other name or address fails at once, also when a page asks for it. Fonts and scripts that come from
   other sites are missing, and the answer says which.
 - **The picture is only looked at.** The agent is root in its workshop and could put anything there, so the app does not give it to the decoders of macOS: a small one of its own
@@ -680,6 +682,7 @@ command to see its details and the sites it reached or tried.
 
 | Section | Where the data comes from |
 | --- | --- |
+| Running programs | From the app, for the whole project, only while some are on |
 | Commands | From the chats: deleting a chat removes them |
 | Network | From the guardian's log, which the agent cannot change |
 | Changed files | From the comparison, made in the VM, between the project and the copy taken before the request |
@@ -773,7 +776,8 @@ A double click on the top makes the window fill the usable screen, the next one 
 
 Pinned projects are at the top of the sidebar (⌘1…⌘9): a click opens the latest chat and shows only
 those of the project. "All chats" (⌘0) goes back to the list. The others are under "Other projects",
-closed until you open it: drag one onto the pinned projects to pin it, or drag a pinned one away. At the bottom are "New chat" and the settings.
+closed until you open it. When the sidebar is hidden, the pointer at the left edge of the window or on its button brings it over
+the chat until the pointer leaves. Drag one of the others onto the pinned projects to pin it, or drag a pinned one away. At the bottom are "New chat" and the settings.
 
 The settings (⌘,) take the place of the chats in the same window: the sidebar lists the pages, the card
 shows the one you choose. "Back to the chats" (Esc) returns to the chat you left, as it was; a mark

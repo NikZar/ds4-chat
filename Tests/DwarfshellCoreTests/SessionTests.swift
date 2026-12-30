@@ -316,4 +316,47 @@ private final class SessionRunner: CommandRunner, @unchecked Sendable {
             #expect(e.sessions.on("test").isEmpty)
         }
     }
+
+    @Test(.timeLimit(.minutes(1))) func asksForTheBrowserWhenItIsNeeded() async throws {
+        let dir = try temporary(), r = SessionRunner()
+        try executable(Self.fake, dir.appending(path: "ds4-server"))
+        let e = ChatEngine(store: try ConversationStore(folder: dir.appending(path: "c")), runner: r)
+        var isThere = false, added = 0, fails = false, waits = false
+        // Even in a project whose commands run by themselves.
+        e.confirmsEverything = { _ in false }
+        e.lacksBrowser = { _ in !isThere }
+        e.addBrowser = { _ in
+            added += 1
+            if waits { try await Task.sleep(for: .seconds(50)) }
+            if fails { throw ChatError("no network") }
+            isThere = true
+        }
+        func idle() -> Bool { e.queue.isEmpty && e.activity == .idle }
+        let id = e.newConversation(effort: .low), ask = #"{"action":"start","name":"browser","command":"browser serve"}"#
+        e.setProject("test", for: id)
+        e.server.start(ServerConfig(folder: dir, context: 32_768, mtp: false, cache: dir.appending(path: "kv")))
+        // Not now: the reply comes all the same, with the button under it. A phone is not asked.
+        e.send(ask, to: id)
+        try await until { e.activity == .confirming }
+        #expect(e.proposal?.addsBrowser == true && e.question != nil && e.remoteQuestion == nil && added == 0)
+        e.refuse(e.proposal!.id); try await until { idle() }
+        #expect(e.conversation(id)!.lacksBrowser && e.conversation(id)!.messages.last!.text.hasPrefix("tools") && added == 0 && r.all.isEmpty)
+        // It fails: the same.
+        fails = true
+        e.send(ask, to: id); try await until { e.activity == .confirming }
+        e.approve(e.proposal!.id); try await until { idle() }
+        #expect(e.conversation(id)!.lacksBrowser && e.conversation(id)!.messages.last!.text.contains("no network") && r.all.isEmpty)
+        // Stopped while it arrives.
+        fails = false; waits = true
+        e.send(ask, to: id); try await until { e.activity == .confirming }
+        e.approve(e.proposal!.id); try await until { added == 2 }
+        e.stop(); try await until { idle() }
+        #expect(r.all.isEmpty)
+        // Yes: one answer is enough, also where every command asks.
+        waits = false; e.confirmsEverything = { _ in true }
+        e.send(ask, to: id); try await until { e.activity == .confirming }
+        e.approve(e.proposal!.id); try await until { idle() }
+        #expect(added == 3 && e.sessions.on("test").first?.isBrowser == true && !e.conversation(id)!.lacksBrowser)
+        await e.shutdown()
+    }
 }

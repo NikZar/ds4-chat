@@ -42,7 +42,7 @@ extension AppModel: RemoteDesk {
     func remoteAnswer(_ key: String, allows: Bool) -> Bool {
         guard engine.question?.id == key, let p = engine.proposal else { return false }
         if engine.activity == .confirming {
-            guard !isLight(p.project) else { return false }
+            guard !isLight(p.project), !p.addsBrowser else { return false }
             if allows { engine.approve(p.id) } else { engine.refuse(p.id) }
         } else {
             guard let r = engine.siteRequests.first else { return false }

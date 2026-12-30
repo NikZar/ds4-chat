@@ -154,6 +154,8 @@ final class AppModel {
         engine.commandsPerRequest = commandsPerRequest
         engine.confirmsEverything = { [weak self] in self?.settings($0).confirmsEverything ?? true }
         engine.lightFolder = { [weak self] in self?.settings($0).lightFolder }
+        engine.lacksBrowser = { [weak self] in await self?.browser.isMissing($0) ?? false }
+        engine.addBrowser = { [weak self] in try await self?.browser.install(in: $0) }
         engine.keys = { [weak self] project in
             guard let self else { return [] }
             try await self.applyStart(project)

@@ -72,13 +72,16 @@ import Foundation
         if setup.state(project) != .ready {
             do { _ = try await w.startSession(CommandJob(AgentBrowser.command, in: project, limit: 900)) { _ in }; check("without it, a session is refused", false, "") }
             catch { check("without it, a session is refused", "\(error)".contains("Only the user can add it"), "\(error)") }
-            // As the button does. The first time in the VM it downloads the browser.
-            setup.add(to: project)
+            check("the app knows it must ask", await setup.isMissing(project), "")
+            // As a yes does. The first time in the VM it downloads the browser.
+            let work = Task { try await setup.install(in: project) }
+            while !setup.isAdding(project), setup.state(project) == .missing { try? await Task.sleep(for: .milliseconds(5)) }
             var steps: [BrowserSetup.State] = []
             while setup.isAdding(project) {
                 if steps.last != setup.state(project) { steps.append(setup.state(project)) }
                 try? await Task.sleep(for: .milliseconds(20))
             }
+            try await work.value
             check("the button adds it", setup.state(project) == .ready && steps.count > 1, "\(steps) \(setup.state(project))")
         }
         check("off, it says how to start it", await run("browser read").contains("browser serve"), "")

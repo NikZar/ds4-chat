@@ -9,11 +9,28 @@ public enum AgentBrowser {
     public static let command = "browser serve"
     /// What it downloads, once for all the projects.
     public static let bytes = 130_065_932
-    static let missing = "this project has no browser yet. Only the user can add it, by clicking the name of the project under the message, \"\(String(localized: "Programs"))\", \"\(String(localized: "Add the browser"))\". Tell them, and do not install another one"
+    static let absent = "this project has no browser yet"
+    static let missing = absent + ". Only the user can add it, by clicking the name of the project under the message, \"\(String(localized: "Programs"))\", \"\(String(localized: "Add the browser"))\". Tell them, and do not install another one"
+    static func isIt(_ command: String) -> Bool { command.trimmingCharacters(in: .whitespacesAndNewlines) == Self.command }
+}
+
+extension Message {
+    /// The agent wanted its browser here, and the project did not have it.
+    public var lacksBrowser: Bool {
+        guard let r = record, let s = r.session, s.action == .start, AgentBrowser.isIt(s.command ?? "") else { return false }
+        return [.notRun, .refused].contains(r.outcome) && text.contains(AgentBrowser.absent)
+    }
+}
+
+extension Conversation {
+    /// The latest request went without the browser: the window offers it under the reply.
+    public var lacksBrowser: Bool {
+        messages.reversed().prefix { $0.role != .user }.first { $0.record?.session.map { AgentBrowser.isIt($0.command ?? "") } == true }?.lacksBrowser == true
+    }
 }
 
 extension Sessions.Session {
-    public var isBrowser: Bool { command.trimmingCharacters(in: .whitespacesAndNewlines) == AgentBrowser.command }
+    public var isBrowser: Bool { AgentBrowser.isIt(command) }
 }
 
 /// What the agent's browser shows now. Everything in it comes from the project: it is only looked at.
@@ -30,13 +47,15 @@ extension Workshop {
     private func browserCode() throws -> Data { try Data(contentsOf: scripts.appending(path: "browser.py")) }
 
     func browserState(in project: String) async throws -> BrowserState {
-        let r = await Subprocess(limactl, inVM + Self.inside(try await folder(of: project)) + ["cat", "/opt/ds4-browser/ds4-version"]).finish(within: .seconds(20))
-        guard r.status == 0 else { return .missing }
+        let r = await Subprocess(limactl, inVM + Self.inside(try await folder(of: project)) + ["sh", "-c", "cat /opt/ds4-browser/ds4-version 2>/dev/null || echo none"]).finish(within: .seconds(20))
+        // A workshop that does not answer is not one without a browser.
+        guard r.status == 0 else { throw ChatError("The browser of the agent does not answer") }
         let v = r.output.trimmingCharacters(in: .whitespacesAndNewlines)
+        if v == "none" { return .missing }
         return try addBrowserScript().contains("\nversion=\(v)\n") ? .ready : .old
     }
 
-    /// Only a button calls this.
+    /// Only a yes of the user leads here.
     func addBrowser(to project: String, progress: @escaping @Sendable (String) -> Void) async throws {
         _ = try await folder(of: project)
         let input = Data("code=\(try browserCode().base64EncodedString())\n".utf8) + Data(try addBrowserScript().utf8)
@@ -164,6 +183,22 @@ public final class BrowserSetup {
                 states[project] = .ready
             } catch { states[project] = .failed(error.localizedDescription) }
         }
+    }
+
+    /// Whether the user must be asked. Not when nobody knows.
+    public func isMissing(_ project: String) async -> Bool {
+        if isAdding(project) { return true }
+        guard let s = try? await workshop.browserState(in: project) else { return false }
+        if !isAdding(project) { states[project] = switch s { case .ready: .ready; case .old: .old; case .missing: .missing } }
+        return s == .missing
+    }
+
+    /// Adds it and waits. Who stops waiting does not stop the work, which would leave it in half.
+    public func install(in project: String) async throws {
+        while isAdding, !isAdding(project) { try await Task.sleep(for: .milliseconds(300)) }
+        if state(project) != .ready { add(to: project) }
+        while isAdding(project) { try await Task.sleep(for: .milliseconds(300)) }
+        if case .failed(let why) = state(project) { throw ChatError(why) }
     }
 
     public func forget(_ project: String) { states[project] = nil }

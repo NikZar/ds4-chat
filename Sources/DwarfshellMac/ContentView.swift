@@ -7,6 +7,7 @@ struct ContentView: View {
     @AppStorage("showsSidebar") private var showsSidebar = true
     @AppStorage("sidebarWidth") private var sidebarWidth = 240.0
     @AppStorage("activityWidth") private var activityWidth = 340.0
+    @State private var peeks = false
 
     var body: some View {
         @Bindable var model = model
@@ -35,7 +36,7 @@ struct ContentView: View {
             ZStack {
                 // It stays there, to be found at the same point.
                 VStack(spacing: 0) {
-                    ChatBar(showsSidebar: $showsSidebar)
+                    ChatBar(showsSidebar: $showsSidebar, peeks: $peeks)
                     Transcript()
                     Composer()
                 }
@@ -58,6 +59,7 @@ struct ContentView: View {
             }
             Color.clear.frame(width: WindowLayout.gap)
         }
+        .modifier(SidebarPeek(isAllowed: !sidebar, width: sidebarWidth, isOpen: $peeks))
         .animation(.snappy(duration: 0.25), value: sidebar)
         .animation(.snappy(duration: 0.25), value: activity)
         .frame(minWidth: (sidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
@@ -68,12 +70,14 @@ struct ContentView: View {
 private struct ChatBar: View {
     @Environment(AppModel.self) private var model
     @Binding var showsSidebar: Bool
+    @Binding var peeks: Bool
 
     var body: some View {
         let title = model.current?.title ?? ""
         HStack(spacing: 8) {
             if !showsSidebar {
                 BarButton(title: "Show Sidebar", icon: .sidebar) { showsSidebar = true }
+                    .modifier(PeekTrigger(isOpen: $peeks))
                     .padding(.leading, WindowLayout.buttons - WindowLayout.gap)
             }
             Text(title.isEmpty ? String(localized: "New chat") : title).font(.headline).lineLimit(1).allowsHitTesting(false)
@@ -83,11 +87,17 @@ private struct ChatBar: View {
             if !showsSidebar, model.current?.messages.isEmpty == false {
                 BarButton(title: "New chat", icon: .newChat, help: "New chat (⌘N)") { model.newChat() }
             }
-            if model.current?.project != nil {
+            if let p = model.current?.project {
+                let programs = model.engine.sessions.on(p).count
                 BarButton(title: model.showsActivity ? "Hide Activity" : "Show Activity", icon: .activity, help: "Activity: commands, network and files (⌥⌘A)", colored: model.showsActivity) {
                     model.showsActivity.toggle()
                 }
                 .keyboardShortcut("a", modifiers: [.command, .option])
+                // With the panel closed, a dot says that something is still on.
+                .overlay(alignment: .topTrailing) {
+                    if programs > 0, !model.showsActivity { Circle().fill(.green).frame(width: 7, height: 7).padding(4).allowsHitTesting(false) }
+                }
+                .accessibilityValue(programs > 0 ? Text("\(programs) running programs") : Text(verbatim: ""))
             }
         }
         .padding(.leading, showsSidebar ? 16 : 0).padding(.trailing, 10)
@@ -142,10 +152,12 @@ private struct Transcript: View {
                         case .summary(let s): CompactionMark(summary: s)
                         }
                     }
+                    if !live, let p = c.project, !model.isLight(p), c.lacksBrowser { BrowserOffer(project: p, chat: c.id) }
+                    if let p = c.project, engine.sessions.on(p).contains(where: \.isBrowser) { SeeBrowser(project: p) }
                     if live { ActivityLine(afterSteps: steps != nil) }
                     // A command that runs on its own is in the line of the steps. It is shown whole when the user must decide.
-                    if let p = engine.proposal, p.conversation == c.id, engine.activity != .running || !engine.siteRequests.isEmpty {
-                        ProposalCard(proposal: p)
+                    if let p = engine.proposal, p.conversation == c.id, engine.activity != .running || !engine.siteRequests.isEmpty || p.addsBrowser {
+                        if p.addsBrowser { BrowserCard(proposal: p) } else { ProposalCard(proposal: p) }
                         if let r = engine.siteRequests.first { SiteCard(request: r) }
                     }
                 }
@@ -194,6 +206,7 @@ struct ActivityLine: View {
     static func step(_ engine: ChatEngine) -> Text? {
         switch engine.activity {
         case .idle, .answering, .compacting: nil
+        case .running where engine.proposal?.addsBrowser == true: Text("Adding the browser")
         case .running: engine.proposal?.session.map(\.text) ?? Text("Running: \(CommandName(engine.proposal?.command ?? "").text)")
         case .confirming: Text("Waiting for your answer")
         default: words(engine).map { Text(verbatim: $0) }
@@ -244,7 +257,6 @@ private struct ComposerFooter: View {
             if let p = model.current?.project {
                 ConfirmationMenu(project: p, short: short).buttonStyle(.plain)
                 WebMenu(project: p, short: short).buttonStyle(.plain)
-                SessionsButton(project: p, short: short)
             }
             Spacer(minLength: 0)
             EffortMenu()

@@ -31,6 +31,8 @@ struct ProjectSheet: View {
     @Environment(\.dismiss) private var dismiss
     let project: String
     @State var tab = Tab.files
+    /// The one to show first among the programs.
+    var program: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -49,7 +51,7 @@ struct ProjectSheet: View {
                 if tab != .repository, tab != .keys, tab != .sessions, !works { EnvironmentCard(project: project) } else { switch tab {
                 case .files: if let f = model.settings(project).lightFolder { LightFolderView(project: project, folder: f) } else { ProjectFilesView(project: project) }
                 case .sites: SitesView(project: project)
-                case .sessions: SessionsView(project: project)
+                case .sessions: SessionsView(project: project, selected: program)
                 case .versions: VersionsView(project: project)
                 case .repository: RepositoryView(project: project)
                 case .keys: KeysView(project: project)

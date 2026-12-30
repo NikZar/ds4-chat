@@ -64,6 +64,79 @@ struct ProposalCard: View {
     }
 }
 
+/// Asks for the browser at the moment the agent needs it, and shows it on its way.
+struct BrowserCard: View {
+    @Environment(AppModel.self) private var model
+    let proposal: ChatEngine.Proposal
+
+    var body: some View {
+        let running = model.engine.activity != .confirming
+        VStack(alignment: .leading, spacing: 10) {
+            Label(running ? "Adding the browser" : "Add a browser for the agent?", jelly: .globe).font(.headline)
+            Text("The agent wants to try the site it is making, and this project has no browser yet. The browser stays in the isolated environment and opens only this project's site, not the Internet. You will see the page with a button here in the chat.")
+                .font(.callout).fixedSize(horizontal: false, vertical: true)
+            if !running { BrowserSize() }
+            HStack {
+                if running {
+                    ProgressView().controlSize(.small)
+                    if case .adding(let step) = model.browser.state(proposal.project) { Text(verbatim: step).font(.callout).foregroundStyle(.secondary) }
+                    Spacer()
+                    Button("Stop") { model.engine.stop() }
+                } else {
+                    Spacer()
+                    Button("Not now") { model.engine.refuse(proposal.id) }
+                    Button("Add the browser") { model.engine.approve(proposal.id) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
+                }
+            }
+        }
+        .noticeCard(running ? .iconCommand : .iconWaiting)
+    }
+}
+
+/// Under a reply that had to do without the browser.
+struct BrowserOffer: View {
+    @Environment(AppModel.self) private var model
+    let project: String
+    let chat: UUID
+
+    var body: some View {
+        let state = model.browser.state(project)
+        VStack(alignment: .leading, spacing: 6) {
+            switch state {
+            case .adding(let step):
+                HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Adding the browser"); Text(verbatim: step).foregroundStyle(.secondary) }.font(.callout)
+            case .ready, .old:
+                Button("Try the site in the browser", jelly: .globe) { model.engine.send(String(localized: "The browser is there now: try the site."), to: chat) }
+            case .unknown: EmptyView()
+            case .missing, .failed:
+                if case .failed(let why) = state { Label(why, jelly: .warning).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+                Button("Add the browser", jelly: .globe) { model.browser.add(to: project) }
+                    .disabled(model.browser.isAdding || model.setup.isPreparing)
+                BrowserSize()
+            }
+        }
+        .task(id: model.setup.state(project)) { await model.browser.refresh(project) }
+    }
+}
+
+/// While the browser is on, also as the agent uses it.
+struct SeeBrowser: View {
+    let project: String
+    @State private var isOpen = false
+
+    var body: some View {
+        Button("See the agent's browser", jelly: .globe) { isOpen = true }
+            .sheet(isPresented: $isOpen) { ProjectSheet(project: project, tab: .sessions) }
+    }
+}
+
+struct BrowserSize: View {
+    var body: some View {
+        Text("It is Google's Chrome for tests. It downloads \(Int64(AgentBrowser.bytes).formatted(.byteCount(style: .file))) once for all projects, from Google, and takes about 400 MB in each project that has it.")
+            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 extension SessionUse {
     var text: Text {
         switch action {

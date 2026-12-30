@@ -6,10 +6,10 @@ import SwiftUI
 struct SessionsView: View {
     @Environment(AppModel.self) private var model
     let project: String
-    @State private var selected: String?
+    @State var selected: String?
 
     var body: some View {
-        let newest = model.engine.sessions.of(project).reversed(), all = newest.filter(\.isOn) + newest.filter { !$0.isOn }, shown = all.first { $0.id == selected } ?? all.first { $0.isOn } ?? all.first
+        let newest = model.engine.sessions.of(project).reversed(), all = newest.filter(\.isOn) + newest.filter { !$0.isOn }, shown = all.first { $0.id == selected } ?? all.first { $0.isOn && $0.isBrowser } ?? all.first { $0.isOn } ?? all.first
         VStack(alignment: .leading, spacing: 12) {
             if shown?.isBrowser != true || shown?.isOn != true { Text("Running programs: the agent leaves them on between one request and the next, such as the preview of a site. They end when you stop them, when Dwarfshell closes, or after two hours without activity.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
@@ -35,7 +35,7 @@ struct SessionsView: View {
     }
 }
 
-/// Adds the browser that the agent uses to see the project's site. Once it is there, nothing is left to say.
+/// Adds the browser that the agent uses to see the project's site. Once it is there, says how to see it.
 private struct BrowserRow: View {
     @Environment(AppModel.self) private var model
     let project: String
@@ -44,7 +44,14 @@ private struct BrowserRow: View {
         let state = model.browser.state(project)
         Group {
             switch state {
-            case .unknown, .ready: EmptyView()
+            case .unknown: EmptyView()
+            case .ready:
+                // The agent turns it on, and until then there is nothing to see.
+                if !model.engine.sessions.on(project).contains(where: \.isBrowser) {
+                    Label("The browser is ready, but off. Ask the agent in the chat to try the site: the page appears here.", jelly: .globe)
+                        .font(.callout).fixedSize(horizontal: false, vertical: true)
+                        .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(.primary.opacity(0.04), in: .rect(cornerRadius: 10))
+                }
             case .missing, .old, .failed, .adding:
                 HStack(alignment: .top, spacing: 12) {
                     Image(jelly: .globe, size: 22)
@@ -56,8 +63,7 @@ private struct BrowserRow: View {
                         if case .adding(let step) = state {
                             HStack(spacing: 8) { ProgressView().controlSize(.small); Text(verbatim: step).font(.callout) }
                         } else {
-                            Text("It is Google's Chrome for tests. It downloads \(Int64(AgentBrowser.bytes).formatted(.byteCount(style: .file))) once for all projects, from Google, and takes about 400 MB in each project that has it.")
-                                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            BrowserSize()
                         }
                     }
                     Spacer(minLength: 0)
@@ -199,21 +205,31 @@ private struct SessionMirror: View {
     }
 }
 
-/// Under the message, only while something is on.
-struct SessionsButton: View {
+/// In the panel on the right: one program that is on.
+struct ProgramRow: View {
     @Environment(AppModel.self) private var model
-    let project: String
-    var short = false
-    @State private var isOpen = false
+    let session: Sessions.Session
+    let open: () -> Void
+    @State private var isStopping = false
 
     var body: some View {
-        let n = model.engine.sessions.on(project).count
-        Group {
-            if n > 0 {
-                FooterButton(title: String(localized: "\(n) running programs"), jelly: .terminal, short: short) { isOpen = true }
-                    .help("Programs that stay on: look at what they write, or stop them")
+        HStack(spacing: 8) {
+            Button(action: open) {
+                HStack(spacing: 8) {
+                    Image(jelly: session.isBrowser ? .globe : .terminal, size: 14)
+                    Text(verbatim: session.name).font(.callout).lineLimit(1)
+                    Text(verbatim: session.command).font(.system(.caption, design: .monospaced)).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.tail)
+                    Spacer(minLength: 4)
+                }
+                .contentShape(.rect)
             }
+            .buttonStyle(.plain).help("Programs that stay on: look at what they write, or stop them")
+            Button("Stop") {
+                isStopping = true
+                // Not confirmed: "Programs" is where it is told, and tried again.
+                Task { if await !model.engine.sessions.stop(session.id) { open() }; isStopping = false }
+            }
+            .controlSize(.small).disabled(isStopping)
         }
-        .sheet(isPresented: $isOpen) { ProjectSheet(project: project, tab: .sessions) }
     }
 }

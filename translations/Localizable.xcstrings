@@ -36058,6 +36058,230 @@
           }
         }
       }
+    },
+    "Add a browser for the agent?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Browser für den Agenten hinzufügen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Añadir un navegador para el agente?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un navigateur pour l'agent ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungere un browser per l'agente?"
+          }
+        }
+      }
+    },
+    "Adding the browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser wird hinzugefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadiendo el navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajout du navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungo il browser"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht jetzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
+          }
+        }
+      }
+    },
+    "Try the site in the browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website im Browser ausprobieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar el sitio en el navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer le site dans le navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova il sito nel browser"
+          }
+        }
+      }
+    },
+    "The browser is there now: try the site." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser ist jetzt da: Probiere die Website aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador ya está: prueba el sitio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur est là : essaie le site."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora il browser c'è: prova il sito."
+          }
+        }
+      }
+    },
+    "See the agent's browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser des Agenten ansehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver el navegador del agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir le navigateur de l'agent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda il browser dell'agente"
+          }
+        }
+      }
+    },
+    "The browser is ready, but off. Ask the agent in the chat to try the site: the page appears here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser ist bereit, aber aus. Bitte den Agenten im Chat, die Website auszuprobieren: Die Seite erscheint hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador está listo, pero apagado. Pide al agente en el chat que pruebe el sitio: la página aparece aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur est prêt, mais éteint. Demandez à l'agent dans la discussion d'essayer le site : la page s'affiche ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser è pronto, ma spento. Chiedi all'agente in chat di provare il sito: la pagina compare qui."
+          }
+        }
+      }
+    },
+    "The agent wants to try the site it is making, and this project has no browser yet. The browser stays in the isolated environment and opens only this project's site, not the Internet. You will see the page with a button here in the chat." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent möchte die Website ausprobieren, an der er arbeitet, und dieses Projekt hat noch keinen Browser. Der Browser bleibt in der isolierten Umgebung und öffnet nur die Website dieses Projekts, nicht das Internet. Du kannst die Seite über eine Taste hier im Chat sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente quiere probar el sitio que está haciendo, y este proyecto aún no tiene navegador. El navegador se queda en el entorno aislado y solo abre el sitio de este proyecto, no Internet. Podrás ver la página con un botón aquí en el chat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent veut essayer le site qu'il crée, et ce projet n'a pas encore de navigateur. Le navigateur reste dans l'environnement isolé et n'ouvre que le site de ce projet, pas Internet. Vous pourrez voir la page avec un bouton ici dans la discussion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente vuole provare il sito che sta facendo, e questo progetto non ha ancora un browser. Il browser resta nell'ambiente isolato e apre solo il sito di questo progetto, non Internet. Potrai vedere la pagina con un pulsante qui nella chat."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

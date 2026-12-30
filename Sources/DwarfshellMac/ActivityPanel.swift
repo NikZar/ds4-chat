@@ -11,6 +11,7 @@ struct ActivityPanel: View {
     @State private var web: [WebAccess] = []
     @State private var problem: String?
     @State private var showing: ProjectSheet.Tab?
+    @State private var program: Sessions.Session?
 
     var body: some View {
         let s = ActivitySummary(project: project, chat: whole ? nil : chat, conversations: model.engine.conversations, web: web)
@@ -33,6 +34,12 @@ struct ActivityPanel: View {
                         RecapSection(chat: c)
                         Divider()
                     }
+                    let programs = model.engine.sessions.on(project)
+                    if !programs.isEmpty {
+                        PanelSection(title: "Running programs", jelly: .terminal, summary: programs.count.formatted(), key: "programs",
+                                     items: programs, empty: "No running programs") { s in ProgramRow(session: s) { program = s } }
+                        Divider()
+                    }
                     PanelSection(title: "Commands", jelly: .terminal, summary: commands(s), alarming: s.failed > 0, key: "commands",
                                  items: s.entries, empty: "No commands") { ActivityRow(entry: $0) }
                     Divider()
@@ -49,6 +56,7 @@ struct ActivityPanel: View {
             }
         }
         .sheet(item: $showing) { ProjectSheet(project: project, tab: $0) }
+        .sheet(item: $program) { ProjectSheet(project: project, tab: .sessions, program: $0.id) }
         .task(id: [project, "\(ready)"]) {
             web = []; problem = nil
             while !Task.isCancelled {
