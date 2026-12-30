@@ -1,12 +1,42 @@
 import Foundation
 
-/// One item at the top of a project's folder.
+/// One file or folder of a project.
 public struct ProjectItem: Identifiable, Hashable, Sendable {
-    /// The exact bytes of the name, which may not be valid text.
+    /// Its path from the project's folder, in the exact bytes, which may not be valid text.
     public let id: Data
     public let isFolder: Bool
     public let size: Int
-    public var name: String { Workshop.visible(String(decoding: id, as: UTF8.self)) }
+    public init(id: Data, isFolder: Bool, size: Int) { self.id = id; self.isFolder = isFolder; self.size = size }
+    public var name: String { Workshop.visible(String(decoding: id.split(separator: 47).last ?? Data(), as: UTF8.self)) }
+
+    public func isInside(_ folder: Data) -> Bool { id.count > folder.count + 1 && id.starts(with: folder + [47]) }
+    static func path(_ name: Data, in folder: Data) -> Data { folder.isEmpty ? name : folder + [47] + name }
+    static func sorted(_ all: [ProjectItem]) -> [ProjectItem] {
+        all.map { ($0, $0.name.lowercased()) }.sorted { ($0.0.isFolder ? 0 : 1, $0.1) < ($1.0.isFolder ? 0 : 1, $1.1) }.map(\.0)
+    }
+}
+
+/// What is in some folders of a project. The project's own folder is the empty path;
+/// those that are not there any more are missing.
+public typealias ProjectTree = [Data: [ProjectItem]]
+
+/// The files of a light project, as the Finder would show them.
+public enum LightFiles {
+    public static func list(_ root: String, _ folders: [Data]) -> ProjectTree {
+        var out = ProjectTree()
+        let keys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey]
+        for f in folders {
+            let u = f.isEmpty ? URL(filePath: root) : URL(filePath: root).appending(path: String(decoding: f, as: UTF8.self))
+            // A link that took the place of a folder could lead out of the project.
+            guard let real = RealPath.of(u), f.isEmpty || real.hasPrefix(root + "/"),
+                  let all = try? FileManager.default.contentsOfDirectory(at: u, includingPropertiesForKeys: Array(keys)) else { continue }
+            out[f] = ProjectItem.sorted(all.filter { $0.lastPathComponent != ".DS_Store" }.map {
+                let v = try? $0.resourceValues(forKeys: keys)
+                return ProjectItem(id: ProjectItem.path(Data($0.lastPathComponent.utf8), in: f), isFolder: v?.isDirectory == true && v?.isSymbolicLink != true, size: v?.fileSize ?? 0)
+            })
+        }
+        return out
+    }
 }
 
 public struct NameConflict: LocalizedError, Equatable {
@@ -24,18 +54,32 @@ extension Workshop {
          "exec", "agent", "--", "timeout", "600", "bash", "-c", s, "ds4"] + arguments
     }
 
-    public func files(in project: String) async throws -> [ProjectItem] {
+    public func files(in project: String) async throws -> [ProjectItem] { try await files(in: project, folders: [Data()])[Data()] ?? [] }
+
+    public func files(in project: String, folders: [Data]) async throws -> ProjectTree {
         let t = try TemporaryFolder()
-        let out = t.url.appending(path: "list")
-        let find = #"cd /project && find . -mindepth 1 -maxdepth 1 \( -type f -o -type d \) ! -name '.ds4-import.*' -printf '%y %s %f\0'"#
-        let r = try await transfer(limactl, script(find, project), output: out, limit: 4 << 20)
+        let asked = t.url.appending(path: "folders"), out = t.url.appending(path: "list")
+        try Data(folders.flatMap { "./".utf8 + $0 + [0] }).write(to: asked)
+        // "d" and a folder, then "i", its kind, size and name for each item in it.
+        let find = #"""
+            cd /project || exit 1
+            while IFS= read -r -d '' d; do
+              [ -d "$d" ] && [ ! -L "$d" ] || continue
+              printf 'd\0%s\0' "$d"
+              find "$d" -mindepth 1 -maxdepth 1 \( -type f -o -type d \) ! -name '.ds4-import.*' -printf 'i\0%y %s %f\0' 2>/dev/null
+            done; exit 0
+            """#
+        let r = try await transfer(limactl, script(find, project), input: asked, output: out, limit: 32 << 20)
         guard r.status == 0 else { throw ChatError("The project files cannot be read") }
-        return try Data(contentsOf: out).split(separator: 0).compactMap { row in
-            let p = row.split(separator: 32, maxSplits: 2, omittingEmptySubsequences: false)
-            guard p.count == 3, !p[2].isEmpty, !Self.reserved.contains(String(decoding: p[2], as: UTF8.self)) else { return nil }
-            return ProjectItem(id: Data(p[2]), isFolder: p[0] == Data("d".utf8), size: Int(String(decoding: p[1], as: UTF8.self)) ?? 0)
+        var tree = ProjectTree(), now: Data?
+        let parts = try Data(contentsOf: out).split(separator: 0, omittingEmptySubsequences: false)
+        for (kind, value) in zip(parts, parts.dropFirst()).enumerated().filter({ $0.offset % 2 == 0 }).map(\.element) {
+            if kind == Data("d".utf8) { now = Data(value.dropFirst(2)); tree[now!] = []; continue }
+            let p = value.split(separator: 32, maxSplits: 2, omittingEmptySubsequences: false)
+            guard let f = now, p.count == 3, !p[2].isEmpty, !(f.isEmpty && Self.reserved.contains(String(decoding: p[2], as: UTF8.self))) else { continue }
+            tree[f]!.append(ProjectItem(id: ProjectItem.path(Data(p[2]), in: f), isFolder: p[0] == Data("d".utf8), size: Int(String(decoding: p[1], as: UTF8.self)) ?? 0))
         }
-        .sorted { ($0.isFolder ? 0 : 1, $0.name.lowercased()) < ($1.isFolder ? 0 : 1, $1.name.lowercased()) }
+        return tree.mapValues(ProjectItem.sorted)
     }
 
     /// Copies files and folders from the Mac. Unpacking happens inside the
@@ -84,6 +128,29 @@ extension Workshop {
         guard r.status == 0 else { throw ChatError("Copying into the project failed. \(r.message)") }
     }
 
+    /// Run where the agent runs, so that a link left there by the agent leads nowhere it could not go by itself.
+    static let receiving = #"""
+        set -eu; [ -d received ] || mkdir received
+        n=1; while [ -e "received/$1-$n.$2" ] || [ -L "received/$1-$n.$2" ]; do n=$((n + 1)); [ $n -lt 10000 ] || exit 1; done
+        cat > "received/$1-$n.$2" || { rm -f "received/$1-$n.$2"; exit 1; }
+        echo "$n"
+        """#
+
+    /// The path that the script has chosen.
+    static func received(_ name: String, _ kind: String, status: Int, _ output: String) throws -> String {
+        guard status == 0, let n = Int(output.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            throw ChatError("Copying into the project failed. \(visible(String(output.prefix(300))))")
+        }
+        return "received/\(name)-\(n).\(kind)"
+    }
+
+    public func receive(_ data: Data, name: String, kind: String, in project: String) async throws -> String {
+        let t = try TemporaryFolder(), file = t.url.appending(path: "in"), out = t.url.appending(path: "out")
+        try data.write(to: file)
+        let r = try await transfer(limactl, script("cd /project; " + Self.receiving, project, [name, kind]), input: file, output: out, limit: 4096)
+        return try Self.received(name, kind, status: r.status, r.status == 0 ? String(decoding: Data(contentsOf: out), as: UTF8.self) : r.message)
+    }
+
     /// Copies items to a Mac folder without replacing anything there. The agent
     /// may have made them, so only plain files and folders come through.
     public func save(_ items: [ProjectItem], from project: String, to folder: URL) async throws -> (saved: [URL], skipped: Int) {
@@ -97,7 +164,9 @@ extension Workshop {
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
         let skipped = try await Task.detached { try Untar.extract(archive, to: staging) }.value
         var saved: [URL] = []
-        for u in try FileManager.default.contentsOfDirectory(at: staging, includingPropertiesForKeys: nil).sorted(by: { $0.path < $1.path }) {
+        // One that is deep in the project comes alone, without the folders around it.
+        for i in items.sorted(by: { $0.name < $1.name }) {
+            guard let u = Untar.place(i.id, in: staging), (try? FileManager.default.attributesOfItem(atPath: u.path)) != nil else { continue }
             let to = Self.freeName(u.lastPathComponent, in: folder)
             try FileManager.default.moveItem(at: u, to: to)
             saved.append(to)
@@ -194,7 +263,7 @@ enum Untar {
             let name: Data = long ?? h[0..<100].prefix { $0 != 0 }
             long = nil
             let isFile = kind == UInt8(ascii: "0") || kind == 0, isFolder = kind == UInt8(ascii: "5")
-            guard let target = try place(name, in: root), isFile || isFolder else {
+            guard let target = place(name, in: root), isFile || isFolder else {
                 if !isFolder || size > 0 { skipped += 1 }
                 try f.seek(toOffset: try f.offset() + UInt64(size + padding))
                 continue
@@ -227,7 +296,7 @@ enum Untar {
     }
 
     /// Nil for the root itself and for any path that would leave it.
-    private static func place(_ name: Data, in root: URL) throws -> URL? {
+    static func place(_ name: Data, in root: URL) -> URL? {
         guard name.first != UInt8(ascii: "/") else { return nil }
         let parts = String(decoding: name, as: UTF8.self).split(separator: "/").filter { $0 != "." }
         guard !parts.isEmpty, !parts.contains("..") else { return nil }

@@ -732,6 +732,9 @@ sequenceDiagram
     end
     A->>S: the action, with the token
     S-->>A: answer
+    opt With images
+        A->>A: saves them in the project, in "received"
+    end
     A-->>M: answer, treated as data
 ```
 
@@ -739,8 +742,10 @@ sequenceDiagram
   service later changes the name, the text or the data of an action, the permission ends and the app asks again.
 - **The agent never sees the token.** The calls start from the app, not from the workshop or the fence. If the service repeats the token
   in an answer, the app covers it.
-- A chat keeps the actions that were chosen when it began: they are part of what the model has already read. Taking an action away works at once
+- A chat keeps the actions that were chosen when it began: they are part of what the model has already read. When a new door is missing, the chat says so and offers a new one. Taking an action away works at once
   everywhere.
+- The model cannot see the images that a service sends: the app saves them in the folder `received` of the project, never over another file, and the agent
+  tells you where. Only PNG, JPEG, GIF and WebP, 10 for each answer. They are written from inside the workshop or the fence, so a link put there by the agent cannot take them elsewhere.
 - An action is never repeated by itself. If the service does not answer in time, the app says that it may have been done all the same.
 - The app connects only over HTTPS, or to this Mac, follows no redirects, and stops a sign-in whose addresses do not match the service or lead into
   the local network.
@@ -912,7 +917,9 @@ project that was ready updates itself.
 | Result of 9 KB at most | The start and the end remain, so the context does not fill up |
 | Reasoning sent back to the model | Only in projects: with a tool, `ds4-server` reuses the cache only this way |
 
-The "Files" tab copies files and folders between Mac and project, 1 GB at a time at most. They are
+The "Files" tab shows the folders of the project, one inside the other. In a light project, a right click shows a file or a folder in the Finder.
+In an isolated one the files are not on the Mac: the tab copies files and folders between Mac and project, 1 GB at a time at most, and a right click
+can put a copy in Downloads and show it. They are
 copies: no folder of the Mac is shared with the VM, and only you can start them. Only ordinary files
 and folders come out of the project, marked as downloaded from the Internet; links stay out, and nothing
 on the Mac is replaced. If a name already exists in the project, the app asks first.
@@ -1017,7 +1024,8 @@ swift run dwarfshell-check ../ds4         # with the real model, about a minute
 swift run dwarfshell-check ../ds4 test    # real commands in the project "test", approved automatically
 swift run dwarfshell-check ../ds4 light   # a light project, with the real model and no VM
 swift run dwarfshell-check ../ds4 sessions # only the running programs of a light project, with the real model
-swift run dwarfshell-check ../ds4 doors   # the doors, with the real model and a stand-in service; "doors real" also asks DeepWiki, on the Internet
+swift run dwarfshell-check ../ds4 doors   # the doors, with the real model and a stand-in service; "doors real" also asks DeepWiki, on the Internet; "doors figma" the Figma open on this Mac
+swift run dwarfshell-check - test files   # only the files that come and go in an isolated project, without a model
 swift run dwarfshell-check - test sessions # only the running programs of an isolated project, without a model
 swift run dwarfshell-check - test browser # only the browser of the agent, without a model; ../ds4 instead of - for the model too
 swift run dwarfshell-check - test         # only the workshop, without a model

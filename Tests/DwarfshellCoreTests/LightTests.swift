@@ -43,6 +43,22 @@ final class LightPlace {
         #expect(try FileManager.default.contentsOfDirectory(atPath: o) == ["secret"])
     }
 
+    /// An image from a service is written by the app, but as the agent would.
+    @Test func whatArrivesStaysInside() async throws {
+        let p = try LightPlace(), big = Data((0..<3_000_000).map { UInt8(truncatingIfNeeded: $0 &* 7) })
+        func put(_ d: Data) async throws -> String {
+            let r = await p.fence().feed(Workshop.receiving, ["figma", "png"], d).finish(within: .seconds(30))
+            return try Workshop.received("figma", "png", status: r.status, r.output)
+        }
+        #expect(try await put(big) == "received/figma-1.png" && Data(contentsOf: URL(filePath: p.folder + "/received/figma-1.png")) == big)
+        // Never over something else, also a link that leads nowhere.
+        _ = await p.sh("ln -s nowhere received/figma-2.png")
+        #expect(try await put(Data("x".utf8)) == "received/figma-3.png")
+        _ = await p.sh("rm -r received; ln -s '\(p.outside)' received")
+        await #expect(throws: (any Error).self) { try await put(big) }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: p.outside) == ["secret"])
+    }
+
     /// Their arguments can hold secrets, and so can what the app has open.
     @Test func doesNotSeeOtherProgramsNorOpenFiles() async throws {
         let p = try LightPlace(), other = Process(), fd = open(p.outside + "/secret", O_RDONLY)

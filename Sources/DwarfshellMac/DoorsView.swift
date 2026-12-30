@@ -181,6 +181,21 @@ private struct DoorRow: View {
     }
 }
 
+/// A chat keeps the actions it began with. Without this, the agent would look for another way and nobody would know why.
+struct NewDoors: View {
+    @Environment(AppModel.self) private var model
+    let project: String
+    let names: [String]
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Label("This chat cannot use \(names.formatted(.list(type: .and))), because it started earlier. A new one can.", jelly: .puzzle)
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Button("New chat") { model.newChat(); model.setProject(project) }
+        }
+    }
+}
+
 /// The agent wants to do something in a service. Like commands, no keyboard shortcut.
 struct DoorCard: View {
     @Environment(AppModel.self) private var model

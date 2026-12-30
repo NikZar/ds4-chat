@@ -122,6 +122,12 @@ struct Fence: Sendable {
                    input: Data(command.utf8), limit: limit, environment: environment(proxy: proxy), onlyThatEnvironment: true, folder: folder)
     }
 
+    /// A script of the app, with data as its input.
+    func feed(_ script: String, _ values: [String], _ data: Data) -> Subprocess {
+        Subprocess("/usr/bin/sandbox-exec", arguments(["/bin/bash", "--noprofile", "--norc", "-c", script, "dwarfshell"] + values),
+                   input: data, limit: 4096, environment: environment(proxy: nil), onlyThatEnvironment: true, folder: folder)
+    }
+
     /// Stays on until its input closes.
     func startSession(_ command: String, proxy: String? = nil, onOutput: @escaping @Sendable (Data) -> Void) -> Subprocess {
         Subprocess("/usr/bin/sandbox-exec", arguments(["/bin/bash", "--noprofile", "--norc", "-c", SessionShell.script("/bin/bash --noprofile --norc")]),

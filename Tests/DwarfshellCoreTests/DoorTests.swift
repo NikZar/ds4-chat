@@ -87,10 +87,39 @@ final class PocketSafe: DoorSafe, @unchecked Sendable {
         #expect(Door.room(context: 32_768) < 32_768 && Door.room(context: 1_000_000) == 40_000)
     }
 
+    @Test func aStartedChatDoesNotKnowNewDoors() {
+        var a = Door(id: "a", title: "A", url: URL(string: "https://a.com")!), b = Door(id: "b", title: "B", url: URL(string: "https://b.com")!)
+        a.actions = [DoorAction(name: "x", detail: "d")]; b.actions = a.actions
+        a.actions[0].isShown = true
+        var c = Conversation(systemPrompt: "", effort: .low)
+        c.project = "p"
+        func unknown() -> [String] { DoorTool.unknown(to: c, [a, b], context: 32_768).map(\.id) }
+        #expect(unknown().isEmpty)
+        c.messages = [Message(role: .user, text: "hi")]
+        // One without chosen actions is not known to anybody.
+        #expect(unknown() == ["a"])
+        c.doorTools = DoorTool.list([a], room: 1000)
+        #expect(unknown().isEmpty)
+        b.actions[0].isShown = true
+        #expect(unknown() == ["b"])
+        c.project = nil
+        #expect(unknown().isEmpty)
+    }
+
     @Test func eventsArriveWhole() {
         func all(_ s: String) -> [String] { var r = EventReader(); return s.utf8.compactMap { r.append($0).map { String(decoding: $0, as: UTF8.self) } } }
         #expect(all("data: a\n\n") == ["a"] && all("data: a\r\ndata:b\r\n\r\n: c\r\n\r\ndata:\r\n\r\n") == ["a\nb", ""] && all("data: a\rdata: b\r\r") == ["a\nb"])
         #expect(all("event: x\n\ndata: é\nid: 1\n\ndata: cut") == ["é"])
+    }
+
+    @Test func onlyRealImages() {
+        func kind(_ b: [UInt8]) -> String? { ReceivedImage(Data(b).base64EncodedString())?.kind }
+        #expect(kind([0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10, 0]) == "png" && kind([0xFF, 0xD8, 0xFF, 0xE0]) == "jpg" && kind(Array("GIF89a".utf8)) == "gif" && kind(Array("RIFF....WEBP".utf8)) == "webp")
+        #expect(kind(Array("RIFF....WAVE".utf8)) == nil && kind(Array("<svg></svg>".utf8)) == nil && kind(Array("#!/bin/sh".utf8)) == nil && kind([]) == nil && ReceivedImage(nil) == nil)
+        var images: [ReceivedImage] = []
+        let one: [String: Any] = ["type": "image", "data": Data("GIF89a".utf8).base64EncodedString()]
+        let t = DoorClient.text(["content": [["type": "text", "text": "a"]] + Array(repeating: one, count: 12)], &images)
+        #expect(images.count == ReceivedImage.most && t.hasPrefix("a\n[The service") && t.split(separator: "\n").count == 3)
     }
 
     @Test func wordsOfTheSignIn() {
@@ -270,6 +299,11 @@ private final class WebRunner: CommandRunner, @unchecked Sendable {
     private let lock = NSLock()
     private var now: WebMode? = .chosen
     func set(_ m: WebMode?) { lock.withLock { now = m } }
+    private var files: [String] = []
+    var received: [String] { lock.withLock { files } }
+    func receive(_ d: Data, name: String, kind: String, in _: String) async throws -> String {
+        lock.withLock { files.append("received/\(name)-\(files.count + 1).\(kind)"); return files.last! }
+    }
     func check(_: String) async throws {}
     func run(_: CommandJob, question _: SiteQuestion?) async -> CommandResult { CommandResult(outcome: .finished, exitCode: 0, output: "ok") }
     func snapshot(_: String) async throws -> String { "copy" }
@@ -352,12 +386,23 @@ private final class WebRunner: CommandRunner, @unchecked Sendable {
         #expect(last().text.contains("taken this action away"))
         #expect(try await s.calls() == 4)
 
+        // An image goes into the project, after a copy of the files.
+        all[0].actions[0].isShown = true
+        e.send(#"notes__find {"text":"picture"}"#, to: id)
+        try await until { e.activity == .confirming }
+        #expect(web.received.isEmpty)
+        e.approve(e.proposal!.id); try await until { idle() }
+        #expect(web.received == ["received/notes-1.png"] && last().text.contains("received/notes-1.png") && !last().text.contains("leaves out"))
+        #expect(e.conversation(id)!.messages.last { $0.role == .user }?.snapshot == "copy")
+        let calls = try await s.calls()
+        #expect(calls == 5)
+
         // Never with the open web, nor when nobody can tell.
         for m in [WebMode.open, nil] {
             web.set(m)
             e.send(#"notes__fails {}"#, to: id); try await until { idle() }
             #expect(last().record?.outcome == .notRun)
-            #expect(try await s.calls() == 4)
+            #expect(try await s.calls() == 5)
         }
         web.set(.chosen)
         // Bad calls, failures, long answers and what the service does not have any more.

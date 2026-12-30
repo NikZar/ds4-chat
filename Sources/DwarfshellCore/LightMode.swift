@@ -128,6 +128,19 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
         }.value
     }
 
+    public func receive(_ data: Data, name: String, kind: String, in project: String) async throws -> String {
+        try await check(project)
+        let folder = try place(project), home = try home(project), exit = try door()
+        let fence = Fence(folder: folder, home: home, port: exit.port, roots: trial.withLock { roots }, projectMark: mark(project), runMark: "\(tag).run.\(UUID().uuidString.lowercased())")
+        // Detached, because a cancelled task cannot wait.
+        let r = await Task.detached {
+            let r = await fence.feed(Workshop.receiving, [name, kind], data).finish(within: .seconds(30))
+            Fence.end(fence.runMark)
+            return r
+        }.value
+        return try Workshop.received(name, kind, status: r.status, r.output)
+    }
+
     private func open(_ project: String) -> [UInt16] { lock.withLock { (ports[project] ?? [:]).values.sorted() } }
 
     public func startSession(_ job: CommandJob, onOutput: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess {

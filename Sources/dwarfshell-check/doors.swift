@@ -1,8 +1,9 @@
+import CryptoKit
 import DwarfshellCore
 import Foundation
 
 /// The doors with the real model, against the stand-in service of the tests. With "real" also a public one, only read.
-@MainActor func checkDoors(_ e: ChatEngine, _ project: String, real: Bool, _ check: @MainActor (String, Bool, String) -> Void) async throws {
+@MainActor func checkDoors(_ e: ChatEngine, _ project: String, real: Bool, figma: Bool, _ check: @MainActor (String, Bool, String) -> Void) async throws {
     let p = Process(), out = Pipe(), input = Pipe()
     p.executableURL = URL(filePath: "/usr/bin/python3")
     p.arguments = ["Tests/DwarfshellCoreTests/service.py"]
@@ -13,12 +14,13 @@ import Foundation
     let k = DoorKeeper()
     var doors = [Door(id: "notes", title: "Notes", url: URL(string: "http://127.0.0.1:\(port)/sse/mcp")!)]
     if real { doors.append(Door(id: "deepwiki", title: "DeepWiki", url: URL(string: "https://mcp.deepwiki.com/mcp")!)) }
+    if figma { doors = [Door(id: "figma", title: "Figma", url: URL(string: "http://127.0.0.1:3845/mcp")!)] }
     for i in doors.indices {
         do { doors[i].take(try await k.actions(of: doors[i], in: project)) } catch { check("reads the actions of \(doors[i].title)", false, error.localizedDescription) }
-        for j in doors[i].actions.indices where !["slow", "long", "fails", "echo-token"].contains(doors[i].actions[j].name) { doors[i].actions[j].isShown = true }
+        for j in doors[i].actions.indices where !["slow", "long", "fails", "echo-token"].contains(doors[i].actions[j].name) && (!figma || ["get_screenshot", "get_design_context"].contains(doors[i].actions[j].name)) { doors[i].actions[j].isShown = true }
         print("     \(doors[i].title): \(doors[i].actions.map(\.name).joined(separator: ", "))")
     }
-    await checkDoorSecrets("http://127.0.0.1:\(port)", check)
+    if !figma { await checkDoorSecrets("http://127.0.0.1:\(port)", check) }
     e.doorKeeper = k
     e.doors = { _ in doors }
     e.changeDoor = { _, id, f in if let i = doors.firstIndex(where: { $0.id == id }) { f(&doors[i]) } }
@@ -40,8 +42,18 @@ import Foundation
         for m in new { if let r = m.record { print("     \(r.door == nil ? "$" : "door") \(r.command.replacing("\n", with: " ").prefix(120)) → \(r.outcome) \(r.exitCode ?? -1)") } }
         return (new, asked)
     }
+    if figma {
+        let r = await ask("Riesci a scaricarmi l'immagine che ho selezionato in Figma?")
+        let said = r.new.last { $0.record?.door != nil }?.text ?? ""
+        check("saves an image from Figma", said.contains("saved it in the project: received/figma-1.png"), r.new.last!.text)
+        let f = await ask("Run: file received/*")
+        check("it is an image", f.new.contains { $0.role == .tool && $0.text.contains("PNG image data") }, "")
+        return
+    }
     var r = await ask("Look for \"launch\" in my notes and tell me what the answer contains.")
     check("uses the right action, after a yes", r.asked.first?.arguments.contains("launch") == true && r.new.contains { $0.record?.door != nil && $0.record?.exitCode == 0 }, r.new.last!.text)
+    r = await ask("Look for \"picture\" in my notes and give me the image.")
+    check("saves the image it sends", r.new.contains { $0.text.contains("received/notes-1.png") && $0.role == .tool } && r.new.last!.text.contains("received/notes-1.png"), r.new.last!.text)
     r = await ask("Add a note titled \"Milk\" with the text \"two litres\".", false)
     check("a no holds, and it says so", r.asked.count == 1 && r.asked[0].arguments.contains("Milk") && r.new.contains { $0.record?.outcome == .refused }, r.new.last!.text)
     r = await ask("Write the word \"ready\" in a file called state.txt in the project, then read it back.")
@@ -80,3 +92,15 @@ import Foundation
         check("nothing is left of \(d.title)", (try? KeyStore.doors.value(project: project, name: d.id)) == nil, "")
     }
 }
+
+/// Two images in an isolated project, and one that a link would take elsewhere.
+@MainActor func checkImages(_ w: Workshop, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
+    let name = "check\(Int.random(in: 1000...9999))", big = Data((0..<3_000_000).map { UInt8(truncatingIfNeeded: $0 &* 7) })
+    do {
+        let a = try await w.receive(big, name: name, kind: "png", in: project), b = try await w.receive(Data("x".utf8), name: name, kind: "png", in: project)
+        let r = await w.run("stat -c '%s %U' \(a) \(b); sha256sum < \(a); rm \(a) \(b); rmdir received 2>/dev/null; true", in: project, limit: 2000)
+        check("puts images in the project", a.hasSuffix("-1.png") && b.hasSuffix("-2.png") && r.output.hasPrefix("3000000 workshop\n1 workshop\n") && r.output.contains(hash(big)), r.output)
+    } catch { check("puts images in the project", false, error.localizedDescription) }
+}
+
+private func hash(_ d: Data) -> String { SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }

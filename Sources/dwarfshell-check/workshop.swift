@@ -333,6 +333,14 @@ private actor Questions {
     check("no special permissions, marked as downloaded", mode == 0o755 && getxattr(back.appending(path: "s.sh").path, "com.apple.quarantine", nil, 0, 0, 0) > 0, "\(mode ?? 0)")
     check("nothing on the Mac is replaced", (try? String(contentsOf: to.appending(path: odd.lastPathComponent), encoding: .utf8)) == "mine", "\(r.saved.map(\.lastPathComponent))")
 
+    // Inside the folders, one at a time.
+    let parent = items[0].id, tree = try await w.files(in: project, folders: [Data(), parent, parent + Data("/empty".utf8), parent + Data("/dirlink".utf8), Data("no such folder".utf8)])
+    check("lists a folder inside", Set(tree.keys) == [Data(), parent, parent + Data("/empty".utf8)] && Set(tree[parent]!.map(\.name)) == ["empty", "twin", "s.sh", deep] && tree[parent]![0].isFolder, "\(tree[parent] ?? [])")
+    let alone = tmp.appending(path: "alone")
+    try fm.createDirectory(at: alone, withIntermediateDirectories: true)
+    let one = try await w.save(tree[parent]!.filter { ["empty", "s.sh"].contains($0.name) }, from: project, to: alone)
+    check("a file inside comes alone", one.saved.map(\.lastPathComponent) == ["empty", "s.sh"] && (try? String(contentsOf: alone.appending(path: "s.sh"), encoding: .utf8)) == "echo x\n", "\(one)")
+
     // A link planted by the agent under the name being replaced.
     _ = await w.run("rm -- ./-*'\(tag)'*; ln -s /tmp \"./$(printf %s '-\(tag) $(id) ')'x'.txt\"", in: project, limit: 900)
     try await w.add([odd], to: project, replacing: true)

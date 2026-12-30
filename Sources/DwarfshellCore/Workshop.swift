@@ -79,12 +79,15 @@ public protocol CommandRunner: Sendable {
     func changes(since snapshot: String, in project: String) async throws -> FileChanges
     /// A program that stays on. It asks nothing about sites and gets no keys: nobody may be there to answer.
     func startSession(_ job: CommandJob, onOutput: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess
+    /// Writes a new file in the folder "received" of the project, never over another one, and says where.
+    func receive(_ data: Data, name: String, kind: String, in project: String) async throws -> String
     /// What the project may reach right now, for the model to know.
     func web(in project: String) async throws -> WebRules
 }
 
 extension CommandRunner {
     public func web(in _: String) async throws -> WebRules { WebRules() }
+    public func receive(_: Data, name _: String, kind _: String, in _: String) async throws -> String { throw ChatError("Copying into the project failed. \("")") }
     public func startSession(_: CommandJob, onOutput _: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess { throw ChatError("Programs that stay on cannot run here") }
 }
 

@@ -2,10 +2,13 @@ import AppKit
 import DwarfshellCore
 import Observation
 
-/// Copies between the Mac and a project. Apart from its view: they go on while the panel shows something else.
+/// The files of a project, folder by folder, and the copies between it and the Mac. Apart from its view: they go on while the panel shows something else.
 @MainActor @Observable
 final class FilesWork {
-    private(set) var items: [ProjectItem] = []
+    struct Row: Identifiable { let item: ProjectItem, depth: Int; var id: ProjectItem.ID { item.id } }
+    private var tree: ProjectTree = [:]
+    private(set) var expanded: Set<ProjectItem.ID> = []
+    var isEmpty: Bool { tree[Data()]?.isEmpty != false }
     var selection: Set<ProjectItem.ID> = []
     private(set) var status: String?
     private(set) var problem: String?
@@ -16,8 +19,51 @@ final class FilesWork {
     @ObservationIgnored private var pending: [URL] = []
     @ObservationIgnored private let workshop: Workshop
     @ObservationIgnored private let project: String
+    /// Where a light project is on the Mac. Nil for an isolated one.
+    @ObservationIgnored private let folder: @MainActor () -> String?
 
-    init(_ workshop: Workshop, _ project: String) { self.workshop = workshop; self.project = project }
+    init(_ workshop: Workshop, _ project: String, folder: @escaping @MainActor () -> String?) { self.workshop = workshop; self.project = project; self.folder = folder }
+
+    /// What is on screen: the open folders have their files under them.
+    var rows: [Row] {
+        func under(_ f: Data, _ depth: Int) -> [Row] {
+            (tree[f] ?? []).flatMap { i in [Row(item: i, depth: depth)] + (i.isFolder && expanded.contains(i.id) ? under(i.id, depth + 1) : []) }
+        }
+        return under(Data(), 0)
+    }
+
+    func toggle(_ i: ProjectItem, _ open: Bool? = nil) {
+        guard i.isFolder, open ?? !expanded.contains(i.id) != expanded.contains(i.id) else { return }
+        if expanded.remove(i.id) != nil {
+            // What can no longer be seen must not be saved by mistake.
+            selection = selection.filter { id in !ProjectItem(id: id, isFolder: false, size: 0).isInside(i.id) }
+            return
+        }
+        expanded.insert(i.id)
+        Task {
+            do {
+                let new = try await list([i.id])
+                if let c = new[i.id] { tree[i.id] = c } else { refresh() }
+            } catch { problem = error.localizedDescription; expanded.remove(i.id) }
+        }
+    }
+
+    private func list(_ folders: [Data]) async throws -> ProjectTree {
+        guard let f = folder() else { return try await workshop.files(in: project, folders: folders) }
+        let t = await Task.detached { LightFiles.list(f, folders) }.value
+        guard !folders.contains(Data()) || t[Data()] != nil else { throw ChatError("The project files cannot be read") }
+        return t
+    }
+
+    /// In the Finder: a folder open, a file chosen in its own. Only in a light project, whose files are on the Mac.
+    func reveal(_ ids: Set<ProjectItem.ID>) {
+        guard let f = folder() else { return }
+        let urls = ids.map { URL(filePath: f).appending(path: String(decoding: $0, as: UTF8.self)) }
+        // An app is a folder too, and opening one made by the agent would start it.
+        if urls.count == 1, let v = try? urls[0].resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey]), v.isDirectory == true, v.isPackage != true, v.isSymbolicLink != true {
+            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: urls[0].path)
+        } else { NSWorkspace.shared.activateFileViewerSelecting(urls) }
+    }
 
     func cancel() { work?.cancel() }
 
@@ -32,8 +78,12 @@ final class FilesWork {
     }
 
     private func read() async throws {
-        items = try await workshop.files(in: project)
-        selection.formIntersection(items.map(\.id))
+        let before = expanded
+        let new = try await list([Data()] + before)
+        // Those opened meanwhile read themselves.
+        for f in before where new[f] == nil { expanded.remove(f); tree[f] = nil }
+        tree.merge(new) { $1 }
+        selection.formIntersection(rows.map(\.id))
     }
 
     /// One job at a time, then the list is read again.
@@ -62,8 +112,11 @@ final class FilesWork {
         }
     }
 
-    func save(to folder: URL) {
-        let chosen = items.filter { selection.contains($0.id) }
+    func save(_ ids: Set<ProjectItem.ID>, to folder: URL) {
+        let all = rows.map(\.item).filter { ids.contains($0.id) }
+        // A folder already brings what is in it.
+        let chosen = all.filter { i in !all.contains { $0.isFolder && i.isInside($0.id) } }
+        guard !chosen.isEmpty else { return }
         run("Saving to the Mac…") { [self] in
             let r = try await workshop.save(chosen, from: project, to: folder)
             status = [String(localized: "\(r.saved.count) saved in \(folder.lastPathComponent)."),

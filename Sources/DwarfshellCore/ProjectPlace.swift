@@ -34,6 +34,7 @@ public struct Places: ProjectPlace {
     public func check(_ p: String) async throws { try await of(p).check(p) }
     public func run(_ job: CommandJob, question: SiteQuestion?) async -> CommandResult { await of(job.project).run(job, question: question) }
     public func startSession(_ job: CommandJob, onOutput: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess { try await of(job.project).startSession(job, onOutput: onOutput) }
+    public func receive(_ d: Data, name: String, kind: String, in p: String) async throws -> String { try await of(p).receive(d, name: name, kind: kind, in: p) }
     public func snapshot(_ p: String) async throws -> String { try await of(p).snapshot(p) }
     public func restore(_ id: String, in p: String) async throws -> String { try await of(p).restore(id, in: p) }
     public func changes(since s: String, in p: String) async throws -> FileChanges { try await of(p).changes(since: s, in: p) }

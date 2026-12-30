@@ -90,7 +90,9 @@ class H(http.server.BaseHTTPRequestHandler):
             if way != "old" and h.get("mcp-name") != n: return err(-32020, 400, "Header mismatch")
             if n == "slow": time.sleep(3)
             t = {"echo-token": h.get("authorization", "none"), "long": "x" * 50000 + "END", "fails": "no such note"}.get(n) or "%s: %s" % (n, json.dumps(a, sort_keys=True, ensure_ascii=False))
-            r = {"content": [{"type": "text", "text": t}, {"type": "image", "data": "AAAA", "mimeType": "image/png"}], "isError": n == "fails"}
+            # The smallest PNG there is, or something that only says to be one.
+            image = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" if "picture" in str(a) else "AAAA"
+            r = {"content": [{"type": "text", "text": t}, {"type": "image", "data": image, "mimeType": "image/png"}], "isError": n == "fails"}
         else: return err(-32601, 404, "Method not found")
         o = {"jsonrpc": "2.0", "id": i, "result": r}
         if way != "sse": return self.out(200, o)

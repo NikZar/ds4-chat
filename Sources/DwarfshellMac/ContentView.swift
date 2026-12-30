@@ -155,6 +155,10 @@ private struct Transcript: View {
                         }
                     }
                     if !live, let p = c.project, !model.isLight(p), c.lacksBrowser { BrowserOffer(project: p, chat: c.id) }
+                    if !live, let p = c.project {
+                        let doors = DoorTool.unknown(to: c, model.settings(p).doors, context: model.context)
+                        if !doors.isEmpty { NewDoors(project: p, names: doors.map(\.title)) }
+                    }
                     if let p = c.project, engine.sessions.on(p).contains(where: \.isBrowser) { SeeBrowser(project: p) }
                     if live { ActivityLine(afterSteps: steps != nil) }
                     // A command that runs on its own is in the line of the steps. It is shown whole when the user must decide.

@@ -8,7 +8,9 @@
 //        dwarfshell-check - phone                (a trial Mac for the iPhone app: the model is a stand-in and nothing runs)
 //        dwarfshell-check /path/to/ds4 light     (a light project in a trial folder; needs no VM)
 //        dwarfshell-check /path/to/ds4 sessions  (only the sessions of a light project)
-//        dwarfshell-check /path/to/ds4 doors     (the doors, with a stand-in service; "doors real" also reads a public one)
+//        dwarfshell-check /path/to/ds4 doors     (the doors, with a stand-in service; "doors real" also reads a public one,
+//                                                 "doors figma" the Figma that is open on this Mac)
+//        dwarfshell-check - PROJECT files        (only the files that come and go, in an isolated project)
 //        dwarfshell-check - PROJECT sessions     (only the sessions of an isolated project; "-" for no model)
 //        dwarfshell-check - git                  (repositories, in the project "test-git")
 import DwarfshellCore
@@ -16,7 +18,7 @@ import Foundation
 
 @MainActor func run() async throws -> Int32 {
     let arguments = CommandLine.arguments
-    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || ["sessions", "browser"].contains(arguments[3]) || arguments[2] == "doors")) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
+    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || ["sessions", "browser", "files"].contains(arguments[3]) || arguments[2] == "doors")) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
     let tmp = FileManager.default.temporaryDirectory.appending(path: "dwarfshell-check-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }
     let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count == 3 || arguments[2] == "doors" ? 32_768 : 4096, mtp: true,
@@ -72,7 +74,7 @@ import Foundation
             return new
         }
         if arguments[2] == "doors" {
-            try await checkDoors(e, "light", real: arguments.count > 3 && arguments[3] == "real", check)
+            try await checkDoors(e, "light", real: arguments.count > 3 && arguments[3] == "real", figma: arguments.count > 3 && arguments[3] == "figma", check)
             await e.shutdown(); light.endEverything(); return failed == 0 ? 0 : 1
         }
         await checkLightSessions(e, folder, { await ask($0) }, check)
@@ -113,6 +115,7 @@ import Foundation
         }
         do { try await w.check(arguments[2]) } catch is OutdatedEnvironment { try await w.prepare(arguments[2]) { print("     \($0)") } }
         if arguments.count == 4 {
+            if arguments[3] == "files" { await checkImages(w, arguments[2], check); await checkFiles(w, arguments[2], check); return failed == 0 ? 0 : 1 }
             if arguments[3] == "browser" { await checkBrowser(w, arguments[2], check) } else { await checkSessions(w, arguments[2], check) }
             if arguments[1] != "-" {
                 let e = ChatEngine(store: store, runner: w)

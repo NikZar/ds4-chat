@@ -595,7 +595,7 @@ final class AppModel {
 
     func filesWork(_ project: String) -> FilesWork {
         if let w = filesWorks[project] { return w }
-        let w = FilesWork(workshop, project)
+        let w = FilesWork(workshop, project) { [weak self] in self?.settings(project).lightFolder }
         filesWorks[project] = w
         return w
     }

@@ -61,7 +61,8 @@ struct EventReader {
 /// The way out of the app: no cookies, nothing kept, and never to another address
 /// than the one asked for, because the token would go there too.
 final class DoorLine: NSObject, URLSessionTaskDelegate, Sendable {
-    static let longest = 4 << 20
+    /// Enough for a large image, which travels as text.
+    static let longest = 16 << 20
     private let far: URLSession, near: URLSession
 
     override init() {
@@ -107,6 +108,26 @@ final class DoorLine: NSObject, URLSessionTaskDelegate, Sendable {
 public struct DoorResult: Sendable, Equatable {
     public var text: String
     public var failed: Bool
+    /// They go into the project: the model cannot see them.
+    var images: [ReceivedImage] = []
+}
+
+/// An image from a service. Its kind comes from its first bytes, not from what the service says.
+struct ReceivedImage: Sendable, Equatable {
+    static let most = 10
+    let data: Data, kind: String
+
+    init?(_ encoded: Any?) {
+        guard let s = encoded as? String, let d = Data(base64Encoded: s, options: .ignoreUnknownCharacters) else { return nil }
+        let b = [UInt8](d.prefix(12))
+        func has(_ x: [UInt8], at i: Int = 0) -> Bool { b.count >= i + x.count && Array(b[i..<i + x.count]) == x }
+        if has([0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10]) { kind = "png" }
+        else if has([0xFF, 0xD8, 0xFF]) { kind = "jpg" }
+        else if has(Array("GIF8".utf8)) { kind = "gif" }
+        else if has(Array("RIFF".utf8)), has(Array("WEBP".utf8), at: 8) { kind = "webp" }
+        else { return nil }
+        data = d
+    }
 }
 
 /// Speaks MCP with one service, only about tools. Since version 2026-07-28 each
@@ -139,21 +160,30 @@ actor DoorClient {
         guard let o = try? JSONSerialization.jsonObject(with: Data(arguments.utf8)) as? [String: Any] else { throw DoorProblem.said("invalid arguments") }
         let r = try await ask("tools/call", ["name": a.name, "arguments": o], token: token, headers: [("Mcp-Name", DoorHeaders.encoded(a.name))] + DoorHeaders.values(a.schema, o))
         guard r["resultType"] as? String ?? "complete" == "complete" else { throw DoorProblem.said(String(localized: "The service asks for more information in a way that the app does not know")) }
-        return DoorResult(text: Self.text(r), failed: r["isError"] as? Bool == true)
+        var images: [ReceivedImage] = []
+        let text = Self.text(r, &images)
+        return DoorResult(text: text, failed: r["isError"] as? Bool == true, images: images)
     }
 
-    static func text(_ r: [String: Any]) -> String {
+    static func text(_ r: [String: Any], _ images: inout [ReceivedImage]) -> String {
+        func take(_ d: Any?) -> Bool {
+            guard images.count < ReceivedImage.most, let i = ReceivedImage(d) else { return false }
+            images.append(i)
+            return true
+        }
         let parts = (r["content"] as? [[String: Any]] ?? []).map { c -> String in
             switch c["type"] as? String {
             case "text": return c["text"] as? String ?? ""
             case "resource_link": return "[link: \(c["name"] as? String ?? "") \(c["uri"] as? String ?? "")]"
             case "resource":
                 let x = c["resource"] as? [String: Any]
+                if take(x?["blob"]) { return "" }
                 return x?["text"] as? String ?? "[file, not shown: \(x?["uri"] as? String ?? "")]"
+            case "image" where take(c["data"]): return ""
             case let t: return "[The service also sent something of type “\(t ?? "unknown")”, which the app leaves out. The rest of the answer is whole.]"
             }
         }.filter { !$0.isEmpty }
-        if parts.isEmpty, let s = r["structuredContent"] { return DoorUse.tidy(s) }
+        if parts.isEmpty, images.isEmpty, let s = r["structuredContent"] { return DoorUse.tidy(s) }
         return parts.joined(separator: "\n")
     }
 
