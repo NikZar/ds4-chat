@@ -7,6 +7,10 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
     private let lock = NSLock()
     private var folders: [String: String] = [:]
     private var filter: LightFilter?
+    /// The ports of the sessions that are on, by project and session.
+    private var ports: [String: [String: UInt16]] = [:]
+    /// So that a session started again has the same address, if it can.
+    private var lastPorts: [String: UInt16] = [:]
     /// Held during the test: a second command waits for its end.
     private let trial = NSLock()
     private var isTried: Bool?
@@ -99,7 +103,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
         } catch { return CommandResult(outcome: .notRun, output: error.localizedDescription) }
         guard !Task.isCancelled else { return CommandResult(outcome: .stopped, output: "") }
         let session = exit.begin(job.project, run: job.id, question: question)
-        let fence = Fence(folder: folder, home: home, port: exit.port, roots: trial.withLock { roots }, projectMark: mark(job.project), runMark: "\(tag).run.\(job.id)")
+        let fence = Fence(folder: folder, home: home, port: exit.port, roots: trial.withLock { roots }, projectMark: mark(job.project), runMark: "\(tag).run.\(job.id)", reaches: open(job.project))
         let p = await Task.detached { fence.start(job.command, proxy: session.proxy(exit.port), limit: job.limit) }.value
         let clock = ContinuousClock()
         var spent = Duration.zero, waited = Duration.zero, before = clock.now
@@ -124,6 +128,39 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
         }.value
     }
 
+    private func open(_ project: String) -> [UInt16] { lock.withLock { (ports[project] ?? [:]).values.sorted() } }
+
+    public func startSession(_ job: CommandJob, onOutput: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess {
+        try await check(job.project)
+        let folder = try place(job.project), home = try home(job.project), exit = try door(), project = job.project
+        let key = project + " " + job.command
+        guard let port = PortGuard.take(preferring: lock.withLock { lastPorts[key] }) else { throw ChatError("There is no free port for the session") }
+        try Task.checkCancellation()
+        let session = exit.begin(project, run: job.id, question: nil)
+        let fence = Fence(folder: folder, home: home, port: exit.port, roots: trial.withLock { roots }, projectMark: mark(project), runMark: "\(tag).run.\(job.id)", listens: port.port, reaches: open(project))
+        lock.withLock { ports[project, default: [:]][job.id] = port.port; lastPorts[key] = port.port }
+        let p = await Task.detached { fence.startSession(job.command, proxy: session.proxy(exit.port), onOutput: onOutput) }.value
+        return LightSession(p, port) { [weak self] in
+            exit.end(session)
+            let ok = Fence.end(fence.runMark)
+            p.closeInput()
+            for _ in 0..<100 where !p.ended { usleep(20_000) }
+            if let self { self.lock.withLock { self.ports[project]?[job.id] = nil } }
+            port.close()
+            return ok && p.ended
+        }
+    }
+
+    private final class LightSession: SessionProcess {
+        private let p: Subprocess, held: PortGuard, end: @Sendable () -> Bool
+        init(_ p: Subprocess, _ held: PortGuard, _ end: @escaping @Sendable () -> Bool) { self.p = p; self.held = held; self.end = end }
+        var ended: Bool { p.ended }
+        var exitCode: Int? { p.exitCode }
+        var port: UInt16? { held.port }
+        func stop() async -> Bool { await Task.detached { [end] in end() }.value }
+        func tend() -> Bool { held.keep() }
+    }
+
     /// The filter starts with the first command that needs it.
     private func door() throws -> LightFilter {
         try lock.withLock {
@@ -143,7 +180,11 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
         return f
     }
 
-    public func snapshot(_ project: String) async throws -> String { try await copies.create(project, still(project)) }
+    /// What is on only waits: a copy is made before every request, and sessions outlive those.
+    public func snapshot(_ project: String) async throws -> String {
+        let f = try place(project), m = mark(project), copies = copies
+        return try await Task.detached { try await Fence.paused(m) { try await copies.create(project, f) } }.value
+    }
     public func restore(_ id: String, in project: String) async throws -> String { try await copies.restore(project, still(project), id) }
     public func changes(since id: String, in project: String) async throws -> FileChanges { try await copies.changes(project, place(project), since: id) }
     public func snapshots(of project: String) async throws -> [Snapshot] { await copies.snapshots(project) }

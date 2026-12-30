@@ -194,7 +194,7 @@ struct ActivityLine: View {
     static func step(_ engine: ChatEngine) -> Text? {
         switch engine.activity {
         case .idle, .answering, .compacting: nil
-        case .running: Text("Running: \(CommandName(engine.proposal?.command ?? "").text)")
+        case .running: engine.proposal?.session.map(\.text) ?? Text("Running: \(CommandName(engine.proposal?.command ?? "").text)")
         case .confirming: Text("Waiting for your answer")
         default: words(engine).map { Text(verbatim: $0) }
         }
@@ -244,6 +244,7 @@ private struct ComposerFooter: View {
             if let p = model.current?.project {
                 ConfirmationMenu(project: p, short: short).buttonStyle(.plain)
                 WebMenu(project: p, short: short).buttonStyle(.plain)
+                SessionsButton(project: p, short: short)
             }
             Spacer(minLength: 0)
             EffortMenu()

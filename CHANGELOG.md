@@ -6,6 +6,7 @@ one for new features, the first for changes that break something you rely on. Th
 ## [Unreleased]
 
 ### Added
+- Sessions: the agent can keep a program on between one request and the next, such as the preview of a site or tests that watch the files (in a light project, only with tools that can check them every now and then). The project's "Sessions" shows what each one writes and stops it. In a light project your browser reaches it too, but no other device can. They end when Dwarfshell closes or after two hours without activity. Only new chats have them.
 - Light projects: the agent works on the Mac, in a folder you choose, without a virtual machine and with nothing to install. macOS keeps each command inside that folder, the web goes through a filter in the app that asks for every new site, and the folder is copied before each request. It is a thinner wall than the virtual machine, so isolated projects stay the starting choice. "Light projects" in the README says what it cannot stop.
 - "Try Without a Mac" in the iPhone app: a demo with an invented Mac, to see the app before installing anything. No model answers there.
 - A page about privacy, also in the settings of the iPhone app.

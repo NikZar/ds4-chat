@@ -1085,6 +1085,100 @@
         }
       }
     },
+    "%lld sessions on" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Sitzung an"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Sitzungen an"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld session on"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessions on"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sesión activa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sesiones activas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld session active"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessions actives"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessione accesa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessioni accese"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld sites" : {
       "localizations" : {
         "en" : {
@@ -1371,6 +1465,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Kopie der Dateien vor jeder Anfrage, die Befehle verwendet. Die letzten 20 bleiben erhalten, höchstens 4 GB. Im System installierte Programme sind nicht enthalten."
+          }
+        }
+      }
+    },
+    "A program that stays on between one request and the next runs in the same environment, without your keys. It is in the project's “Sessions”, where you can stop it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Programm, das zwischen zwei Anfragen anbleibt, läuft in derselben Umgebung, ohne deine Schlüssel. Du findest es unter „Sitzungen“ des Projekts und kannst es dort stoppen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programa que sigue encendido entre una petición y otra se ejecuta en el mismo entorno, sin tus claves. Está en “Sesiones” del proyecto, donde puedes detenerlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programme qui reste allumé entre deux demandes tourne dans le même environnement, sans vos clés. Il est dans « Sessions » du projet, où vous pouvez l'arrêter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programma che resta acceso tra una richiesta e l'altra gira nello stesso ambiente, senza le tue chiavi. Lo trovi in “Sessioni” del progetto, dove puoi fermarlo."
+          }
+        }
+      }
+    },
+    "A program that stays on, like the preview of a site, is in the same fence. Only this Mac can reach it, not your network. It is in the project's “Sessions”, where you can stop it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Programm, das anbleibt, wie die Vorschau einer Website, ist im selben Zaun. Nur dieser Mac erreicht es, nicht dein Netzwerk. Du findest es unter „Sitzungen“ des Projekts und kannst es dort stoppen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programa que sigue encendido, como la vista previa de un sitio, está en el mismo recinto. Solo este Mac puede acceder a él, no tu red. Está en “Sesiones” del proyecto, donde puedes detenerlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programme qui reste allumé, comme l'aperçu d'un site, est dans le même enclos. Seul ce Mac peut l'atteindre, pas votre réseau. Il est dans « Sessions » du projet, où vous pouvez l'arrêter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programma che resta acceso, come l'anteprima di un sito, è nello stesso recinto. Lo raggiunge solo questo Mac, non la tua rete. Lo trovi in “Sessioni” del progetto, dove puoi fermarlo."
           }
         }
       }
@@ -2119,6 +2269,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beim Abkühlen ändern sie ihre Farbe, denn die Farbe eines heißen Körpers hängt von seiner Temperatur ab. Das Symbol nutzt diese Skala wie ein Thermometer."
+          }
+        }
+      }
+    },
+    "Ask the agent, for example, to keep a preview of the site on while you work." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte den Agenten zum Beispiel, eine Vorschau der Website anzulassen, während du arbeitest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pide al agente, por ejemplo, que mantenga encendida una vista previa del sitio mientras trabajas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandez à l'agent, par exemple, de garder un aperçu du site allumé pendant que vous travaillez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi all'agente, per esempio, di tenere accesa un'anteprima del sito mentre lavori."
+          }
+        }
+      }
+    },
+    "Ask the agent, for example, to keep the site or its tests on while it works." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte den Agenten zum Beispiel, die Website oder ihre Tests anzulassen, während er arbeitet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pide al agente, por ejemplo, que mantenga encendido el sitio o sus pruebas mientras trabaja."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandez à l'agent, par exemple, de garder le site ou ses tests allumés pendant qu'il travaille."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi all'agente, per esempio, di tenere acceso il sito o i suoi test mentre lavora."
           }
         }
       }
@@ -4605,6 +4811,62 @@
         }
       }
     },
+    "Dwarfshell stopped it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell hat sie gestoppt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La detuvo Dwarfshell"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell l'a arrêtée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ha fermata Dwarfshell"
+          }
+        }
+      }
+    },
+    "Dwarfshell stopped it after two hours without activity" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell hat sie nach zwei Stunden ohne Aktivität gestoppt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La detuvo Dwarfshell tras dos horas sin actividad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell l'a arrêtée après deux heures sans activité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ha fermata Dwarfshell dopo due ore senza attività"
+          }
+        }
+      }
+    },
     "Earlier messages have been summarized for the model" : {
       "localizations" : {
         "en" : {
@@ -4669,6 +4931,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bearbeiten"
+          }
+        }
+      }
+    },
+    "Ended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beendet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finita"
           }
         }
       }
@@ -4877,6 +5167,62 @@
         }
       }
     },
+    "Files, sites, sessions and versions of “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien, Websites, Sitzungen und Versionen von “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos, sitios, sesiones y versiones de “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers, sites, sessions et versions de “%@”"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File, siti, sessioni e versioni di “%@”"
+          }
+        }
+      }
+    },
+    "Files, sites, sessions, versions, repository and keys of “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien, Websites, Sitzungen, Versionen, Repository und Schlüssel von “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos, sitios, sesiones, versiones, repositorio y claves de “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers, sites, sessions, versions, dépôt et clés de “%@”"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File, siti, sessioni, versioni, repository e chiavi di “%@”"
+          }
+        }
+      }
+    },
     "Files, sites, versions and keys…" : {
       "localizations" : {
         "en" : {
@@ -4941,40 +5287,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dateien, Websites, Versionen, Repository und Schlüssel"
-          }
-        }
-      }
-    },
-    "Files, sites, versions, repository and keys of “%@”" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Files, sites, versions, repository and keys of “%@”"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File, siti, versioni, repository e chiavi di «%@»"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivos, sitios, versiones, repositorio y claves de «%@»"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fichiers, sites, versions, dépôt et clés de « %@ »"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateien, Websites, Versionen, Repository und Schlüssel von „%@“"
           }
         }
       }
@@ -5727,6 +6039,62 @@
         }
       }
     },
+    "It ended by itself" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie hat sich selbst beendet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminó por sí sola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle s'est terminée toute seule"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È finita da sola"
+          }
+        }
+      }
+    },
+    "It ended by itself, with error %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie hat sich selbst beendet, mit Fehler %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminó por sí sola, con el error %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle s'est terminée toute seule, avec l'erreur %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È finita da sola, con errore %lld"
+          }
+        }
+      }
+    },
     "It has already run %lld commands for this request. If you say yes, it can go on." : {
       "localizations" : {
         "en" : {
@@ -5821,6 +6189,34 @@
         }
       }
     },
+    "It has not written anything yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde noch nichts ausgegeben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no ha escrito nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n'est encore écrit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ha ancora scritto niente."
+          }
+        }
+      }
+    },
     "It is a prediction: it would take at least a million billion years, and the universe is about 14 billion years old." : {
       "localizations" : {
         "en" : {
@@ -5885,6 +6281,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Er leuchtet, samt Spiegelung am Boden, nur dann, wenn es etwas für dich gibt."
+          }
+        }
+      }
+    },
+    "It stays on after the reply, until you or the agent stop it, or after two hours without activity. It reaches only the sites already allowed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie bleibt nach der Antwort an, bis du oder der Agent sie stoppt oder zwei Stunden nichts passiert. Sie erreicht nur bereits erlaubte Websites."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue encendida después de la respuesta, hasta que tú o el agente la detengáis, o tras dos horas sin actividad. Solo accede a los sitios ya permitidos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle reste allumée après la réponse, jusqu'à ce que vous ou l'agent l'arrêtiez, ou après deux heures sans activité. Elle n'atteint que les sites déjà autorisés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta accesa dopo la risposta, finché non la fermate tu o l'agente, o dopo due ore senza attività. Raggiunge solo i siti già permessi."
+          }
+        }
+      }
+    },
+    "It stays on after the reply, until you stop it on the Mac or after two hours without activity." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie bleibt nach der Antwort an, bis du sie auf dem Mac stoppst oder zwei Stunden nichts passiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue encendida después de la respuesta, hasta que la detengas en el Mac o tras dos horas sin actividad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle reste allumée après la réponse, jusqu'à ce que vous l'arrêtiez sur le Mac ou après deux heures sans activité."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta accesa dopo la risposta, finché non la fermi sul Mac o dopo due ore senza attività."
           }
         }
       }
@@ -7215,6 +7667,34 @@
         }
       }
     },
+    "No sessions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Sitzungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune session"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna sessione"
+          }
+        }
+      }
+    },
     "No star looks green to us. They are signals for you, which is why they are on the monolith and not in the fire." : {
       "localizations" : {
         "en" : {
@@ -7419,6 +7899,34 @@
         }
       }
     },
+    "On since %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An seit %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encendida desde las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allumée depuis %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesa dalle %@"
+          }
+        }
+      }
+    },
     "Only in the workshop “%@”, never on the Mac" : {
       "localizations" : {
         "en" : {
@@ -7483,6 +7991,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geöffnet"
+          }
+        }
+      }
+    },
+    "Open in the browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Browser öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en el navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir dans le navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri nel browser"
           }
         }
       }
@@ -7989,6 +8525,62 @@
         }
       }
     },
+    "Programs that stay on: look at what they write, or stop them" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programme, die anbleiben: sieh, was sie ausgeben, oder stoppe sie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programas que siguen encendidos: mira lo que escriben o detenlos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmes qui restent allumés : regardez ce qu'ils écrivent, ou arrêtez-les"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmi che restano accesi: guarda cosa scrivono, o fermali"
+          }
+        }
+      }
+    },
+    "Programs that the agent leaves on between one request and the next, such as the preview of a site. They end when you stop them, when Dwarfshell closes, or after two hours without activity." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programme, die der Agent zwischen zwei Anfragen anlässt, wie die Vorschau einer Website. Sie enden, wenn du sie stoppst, wenn Dwarfshell schließt oder nach zwei Stunden ohne Aktivität."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programas que el agente deja encendidos entre una petición y otra, como la vista previa de un sitio. Terminan cuando los detienes, cuando cierras Dwarfshell o tras dos horas sin actividad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmes que l'agent laisse allumés entre deux demandes, comme l'aperçu d'un site. Ils se terminent quand vous les arrêtez, quand Dwarfshell se ferme ou après deux heures sans activité."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmi che l'agente lascia accesi tra una richiesta e l'altra, come l'anteprima di un sito. Finiscono quando li fermi, quando chiudi Dwarfshell o dopo due ore senza attività."
+          }
+        }
+      }
+    },
     "Project %@" : {
       "localizations" : {
         "en" : {
@@ -8291,6 +8883,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nur lesen"
+          }
+        }
+      }
+    },
+    "Read the session “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzung “%@” lesen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer la sesión “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire la session “%@”"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggi la sessione “%@”"
           }
         }
       }
@@ -9715,6 +10335,62 @@
         }
       }
     },
+    "Sessions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessioni"
+          }
+        }
+      }
+    },
+    "Sessions cannot run here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzungen können hier nicht laufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las sesiones no pueden funcionar aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sessions ne peuvent pas fonctionner ici"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui le sessioni non possono funzionare"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "en" : {
@@ -10217,6 +10893,62 @@
         }
       }
     },
+    "Start the session “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzung “%@” starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar la sesión “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer la session “%@”"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvia la sessione “%@”"
+          }
+        }
+      }
+    },
+    "Start this session, “%@”?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sitzung starten, “%@”?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Iniciar esta sesión, “%@”?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer cette session, “%@” ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avviare questa sessione, “%@”?"
+          }
+        }
+      }
+    },
     "Starting the virtual machine" : {
       "localizations" : {
         "en" : {
@@ -10523,6 +11255,34 @@
         }
       }
     },
+    "Stop the session “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzung “%@” stoppen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener la sesión “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter la session “%@”"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferma la sessione “%@”"
+          }
+        }
+      }
+    },
     "Stopped" : {
       "localizations" : {
         "en" : {
@@ -10621,6 +11381,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oberfläche"
+          }
+        }
+      }
+    },
+    "The agent stopped it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent hat sie gestoppt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La detuvo el agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent l'a arrêtée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'ha fermata l'agente"
           }
         }
       }
@@ -13269,6 +14057,34 @@
         }
       }
     },
+    "There is no confirmation that it stopped: try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Bestätigung, dass sie gestoppt ist: Versuch es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay confirmación de que se haya detenido: inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne confirme qu'elle s'est arrêtée : réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c'è conferma che si sia fermata: riprova."
+          }
+        }
+      }
+    },
     "There is no confirmation that the command stopped: it may still be running in the workshop, never on the Mac." : {
       "localizations" : {
         "en" : {
@@ -13299,6 +14115,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es gibt keine Bestätigung, dass der Befehl gestoppt wurde: Vielleicht läuft er noch im Workshop, aber nie auf dem Mac."
+          }
+        }
+      }
+    },
+    "There is no free port for the session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die Sitzung ist kein Port frei"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún puerto libre para la sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun port n'est libre pour la session"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c'è una porta libera per la sessione"
           }
         }
       }
@@ -14119,6 +14963,34 @@
         }
       }
     },
+    "What the program has written" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was das Programm ausgegeben hat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que ha escrito el programa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que le programme a écrit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quello che il programma ha scritto"
+          }
+        }
+      }
+    },
     "Where the icon takes liberties" : {
       "localizations" : {
         "en" : {
@@ -14455,6 +15327,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du hast zwei Objekte mit demselben Namen gewählt"
+          }
+        }
+      }
+    },
+    "You stopped it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast sie gestoppt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La detuviste tú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous l'avez arrêtée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'hai fermata tu"
           }
         }
       }
@@ -32215,34 +33115,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dateien, Websites und Versionen"
-          }
-        }
-      }
-    },
-    "Files, sites and versions of “%@”" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File, siti e versioni di “%@”"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivos, sitios y versiones de “%@”"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fichiers, sites et versions de “%@”"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateien, Websites und Versionen von “%@”"
           }
         }
       }

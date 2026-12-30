@@ -5,11 +5,12 @@ import SwiftUI
 struct ProjectSheet: View {
     enum Tab: String, CaseIterable, Identifiable {
         var id: Self { self }
-        case files, sites, versions, repository, keys
+        case files, sites, sessions, versions, repository, keys
         var title: LocalizedStringResource {
             switch self {
             case .files: "Files"
             case .sites: "Sites"
+            case .sessions: "Sessions"
             case .versions: "Versions"
             case .repository: "Repository"
             case .keys: "Keys"
@@ -19,6 +20,7 @@ struct ProjectSheet: View {
             switch self {
             case .files: .files
             case .sites: .globe
+            case .sessions: .terminal
             case .versions: .history
             case .repository: .repository
             case .keys: .key
@@ -38,15 +40,16 @@ struct ProjectSheet: View {
                 ConfirmationMenu(project: project)
             }
             HStack(spacing: 6) {
-                ForEach(model.isLight(project) ? [.files, .sites, .versions] : Tab.allCases, id: \.self) { t in
+                ForEach(model.isLight(project) ? [.files, .sites, .sessions, .versions] : Tab.allCases, id: \.self) { t in
                     TabButton(tab: t, isSelected: tab == t) { tab = t }
                 }
             }
             Group {
                 // The address of the code and the keys stay on the Mac: they can be changed at any time.
-                if tab != .repository, tab != .keys, !works { EnvironmentCard(project: project) } else { switch tab {
+                if tab != .repository, tab != .keys, tab != .sessions, !works { EnvironmentCard(project: project) } else { switch tab {
                 case .files: if let f = model.settings(project).lightFolder { LightFolderView(project: project, folder: f) } else { ProjectFilesView(project: project) }
                 case .sites: SitesView(project: project)
+                case .sessions: SessionsView(project: project)
                 case .versions: VersionsView(project: project)
                 case .repository: RepositoryView(project: project)
                 case .keys: KeysView(project: project)

@@ -69,7 +69,7 @@ public struct ChatClient: Sendable {
 
     /// Cancelling the consuming task closes the connection, which is how
     /// ds4-server learns that it must stop generating.
-    public func stream(_ messages: [WireMessage], effort: Effort, maxTokens: Int, tool: Bool = false, light: Bool = false)
+    public func stream(_ messages: [WireMessage], effort: Effort, maxTokens: Int, tool: Bool = false, light: Bool = false, sessions: Bool = false)
         -> AsyncThrowingStream<ChatEvent, Error>
     {
         AsyncThrowingStream { out in
@@ -85,7 +85,7 @@ public struct ChatClient: Sendable {
                         "stream": true,
                         "stream_options": ["include_usage": true],
                     ]
-                    if tool { body["tools"] = [ToolCall.schema(light: light)] }
+                    if tool { body["tools"] = ToolCall.schemas(light: light, sessions: sessions) }
                     // Sorted, so that the head of the prompt never changes.
                     r.httpBody = try JSONSerialization.data(withJSONObject: body, options: .sortedKeys)
                     let (bytes, response) = try await session.bytes(for: r)

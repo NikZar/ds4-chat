@@ -13,6 +13,8 @@ public final class ChatEngine {
         public let command: String
         /// Why the app asks, when it normally would not.
         public var warning: String?
+        /// What it does with a session. Nil for an ordinary command.
+        public var session: SessionUse?
     }
 
     /// What one message of the user has led to so far.
@@ -79,6 +81,9 @@ public final class ChatEngine {
     @ObservationIgnored private var request = Request()
     @ObservationIgnored private var tracking: Task<Void, Never>?
 
+    /// Programs that stay on between one request and the next.
+    public let sessions: Sessions
+
     @ObservationIgnored private let store: ConversationStore
     @ObservationIgnored private var turn: Task<Void, Never>?
     @ObservationIgnored private var decision: CheckedContinuation<Decision, Never>?
@@ -88,6 +93,7 @@ public final class ChatEngine {
     public init(store: ConversationStore, runner: (any CommandRunner)? = nil) {
         self.store = store
         self.runner = runner
+        sessions = Sessions(runner)
         do {
             let (all, bad) = try store.load()
             conversations = all
@@ -141,6 +147,7 @@ public final class ChatEngine {
             let folder = name.flatMap(lightFolder)
             $0.project = name
             $0.isLight = folder == nil ? nil : true
+            $0.hasSessions = name == nil ? nil : true
             $0.systemPrompt = Conversation.defaultSystemPrompt(project: name, folder: folder)
         }
     }
@@ -200,6 +207,7 @@ public final class ChatEngine {
         recapping?.cancel()
         turn?.cancel()
         await turn?.value
+        await sessions.stopAll()
         await recapping?.value
         await server.stop()
     }
@@ -353,6 +361,12 @@ public final class ChatEngine {
                 save(id)
             }
         }
+        // They may have ended meanwhile, or another chat of the project may have changed them.
+        if c.hasSessions == true, let project = c.project, let now = sessions.news(project, for: c.messages[(c.compaction?.tailStart ?? 0)...]) {
+            message.note = [message.note, now].compactMap(\.self).joined(separator: "\n\n")
+            update(id) { $0.messages[$0.messages.count - 1].note = message.note }
+            save(id)
+        }
         if Task.isCancelled { fail(id, nil); return }
         let size = message.estimatedTokens
         if size > ctx - Tokens.estimate(c.systemPrompt) - Compactor.reserve(ctx) - 256 {
@@ -460,16 +474,19 @@ public final class ChatEngine {
             var started: Date?, job: CommandJob?, unanswered: [String] = []
             func add(_ outcome: CommandRecord.Outcome, _ text: String, exit: Int? = nil) {
                 var m = Message(role: .tool, text: text)
-                m.record = CommandRecord(callID: call.id, command: call.command ?? call.arguments, outcome: outcome, exitCode: exit,
+                m.record = CommandRecord(callID: call.id, command: call.command ?? call.session?.command ?? call.shown, outcome: outcome, exitCode: exit,
                                          startedAt: started ?? Date(), seconds: started.map { Date().timeIntervalSince($0) }, runID: job?.id,
-                                         unanswered: unanswered.isEmpty ? nil : unanswered)
+                                         unanswered: unanswered.isEmpty ? nil : unanswered, session: call.session)
                 update(id) { $0.messages.append(m); $0.contextUsed += m.estimatedTokens }
                 save(id)
             }
             if Task.isCancelled { add(.notRun, "Not executed: the user stopped the reply."); continue }
             if skip { add(.notRun, "Not executed, because an earlier command of the same reply was not completed."); continue }
-            guard let command = call.command else {
-                add(.notRun, "Not executed: invalid call. Use \(ToolCall.name) with one non-empty string, \"command\".")
+            let use = conversation(id)?.hasSessions == true ? call.session : nil
+            guard let command = call.command ?? use.map({ $0.command ?? $0.shown }) else {
+                add(.notRun, call.name == ToolCall.sessionName && conversation(id)?.hasSessions == true
+                    ? "Not executed: invalid call. Use \(ToolCall.sessionName) with \"action\" (start, read or stop), a short \"name\" and, to start, \"command\"."
+                    : "Not executed: invalid call. Use \(ToolCall.name) with one non-empty string, \"command\".")
                 continue
             }
             guard let runner, let project = conversation(id)?.project else {
@@ -477,8 +494,18 @@ public final class ChatEngine {
                 skip = true
                 continue
             }
-            var p = Proposal(conversation: id, project: project, command: command)
-            if !request.saved, let why = await save(project, id, runner) {
+            var p = Proposal(conversation: id, project: project, command: command, session: use)
+            sessions.use(project)
+            let limit = min(9000, contextSize * 3 / 8) / calls.count
+            // Reading or ending what the user has let start changes nothing that needs a yes.
+            let isFree = use != nil && use?.action != .start
+            if let use, use.action == .start {
+                do { try sessions.check(use.name, project) } catch {
+                    add(.notRun, "Not executed: \((error as? Sessions.Refusal)?.text ?? "").")
+                    continue
+                }
+            }
+            if !isFree, !request.saved, let why = await save(project, id, runner) {
                 if Task.isCancelled { add(.notRun, "Not executed: the user stopped the reply."); continue }
                 do { try await runner.check(project) } catch {
                     add(.notRun, "Not executed: the workshop is not available.")
@@ -490,9 +517,9 @@ public final class ChatEngine {
             }
             if request.commands >= commandsPerRequest {
                 p.warning = String(localized: "It has already run \(request.commands) commands for this request. If you say yes, it can go on.")
-            } else if let why = request.problem { p.warning = String(localized: "\(why). You will not be able to go back.") }
+            } else if !isFree, let why = request.problem { p.warning = String(localized: "\(why). You will not be able to go back.") }
             let decided: Decision
-            if p.warning == nil, !confirmsEverything(project) {
+            if p.warning == nil, isFree || !confirmsEverything(project) {
                 proposal = p
                 decided = Task.isCancelled ? .stop : .run
             } else {
@@ -504,18 +531,43 @@ public final class ChatEngine {
             case .stop: add(.notRun, "Not executed: the user stopped the reply.")
             case .refuse:
                 add(.refused, """
-                    The user refused this command. It was not executed and nothing changed. Do not try it again in \
+                    The user refused this \(use == nil ? "command" : "session"). It was not executed and nothing changed. Do not try it again in \
                     another form\(isLight ? "" : " and do not suggest running it on the Mac"). Ask the user what they prefer.
                     """)
                 skip = true
             case .run:
                 activity = .running
                 started = Date()
-                var j = CommandJob(command, in: project, limit: min(9000, contextSize * 3 / 8) / calls.count)
-                do { j.keys = try await keys(project) } catch {
+                var j = CommandJob(command, in: project, limit: limit)
+                // For a session too: it also puts the first rules of a new project in place. It gets no key.
+                do { if !isFree { j.keys = try await keys(project) } } catch {
                     add(.notRun, "Not executed: the settings of the project could not be applied.")
                     problem = error.localizedDescription
                     skip = true
+                    continue
+                }
+                if let use {
+                    if use.action == .start { j.keys = []; job = j }
+                    do {
+                        switch use.action {
+                        case .start:
+                            let r = try await sessions.start(use.name, j)
+                            add(.finished, r.text, exit: r.exit ?? 0)
+                        case .read: add(.finished, try await sessions.read(use.name, in: project, limit: limit).text, exit: 0)
+                        case .stop:
+                            let r = try await sessions.stop(use.name, in: project, limit: limit)
+                            add(.finished, (r.confirmed ? "" : "The stop could not be confirmed: it may still be running. ") + r.text, exit: r.confirmed ? 0 : 1)
+                        }
+                    } catch let e as Sessions.Refusal {
+                        add(.notRun, "Not executed: \(e.text).")
+                    } catch {
+                        if Task.isCancelled { add(.stopped, "Stopped by the user before it was ready. The session is not on.") } else {
+                            add(.notRun, "Not executed: the workshop is not available.")
+                            problem = error.localizedDescription
+                            skip = true
+                        }
+                    }
+                    proposal = nil
                     continue
                 }
                 job = j
@@ -600,6 +652,8 @@ public final class ChatEngine {
             self.activity = .restoring
             do {
                 await self.tracking?.value
+                // They would write on files that are going back, and read what is not there any more.
+                guard await self.sessions.stopAll(in: { $0 == project }) else { throw ChatError("A program of the project does not stop") }
                 _ = try await runner.restore(snapshot, in: project)
                 for c in self.conversations where c.project == project && !c.messages.isEmpty {
                     self.update(c.id) {
@@ -655,7 +709,7 @@ public final class ChatEngine {
                 r = Reply()
                 activity = .reading
                 try await receive(client.stream(c.wireMessages(upTo: c.messages.count - 1),
-                                                effort: c.effort, maxTokens: room, tool: tool, light: c.isLight == true),
+                                                effort: c.effort, maxTokens: room, tool: tool, light: c.isLight == true, sessions: c.hasSessions == true),
                                   into: &r, id: id, escapeLoops: attempt < 2)
                 if !r.looped { break }
                 // The API cannot close a thought from outside, so ask again
@@ -764,7 +818,7 @@ public final class ChatEngine {
             guard limit >= 256 else { throw ChatError("there is no room left for the summary") }
             var summary = "", finish = ""
             for try await e in client.stream(c.wireMessages(upTo: end) + [ask], effort: c.effort, maxTokens: limit,
-                                           tool: c.project != nil, light: c.isLight == true) {
+                                           tool: c.project != nil, light: c.isLight == true, sessions: c.hasSessions == true) {
                 if case .content(let s) = e { summary += s }
                 if case .finish(let s) = e { finish = s }
             }

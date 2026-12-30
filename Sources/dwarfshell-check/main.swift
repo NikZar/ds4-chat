@@ -7,13 +7,15 @@
 //        dwarfshell-check - space                (makes a VM, changes its space and deletes it)
 //        dwarfshell-check - phone                (a trial Mac for the iPhone app: the model is a stand-in and nothing runs)
 //        dwarfshell-check /path/to/ds4 light     (a light project in a trial folder; needs no VM)
+//        dwarfshell-check /path/to/ds4 sessions  (only the sessions of a light project)
+//        dwarfshell-check - PROJECT sessions     (only the sessions of an isolated project; "-" for no model)
 //        dwarfshell-check - git                  (repositories, in the project "test-git")
 import DwarfshellCore
 import Foundation
 
 @MainActor func run() async throws -> Int32 {
     let arguments = CommandLine.arguments
-    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && arguments[2] == "voice") else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
+    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || arguments[3] == "sessions")) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
     let tmp = FileManager.default.temporaryDirectory.appending(path: "dwarfshell-check-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }
     let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count == 3 ? 32_768 : 4096, mtp: true,
@@ -42,7 +44,7 @@ import Foundation
         try await servePhone(tmp)
         return 0
     }
-    if arguments.count == 3, arguments[2] == "light" {
+    if arguments.count == 3, ["light", "sessions"].contains(arguments[2]) {
         let folder = tmp.appending(path: "site"), light = LightMode(support: tmp.appending(path: "support"), caches: tmp.appending(path: "caches"))
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("The launch is on 14 March.\n".utf8).write(to: folder.appending(path: "notes.txt"))
@@ -68,6 +70,8 @@ import Foundation
             for m in new { if let r = m.record { print("     $ \(r.command.replacing("\n", with: " ⏎ ").prefix(200)) → \(r.outcome) \(r.exitCode ?? -1)") } }
             return new
         }
+        await checkLightSessions(e, folder, { await ask($0) }, check)
+        if arguments[2] == "sessions" { await e.shutdown(); light.endEverything(); return failed == 0 ? 0 : 1 }
         var m = await ask("When is the launch? It is in the project's files.")
         check("reads the folder", m.last!.text.contains("14"), m.last!.text)
         m = await ask("Create index.html, a page that shows the launch date in a heading.")
@@ -102,11 +106,23 @@ import Foundation
             await checkDelete(w, check)
             return failed == 0 ? 0 : 1
         }
-        try await w.check(arguments[2])
+        do { try await w.check(arguments[2]) } catch is OutdatedEnvironment { try await w.prepare(arguments[2]) { print("     \($0)") } }
+        if arguments.count == 4 {
+            await checkSessions(w, arguments[2], check)
+            if arguments[1] != "-" {
+                let e = ChatEngine(store: store, runner: w)
+                e.server.start(config)
+                check("server ready", await ready(e), "\(e.server.state)")
+                await checkSessionTurns(e, arguments[2], check)
+                await e.shutdown()
+            }
+            return failed == 0 ? 0 : 1
+        }
         await checkWorkshop(w, arguments[2], check)
         await checkSites(w, arguments[2], check)
         await checkKeys(w, arguments[2], check)
         await checkSnapshots(w, arguments[2], check)
+        await checkSessions(w, arguments[2], check)
         await checkFiles(w, arguments[2], check)
         if arguments[1] != "-" {
             let e = ChatEngine(store: store, runner: w)

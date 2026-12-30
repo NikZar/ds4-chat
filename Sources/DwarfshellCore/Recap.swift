@@ -141,7 +141,7 @@ enum Recapper {
             if !m.reasoning.isEmpty { s.append("thought: " + clip(m.reasoning, cut.thought)) }
             if !m.text.isEmpty { s.append("told the person: " + clip(m.text, cut.thought)) }
             for call in m.toolCalls ?? [] {
-                s.append("command: " + clip(call.command ?? call.arguments, cut.command))
+                s.append("command: " + clip(call.shown, cut.command))
                 let r = results[call.id]
                 if let r, cut.result > 0 { s.append("result: " + clip(r.text, cut.result)) }
                 else { s.append("result: " + (r?.record.map { $0.failed ? "failed" : "worked" } ?? "unknown")) }

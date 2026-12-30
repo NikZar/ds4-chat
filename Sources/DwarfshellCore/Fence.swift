@@ -14,6 +14,10 @@ struct Fence: Sendable {
     /// One for everything a project runs, and one for each command.
     let projectMark: String
     let runMark: String
+    /// Where a session may listen. Its `PortGuard` keeps it to this Mac.
+    var listens: UInt16?
+    /// Ports of the sessions of the same project, for commands to try them.
+    var reaches: [UInt16] = []
 
     /// Everything is refused unless a line below allows it. Paths come only as
     /// parameters: a name can never become a rule.
@@ -69,6 +73,17 @@ struct Fence: Sendable {
 
     func arguments(_ command: [String]) -> [String] {
         var a = ["-p", Self.profile + (port == nil ? "" : Self.network) + (roots == nil ? "" : Self.vouchers)]
+        for (i, p) in (reaches + (listens.map { [$0] } ?? [])).enumerated() {
+            a[1] += "(allow network-outbound (remote tcp (param \"REACH\(i)\")))\n"
+            a += ["-D", "REACH\(i)=localhost:\(p)"]
+        }
+        if let listens {
+            a[1] += "(allow network-bind network-inbound (local tcp (param \"LISTEN\")))\n"
+            // In here this module of many web tools loads and then never tells that a file
+            // has changed. When they cannot load it, they look at the files by themselves.
+            a[1] += "(deny file-read* (regex #\"/fsevents[.]node$\"))\n"
+            a += ["-D", "LISTEN=localhost:\(listens)"]
+        }
         for (k, v) in [("PROJECT", folder), ("HOME", home), ("TOOLS", Tools.current.root), ("PROJECT_MARK", projectMark), ("RUN_MARK", runMark)] { a += ["-D", "\(k)=\(v)"] }
         if let port { a += ["-D", "FILTER=localhost:\(port)"] }
         if let roots { a += ["-D", "ROOTS=\(roots)"] }
@@ -87,6 +102,13 @@ struct Fence: Sendable {
         if let d = t.developer { e["DEVELOPER_DIR"] = d }
         if let s = t.sdk { e["SDKROOT"] = s }
         if let roots { for k in ["CURL_CA_BUNDLE", "SSL_CERT_FILE", "GIT_SSL_CAINFO", "REQUESTS_CA_BUNDLE", "PIP_CERT", "NODE_EXTRA_CA_CERTS"] { e[k] = roots } }
+        if let listens {
+            e["PORT"] = "\(listens)"; e["HOST"] = "127.0.0.1"
+            // macOS would tell a watcher about files anywhere on the Mac, so the fence refuses it.
+            // These tools can look at the files by themselves, every now and then.
+            e["CHOKIDAR_USEPOLLING"] = "1"; e["CHOKIDAR_INTERVAL"] = "500"; e["WATCHPACK_POLLING"] = "500"
+            e["TSC_WATCHFILE"] = "DynamicPriorityPolling"; e["TSC_WATCHDIRECTORY"] = "RecursiveDirectoryUsingDynamicPriorityPolling"
+        }
         if let proxy {
             for k in ["http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY"] { e[k] = proxy }
             for k in ["no_proxy", "NO_PROXY"] { e[k] = "localhost,127.0.0.1" }
@@ -100,7 +122,28 @@ struct Fence: Sendable {
                    input: Data(command.utf8), limit: limit, environment: environment(proxy: proxy), onlyThatEnvironment: true, folder: folder)
     }
 
+    /// Stays on until its input closes.
+    func startSession(_ command: String, proxy: String? = nil, onOutput: @escaping @Sendable (Data) -> Void) -> Subprocess {
+        Subprocess("/usr/bin/sandbox-exec", arguments(["/bin/bash", "--noprofile", "--norc", "-c", SessionShell.script("/bin/bash --noprofile --norc")]),
+                   input: SessionShell.input(command), limit: 300, environment: environment(proxy: proxy), onlyThatEnvironment: true, folder: folder, keepsInputOpen: true, onData: onOutput)
+    }
+
     // MARK: Ending
+
+    /// Holds still everything that carries the mark while `work` runs, so that
+    /// nobody writes meanwhile, then lets it go on.
+    static func paused<T>(_ mark: String, _ work: () async throws -> T) async rethrows -> T {
+        var held: Set<pid_t> = []
+        // Again, until none has started another meanwhile.
+        for _ in 0..<20 {
+            let new = Set(processes(mark)).subtracting(held)
+            if new.isEmpty { break }
+            for p in new { kill(p, SIGSTOP) }
+            held.formUnion(new)
+        }
+        defer { let still = Set(processes(mark)); for p in held where still.contains(p) { kill(p, SIGCONT) } }
+        return try await work()
+    }
 
     static func processes(_ mark: String) -> [pid_t] {
         var found = [pid_t](repeating: 0, count: 4096)

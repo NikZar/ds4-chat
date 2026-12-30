@@ -30,7 +30,8 @@ extension ChatEngine {
             // An iPhone of version 0.1 writes “never on the Mac” under every command.
             // Here it would not be true, so this yes is given only on the Mac.
             guard lightFolder(p.project) == nil else { return nil }
-            return (q.id, MacQuestion(chat: p.conversation, project: p.project, subject: .command(p.command, warning: p.warning)))
+            let staysOn = p.session == nil ? nil : String(localized: "It stays on after the reply, until you stop it on the Mac or after two hours without activity.")
+            return (q.id, MacQuestion(chat: p.conversation, project: p.project, subject: .command(p.command, warning: p.warning ?? staysOn)))
         }
         guard let r = siteRequests.first else { return nil }
         return (q.id, MacQuestion(chat: p.conversation, project: p.project, subject: .site(host: r.host, sends: r.level != .read, method: r.method, path: r.path)))

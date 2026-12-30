@@ -430,6 +430,8 @@ final class AppModel {
         guard engine.isAtRest, let old = settings(project).lightFolder, let u = askFolder() else { return }
         do {
             let new = try checkFolder(u, for: project).path
+            // They are fenced in the old folder.
+            Task { await engine.sessions.stopAll(in: { $0 == project }) }
             change(project) { $0.lightFolder = new }
             light.set(new, for: project)
             engine.moveFolder(of: project, from: old, to: new)
@@ -609,7 +611,9 @@ final class AppModel {
         guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
         guard !downloading.contains(project) else { throw ChatError("The code is still being downloaded: try again when it has finished") }
         await engine.settle()
+        guard await engine.sessions.stopAll(in: { $0 == project }) else { throw ChatError("A program of the project does not stop") }
         try await setup.delete(project)
+        engine.sessions.forget(project: project)
         try repository.forget(project)
         for k in settings(project).keys { try KeyStore().remove(project: project, name: k.name) }
         for c in engine.conversations where c.project == project { engine.delete(c.id); unread.remove(c.id) }
@@ -627,6 +631,7 @@ final class AppModel {
         guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
         guard downloading.isEmpty else { throw ChatError("The code is still being downloaded: try again when it has finished") }
         await engine.settle()
+        guard await engine.sessions.stopAll(in: { !self.isLight($0) }) else { throw ChatError("A program of the project does not stop") }
         guard await Workshop.isQuiet(), engine.isAtRest else { throw ChatError("A project is being used: try again when it has finished") }
         defer { Task { await space.measure() } }
         try await setup.hold { try await space.resize(to: new) }

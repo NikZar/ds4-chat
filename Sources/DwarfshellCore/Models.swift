@@ -24,23 +24,56 @@ public struct Attachment: Codable, Identifiable, Sendable, Equatable {
     }
 }
 
-/// The only tool. Its arguments are kept as the model wrote them, because they
-/// are sent back and must not change.
+/// One of the two tools. Its arguments are kept as the model wrote them, because
+/// they are sent back and must not change.
 public struct ToolCall: Codable, Sendable, Equatable {
-    static let name = "run_in_workshop"
+    static let name = "run_in_workshop", sessionName = "session"
     public var id: String
     public var name: String
     public var arguments: String
 
     /// Nil when the call cannot be run as it is.
     public var command: String? {
-        guard name == Self.name,
-              let o = try? JSONSerialization.jsonObject(with: Data(arguments.utf8)) as? [String: Any],
-              // The model sometimes adds a time limit. The app has its own.
-              Set(o.keys).subtracting(["timeout"]) == ["command"], let c = o["command"] as? String,
-              !c.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        // The model sometimes adds a time limit. The app has its own.
+        guard name == Self.name, let o = values, Set(o.keys).subtracting(["timeout"]) == ["command"] else { return nil }
+        return Self.valid(o["command"])
+    }
+
+    /// What it asks of a session. Nil when it is another tool or a call that cannot be carried out.
+    public var session: SessionUse? {
+        guard name == Self.sessionName, let o = values, let a = (o["action"] as? String).flatMap(SessionUse.Action.init), let n = o["name"] as? String else { return nil }
+        let title = n.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, title.count <= 40, title == Workshop.visible(title), !title.contains(where: \.isNewline) else { return nil }
+        let command = Self.valid(o["command"])
+        if a == .start, command == nil { return nil }
+        return SessionUse(action: a, name: title, command: a == .start ? command : nil)
+    }
+
+    /// To be read by a person, whatever the call is.
+    public var shown: String { command ?? session?.shown ?? arguments }
+
+    private var values: [String: Any]? { try? JSONSerialization.jsonObject(with: Data(arguments.utf8)) as? [String: Any] }
+
+    private static func valid(_ command: Any?) -> String? {
+        guard let c = command as? String, !c.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               c.utf8.count <= 64 * 1024, !c.contains("\0") else { return nil }
         return c
+    }
+
+    /// Chats older than sessions keep the only tool they know.
+    static func schemas(light: Bool, sessions: Bool) -> [[String: Any]] { [schema(light: light)] + (sessions ? [sessionSchema(light: light)] : []) }
+
+    private static func sessionSchema(light: Bool) -> [String: Any] {
+        ["type": "function", "function": [
+            "name": sessionName,
+            "description": "Start, read or stop a program that stays on after the reply, such as a development server or a watcher. Starting and reading return what is new in its output."
+                + (light ? " A server must listen on 127.0.0.1, on the port in the variable PORT." : ""),
+            "parameters": ["type": "object", "required": ["action", "name"], "properties": [
+                "action": ["type": "string", "enum": ["start", "read", "stop"]],
+                "name": ["type": "string", "description": "A short name for the session, such as \"web\"."],
+                "command": ["type": "string", "description": "Only for start: the exact Bash command, which must not go to the background."],
+            ]] as [String: Any],
+        ] as [String: Any]]
     }
 
     static func schema(light: Bool) -> [String: Any] {
@@ -53,6 +86,16 @@ public struct ToolCall: Codable, Sendable, Equatable {
             ]] as [String: Any],
         ] as [String: Any]]
     }
+}
+
+/// What a call did with a session.
+public struct SessionUse: Codable, Sendable, Equatable {
+    public enum Action: String, Codable, Sendable { case start, read, stop }
+    public var action: Action
+    public var name: String
+    /// Only for a start.
+    public var command: String?
+    public var shown: String { "session \(action.rawValue) \(name)" + (command.map { ": " + $0 } ?? "") }
 }
 
 public struct Message: Codable, Identifiable, Sendable, Equatable {
@@ -139,6 +182,8 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
     public var project: String?
     /// The project's commands run on the Mac, in a fence. Fixed with it.
     public var isLight: Bool?
+    /// The chat has the tool for sessions too. Fixed with the project: older chats never heard of it.
+    public var hasSessions: Bool?
     public var messages: [Message] = []
     public var compaction: Compaction?
     /// Something the model must know with the next message.
@@ -149,9 +194,17 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
         self.systemPrompt = systemPrompt; self.effort = effort
     }
 
+    /// The same everywhere.
+    private static let sessionRules = """
+        A session stays on after your reply, until you or the user stop it, the app closes or nothing happens in it for two hours. \
+        A note after the user's message lists those that are on. Read one to see its new output, stop those that are not needed any more, \
+        and to start one again after a change stop it first. A session gets no keys and cannot ask for new sites: \
+        it reaches only those already allowed.
+        """
+
     private static func lightAbilities(_ project: String, folder: String) -> String {
         """
-        You have one tool, run_in_workshop. In this chat it runs a Bash command on the user's Mac, with macOS and its own \
+        You have two tools. The main one is run_in_workshop: in this chat it runs a Bash command on the user's Mac, with macOS and its own \
         versions of the usual tools (Bash 3.2, BSD sed and grep), always starting in the folder \(folder), which holds \
         the files of the project "\(project)". They are the user's real files: change and delete only what the request needs. \
         A fence of macOS lets commands write only there and in $HOME, a folder of the project's own for caches, and hides \
@@ -159,14 +212,20 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
         There is no sudo, and nothing can be installed for the whole Mac: use virtual environments and packages inside the project. \
         Git and compilers are there only if the user has Apple's developer tools: if one is missing, say so. \
         Creating a Git repository, cloning one into the project and changing the settings or the hooks of Git are not possible: the user can do it. \
-        Programs cannot listen on a port, and nothing keeps running after a command ends, so nohup does not work. \
+        In a command programs cannot listen on a port, and nothing keeps running after it ends, so nohup does not work. \
+        For a program that must stay on, such as a development server or a watcher, use the other tool, session. The app gives each \
+        session one port, in the variable PORT: a server must listen there, on 127.0.0.1, and nothing else works. Pass it if the program does not read it by itself, \
+        for example python3 -m http.server --bind 127.0.0.1 "$PORT". The app holds that port on every other address, so a program may say that it is in use: \
+        make it use it anyway, as vite does with --port "$PORT" --strictPort --host 127.0.0.1. macOS does not tell programs in here that a file has changed: \
+        tools that can check the files every now and then work, while node --watch does not. Your commands and the user's browser reach it at the address in the result. \
+        \(sessionRules) \
         Commands reach the web only through a gatekeeper that knows the sites allowed for this project. \
         A note after the user's message lists the sites the user has allowed: when the request needs the web, look there first. \
         For another site, just run the command: it waits while the app asks the user, so do not use \
         curl's --max-time; --connect-timeout is fine. If the answer says "Blocked by Dwarfshell", tell the user \
         which site was blocked and do not look for a way around it. DNS and ping do not work. \
         If the certificate of a site is refused, say so: never turn that check off, as curl -k does. \
-        Use the tool only when the request needs files or commands; otherwise just answer. Call it once at a time. \
+        Use the tools only when the request needs files or commands; otherwise just answer. Make one call at a time. \
         The user may change the files at any time, so look before you say that one is missing.
 
         The user sees every command. Depending on a setting of the project, the app runs it \
@@ -193,7 +252,7 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             You have no tools and no \
             Internet access: work from the conversation and the attached files.
             """ : folder.map { lightAbilities(project!, folder: $0) } ?? """
-            You have one tool, run_in_workshop. It runs a Bash command in an isolated \
+            You have two tools. The main one is run_in_workshop: it runs a Bash command in an isolated \
             Ubuntu 24.04 container, always starting in the folder /project, which holds \
             the files of the project "\(project!)". It never runs on the Mac, and you cannot see \
             the Mac's files. Commands reach the web only through a gatekeeper that knows the \
@@ -206,8 +265,11 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             which site was blocked and do not look for a way around it. DNS and ping do not work. \
             An environment variable whose value starts with ds4key_ stands for a key of the user: use it \
             as if it were the key, in a request header to its own site. The real value is added outside, \
-            you cannot see it and must not ask for it. Use the tool only when the request needs files or commands; \
-            otherwise just answer. Call it once at a time. Only the user can copy files \
+            you cannot see it and must not ask for it. For a program that must stay on, such as a development server or a watcher, \
+            use the other tool, session: do not put it in the background of a command. Your commands reach its ports on localhost, \
+            but the user's browser cannot, so do not give them its address. \(sessionRules) \
+            Use the tools only when the request needs files or commands; \
+            otherwise just answer. Make one call at a time. Only the user can copy files \
             between the Mac and /project, in this window, by clicking the name of the project under the message, "\(String(localized: "Files"))". \
             They may do it at any time, so look before you say that a file is missing. \
             If /project is a Git repository it has no remote here: the user reviews the changes \

@@ -129,7 +129,7 @@ private struct StepRow: View {
     @State private var isOpen = false
 
     var body: some View {
-        let record = step.result?.record, command = record?.command ?? step.call.map { $0.command ?? $0.arguments }
+        let record = step.result?.record, command = record?.command ?? step.call.map { $0.shown }
         VStack(alignment: .leading, spacing: 8) {
             Button { holdsScroll { isOpen.toggle() } } label: {
                 HStack(spacing: 8) {
@@ -137,7 +137,7 @@ private struct StepRow: View {
                         ArrivingIcon(jelly: r.label.1, since: r.outcome == .finished && r.exitCode == 0 ? r.startedAt?.addingTimeInterval(r.seconds ?? 0) : nil)
                             .frame(width: 16).accessibilityLabel(r.label.0).help(r.label.0)
                     } else { Image(jelly: command == nil ? .brain : .clock, plain: true, size: 14).frame(width: 16) }
-                    (command.map { CommandName($0).text } ?? Text("Reasoning")).lineLimit(1).truncationMode(.tail)
+                    ((record?.session ?? step.call?.session).map(\.text) ?? command.map { CommandName($0).text } ?? Text("Reasoning")).lineLimit(1).truncationMode(.tail)
                     Spacer(minLength: 4)
                     Chevron(isOpen: isOpen)
                 }

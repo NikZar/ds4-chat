@@ -215,8 +215,8 @@ flowchart TB
         app["Dwarfshell"]
         model["ds4-server, included in the app:<br/>the model"]
         files["Your files"]
-        subgraph fence["Fence of macOS, one for each command of a light project"]
-            cl["Commands, in the folder you chose"]
+        subgraph fence["Fence of macOS, one for each command<br/>or session of a light project"]
+            cl["Commands and sessions,<br/>in the folder you chose"]
         end
         filter["Site filter, inside the app"]
     end
@@ -225,10 +225,10 @@ flowchart TB
         rules[("Choices for each project,<br/>sites you block,<br/>dangerous sites")]
         room[("Memory, disk and<br/>space for programs,<br/>shared by all projects")]
         subgraph a["Workshop of project A"]
-            ca["Commands and /project"]
+            ca["Commands, sessions and /project"]
         end
         subgraph b["Workshop of project B"]
-            cb["Commands and /project"]
+            cb["Commands, sessions and /project"]
         end
     end
     internet(("Internet"))
@@ -241,7 +241,9 @@ flowchart TB
     files <-->|"only copies, started by you"| app
     app -->|"commands and copies"| ca
     app -->|"commands and copies"| cb
-    app -->|"commands"| cl
+    app -->|"commands, start and stop of the sessions"| cl
+    cl -->|"what the sessions write"| app
+    user -->|"your browser, on one port<br/>that only this Mac can reach"| cl
     cl -->|"the only way out"| filter
     app <-->|"your sites, questions, log"| filter
     filter -->|"only the sites you allow"| internet
@@ -419,6 +421,40 @@ sequenceDiagram
 ```
 
 In a light project the workshop is the fence, and the guardian is the filter inside the app: see [Light projects](#light-projects).
+
+### Sessions
+
+Some programs must stay on: the preview of a site, a test runner that watches the files. The model has a second tool for
+them, with which it starts, reads and stops a named session. A session belongs to the project and not to the chat, and goes on
+between one request and the next.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Asked: the model proposes it
+    Asked --> [*]: Decline
+    Asked --> On: Run, or at once if the project works on its own
+    On --> On: the model or you read its output
+    On --> On: a copy of the files (a light one waits meanwhile)
+    On --> Ended: by itself
+    On --> Ended: Stop, from you or the model
+    On --> Ended: two hours without activity
+    On --> Ended: files put back, project deleted, VM changed
+    On --> Ended: Dwarfshell closes, or crashes
+    Ended --> [*]
+```
+
+- "1 session on", under the message, opens the project's "Sessions": what each program writes, as plain text, and "Stop". It is a mirror: nothing you type
+  there reaches the program.
+- Starting one asks like a command, and counts as one. Reading and stopping never ask.
+- A project can have 3 sessions on, and the app 8 in all. Of what they write the app keeps the latest part, in memory only.
+- A session gets no keys and does not ask for sites: it reaches only those already allowed. In an isolated project the guardian tells the projects apart, not their programs: while a command runs, it can also ask you about
+  a new site that a session wants.
+- A note after your message tells the model which sessions are on, only when something has changed.
+- The program lives as long as a pipe to the app is open, so it ends even when the app has no time to close it.
+- Chats begun before this tool existed do not have it: the instructions of a chat never change. Start a new one.
+
+In an isolated project the commands of the agent reach a session on `localhost`, while your browser does not yet. For the port of a
+light one see [Light projects](#light-projects).
 
 ### How the guardian decides
 
@@ -652,6 +688,7 @@ and the app draws them; a line that it cannot read is left out.
 | `Sources/DwarfshellCore/ContextUse.swift`, `Sources/DwarfshellMac/ContextPanel.swift` | What fills the context, by kind. The total comes from the model, the split is an estimate |
 | `Sources/DwarfshellCore/IdleTimer.swift` | When the unused model leaves the memory |
 | `Sources/DwarfshellCore/Workshop.swift` | Runs and stops commands in the workshop |
+| `Sources/DwarfshellCore/Sessions.swift`, `Sources/DwarfshellMac/SessionsView.swift` | Programs that stay on: their list, their output, their end and the port of the light ones |
 | `Sources/DwarfshellCore/ProjectPlace.swift` | Sends each project to its own place: the VM, or the Mac |
 | `Sources/DwarfshellCore/LightMode.swift` | Light projects: runs and stops commands on the Mac |
 | `Sources/DwarfshellCore/Fence.swift`, `Sources/CFence` | The rules of the fence, its test, and how to find what runs in it |
@@ -686,8 +723,8 @@ and the app draws them; a line that it cannot read is left out.
 
 ## Isolated projects
 
-A new chat can be "Chat only" or work in a project. In a project the model has a single tool: proposing
-a Bash command. The app always shows the exact command. In an isolated project it runs only in the workshop, never on the
+A new chat can be "Chat only" or work in a project. In a project the model has two tools: proposing
+a Bash command, and keeping a program on in a [session](#sessions). The app always shows the exact command. In an isolated project it runs only in the workshop, never on the
 Mac. In a [light](#light-projects) one it runs on the Mac, in the folder of the project.
 
 The microphone (⇧⌘D) writes what you say into the message; sending stays yours. The transcription uses
@@ -717,7 +754,7 @@ In the chat, all that the agent does before a reply is one line, such as "16 com
 opens the steps, another one the reasoning, the exact command and the result of a step. What asks for
 an answer, the errors and what the agent writes on its way always stay in sight.
 
-Under the message, the name of the project opens files, sites,
+Under the message, the name of the project opens files, sites, sessions,
 versions, repository and keys.
 
 There is a single Lima virtual machine (`lab4`), shared by the whole app. Inside, each project has its
@@ -772,18 +809,30 @@ flowchart TD
     ask -->|"once, always"| out
     ask -->|"no, or no answer"| no
     run --> fin["At the end, or with Stop:<br/>all that it started is closed"]
+    run -->|"a session"| port["Stays on, with one port<br/>that only this Mac can reach"]
+    port --> fin
 ```
 
 **The fence.** `sandbox-exec`, which is part of macOS, starts each command with everything forbidden except what
 is listed in `Fence.swift`. The command does not see your other files, the names in your home folder, your Keychain, the other
 programs that are running or the environment of the app. It cannot open programs, control other apps, use `sudo`, start by itself later, listen on a
-port or look up names on the network. Apple calls `sandbox-exec` deprecated, though macOS itself still relies on
+port (only a session can, on one) or look up names on the network. Apple calls `sandbox-exec` deprecated, though macOS itself still relies on
 the same mechanism. So at each launch, before any command, the app tries to read, write and connect outside a fence: if
 anything passes, light projects stop working instead of working without it.
 
 **The end of a command.** Each fence carries a name that no program can take off, not even one that detaches itself. The app
 finds by that name all that a command has started, and closes it when the command ends, when you press "Stop",
 after 2 minutes, and when the app closes or opens.
+
+**The port of a session.** Each [session](#sessions) gets one port, in the variable `PORT`, and can listen nowhere else. Your browser and the commands of
+the same project reach it, those of the other projects do not. macOS cannot limit a fenced program to this Mac alone: a server told to
+listen on every address would show your files to the whole network. So before the session starts the app takes that port on every
+address but `127.0.0.1` and `::1`, and once a second on those of a network joined later. If it cannot, the session ends. Some tools then say that
+the port is in use and look for another, which is refused: Vite needs `--strictPort`. Any program on this Mac, and any page open in
+your browser, can try to reach that port, as with every development server.
+
+**Watching the files.** macOS tells who asks about changes anywhere on the Mac, so the fence refuses that service. Tools that can look at the files by themselves
+every now and then work in a session: Vite does, tried with version 8. Those that cannot, such as `node --watch`, stop with an error. In an isolated project they all work as usual.
 
 **The folder.** Not the home folder, Desktop, Documents, Downloads or a disk as a whole, but any folder inside them. Not where macOS and the apps keep
 their settings, nor where Dwarfshell or its model are. Two light projects cannot share files.
@@ -815,6 +864,7 @@ the limit is 1 GB. The latest 20 are kept. Restoring puts back everything in the
 - A folder made to look like a Git repository, even without the name `.git`, can make your own Git run what its settings say if you
   use Git inside it. The fence protects the ordinary `.git`, not such a trap.
 - A command can use all the processor, the memory and the disk of the Mac until it ends.
+- If the app crashes, a program of a session that had detached itself stays on, in its fence, until Dwarfshell opens again. Meanwhile nobody guards its port.
 - A flaw in macOS would open the fence.
 
 Not there, compared with an isolated project: repositories sent from the app, keys, site packs, reading the whole web, and installing
@@ -827,6 +877,8 @@ swift test
 swift run dwarfshell-check ../ds4         # with the real model, about a minute
 swift run dwarfshell-check ../ds4 test    # real commands in the project "test", approved automatically
 swift run dwarfshell-check ../ds4 light   # a light project, with the real model and no VM
+swift run dwarfshell-check ../ds4 sessions # only the sessions of a light project, with the real model
+swift run dwarfshell-check - test sessions # only the sessions of an isolated project, without a model
 swift run dwarfshell-check - test         # only the workshop, without a model
 swift run dwarfshell-check - voice        # dictation, from a synthetic macOS voice (it_IT for Italian)
 swift run dwarfshell-check - delete       # makes the project test-delete and deletes it

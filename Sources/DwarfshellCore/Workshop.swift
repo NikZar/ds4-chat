@@ -17,6 +17,8 @@ public struct CommandRecord: Codable, Sendable, Equatable {
     public var runID: String?
     /// Sites the app was still asking about when the command ended.
     public var unanswered: [String]?
+    /// Set when it was about a session. Then `command` is what was started, or the call in words.
+    public var session: SessionUse?
 
     /// It did not get to its end, or ended with an error.
     public var failed: Bool { outcome != .finished || exitCode != 0 }
@@ -71,12 +73,15 @@ public protocol CommandRunner: Sendable {
     func restore(_ id: String, in project: String) async throws -> String
     /// The files now, against a copy.
     func changes(since snapshot: String, in project: String) async throws -> FileChanges
+    /// A program that stays on. It asks nothing about sites and gets no keys: nobody may be there to answer.
+    func startSession(_ job: CommandJob, onOutput: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess
     /// What the project may reach right now, for the model to know.
     func web(in project: String) async throws -> WebRules
 }
 
 extension CommandRunner {
     public func web(in _: String) async throws -> WebRules { WebRules() }
+    public func startSession(_: CommandJob, onOutput _: @escaping @Sendable (Data) -> Void) async throws -> any SessionProcess { throw ChatError("Sessions cannot run here") }
 }
 
 /// Runs commands in the workshop of one project, inside the VM. There is no
@@ -184,7 +189,7 @@ public struct Workshop: CommandRunner {
                        "bash", "-c", #"c=$(cat); exec bash -lc "$c" </dev/null 2>&1"#]
     }
 
-    private static func inside(_ dir: String) -> [String] {
+    static func inside(_ dir: String) -> [String] {
         ["/snap/bin/workshop", "-p", dir, "exec", "--uid", "0", "--gid", "0", "agent", "--"]
     }
 
@@ -231,14 +236,18 @@ public struct Workshop: CommandRunner {
         }
         // Detached, because a cancelled task cannot wait.
         return await Task.detached {
-            // The unit may not exist yet, so insist until the command is gone.
-            for _ in 0..<8 where !p.ended {
-                _ = await Subprocess(limactl, inVM + Self.inside(dir) + ["systemctl", "stop", unit]).finish(within: .seconds(6))
-                for _ in 0..<10 where !p.ended { try? await Task.sleep(for: .milliseconds(50)) }
-            }
-            let confirmed = p.ended
+            let confirmed = await stop(unit, dir, p)
             return CommandResult(outcome: reason, output: await p.finish(within: .zero).output, stopConfirmed: confirmed)
         }.value
+    }
+
+    func stop(_ unit: String, _ dir: String, _ p: Subprocess) async -> Bool {
+        // The unit may not exist yet, so insist until the command is gone.
+        for _ in 0..<8 where !p.ended {
+            _ = await Subprocess(limactl, inVM + Self.inside(dir) + ["systemctl", "stop", unit]).finish(within: .seconds(6))
+            for _ in 0..<10 where !p.ended { try? await Task.sleep(for: .milliseconds(50)) }
+        }
+        return p.ended
     }
 
     /// Creates or starts whatever is missing. Only a button calls this.
@@ -293,9 +302,10 @@ final class Subprocess: @unchecked Sendable {
 
     init(_ executable: String, _ arguments: [String], input: Data = Data(), limit: Int = 100_000,
          environment: [String: String] = [:], onlyThatEnvironment: Bool = false, folder: String = "/",
-         keepsInputOpen: Bool = false, onLine: (@Sendable (String) -> Void)? = nil) {
+         keepsInputOpen: Bool = false, isLong: Bool = false, onLine: (@Sendable (String) -> Void)? = nil, onData: (@Sendable (Data) -> Void)? = nil) {
         self.limit = max(limit, 300)
-        counts = arguments.first == "shell"
+        // A session stays inside for hours: who waits for quiet stops it first.
+        counts = arguments.first == "shell" && !isLong
         let output = Pipe()
         process.executableURL = URL(filePath: executable)
         process.arguments = arguments
@@ -308,6 +318,7 @@ final class Subprocess: @unchecked Sendable {
             let d = h.availableData
             if d.isEmpty { h.readabilityHandler = nil }
             guard let self else { h.readabilityHandler = nil; return }
+            onData?(d)
             for l in self.receive(d, lines: onLine != nil) { onLine?(l) }
         }
         process.terminationHandler = { [weak self, counts] p in
@@ -328,6 +339,7 @@ final class Subprocess: @unchecked Sendable {
     func closeInput() { try? stdin.fileHandleForWriting.close() }
 
     var ended: Bool { lock.withLock { exited } }
+    var exitCode: Int? { lock.withLock { exited ? status : nil } }
     var outputSoFar: String { lock.withLock { Workshop.clip(head: head, tail: tail, omitted: total - head.count - tail.count) } }
 
     private func receive(_ d: Data, lines: Bool) -> [String] {
