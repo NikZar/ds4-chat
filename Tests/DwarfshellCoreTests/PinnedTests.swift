@@ -19,4 +19,11 @@ import Testing
         a.move("d", to: 0); #expect(a == ["d", "b", "c", "a"])
         a.move("x", to: 0); a.move("a", to: 9); #expect(a == ["d", "b", "c", "a"])
     }
+
+    @Test func placingAddsOrMoves() {
+        var a: [String] = []
+        a.place("a", at: 3); #expect(a == ["a"])
+        a.place("b", at: 0); a.place("c", at: 1); #expect(a == ["b", "c", "a"])
+        a.place("b", at: 9); a.place("c", at: -1); #expect(a == ["c", "a", "b"])
+    }
 }

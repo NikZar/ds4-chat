@@ -19,6 +19,7 @@ public enum ScriptText {
         case "Some files could not be deleted": String(localized: "Some files could not be deleted")
         // guardian.py
         case "address not public": String(localized: "address not public")
+        case "the site has no public address": String(localized: "the site has no public address")
         case "port not allowed": String(localized: "port not allowed")
         case "site names do not match": String(localized: "site names do not match")
         case "request not allowed": String(localized: "request not allowed")

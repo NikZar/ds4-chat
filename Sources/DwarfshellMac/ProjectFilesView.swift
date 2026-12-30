@@ -110,3 +110,23 @@ struct ProjectFilesView: View {
         }
     }
 }
+
+/// The files of a light project are the user's own: the Finder shows them better.
+struct LightFolderView: View {
+    @Environment(AppModel.self) private var model
+    let project: String
+    let folder: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("The project lives in this folder of the Mac. These are your real files, not copies: the agent can read, change and delete all of them, and nothing outside.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Label { Text(verbatim: (folder as NSString).abbreviatingWithTildeInPath).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) } icon: { Image(jelly: .folder, size: 20) }
+            HStack {
+                Button("Show in the Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: folder)]) }
+                Button("Choose another folder…") { model.changeFolder(of: project) }.disabled(!model.engine.isAtRest)
+                    .help("If you have moved it. The files are not copied.")
+            }
+        }
+    }
+}

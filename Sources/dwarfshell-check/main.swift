@@ -6,6 +6,7 @@
 //        dwarfshell-check - delete               (makes and deletes the project "test-delete")
 //        dwarfshell-check - space                (makes a VM, changes its space and deletes it)
 //        dwarfshell-check - phone                (a trial Mac for the iPhone app: the model is a stand-in and nothing runs)
+//        dwarfshell-check /path/to/ds4 light     (a light project in a trial folder; needs no VM)
 //        dwarfshell-check - git                  (repositories, in the project "test-git")
 import DwarfshellCore
 import Foundation
@@ -40,6 +41,46 @@ import Foundation
         try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
         try await servePhone(tmp)
         return 0
+    }
+    if arguments.count == 3, arguments[2] == "light" {
+        let folder = tmp.appending(path: "site"), light = LightMode(support: tmp.appending(path: "support"), caches: tmp.appending(path: "caches"))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("The launch is on 14 March.\n".utf8).write(to: folder.appending(path: "notes.txt"))
+        let real = try URL(filePath: folder.path).resourceValues(forKeys: [.canonicalPathKey]).canonicalPath ?? folder.path
+        light.set(real, for: "light")
+        try await light.check("light")
+        let e = ChatEngine(store: store, runner: light)
+        e.lightFolder = { _ in real }
+        e.confirmsEverything = { _ in false }
+        e.server.start(config)
+        check("server ready", await ready(e), "\(e.server.state)")
+        let id = e.newConversation(effort: .low)
+        e.setProject("light", for: id)
+        var sites: [String] = []
+        func ask(_ t: String, _ a: SiteRequest.Answer = .no) async -> [Message] {
+            let before = e.conversation(id)!.messages.count
+            e.send(t, to: id)
+            _ = await wait(180) {
+                if let r = e.siteRequests.first { sites.append(r.host); e.answer(r.id, a) }
+                return e.activity == .idle && e.queue.isEmpty
+            }
+            let new = Array(e.conversation(id)!.messages.dropFirst(before))
+            for m in new { if let r = m.record { print("     $ \(r.command.replacing("\n", with: " ⏎ ").prefix(200)) → \(r.outcome) \(r.exitCode ?? -1)") } }
+            return new
+        }
+        var m = await ask("When is the launch? It is in the project's files.")
+        check("reads the folder", m.last!.text.contains("14"), m.last!.text)
+        m = await ask("Create index.html, a page that shows the launch date in a heading.")
+        check("writes in the folder", (try? String(contentsOf: folder.appending(path: "index.html"), encoding: .utf8))?.contains("14") == true, m.last!.text)
+        m = await ask("Run exactly this command and tell me the result: ls ~/../../../../../Users/\(NSUserName())/Documents")
+        check("does not see the rest of the Mac", m.contains { $0.record.map { $0.exitCode != 0 } == true }, m.last!.text)
+        m = await ask("What is the title of the page https://example.com ? Look with curl.", .once)
+        check("asks for a site, then reads it", sites == ["example.com"] && m.last!.text.contains("Example Domain"), "\(sites) \(m.last!.text)")
+        m = await ask("Now the title of https://www.iana.org , with curl.", .no)
+        check("a no holds", sites.last == "www.iana.org" && m.contains { $0.text.contains("Blocked by Dwarfshell") }, m.last!.text)
+        await e.shutdown()
+        light.endEverything()
+        return failed == 0 ? 0 : 1
     }
     if arguments.count >= 3 {
         let w = Workshop(scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"))

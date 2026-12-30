@@ -21,6 +21,12 @@ public struct PinnedLayout: Sendable {
 }
 
 extension Array where Element: Equatable {
+    /// Moves it there, or adds it. Too far counts as the end.
+    public mutating func place(_ e: Element, at i: Int) {
+        removeAll { $0 == e }
+        insert(e, at: Swift.min(Swift.max(i, 0), count))
+    }
+
     /// The others keep their order.
     public mutating func move(_ e: Element, to i: Int) {
         guard let from = firstIndex(of: e), from != i, indices.contains(i) else { return }

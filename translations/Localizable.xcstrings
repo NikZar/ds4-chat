@@ -4673,40 +4673,6 @@
         }
       }
     },
-    "Empty" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empty"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vuoto"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vacío"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vide"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leer"
-          }
-        }
-      }
-    },
     "Everything sent" : {
       "localizations" : {
         "en" : {
@@ -5149,40 +5115,6 @@
         }
       }
     },
-    "From a repository" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From a repository"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da un repository"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde un repositorio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depuis un dépôt"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus einem Repository"
-          }
-        }
-      }
-    },
     "Gem" : {
       "localizations" : {
         "en" : {
@@ -5553,40 +5485,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idee"
-          }
-        }
-      }
-    },
-    "In a project the model can propose commands, which run only in its isolated workshop" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In a project the model can propose commands, which run only in its isolated workshop"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In un progetto il modello può proporre comandi, che girano solo nel suo workshop isolato"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En un proyecto, el modelo puede proponer comandos, que solo se ejecutan en su workshop aislado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans un projet, le modèle peut proposer des commandes, qui ne s'exécutent que dans son workshop isolé"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In einem Projekt kann das Modell Befehle vorschlagen, die nur in seinem isolierten Workshop laufen"
           }
         }
       }
@@ -8635,40 +8533,6 @@
         }
       }
     },
-    "Recent" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recent"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recenti"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recientes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récents"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zuletzt"
-          }
-        }
-      }
-    },
     "Regenerate" : {
       "localizations" : {
         "en" : {
@@ -10353,40 +10217,6 @@
         }
       }
     },
-    "Start from" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start from"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partenza"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punto de partida"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Départ"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausgangspunkt"
-          }
-        }
-      }
-    },
     "Starting the virtual machine" : {
       "localizations" : {
         "en" : {
@@ -10825,40 +10655,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Symbol von Dwarfshell"
-          }
-        }
-      }
-    },
-    "The Mac downloads the code with your sign-in, which never enters the project. You send the changes yourself, whenever you want." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Mac downloads the code with your sign-in, which never enters the project. You send the changes yourself, whenever you want."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il Mac scarica il codice con il tuo accesso, che non entra nel progetto. Le modifiche le invii tu, quando vuoi."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El Mac descarga el código con tu acceso, que no entra en el proyecto. Los cambios los envías tú, cuando quieras."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le Mac télécharge le code avec votre accès, qui n'entre pas dans le projet. C'est vous qui envoyez les modifications, quand vous voulez."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Mac lädt den Code mit deiner Anmeldung, die nicht ins Projekt gelangt. Die Änderungen sendest du selbst, wann du willst."
           }
         }
       }
@@ -17131,40 +16927,6 @@
         }
       }
     },
-    "All the emojis…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All the emojis…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutti gli emoji…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los emojis…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tous les emojis…"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Emojis…"
-          }
-        }
-      }
-    },
     "Audio" : {
       "localizations" : {
         "en" : {
@@ -17943,40 +17705,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordner und Branch behalten den Namen „%@“."
-          }
-        }
-      }
-    },
-    "Its folder will be called “%@”." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Its folder will be called “%@”."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La sua cartella si chiamerà “%@”."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su carpeta se llamará «%@»."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son dossier s'appellera « %@ »."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Ordner wird „%@“ heißen."
           }
         }
       }
@@ -32039,6 +31767,2442 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bei der Arbeit"
+          }
+        }
+      }
+    },
+    "A copy of the folder before each of your requests that uses commands. The last 20 are kept. On the same disk, only what changes takes room." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia della cartella prima di ogni tua richiesta che usa comandi. Si conservano le ultime 20. Sullo stesso disco occupa spazio solo ciò che cambia."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia de la carpeta antes de cada petición tuya que usa comandos. Se conservan las últimas 20. En el mismo disco, solo ocupa espacio lo que cambia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une copie du dossier avant chacune de vos demandes qui utilise des commandes. Les 20 dernières sont conservées. Sur le même disque, seul ce qui change prend de la place."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Kopie des Ordners vor jeder deiner Anfragen, die Befehle nutzt. Die letzten 20 werden behalten. Auf demselben Laufwerk braucht nur Platz, was sich ändert."
+          }
+        }
+      }
+    },
+    "A file changed by the agent is outside the fence once you open or run it yourself. Look at the changes before you do." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un file modificato dall'agente è fuori dal recinto quando lo apri o lo esegui tu. Guarda le modifiche prima di farlo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un archivo cambiado por el agente queda fuera del recinto cuando lo abres o lo ejecutas tú. Mira los cambios antes de hacerlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un fichier modifié par l'agent est hors de l'enclos dès que vous l'ouvrez ou l'exécutez vous-même. Regardez les changements avant."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine vom Agenten geänderte Datei ist außerhalb des Zauns, sobald du sie selbst öffnest oder ausführst. Sieh dir die Änderungen vorher an."
+          }
+        }
+      }
+    },
+    "A light project works on the Mac, in a folder you choose, and needs nothing of the above. macOS keeps the agent inside the folder: it is quicker to start, and a thinner wall." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un progetto leggero lavora sul Mac, in una cartella che scegli tu, e non ha bisogno di niente di quanto sopra. macOS tiene l'agente dentro la cartella: parte prima, ma il muro è più sottile."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un proyecto ligero trabaja en el Mac, en una carpeta que eliges tú, y no necesita nada de lo anterior. macOS mantiene al agente dentro de la carpeta: arranca antes, pero el muro es más fino."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un projet léger travaille sur le Mac, dans un dossier que vous choisissez, sans rien de ce qui précède. macOS garde l'agent dans le dossier : il démarre plus vite, mais le mur est plus mince."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein leichtes Projekt arbeitet auf dem Mac, in einem Ordner deiner Wahl, und braucht nichts vom Obigen. macOS hält den Agenten im Ordner: Es startet schneller, aber die Wand ist dünner."
+          }
+        }
+      }
+    },
+    "A program of the project does not stop" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programma del progetto non si ferma"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programa del proyecto no se detiene"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programme du projet ne s'arrête pas"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Programm des Projekts lässt sich nicht beenden"
+          }
+        }
+      }
+    },
+    "A thinner wall" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un muro più sottile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un muro más fino"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un mur plus mince"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine dünnere Wand"
+          }
+        }
+      }
+    },
+    "A virtual machine is another computer: here only the rules of macOS hold the agent. For code you do not trust, use an isolated project." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una macchina virtuale è un altro computer: qui a trattenere l'agente sono solo le regole di macOS. Per codice di cui non ti fidi, usa un progetto isolato."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una máquina virtual es otro ordenador: aquí solo las reglas de macOS retienen al agente. Para código en el que no confías, usa un proyecto aislado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une machine virtuelle est un autre ordinateur : ici, seules les règles de macOS retiennent l'agent. Pour du code auquel vous ne faites pas confiance, utilisez un projet isolé."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine virtuelle Maschine ist ein anderer Computer: Hier halten nur die Regeln von macOS den Agenten auf. Für Code, dem du nicht vertraust, nimm ein isoliertes Projekt."
+          }
+        }
+      }
+    },
+    "Another light project already uses this folder, or one inside it" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un altro progetto leggero usa già questa cartella, o una al suo interno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro proyecto ligero ya usa esta carpeta, o una dentro de ella"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre projet léger utilise déjà ce dossier, ou un dossier qu'il contient"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderes leichtes Projekt nutzt diesen Ordner schon, oder einen darin"
+          }
+        }
+      }
+    },
+    "Before each request that uses commands, the app copies the folder. What the agent has sent to a site cannot be taken back." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima di ogni richiesta che usa comandi, l'app copia la cartella. Ciò che l'agente ha inviato a un sito non si può riprendere."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de cada petición que usa comandos, la app copia la carpeta. Lo que el agente ha enviado a un sitio no se puede recuperar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant chaque demande qui utilise des commandes, l'app copie le dossier. Ce que l'agent a envoyé à un site ne peut pas être repris."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor jeder Anfrage, die Befehle nutzt, kopiert die App den Ordner. Was der Agent an eine Website gesendet hat, lässt sich nicht zurückholen."
+          }
+        }
+      }
+    },
+    "Blocked by you, in every light project" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloccati da te, in ogni progetto leggero"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueados por ti, en todos los proyectos ligeros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqués par vous, dans tous les projets légers"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von dir blockiert, in jedem leichten Projekt"
+          }
+        }
+      }
+    },
+    "Change…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändern…"
+          }
+        }
+      }
+    },
+    "Choose" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen"
+          }
+        }
+      }
+    },
+    "Choose another folder…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un'altra cartella…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir otra carpeta…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un autre dossier…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen Ordner auswählen …"
+          }
+        }
+      }
+    },
+    "Commands run on your Mac and work on your real files. macOS does not let them write outside the project's folder, nor read your other files, your keys or your screen." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I comandi girano sul tuo Mac e lavorano sui tuoi file veri. macOS non li lascia scrivere fuori dalla cartella del progetto, né leggere gli altri tuoi file, le chiavi o lo schermo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los comandos se ejecutan en tu Mac y trabajan con tus archivos reales. macOS no les deja escribir fuera de la carpeta del proyecto, ni leer tus otros archivos, tus claves o tu pantalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les commandes s'exécutent sur votre Mac et travaillent sur vos vrais fichiers. macOS ne les laisse ni écrire hors du dossier du projet, ni lire vos autres fichiers, vos clés ou votre écran."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehle laufen auf deinem Mac und arbeiten mit deinen echten Dateien. macOS lässt sie weder außerhalb des Projektordners schreiben noch deine anderen Dateien, Schlüssel oder den Bildschirm lesen."
+          }
+        }
+      }
+    },
+    "Dwarfshell cannot write in this folder" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell non può scrivere in questa cartella"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell no puede escribir en esta carpeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell ne peut pas écrire dans ce dossier"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell kann in diesen Ordner nicht schreiben"
+          }
+        }
+      }
+    },
+    "Dwarfshell itself, or its model, is in this folder: choose another one" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In questa cartella c'è Dwarfshell stesso, o il suo modello: scegline un'altra"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En esta carpeta está el propio Dwarfshell, o su modelo: elige otra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell lui-même, ou son modèle, est dans ce dossier : choisissez-en un autre"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Ordner liegt Dwarfshell selbst oder sein Modell: Wähle einen anderen"
+          }
+        }
+      }
+    },
+    "Either way the agent works on your real files, on the Mac: macOS keeps it inside the project's folder, and hides your other files from it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In entrambi i casi l'agente lavora sui tuoi file veri, sul Mac: macOS lo tiene dentro la cartella del progetto e gli nasconde gli altri tuoi file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ambos casos el agente trabaja con tus archivos reales, en el Mac: macOS lo mantiene dentro de la carpeta del proyecto y le oculta tus otros archivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les deux cas, l'agent travaille sur vos vrais fichiers, sur le Mac : macOS le garde dans le dossier du projet et lui cache vos autres fichiers."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In beiden Fällen arbeitet der Agent mit deinen echten Dateien, auf dem Mac: macOS hält ihn im Projektordner und verbirgt deine anderen Dateien vor ihm."
+          }
+        }
+      }
+    },
+    "Every new site waits for your yes, which covers reading and sending: the app does not look inside the connection. Your local network is never reached. The list of dangerous sites does not apply here." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni nuovo sito aspetta il tuo sì, che vale per leggere e per inviare: l'app non guarda dentro la connessione. La tua rete locale non si raggiunge mai. L'elenco dei siti pericolosi qui non vale."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada sitio nuevo espera tu sí, que vale para leer y para enviar: la app no mira dentro de la conexión. A tu red local nunca se llega. La lista de sitios peligrosos no se aplica aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque nouveau site attend votre oui, qui vaut pour lire et pour envoyer : l'app ne regarde pas dans la connexion. Votre réseau local n'est jamais atteint. La liste des sites dangereux ne s'applique pas ici."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede neue Website wartet auf dein Ja, das für Lesen und Senden gilt: Die App sieht nicht in die Verbindung hinein. Dein lokales Netzwerk wird nie erreicht. Die Liste gefährlicher Websites gilt hier nicht."
+          }
+        }
+      }
+    },
+    "Everything in the folder of “%@” goes back to how it was then, including what you have changed yourself. The app saves the current version first, so you can change your mind." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto ciò che è nella cartella di “%@” torna com'era allora, comprese le modifiche fatte da te. L'app salva prima la versione attuale, così puoi ripensarci."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que hay en la carpeta de “%@” vuelve a como estaba entonces, incluido lo que has cambiado tú. La app guarda antes la versión actual, así que puedes cambiar de idea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout le contenu du dossier de “%@” redevient ce qu'il était alors, y compris ce que vous avez modifié vous-même. L'app enregistre d'abord la version actuelle : vous pouvez donc changer d'avis."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles im Ordner von “%@” wird wieder wie damals, auch was du selbst geändert hast. Die App sichert vorher die aktuelle Version, du kannst es dir also anders überlegen."
+          }
+        }
+      }
+    },
+    "Files, sites and versions" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File, siti e versioni"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos, sitios y versiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers, sites et versions"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien, Websites und Versionen"
+          }
+        }
+      }
+    },
+    "Files, sites and versions of “%@”" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File, siti e versioni di “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos, sitios y versiones de “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers, sites et versions de “%@”"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien, Websites und Versionen von “%@”"
+          }
+        }
+      }
+    },
+    "Files, sites and versions…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File, siti e versioni…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos, sitios y versiones…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers, sites et versions…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien, Websites und Versionen …"
+          }
+        }
+      }
+    },
+    "Git" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git"
+          }
+        }
+      }
+    },
+    "If you have moved it. The files are not copied." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se l'hai spostata. I file non vengono copiati."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la has movido. Los archivos no se copian."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous l'avez déplacé. Les fichiers ne sont pas copiés."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls du ihn verschoben hast. Die Dateien werden nicht kopiert."
+          }
+        }
+      }
+    },
+    "In a light project" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In un progetto leggero"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un proyecto ligero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans un projet léger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In einem leichten Projekt"
+          }
+        }
+      }
+    },
+    "In a project the model can propose commands, which run only in its isolated workshop or in the folder you chose" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In un progetto il modello può proporre comandi, che girano solo nel suo laboratorio isolato o nella cartella che hai scelto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un proyecto el modelo puede proponer comandos, que se ejecutan solo en su taller aislado o en la carpeta que has elegido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans un projet, le modèle peut proposer des commandes, qui s'exécutent seulement dans son atelier isolé ou dans le dossier que vous avez choisi"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In einem Projekt kann das Modell Befehle vorschlagen, die nur in seiner isolierten Werkstatt oder im von dir gewählten Ordner laufen"
+          }
+        }
+      }
+    },
+    "In a virtual machine, away from the Mac. The agent sees only the copies you give it. The safest choice." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In una macchina virtuale, lontano dal Mac. L'agente vede solo le copie che gli dai. È la scelta più sicura."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En una máquina virtual, lejos del Mac. El agente solo ve las copias que le das. Es la opción más segura."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans une machine virtuelle, à l'écart du Mac. L'agent ne voit que les copies que vous lui donnez. Le choix le plus sûr."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In einer virtuellen Maschine, getrennt vom Mac. Der Agent sieht nur die Kopien, die du ihm gibst. Die sicherste Wahl."
+          }
+        }
+      }
+    },
+    "In every light project" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ogni progetto leggero"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En todos los proyectos ligeros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans tous les projets légers"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In jedem leichten Projekt"
+          }
+        }
+      }
+    },
+    "In every light project. You can undo it in the “Sites” tab." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ogni progetto leggero. Puoi annullarlo nella scheda “Siti”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En todos los proyectos ligeros. Puedes deshacerlo en la pestaña “Sitios”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans tous les projets légers. Vous pouvez l'annuler dans l'onglet “Sites”."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In jedem leichten Projekt. Du kannst es im Tab “Websites” rückgängig machen."
+          }
+        }
+      }
+    },
+    "It will be able to download from this site and to send it any file of the folder. Say yes only to sites you trust." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrà scaricare da questo sito e inviargli qualsiasi file della cartella. Di' di sì solo ai siti di cui ti fidi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrá descargar de este sitio y enviarle cualquier archivo de la carpeta. Di que sí solo a sitios en los que confías."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pourra télécharger depuis ce site et lui envoyer n'importe quel fichier du dossier. Ne dites oui qu'aux sites auxquels vous faites confiance."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es kann von dieser Website laden und ihr jede Datei des Ordners senden. Sag nur bei Websites Ja, denen du vertraust."
+          }
+        }
+      }
+    },
+    "macOS and your apps keep their settings here: choose another folder" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui macOS e le tue app tengono le loro impostazioni: scegli un'altra cartella"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí macOS y tus apps guardan sus ajustes: elige otra carpeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS et vos apps gardent leurs réglages ici : choisissez un autre dossier"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier bewahren macOS und deine Apps ihre Einstellungen auf: Wähle einen anderen Ordner"
+          }
+        }
+      }
+    },
+    "macOS may ask whether Dwarfshell can use this place: without your yes, commands do not see the files." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS può chiederti se Dwarfshell può usare questa posizione: senza il tuo sì, i comandi non vedono i file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS puede preguntarte si Dwarfshell puede usar este lugar: sin tu sí, los comandos no ven los archivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS peut demander si Dwarfshell peut utiliser cet emplacement : sans votre oui, les commandes ne voient pas les fichiers."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS fragt vielleicht, ob Dwarfshell diesen Ort nutzen darf: Ohne dein Ja sehen Befehle die Dateien nicht."
+          }
+        }
+      }
+    },
+    "On the Mac, in a folder you choose, with nothing to install. macOS keeps the agent inside the folder: a thinner wall than the virtual machine." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul Mac, in una cartella che scegli tu, senza niente da installare. macOS tiene l'agente dentro la cartella: un muro più sottile della macchina virtuale."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Mac, en una carpeta que eliges tú, sin nada que instalar. macOS mantiene al agente dentro de la carpeta: un muro más fino que la máquina virtual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le Mac, dans un dossier que vous choisissez, sans rien à installer. macOS garde l'agent dans le dossier : un mur plus mince que la machine virtuelle."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Mac, in einem Ordner deiner Wahl, ohne etwas zu installieren. macOS hält den Agenten im Ordner: eine dünnere Wand als die virtuelle Maschine."
+          }
+        }
+      }
+    },
+    "On the Mac, in one folder" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul Mac, in una sola cartella"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Mac, en una sola carpeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le Mac, dans un seul dossier"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Mac, in einem einzigen Ordner"
+          }
+        }
+      }
+    },
+    "On the Mac, only in the folder of “%@”" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul Mac, solo nella cartella di “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el Mac, solo en la carpeta de “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur le Mac, seulement dans le dossier de “%@”"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Mac, nur im Ordner von “%@”"
+          }
+        }
+      }
+    },
+    "One site at a time" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un sito alla volta"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un sitio cada vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un site à la fois"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Website nach der anderen"
+          }
+        }
+      }
+    },
+    "Or without a virtual machine" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppure senza macchina virtuale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sin máquina virtual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou sans machine virtuelle"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oder ohne virtuelle Maschine"
+          }
+        }
+      }
+    },
+    "Running on the Mac, in the folder of “%@”" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In esecuzione sul Mac, nella cartella di “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ejecución en el Mac, en la carpeta de “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours sur le Mac, dans le dossier de “%@”"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft auf dem Mac, im Ordner von “%@”"
+          }
+        }
+      }
+    },
+    "Runs commands and changes the files in your folder without asking. For every new site it still asks." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esegue comandi e modifica i file della tua cartella senza chiedere. Per ogni nuovo sito chiede comunque."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecuta comandos y cambia los archivos de tu carpeta sin preguntar. Para cada sitio nuevo sigue preguntando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécute des commandes et modifie les fichiers de votre dossier sans demander. Pour chaque nouveau site, il demande toujours."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt Befehle aus und ändert die Dateien in deinem Ordner, ohne zu fragen. Bei jeder neuen Website fragt er trotzdem."
+          }
+        }
+      }
+    },
+    "Show in the Finder" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra nel Finder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en el Finder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans le Finder"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Finder zeigen"
+          }
+        }
+      }
+    },
+    "Some files cannot be put back: %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcuni file non si possono rimettere a posto: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos archivos no se pueden devolver a su sitio: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains fichiers ne peuvent pas être remis en place : %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Dateien können nicht zurückgelegt werden: %@"
+          }
+        }
+      }
+    },
+    "Some files of the project cannot be read: %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcuni file del progetto non si possono leggere: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos archivos del proyecto no se pueden leer: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains fichiers du projet ne peuvent pas être lus : %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Dateien des Projekts können nicht gelesen werden: %@"
+          }
+        }
+      }
+    },
+    "The agent can commit in a repository that is already there. It cannot create one, or change its settings and hooks, because your own Git would run them." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente può fare commit in un repository che c'è già. Non può crearne uno, né cambiarne impostazioni e hook, perché li eseguirebbe il tuo Git."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente puede hacer commits en un repositorio que ya existe. No puede crear uno, ni cambiar sus ajustes y hooks, porque los ejecutaría tu propio Git."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent peut faire des commits dans un dépôt déjà présent. Il ne peut pas en créer un, ni changer ses réglages et ses hooks, car votre propre Git les exécuterait."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent kann in einem vorhandenen Repository committen. Er kann keins anlegen und weder Einstellungen noch Hooks ändern, denn dein eigenes Git würde sie ausführen."
+          }
+        }
+      }
+    },
+    "The agent will be able to read, change and delete everything in this folder" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente potrà leggere, modificare ed eliminare tutto ciò che è in questa cartella"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente podrá leer, cambiar y eliminar todo lo que hay en esta carpeta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent pourra lire, modifier et supprimer tout ce qui est dans ce dossier"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent kann alles in diesem Ordner lesen, ändern und löschen"
+          }
+        }
+      }
+    },
+    "The allowed sites" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I siti permessi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los sitios permitidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sites autorisés"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die erlaubten Websites"
+          }
+        }
+      }
+    },
+    "The caches of the project cannot be created" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cache del progetto non si può creare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La caché del proyecto no se puede crear"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le cache du projet ne peut pas être créé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Cache des Projekts kann nicht angelegt werden"
+          }
+        }
+      }
+    },
+    "The caches of the project cannot be deleted" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cache del progetto non si può eliminare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La caché del proyecto no se puede eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le cache du projet ne peut pas être supprimé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Cache des Projekts kann nicht gelöscht werden"
+          }
+        }
+      }
+    },
+    "The command was not run. %@. When this is solved, ask again." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il comando non è stato eseguito. %@. Quando è risolto, chiedi di nuovo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El comando no se ha ejecutado. %@. Cuando esté resuelto, vuelve a pedirlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La commande n'a pas été exécutée. %@. Quand ce sera résolu, demandez à nouveau."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Befehl wurde nicht ausgeführt. %@. Wenn das gelöst ist, frag noch einmal."
+          }
+        }
+      }
+    },
+    "The commands use these sites without asking, to read and to send. For every other one the app asks you. Here the list of dangerous sites does not apply." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I comandi usano questi siti senza chiedere, per leggere e per inviare. Per tutti gli altri l'app ti chiede. Qui l'elenco dei siti pericolosi non vale."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los comandos usan estos sitios sin preguntar, para leer y para enviar. Para todos los demás la app te pregunta. Aquí la lista de sitios peligrosos no se aplica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les commandes utilisent ces sites sans demander, pour lire et pour envoyer. Pour tous les autres, l'app vous demande. Ici, la liste des sites dangereux ne s'applique pas."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Befehle nutzen diese Websites ohne Nachfrage, zum Lesen und Senden. Bei allen anderen fragt dich die App. Die Liste gefährlicher Websites gilt hier nicht."
+          }
+        }
+      }
+    },
+    "The fence of macOS did not pass its test, so light projects cannot run commands" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recinto di macOS non ha superato la sua prova, quindi i progetti leggeri non possono eseguire comandi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El recinto de macOS no ha superado su prueba, así que los proyectos ligeros no pueden ejecutar comandos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'enclos de macOS n'a pas réussi son test : les projets légers ne peuvent pas exécuter de commandes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Zaun von macOS hat seinen Test nicht bestanden, daher können leichte Projekte keine Befehle ausführen"
+          }
+        }
+      }
+    },
+    "The files cannot be copied: %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I file non si possono copiare: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los archivos no se pueden copiar: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers ne peuvent pas être copiés : %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dateien können nicht kopiert werden: %@"
+          }
+        }
+      }
+    },
+    "The folder is not there, or macOS does not let Dwarfshell read it" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cartella non c'è, o macOS non lascia che Dwarfshell la legga"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carpeta no está, o macOS no deja que Dwarfshell la lea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier n'est pas là, ou macOS ne laisse pas Dwarfshell le lire"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner ist nicht da, oder macOS lässt Dwarfshell ihn nicht lesen"
+          }
+        }
+      }
+    },
+    "The folder of the project has become a link to another one: it will not be used" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cartella del progetto è diventata un collegamento a un'altra: non verrà usata"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carpeta del proyecto se ha convertido en un enlace a otra: no se usará"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier du projet est devenu un lien vers un autre : il ne sera pas utilisé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Projektordner ist zu einem Verweis auf einen anderen geworden: Er wird nicht benutzt"
+          }
+        }
+      }
+    },
+    "The folder of the project is not there any more, or macOS does not let Dwarfshell read it: %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cartella del progetto non c'è più, o macOS non lascia che Dwarfshell la legga: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carpeta del proyecto ya no está, o macOS no deja que Dwarfshell la lea: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier du projet n'est plus là, ou macOS ne laisse pas Dwarfshell le lire : %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Projektordner ist nicht mehr da, oder macOS lässt Dwarfshell ihn nicht lesen: %@"
+          }
+        }
+      }
+    },
+    "The permission is only for this exact name. You can take it back in the project's “Sites” tab." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il permesso vale solo per questo nome esatto. Puoi toglierlo nella scheda “Siti” del progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El permiso es solo para este nombre exacto. Puedes retirarlo en la pestaña “Sitios” del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'autorisation ne vaut que pour ce nom exact. Vous pouvez la retirer dans l'onglet “Sites” du projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erlaubnis gilt nur für genau diesen Namen. Du kannst sie im Tab “Websites” des Projekts zurücknehmen."
+          }
+        }
+      }
+    },
+    "The project has too many files" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto ha troppi file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto tiene demasiados archivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet a trop de fichiers"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt hat zu viele Dateien"
+          }
+        }
+      }
+    },
+    "The project is larger than 1 GB and is on another disk" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto supera 1 GB ed è su un altro disco"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto supera 1 GB y está en otro disco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet dépasse 1 Go et se trouve sur un autre disque"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt ist größer als 1 GB und liegt auf einem anderen Laufwerk"
+          }
+        }
+      }
+    },
+    "The project lives in this folder of the Mac. These are your real files, not copies: the agent can read, change and delete all of them, and nothing outside." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto vive in questa cartella del Mac. Sono i tuoi file veri, non copie: l'agente può leggerli, modificarli ed eliminarli tutti, e niente al di fuori."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto vive en esta carpeta del Mac. Son tus archivos reales, no copias: el agente puede leerlos, cambiarlos y eliminarlos todos, y nada de fuera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet vit dans ce dossier du Mac. Ce sont vos vrais fichiers, pas des copies : l'agent peut tous les lire, les modifier et les supprimer, et rien en dehors."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt lebt in diesem Ordner des Mac. Es sind deine echten Dateien, keine Kopien: Der Agent kann sie alle lesen, ändern und löschen, und nichts außerhalb."
+          }
+        }
+      }
+    },
+    "The project wants to use this site" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto vuole usare questo sito"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto quiere usar este sitio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet veut utiliser ce site"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt möchte diese Website nutzen"
+          }
+        }
+      }
+    },
+    "The saved versions cannot be deleted" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le versioni salvate non si possono eliminare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las versiones guardadas no se pueden eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les versions enregistrées ne peuvent pas être supprimées"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gesicherten Versionen können nicht gelöscht werden"
+          }
+        }
+      }
+    },
+    "There is no confirmation that the command stopped: it may still be running on the Mac, inside its fence." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c'è conferma che il comando si sia fermato: potrebbe essere ancora in esecuzione sul Mac, dentro il suo recinto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay confirmación de que el comando se haya detenido: puede seguir en ejecución en el Mac, dentro de su recinto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne confirme que la commande s'est arrêtée : elle tourne peut-être encore sur le Mac, dans son enclos."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Bestätigung, dass der Befehl beendet ist: Er läuft vielleicht noch auf dem Mac, in seinem Zaun."
+          }
+        }
+      }
+    },
+    "This copy no longer exists" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa copia non esiste più"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia ya no existe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette copie n'existe plus"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Kopie gibt es nicht mehr"
+          }
+        }
+      }
+    },
+    "This folder belongs to macOS or to somebody else: choose one of yours" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa cartella è di macOS o di qualcun altro: scegline una tua"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta es de macOS o de otra persona: elige una tuya"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier appartient à macOS ou à quelqu'un d'autre : choisissez-en un à vous"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner gehört macOS oder jemand anderem: Wähle einen eigenen"
+          }
+        }
+      }
+    },
+    "This folder is too wide: choose or create one inside it" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa cartella è troppo ampia: scegline o creane una al suo interno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carpeta es demasiado amplia: elige o crea una dentro de ella"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier est trop vaste : choisissez-en ou créez-en un à l'intérieur"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner ist zu umfassend: Wähle oder erstelle einen darin"
+          }
+        }
+      }
+    },
+    "What you open yourself" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che apri tu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que abres tú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous ouvrez vous-même"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du selbst öffnest"
+          }
+        }
+      }
+    },
+    "Work in a folder of the Mac" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavora in una cartella del Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabajar en una carpeta del Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travailler dans un dossier du Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In einem Ordner des Mac arbeiten"
+          }
+        }
+      }
+    },
+    "Your folder stays where it is, with all its files: %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua cartella resta dov'è, con tutti i suoi file: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carpeta se queda donde está, con todos sus archivos: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre dossier reste où il est, avec tous ses fichiers : %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Ordner bleibt, wo er ist, mit allen Dateien: %@"
+          }
+        }
+      }
+    },
+    "Already in this folder: %lld files or folders. The agent will be able to read, change and delete all of them." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Già in questa cartella: %lld file o cartelle. L'agente potrà leggerli, modificarli ed eliminarli tutti."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya en esta carpeta: %lld archivos o carpetas. El agente podrá leerlos, cambiarlos y eliminarlos todos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà dans ce dossier : %lld fichiers ou dossiers. L'agent pourra tous les lire, les modifier et les supprimer."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon in diesem Ordner: %lld Dateien oder Ordner. Der Agent kann sie alle lesen, ändern und löschen."
+          }
+        }
+      }
+    },
+    "Isolated project" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetto isolato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyecto aislado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet isolé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isoliertes Projekt"
+          }
+        }
+      }
+    },
+    "Light project" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetto leggero"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyecto ligero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet léger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leichtes Projekt"
+          }
+        }
+      }
+    },
+    "the site has no public address" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il sito non ha un indirizzo pubblico"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el sitio no tiene una dirección pública"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le site n'a pas d'adresse publique"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die Website hat keine öffentliche Adresse"
+          }
+        }
+      }
+    },
+    "Address of the repository" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indirizzo del repository"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección del repositorio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse du dépôt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse des Repositorys"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancella"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        }
+      }
+    },
+    "Copies code that already exists on GitHub or a similar site. The agent works on the copy, and you decide when to send the changes back." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia un codice che esiste già su GitHub o su un sito simile. L'agente lavora sulla copia, e decidi tu quando rimandare indietro le modifiche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia código que ya existe en GitHub o en un sitio parecido. El agente trabaja en la copia y tú decides cuándo devolver los cambios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copie du code qui existe déjà sur GitHub ou un site semblable. L'agent travaille sur la copie, et vous décidez quand renvoyer les modifications."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiert Code, den es auf GitHub oder einer ähnlichen Website schon gibt. Der Agent arbeitet an der Kopie, und du entscheidest, wann die Änderungen zurückgehen."
+          }
+        }
+      }
+    },
+    "In which folder?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In quale cartella?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿En qué carpeta?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans quel dossier ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In welchem Ordner?"
+          }
+        }
+      }
+    },
+    "No emoji with this name" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna emoji con questo nome"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún emoji con este nombre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun emoji avec ce nom"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Emoji mit diesem Namen"
+          }
+        }
+      }
+    },
+    "No folder chosen" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna cartella scelta"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna carpeta elegida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun dossier choisi"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Ordner gewählt"
+          }
+        }
+      }
+    },
+    "Nothing, start from scratch" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente, si parte da zero"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada, se empieza de cero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien, on part de zéro"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit nichts, ganz von vorn"
+          }
+        }
+      }
+    },
+    "Search all the emojis" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca tra tutte le emoji"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar entre todos los emojis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chercher parmi tous les emojis"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Emojis durchsuchen"
+          }
+        }
+      }
+    },
+    "The Mac downloads the code with your sign-in, which never enters the project." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Mac scarica il codice con il tuo accesso, che non entra mai nel progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Mac descarga el código con tu acceso, que nunca entra en el proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Mac télécharge le code avec votre accès, qui n'entre jamais dans le projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mac lädt den Code mit deiner Anmeldung, die nie in das Projekt gelangt."
+          }
+        }
+      }
+    },
+    "The agent will be able to read, change and delete everything in this folder, and nothing outside it. Choose one that you have, or create a new one." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente potrà leggere, modificare ed eliminare tutto in questa cartella, e niente al di fuori. Scegline una che hai già o creane una nuova."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente podrá leer, modificar y eliminar todo en esta carpeta, y nada fuera de ella. Elige una que ya tengas o crea una nueva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent pourra lire, modifier et supprimer tout ce qui est dans ce dossier, et rien en dehors. Choisissez-en un que vous avez déjà ou créez-en un."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent kann alles in diesem Ordner lesen, ändern und löschen, und nichts außerhalb. Wähle einen vorhandenen oder lege einen neuen an."
+          }
+        }
+      }
+    },
+    "The code of a repository" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il codice di un repository"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código de un repositorio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le code d'un dépôt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem Code eines Repositorys"
+          }
+        }
+      }
+    },
+    "The project is empty. The agent creates the files, and you can add yours whenever you want." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto è vuoto. L'agente crea i file, e tu puoi aggiungere i tuoi quando vuoi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto está vacío. El agente crea los archivos y tú puedes añadir los tuyos cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet est vide. L'agent crée les fichiers, et vous pouvez ajouter les vôtres quand vous voulez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt ist leer. Der Agent legt die Dateien an, und du kannst jederzeit eigene hinzufügen."
+          }
+        }
+      }
+    },
+    "What does it start with?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con che cosa comincia?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Con qué empieza?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec quoi commence-t-il ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Womit beginnt es?"
+          }
+        }
+      }
+    },
+    "Where does the agent work?" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove lavora l'agente?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dónde trabaja el agente?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où travaille l'agent ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo arbeitet der Agent?"
+          }
+        }
+      }
+    },
+    "You cannot change this later." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non si può cambiare in seguito."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede cambiar después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne pourrez pas le changer ensuite."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das lässt sich später nicht ändern."
+          }
+        }
+      }
+    },
+    "Other projects" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri progetti"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros proyectos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres projets"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Projekte"
+          }
+        }
+      }
+    },
+    "Recent conversations" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversazioni recenti"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversaciones recientes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversations récentes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Gespräche"
           }
         }
       }

@@ -31,7 +31,7 @@ public struct ContextUse: Sendable, Equatable {
         var n: [Kind: Int] = [:]
         func add(_ k: Kind, _ tokens: Int) { n[k, default: 0] += tokens }
         add(.instructions, Tokens.estimate(c.systemPrompt))
-        if c.project != nil, let d = try? JSONSerialization.data(withJSONObject: ToolCall.schema) { add(.instructions, (d.count + 2) / 3) }
+        if c.project != nil, let d = try? JSONSerialization.data(withJSONObject: ToolCall.schema(light: c.isLight == true)) { add(.instructions, (d.count + 2) / 3) }
         if let s = c.compaction { add(.summary, Tokens.estimate(Compactor.wrap(s.summary))) }
         let start = c.compaction?.tailStart ?? 0
         for (i, m) in c.messages.enumerated().dropFirst(start) {

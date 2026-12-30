@@ -92,8 +92,11 @@ struct ProjectIcon: View {
 struct ProjectLookEditor: View {
     @Binding var look: ProjectLook
     let slug: String
-    @State private var emoji = ""
-    @FocusState private var typesEmoji: Bool
+    /// Return chooses an emoji then, so it must not press the button of the window.
+    @Binding var isSearching: Bool
+    @State private var wanted = ""
+    @State private var names: EmojiNames?
+    @FocusState private var searches: Bool
 
     private static let emojis = ["🎨", "🖼️", "✏️", "📚", "🧪", "🔬", "🛠️", "🏗️", "🌱", "🌍", "🏔️", "🌊",
                                  "☀️", "🌙", "⭐️", "🔥", "🍕", "🍷", "🐱", "🐶", "🎬", "🎮", "🎯", "❤️"]
@@ -142,33 +145,39 @@ struct ProjectLookEditor: View {
                 }
             }
             VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text("Emoji").font(.callout).foregroundStyle(.secondary)
-                    Spacer()
-                    Button("All the emojis…") {
-                        typesEmoji = true
-                        // The panel of macOS writes where the cursor is.
-                        Task { try? await Task.sleep(for: .milliseconds(100)); NSApp.orderFrontCharacterPalette(nil) }
-                    }
-                    .buttonStyle(.link).font(.callout)
-                    .background(alignment: .trailing) {
-                        TextField(text: $emoji) { Text(verbatim: "Emoji") }.textFieldStyle(.plain).focused($typesEmoji).focusEffectDisabled()
-                            .frame(width: 20).opacity(0.01).allowsHitTesting(false).accessibilityHidden(true)
-                            .onChange(of: emoji) {
-                                if let e = emoji.last(where: \.isEmoji) { look.icon = String(e) }
-                                if !emoji.isEmpty { emoji = "" }
-                            }
+                Text("Emoji").font(.callout).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                    TextField("Search all the emojis", text: $wanted).textFieldStyle(.plain).focused($searches)
+                        .onSubmit { if let e = found.first { look.icon = e } }
+                    if !wanted.isEmpty {
+                        Button { wanted = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).contentShape(.rect) }
+                            .buttonStyle(.plain).help("Clear").accessibilityLabel("Clear")
                     }
                 }
-                LazyVGrid(columns: columns, spacing: 2) {
-                    // One picked from the panel comes first.
-                    let other = look.icon.flatMap { $0.hasPrefix("jelly:") || Self.emojis.contains($0) ? nil : $0 }
-                    ForEach((other.map { [$0] } ?? []) + Self.emojis.prefix(other == nil ? 24 : 23), id: \.self) { e in
-                        Choice(isSelected: look.icon == e, tint: tint, name: Text(verbatim: e)) { look.icon = e } label: { _ in Text(verbatim: e).font(.system(size: 19)) }
+                .padding(.horizontal, 9).frame(height: 28)
+                .background(.primary.opacity(0.06), in: .rect(cornerRadius: 8))
+                // Always two rows, so that nothing moves while the user types.
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 2) {
+                        ForEach(found, id: \.self) { e in
+                            Choice(isSelected: look.icon == e, tint: tint, name: Text(verbatim: e)) { look.icon = e } label: { _ in Text(verbatim: e).font(.system(size: 19)) }
+                        }
                     }
                 }
+                .frame(height: 68).scrollIndicatorsFlash(trigger: wanted)
+                .overlay { if found.isEmpty, names != nil { Text("No emoji with this name").font(.callout).foregroundStyle(.secondary) } }
             }
         }
+        .onChange(of: searches) { isSearching = searches }
+        .task { names = await Task.detached { [l = AppLanguage.running] in EmojiNames(language: l) }.value }
+    }
+
+    /// Without a search, some to start from. One chosen elsewhere comes first.
+    private var found: [String] {
+        guard wanted.allSatisfy(\.isWhitespace) else { return names?.find(wanted) ?? [] }
+        let other = look.icon.flatMap { $0.hasPrefix("jelly:") || Self.emojis.contains($0) ? nil : $0 }
+        return (other.map { [$0] } ?? []) + Self.emojis.prefix(other == nil ? 24 : 23)
     }
 }
 
@@ -203,30 +212,23 @@ struct CustomizeProjectSheet: View {
     @Environment(\.dismiss) private var dismiss
     let project: String
     @State var look: ProjectLook
+    @State private var isSearching = false
 
     var body: some View {
         let taken = model.isTaken(look.cleanTitle, except: project)
         VStack(alignment: .leading, spacing: 14) {
             Text("Customize the project").font(.title2.bold())
-            ProjectLookEditor(look: $look, slug: project)
+            ProjectLookEditor(look: $look, slug: project, isSearching: $isSearching)
             Text(taken ? "A project with this name already exists" : "Its folder and its branch keep the name “\(project)”.")
                 .font(.callout).foregroundStyle(taken ? Color.red : .secondary)
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Save") { model.change(project) { $0.take(look) }; dismiss() }.keyboardShortcut(.defaultAction)
+                Button("Save") { model.change(project) { $0.take(look) }; dismiss() }.keyboardShortcut(isSearching ? nil : .defaultAction)
                     .disabled(look.cleanTitle.isEmpty || taken)
             }
         }
         .padding(20).frame(width: 480)
-    }
-}
-
-private extension Character {
-    /// Digits and # are emojis too, for Unicode, until something follows them.
-    var isEmoji: Bool {
-        guard let first = unicodeScalars.first, first.properties.isEmoji else { return false }
-        return first.properties.isEmojiPresentation || unicodeScalars.count > 1
     }
 }
 

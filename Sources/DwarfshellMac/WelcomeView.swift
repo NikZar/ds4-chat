@@ -170,6 +170,7 @@ private struct ProjectsPage: View {
         if !lima, !LimaInstaller.isSupported { TerminalButton() }
         Divider()
         VStack(alignment: .leading, spacing: 18) {
+            Fact(.folder, "Or without a virtual machine", "A light project works on the Mac, in a folder you choose, and needs nothing of the above. macOS keeps the agent inside the folder: it is quicker to start, and a thinner wall.")
             Fact(.approval, "As free as you want", "In each project you choose whether the agent works on its own or asks before every command, and which sites it can read.")
             Fact(.key, "Your keys stay outside", "The agent can use a key without seeing it, and only with its own site.")
         }

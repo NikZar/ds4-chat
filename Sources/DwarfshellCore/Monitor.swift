@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// One line of the guardian's log. Written in the VM, out of the agent's reach.
-public struct WebAccess: Decodable, Sendable, Equatable {
+public struct WebAccess: Codable, Sendable, Equatable {
     public var t: Double
     public var host: String
     public var method: String

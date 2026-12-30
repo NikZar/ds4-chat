@@ -308,11 +308,12 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         s.serve_forever()
         """#
 
-    private func start(_ runner: any CommandRunner, _ text: String) throws -> (ChatEngine, UUID, ConversationStore) {
+    private func start(_ runner: any CommandRunner, _ text: String, folder: String? = nil) throws -> (ChatEngine, UUID, ConversationStore) {
         let dir = try temporary()
         try executable(Self.fake, dir.appending(path: "ds4-server"))
         let store = try ConversationStore(folder: dir.appending(path: "c"))
         let e = ChatEngine(store: store, runner: runner)
+        e.lightFolder = { _ in folder }
         let id = e.newConversation(effort: .low)
         e.setProject("test", for: id)
         e.send(text, to: id)
@@ -326,6 +327,47 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     }
 
     private func idle(_ e: ChatEngine) -> Bool { e.queue.isEmpty && e.activity == .idle }
+
+    /// The whole path of a light project: real commands, in a fence on this Mac.
+    @Test(.timeLimit(.minutes(1))) func lightProjectsRunOnTheMac() async throws {
+        let p = try LightPlace(), light = LightMode(support: p.root.appending(path: "support"), caches: p.root.appending(path: "caches"))
+        light.set(p.folder, for: "test")
+        let places = Places(workshop: Workshop(limactl: "/usr/bin/false", scripts: p.root), light: light)
+        let (e, id, store) = try start(places, "go", folder: p.folder)
+        #expect(e.conversation(id)?.isLight == true && e.conversation(id)!.systemPrompt.contains(p.folder) && !e.conversation(id)!.systemPrompt.contains("Ubuntu"))
+        try await until { e.proposal?.conversation == id && e.activity == .confirming }
+        // An iPhone of version 0.1 would say that it does not run on the Mac.
+        #expect(e.question != nil && e.remoteQuestion == nil)
+        e.approve(e.proposal!.id)
+        try await until { idle(e) && e.conversation(id)?.messages.first?.changes != nil }
+        let m = e.conversation(id)!.messages
+        try #require(m.count == 4)
+        #expect(m[2].record?.outcome == .finished && m[2].record?.exitCode == 127 && m[3].text.contains("cmd0: command not found"), "\(m[3].text)")
+        #expect(m[0].snapshot != nil && e.alert == nil)
+        #expect(try store.load().conversations.first { $0.id == id }?.isLight == true)
+        e.moveFolder(of: "test", from: p.folder, to: "/new")
+        #expect(e.conversation(id)!.systemPrompt.contains("in the folder /new, which"))
+        await e.shutdown()
+    }
+
+    @Test func eachProjectGoesToItsPlace() async throws {
+        let p = try LightPlace(), light = LightMode(support: p.root.appending(path: "support"), caches: p.root.appending(path: "caches"))
+        light.set(p.folder, for: "light")
+        let places = Places(workshop: Workshop(limactl: "/usr/bin/false", scripts: p.root), light: light), setup = WorkshopSetup(places)
+        await setup.refresh("light"); await setup.refresh("other")
+        #expect(setup.state("light") == .ready && setup.state("other") != .ready && places.needsVM("other") && !places.needsVM("light"))
+        #expect(await places.run(CommandJob("echo hi", in: "other", limit: 100), question: nil).outcome == .notRun)
+        // More space for the VM does not concern it.
+        try await setup.hold { #expect(setup.state("light") == .ready) }
+        // A phone can take a site away, not give one nor open the web.
+        _ = try await places.add("example.org", in: "light")
+        #expect(try await places.change(.web(.read), in: "light") == .refused)
+        #expect(try await places.change(.allow("example.net"), in: "light") == .refused)
+        #expect(try await places.change(.remove("example.org"), in: "light") == nil)
+        #expect(try await places.web(in: "light").sites.isEmpty)
+        let saved = try JSONDecoder().decode(ProjectSettings.self, from: JSONEncoder().encode(ProjectSettings.light("/x")))
+        #expect(saved.lightFolder == "/x" && saved.confirmsEverything)
+    }
 
     @Test(.timeLimit(.minutes(1))) func notesTheFilesOfEachRequest() async throws {
         let (e, id, store) = try start(FakeRunner(), "go")

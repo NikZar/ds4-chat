@@ -47,6 +47,10 @@ cat > "$app/Contents/Info.plist" <<P
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSMicrophoneUsageDescription</key><string>To dictate messages. The audio stays on this Mac and is not saved.</string>
+<key>NSDesktopFolderUsageDescription</key><string>To work in the folder you have chosen for a light project.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>To work in the folder you have chosen for a light project.</string>
+<key>NSDownloadsFolderUsageDescription</key><string>To work in the folder you have chosen for a light project.</string>
+<key>NSRemovableVolumesUsageDescription</key><string>To work in the folder you have chosen for a light project.</string>
 <key>NSLocalNetworkUsageDescription</key><string>To let your paired iPhone find this Mac. The two talk directly.</string>
 <key>NSBonjourServices</key><array><string>_dwarfshell._tcp</string></array>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>

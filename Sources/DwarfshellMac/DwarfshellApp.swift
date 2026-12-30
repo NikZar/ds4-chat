@@ -86,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model.remote.stop()
             await model.downloader.stop()
             await model.engine.shutdown()
+            await Task.detached { [light = model.light] in light.endEverything() }.value
             dock?.leave()
             app.reply(toApplicationShouldTerminate: true)
         }

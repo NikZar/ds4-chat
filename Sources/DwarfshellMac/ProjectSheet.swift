@@ -38,14 +38,14 @@ struct ProjectSheet: View {
                 ConfirmationMenu(project: project)
             }
             HStack(spacing: 6) {
-                ForEach(Tab.allCases, id: \.self) { t in
+                ForEach(model.isLight(project) ? [.files, .sites, .versions] : Tab.allCases, id: \.self) { t in
                     TabButton(tab: t, isSelected: tab == t) { tab = t }
                 }
             }
             Group {
                 // The address of the code and the keys stay on the Mac: they can be changed at any time.
                 if tab != .repository, tab != .keys, !works { EnvironmentCard(project: project) } else { switch tab {
-                case .files: ProjectFilesView(project: project)
+                case .files: if let f = model.settings(project).lightFolder { LightFolderView(project: project, folder: f) } else { ProjectFilesView(project: project) }
                 case .sites: SitesView(project: project)
                 case .versions: VersionsView(project: project)
                 case .repository: RepositoryView(project: project)
@@ -100,29 +100,32 @@ struct ConfirmationMenu: View {
         .fixedSize().accessibilityLabel(Text(title))
         .help("How much the agent does on its own")
         .popover(isPresented: $isOpen, arrowEdge: .top) {
-            AutonomyChoice(asksAlways: all) { v in
+            AutonomyChoice(asksAlways: all, isLight: model.isLight(project)) { v in
                 model.change(project) { $0.confirmsEverything = v }
                 isOpen = false
             } explain: { isOpen = false; explains = true }
         }
-        .sheet(isPresented: $explains) { AutonomyGuide(limit: model.commandsPerRequest) }
+        .sheet(isPresented: $explains) { AutonomyGuide(limit: model.commandsPerRequest, isLight: model.isLight(project)) }
     }
 }
 
 /// The two ways of working, each with what it means, and what never changes.
 struct AutonomyChoice: View {
     let asksAlways: Bool
+    var isLight = false
     let choose: (Bool) -> Void
     let explain: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            ChoiceRow(title: "Works on its own", detail: "Runs commands and changes the project's files without asking. For the web, the choice beside this one holds.",
+            ChoiceRow(title: "Works on its own", detail: isLight ? "Runs commands and changes the files in your folder without asking. For every new site it still asks."
+                      : "Runs commands and changes the project's files without asking. For the web, the choice beside this one holds.",
                    jelly: .agent, isChosen: !asksAlways) { choose(false) }
             ChoiceRow(title: "Asks every time", detail: "Waits for your yes before every command, even just to read a file.",
                    jelly: .approval, isChosen: asksAlways) { choose(true) }
             Divider().padding(.vertical, 4)
-            ChoiceFooter(text: "Either way the agent is isolated from the Mac: it works only in the project's environment. It never touches the Mac's files, and sees only the copies you give it.", explain: explain)
+            ChoiceFooter(text: isLight ? "Either way the agent works on your real files, on the Mac: macOS keeps it inside the project's folder, and hides your other files from it."
+                         : "Either way the agent is isolated from the Mac: it works only in the project's environment. It never touches the Mac's files, and sees only the copies you give it.", explain: explain)
         }
         .padding(8).frame(width: 360)
     }
@@ -185,7 +188,8 @@ struct VersionsView: View {
     var body: some View {
         let busy = model.engine.activity != .idle
         VStack(alignment: .leading, spacing: 12) {
-            Text("A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB. They do not include programs installed in the system.")
+            Text(model.isLight(project) ? "A copy of the folder before each of your requests that uses commands. The last 20 are kept. On the same disk, only what changes takes room."
+                 : "A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB. They do not include programs installed in the system.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             List(all ?? []) { s in
                 HStack {
@@ -206,7 +210,7 @@ struct VersionsView: View {
         }
         .task(id: busy) {
             guard !busy else { return }
-            do { all = try await model.workshop.snapshots(of: project); problem = nil } catch { problem = error.localizedDescription }
+            do { all = try await model.places.snapshots(of: project); problem = nil } catch { problem = error.localizedDescription }
         }
         .restoreDialog($chosen, project: project)
     }
@@ -233,7 +237,8 @@ private struct RestoreDialog: ViewModifier {
             Button("Restore") { model.restore(s, project: project) }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("All the files of “\(model.title(project))” go back to how they were then, including those changed by other chats. The app saves the current version first, so you can change your mind.")
+            Text(model.isLight(project) ? "Everything in the folder of “\(model.title(project))” goes back to how it was then, including what you have changed yourself. The app saves the current version first, so you can change your mind."
+                 : "All the files of “\(model.title(project))” go back to how they were then, including those changed by other chats. The app saves the current version first, so you can change your mind.")
         }
     }
 }

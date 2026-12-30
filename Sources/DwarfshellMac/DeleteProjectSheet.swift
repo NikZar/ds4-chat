@@ -13,6 +13,7 @@ struct DeleteProjectSheet: View {
 
     var body: some View {
         let chats = model.engine.conversations.count { $0.project == project && !$0.messages.isEmpty }
+        let folder = model.settings(project).lightFolder, isLight = folder != nil
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 ProjectIcon(project: project, size: 24).frame(width: 44, height: 44)
@@ -21,10 +22,14 @@ struct DeleteProjectSheet: View {
             }
             Text("This cannot be undone. These will be deleted:")
             VStack(alignment: .leading, spacing: 6) {
-                Label("The isolated environment, with all its files", jelly: .package)
+                if !isLight { Label("The isolated environment, with all its files", jelly: .package) }
                 Label("The saved versions", jelly: .history)
                 if chats > 0 { Label("Its chats: \(chats)", jelly: .thread) }
-                Label("The allowed sites and the keys", jelly: .key)
+                Label(isLight ? "The allowed sites" : "The allowed sites and the keys", jelly: isLight ? .globe : .key)
+            }
+            if let folder {
+                Label("Your folder stays where it is, with all its files: \(folder)", jelly: .folder)
+                    .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             }
             if let link = model.settings(project).repository {
                 Label("The changes you have not sent to \(link.url) will be lost. What is already there stays.", jelly: .warning)

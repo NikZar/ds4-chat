@@ -43,6 +43,8 @@ public final class ChatEngine {
     public let server = ServerController()
     /// Whether every command of a project needs a yes, or only what crosses its borders.
     @ObservationIgnored public var confirmsEverything: @MainActor (String) -> Bool = { _ in true }
+    /// The folder of a light project, whose commands run on the Mac. Nil for the others.
+    @ObservationIgnored public var lightFolder: @MainActor (String) -> String? = { _ in nil }
     /// The keys the user gave to a project. Asked before every command: when it
     /// throws, the command does not run.
     @ObservationIgnored public var keys: @Sendable (String) async throws -> [KeyGrant] = { _ in [] }
@@ -136,8 +138,17 @@ public final class ChatEngine {
     public func setProject(_ name: String?, for id: UUID) {
         update(id) {
             guard $0.messages.isEmpty, $0.project != name else { return }
+            let folder = name.flatMap(lightFolder)
             $0.project = name
-            $0.systemPrompt = Conversation.defaultSystemPrompt(project: name)
+            $0.isLight = folder == nil ? nil : true
+            $0.systemPrompt = Conversation.defaultSystemPrompt(project: name, folder: folder)
+        }
+    }
+
+    /// The user has moved the folder of a light project: its chats must know where it is now.
+    public func moveFolder(of project: String, from old: String, to new: String) {
+        for c in conversations where c.project == project && c.isLight == true {
+            update(c.id) { $0.systemPrompt = $0.systemPrompt.replacing("in the folder \(old), which", with: "in the folder \(new), which") }
         }
     }
 
@@ -335,7 +346,7 @@ public final class ChatEngine {
         // The list may have changed since the last message. Without the VM
         // there is nothing to say: the first command will explain.
         if let runner, let project = c.project, let web = try? await runner.web(in: project) {
-            let known = Site.lastNote(c.messages[(c.compaction?.tailStart ?? 0)...]), now = Site.note(web.sites, mode: web.mode)
+            let known = Site.lastNote(c.messages[(c.compaction?.tailStart ?? 0)...]), now = Site.note(web.sites, mode: web.mode, light: c.isLight == true)
             if now != known, known != nil || web.mode != .chosen || web.sites.contains(where: { !Site.packages.contains($0.host) }) {
                 message.note = [message.note, now].compactMap(\.self).joined(separator: "\n\n")
                 update(id) { $0.messages[$0.messages.count - 1].note = message.note }
@@ -443,6 +454,7 @@ public final class ChatEngine {
     /// Every call gets a result, whatever happens. False ends the turn.
     private func handle(_ calls: [ToolCall], _ id: UUID) async -> Bool {
         defer { proposal = nil }
+        let isLight = conversation(id)?.project.flatMap(lightFolder) != nil
         var skip = false, problem: String?
         for call in calls {
             var started: Date?, job: CommandJob?, unanswered: [String] = []
@@ -493,7 +505,7 @@ public final class ChatEngine {
             case .refuse:
                 add(.refused, """
                     The user refused this command. It was not executed and nothing changed. Do not try it again in \
-                    another form and do not suggest running it on the Mac. Ask the user what they prefer.
+                    another form\(isLight ? "" : " and do not suggest running it on the Mac"). Ask the user what they prefer.
                     """)
                 skip = true
             case .run:
@@ -530,12 +542,17 @@ public final class ChatEngine {
                     skip = true
                 }
                 if !r.stopConfirmed {
-                    alert = String(localized: "There is no confirmation that the command stopped: it may still be running in the workshop, never on the Mac.")
+                    alert = isLight ? String(localized: "There is no confirmation that the command stopped: it may still be running on the Mac, inside its fence.")
+                        : String(localized: "There is no confirmation that the command stopped: it may still be running in the workshop, never on the Mac.")
                 }
             }
         }
         if Task.isCancelled { fail(id, nil); return false }
-        if let problem { fail(id, String(localized: "The command was not run, neither in the project nor on the Mac. \(problem). When this is solved, ask again.")); return false }
+        if let problem {
+            fail(id, isLight ? String(localized: "The command was not run. \(problem). When this is solved, ask again.")
+                : String(localized: "The command was not run, neither in the project nor on the Mac. \(problem). When this is solved, ask again."))
+            return false
+        }
         return true
     }
 
@@ -586,7 +603,7 @@ public final class ChatEngine {
                 _ = try await runner.restore(snapshot, in: project)
                 for c in self.conversations where c.project == project && !c.messages.isEmpty {
                     self.update(c.id) {
-                        $0.pendingNote = "[The user has put the files of /project back to an earlier copy. Look at them again before relying on earlier results.]"
+                        $0.pendingNote = "[The user has put the files of the project back to an earlier copy. Look at them again before relying on earlier results.]"
                         // Copies are named by their time.
                         for i in $0.messages.indices where $0.messages[i].changes != nil {
                             let later = ($0.messages[i].snapshot ?? "") >= snapshot
@@ -638,7 +655,7 @@ public final class ChatEngine {
                 r = Reply()
                 activity = .reading
                 try await receive(client.stream(c.wireMessages(upTo: c.messages.count - 1),
-                                                effort: c.effort, maxTokens: room, tool: tool),
+                                                effort: c.effort, maxTokens: room, tool: tool, light: c.isLight == true),
                                   into: &r, id: id, escapeLoops: attempt < 2)
                 if !r.looped { break }
                 // The API cannot close a thought from outside, so ask again
@@ -747,7 +764,7 @@ public final class ChatEngine {
             guard limit >= 256 else { throw ChatError("there is no room left for the summary") }
             var summary = "", finish = ""
             for try await e in client.stream(c.wireMessages(upTo: end) + [ask], effort: c.effort, maxTokens: limit,
-                                           tool: c.project != nil) {
+                                           tool: c.project != nil, light: c.isLight == true) {
                 if case .content(let s) = e { summary += s }
                 if case .finish(let s) = e { finish = s }
             }

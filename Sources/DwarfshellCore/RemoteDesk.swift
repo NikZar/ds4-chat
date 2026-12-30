@@ -27,6 +27,9 @@ extension ChatEngine {
     public var remoteQuestion: (key: String, question: MacQuestion)? {
         guard let q = question, let p = proposal else { return nil }
         if activity == .confirming {
+            // An iPhone of version 0.1 writes “never on the Mac” under every command.
+            // Here it would not be true, so this yes is given only on the Mac.
+            guard lightFolder(p.project) == nil else { return nil }
             return (q.id, MacQuestion(chat: p.conversation, project: p.project, subject: .command(p.command, warning: p.warning)))
         }
         guard let r = siteRequests.first else { return nil }
@@ -73,16 +76,20 @@ extension ProjectPage {
     }
 }
 
-extension Workshop {
+extension Places {
     /// What a phone may ask of the guardian. The rules are read again, so that
     /// a change is done only when the guardian says so.
     public func change(_ c: ProjectChange, in project: String) async throws -> ChangeProblem? {
         guard c.isAllowed else { return .refused }
+        if isLight(project) {
+            // There a site can also receive any file, and only the Mac explains it.
+            guard case .remove = c else { return .refused }
+        }
         switch c {
         case .asksEverything: return .refused
         case .web(let w):
             guard let m = WebMode(rawValue: w.rawValue) else { return .refused }
-            _ = try await setWeb(m, in: project)
+            _ = try await workshop.setWeb(m, in: project)
         case .allow(let h):
             // Adding it again would take away more than the user meant to change.
             if try await web(in: project).sites.contains(where: { $0.host == h }) { return nil }

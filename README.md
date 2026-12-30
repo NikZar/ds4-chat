@@ -16,6 +16,9 @@ isolated way. It combines three layers:
 | System containers, one for each project | Keep the projects away from each other |
 | A firewall and a filtering proxy | Leave one way out to the Internet, with the sites you choose |
 
+For who does not want a virtual machine there are also [light projects](#light-projects): the agent works on the
+Mac, in one folder, and only macOS holds it there. It is a thinner wall, and never the starting choice.
+
 The engine itself is not in the box yet: `ds4-server` runs on the Mac as a normal program, reachable only
 from the Mac itself. It runs no commands, it only reads and writes text. As a first attempt, it has not
 been reviewed by security experts: [Architecture](#architecture) explains how it works and where its limits are.
@@ -75,13 +78,18 @@ the first steps, in "Status" or under the message: the app downloads the officia
 in `Lima` in the [data folder](#data), about 115 MB. This needs macOS 26. On an older one use
 [Homebrew](https://brew.sh): `brew install lima`. A Lima from Homebrew is always used first.
 
-In a new chat, open the menu under the message, choose "New project…" and give it a name. The first
+In a new chat, open the menu under the message, choose "New project…", give it a name and keep "Isolated project". The first
 time, choose "Create the virtual machine…" and confirm. The app then installs the rest by itself,
 inside the virtual machine and not on the Mac: Ubuntu, LXD, Workshop and mitmproxy. It takes several
 minutes, only once.
 
 To check it, ask in the project: "Create a file hello.txt and show me what is in it". The command
 appears in the chat and runs in the workshop.
+
+### Or a light project, without a virtual machine
+
+In "New project…" give it a name, choose "Light project", then a folder of the Mac. There is nothing to install. Read [what holds
+the agent](#light-projects), and what does not, before you choose a folder with files you care about.
 
 ### If something does not work
 
@@ -207,6 +215,10 @@ flowchart TB
         app["Dwarfshell"]
         model["ds4-server, included in the app:<br/>the model"]
         files["Your files"]
+        subgraph fence["Fence of macOS, one for each command of a light project"]
+            cl["Commands, in the folder you chose"]
+        end
+        filter["Site filter, inside the app"]
     end
     subgraph vm["Virtual machine lab4"]
         guardian["Site guardian"]
@@ -229,6 +241,10 @@ flowchart TB
     files <-->|"only copies, started by you"| app
     app -->|"commands and copies"| ca
     app -->|"commands and copies"| cb
+    app -->|"commands"| cl
+    cl -->|"the only way out"| filter
+    app <-->|"your sites, questions, log"| filter
+    filter -->|"only the sites you allow"| internet
     ca --> guardian
     cb --> guardian
     app <-->|"your choices, site packs, questions, log"| guardian
@@ -243,7 +259,8 @@ flowchart TB
 ```
 
 The model runs nothing: it proposes text. The workshops see neither the Mac nor each other. The
-guardian is in the VM but outside the workshops, so the agent cannot change it.
+guardian is in the VM but outside the workshops, so the agent cannot change it. A light project uses none
+of the VM: its commands run on the Mac, each inside a fence.
 
 ### From an iPhone
 
@@ -401,6 +418,8 @@ sequenceDiagram
     A-->>M: result, treated as data
 ```
 
+In a light project the workshop is the fence, and the guardian is the filter inside the app: see [Light projects](#light-projects).
+
 ### How the guardian decides
 
 ```mermaid
@@ -496,6 +515,9 @@ be closed.
 | Allowed sites | VM, `/var/lib/ds4-proxy/projects.json` | No |
 | Blocked sites and the public list | VM, `/var/lib/ds4-proxy/blocked.json` and `dangerous.txt` | No |
 | Copies of the files | VM, `~/copies/NAME` | No |
+| Light projects: files | Mac, the folder you chose | Yes, all of it |
+| Light projects: copies, sites, log of web accesses | Mac, `Light` in the data folder | No |
+| Light projects: caches of the programs | Mac, `~/Library/Caches/Dwarfshell/Light/NAME` | Yes, only of its own project |
 | Repository, with Git's copy | Mac, `Repositories` in the data folder | Only the code |
 | Keys | The Mac's Keychain | No, only a placeholder |
 | Project choices, and how often you allowed a site once | Mac, app preferences | No |
@@ -518,7 +540,9 @@ Each project has its own choice, saved on the Mac:
 | **Works on its own** (default) | For the web only, as chosen for the project. Commands run on their own |
 | **Asks every time** | Before every command too |
 
-Either way the agent is isolated from the Mac. On its own, it also asks when it cannot copy the files, and every 25 commands of the same request
+A light project starts with "Asks every time", whatever the starting values.
+
+Either way the agent of an isolated project never touches the Mac, and that of a light one stays in its folder. On its own, it also asks when it cannot copy the files, and every 25 commands of the same request
 (or 10, or 50). A request can ask 10 questions about sites at most: after that, the answer is no.
 
 In the settings (⌘,), "Chats and projects" holds all the starting values. For a chat, how much it
@@ -545,6 +569,8 @@ Before the first command of each request the app copies the project's files out 
 `~/copies/NAME` in the VM. "Go back to before this request", under the message, puts them back as they
 were; "Versions" lists the copies. Restoring can be undone too. The latest 20 copies are kept, 4 GB at
 most; a project over 1 GB is not copied. Programs installed in the workshop's system do not go back.
+
+A light project is copied in the same way, on the Mac: see [Light projects](#light-projects).
 
 ### A repository
 
@@ -626,6 +652,12 @@ and the app draws them; a line that it cannot read is left out.
 | `Sources/DwarfshellCore/ContextUse.swift`, `Sources/DwarfshellMac/ContextPanel.swift` | What fills the context, by kind. The total comes from the model, the split is an estimate |
 | `Sources/DwarfshellCore/IdleTimer.swift` | When the unused model leaves the memory |
 | `Sources/DwarfshellCore/Workshop.swift` | Runs and stops commands in the workshop |
+| `Sources/DwarfshellCore/ProjectPlace.swift` | Sends each project to its own place: the VM, or the Mac |
+| `Sources/DwarfshellCore/LightMode.swift` | Light projects: runs and stops commands on the Mac |
+| `Sources/DwarfshellCore/Fence.swift`, `Sources/CFence` | The rules of the fence, its test, and how to find what runs in it |
+| `Sources/DwarfshellCore/LightFolder.swift` | Which folders can become a light project |
+| `Sources/DwarfshellCore/LightFilter.swift`, `Sources/DwarfshellCore/LightSites.swift` | The way out to the web of light projects, their sites and their log |
+| `Sources/DwarfshellCore/LightCopies.swift` | Copies and restoring of light projects |
 | `Sources/DwarfshellCore/ProjectFiles.swift` | Copies between Mac and project |
 | `Sources/DwarfshellCore/Sites.swift` | Talks to the guardian |
 | `Sources/DwarfshellCore/SitePacks.swift` | The packs of sites by theme |
@@ -655,8 +687,8 @@ and the app draws them; a line that it cannot read is left out.
 ## Isolated projects
 
 A new chat can be "Chat only" or work in a project. In a project the model has a single tool: proposing
-a Bash command. The app always shows the exact command and runs it only in the workshop, never on the
-Mac.
+a Bash command. The app always shows the exact command. In an isolated project it runs only in the workshop, never on the
+Mac. In a [light](#light-projects) one it runs on the Mac, in the folder of the project.
 
 The microphone (⇧⌘D) writes what you say into the message; sending stays yours. The transcription uses
 the speech model of macOS (from version 26), which runs on the Mac: the audio is not saved and does not
@@ -666,8 +698,8 @@ language: at first it is the app's.
 A double click on the top makes the window fill the usable screen, the next one puts it back as it was.
 
 Pinned projects are at the top of the sidebar (⌘1…⌘9): a click opens the latest chat and shows only
-those of the project. "All chats" (⌘0) goes back to the list. At the bottom are "New chat" and the
-settings.
+those of the project. "All chats" (⌘0) goes back to the list. The others are under "Other projects",
+closed until you open it: drag one onto the pinned projects to pin it, or drag a pinned one away. At the bottom are "New chat" and the settings.
 
 The settings (⌘,) take the place of the chats in the same window: the sidebar lists the pages, the card
 shows the one you choose. "Back to the chats" (Esc) returns to the chat you left, as it was; a mark
@@ -716,18 +748,93 @@ VM stays on when the app closes: `limactl stop lab4`.
 
 The same steps from the terminal: `workshop/prepare-environment.sh lab4 NAME`.
 
+## Light projects
+
+A light project lives in a folder of the Mac that you choose, and its commands run on the Mac itself. There is
+nothing to download, it starts at once and it uses the tools of the Mac. In exchange the wall is thinner: a
+virtual machine is another computer, here only the rules of macOS hold the agent. For code you do not trust,
+use an isolated project. A project never changes from one kind to the other.
+
+```mermaid
+flowchart TD
+    c["Command of the agent"] --> t{"Has the fence passed<br/>its test since the launch?"}
+    t -->|"no"| stop["Nothing runs"]
+    t -->|"yes"| f{"Is the folder still<br/>the one you chose?"}
+    f -->|"no"| stop
+    f -->|"yes"| k["Copy of the folder,<br/>if it is the first of the request"]
+    k --> run["Runs in the fence"]
+    run -->|"the project's folder and its caches"| ok["Reads and writes"]
+    run -->|"macOS and its developer tools"| read["Only reads"]
+    run -->|"everything else on the Mac"| no["Refused by macOS"]
+    run -->|"the web"| w{"Site allowed?"}
+    w -->|"yes"| out["Connects"]
+    w -->|"no"| ask{"The app asks you"}
+    ask -->|"once, always"| out
+    ask -->|"no, or no answer"| no
+    run --> fin["At the end, or with Stop:<br/>all that it started is closed"]
+```
+
+**The fence.** `sandbox-exec`, which is part of macOS, starts each command with everything forbidden except what
+is listed in `Fence.swift`. The command does not see your other files, the names in your home folder, your Keychain, the other
+programs that are running or the environment of the app. It cannot open programs, control other apps, use `sudo`, start by itself later, listen on a
+port or look up names on the network. Apple calls `sandbox-exec` deprecated, though macOS itself still relies on
+the same mechanism. So at each launch, before any command, the app tries to read, write and connect outside a fence: if
+anything passes, light projects stop working instead of working without it.
+
+**The end of a command.** Each fence carries a name that no program can take off, not even one that detaches itself. The app
+finds by that name all that a command has started, and closes it when the command ends, when you press "Stop",
+after 2 minutes, and when the app closes or opens.
+
+**The folder.** Not the home folder, Desktop, Documents, Downloads or a disk as a whole, but any folder inside them. Not where macOS and the apps keep
+their settings, nor where Dwarfshell or its model are. Two light projects cannot share files.
+
+**Git.** The agent can commit in a repository that is already there. It cannot create one, nor write the
+settings and the hooks of Git: the Git you use yourself would run them, outside the fence.
+
+**The web.** The only way out is a filter inside the app. It asks you for every new site, starting from the package
+sites. It does not open encrypted connections and installs no certificate, so it cannot tell reading from sending:
+a yes covers both, for that exact name. It connects only to public addresses that it looked up itself, on the ordinary
+ports, and checks that the name inside the connection is the one you allowed. Each command has its own
+password for the filter, which is worth nothing afterwards. Sites you block here are blocked in all light projects.
+
+**Going back.** Before the first command of each request the app copies the folder to its own data, where the agent
+cannot reach. On the same disk macOS shares what has not changed, so a copy is quick and takes little room; on another disk
+the limit is 1 GB. The latest 20 are kept. Restoring puts back everything in the folder, your own changes too, and can be undone.
+
+**Deleting.** The app deletes its copies, the sites and the caches. Your folder stays as it is.
+
+**From an iPhone.** A light project can be followed, and a site allowed once. Its commands are approved only on the Mac.
+
+**What it cannot stop**
+
+- What you open or run yourself is outside the fence. A script, a `Makefile` or a settings file of an editor changed by the agent does what it says once
+  you use it: look at the changes first.
+- A site you allow can receive any file of the folder. The public list of dangerous sites does not apply here.
+- Some services put many sites behind one address. A program made for it could hide a second name from the filter, and reach
+  another site of the same service as the one you allowed.
+- A folder made to look like a Git repository, even without the name `.git`, can make your own Git run what its settings say if you
+  use Git inside it. The fence protects the ordinary `.git`, not such a trap.
+- A command can use all the processor, the memory and the disk of the Mac until it ends.
+- A flaw in macOS would open the fence.
+
+Not there, compared with an isolated project: repositories sent from the app, keys, site packs, reading the whole web, and installing
+programs for the whole system.
+
 ## Tests
 
 ```sh
 swift test
 swift run dwarfshell-check ../ds4         # with the real model, about a minute
 swift run dwarfshell-check ../ds4 test    # real commands in the project "test", approved automatically
+swift run dwarfshell-check ../ds4 light   # a light project, with the real model and no VM
 swift run dwarfshell-check - test         # only the workshop, without a model
 swift run dwarfshell-check - voice        # dictation, from a synthetic macOS voice (it_IT for Italian)
 swift run dwarfshell-check - delete       # makes the project test-delete and deletes it
 swift run dwarfshell-check - space        # makes a VM of its own, changes its space and deletes it
 swift run dwarfshell-check - git          # repositories, with a fake GitHub on disk; empties the project test-git
 ```
+
+`LightTests.swift` tries to get out of the fence and around the filter, with real commands on this Mac.
 
 The project `test` must have been prepared first, from the app or with `prepare-environment.sh`.
 

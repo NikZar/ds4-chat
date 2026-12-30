@@ -38,9 +38,9 @@ struct ProposalCard: View {
     let proposal: ChatEngine.Proposal
 
     var body: some View {
-        let running = model.engine.activity != .confirming
+        let running = model.engine.activity != .confirming, isLight = model.isLight(proposal.project)
         VStack(alignment: .leading, spacing: 10) {
-            Label(running ? "Running in the workshop “\(proposal.project)”" : "Run this command?", jelly: .terminal)
+            Label(!running ? "Run this command?" : isLight ? "Running on the Mac, in the folder of “\(model.title(proposal.project))”" : "Running in the workshop “\(proposal.project)”", jelly: .terminal)
                 .font(.headline)
             CommandText(command: proposal.command)
             if let w = proposal.warning, !running { Label(w, jelly: .warning).font(.callout).foregroundStyle(.orange) }
@@ -49,7 +49,7 @@ struct ProposalCard: View {
                     ProgressView().controlSize(.small)
                     Button("Stop") { model.engine.stop() }
                 } else {
-                    Text("Only in the workshop “\(proposal.project)”, never on the Mac").font(.callout).foregroundStyle(.secondary)
+                    Text(isLight ? "On the Mac, only in the folder of “\(model.title(proposal.project))”" : "Only in the workshop “\(proposal.project)”, never on the Mac").font(.callout).foregroundStyle(.secondary)
                     Spacer()
                     Button("Decline") { model.engine.refuse(proposal.id) }
                     Button("Run") { model.engine.approve(proposal.id) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
@@ -86,22 +86,20 @@ struct ProjectPicker: View {
             if model.current?.messages.isEmpty == true {
                 Menu {
                     Button("Chat only") { model.setProject(nil) }
-                    if !model.projects.isEmpty {
-                        Section("Work in an isolated project") {
-                            ForEach(model.projects, id: \.self) { p in Button { model.setProject(p) } label: { Text(verbatim: model.title(p)) } }
-                        }
-                    }
+                    let isolated = model.isolatedProjects, light = model.projects.filter(model.isLight)
+                    if !isolated.isEmpty { Section("Work in an isolated project") { choices(isolated) } }
+                    if !light.isEmpty { Section("Work in a folder of the Mac") { choices(light) } }
                     Divider()
                     Button("New project…") { naming = true }
-                    if project != nil { Button("Files, sites, versions and keys…") { showing = true } }
+                    if project != nil { Button(project.map(model.isLight) == true ? "Files, sites and versions…" : "Files, sites, versions and keys…") { showing = true } }
                 } label: {
                     Label(title, jelly: project == nil ? .thread : .package, plain: project == nil).labelStyle(.titleAndIcon)
                 }
                 .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-                .help("In a project the model can propose commands, which run only in its isolated workshop")
+                .help("In a project the model can propose commands, which run only in its isolated workshop or in the folder you chose")
             } else if project != nil {
                 FooterButton(title: title, jelly: .package) { showing = true }
-                    .help("Files, sites, versions, repository and keys of “\(title)”")
+                    .help(project.map(model.isLight) == true ? "Files, sites and versions of “\(title)”" : "Files, sites, versions, repository and keys of “\(title)”")
             } else {
                 Label(title, jelly: .thread, plain: true).labelStyle(.titleAndIcon).foregroundStyle(.secondary).fixedSize()
             }
@@ -109,6 +107,10 @@ struct ProjectPicker: View {
         .accessibilityLabel(Text(verbatim: title))
         .sheet(isPresented: $naming) { NewProjectSheet() }
         .sheet(isPresented: $showing) { if let project { ProjectSheet(project: project) } }
+    }
+
+    private func choices(_ projects: [String]) -> some View {
+        ForEach(projects, id: \.self) { p in Button { model.setProject(p) } label: { Text(verbatim: model.title(p)) } }
     }
 }
 
@@ -121,7 +123,7 @@ struct WorkshopBanner: View {
         if let p = model.current?.project {
             Group {
                 switch model.setup.state(p) {
-                case .unknown: Checking().id(p)
+                case .unknown: if !model.isLight(p) { Checking().id(p) }
                 case .ready:
                     if model.downloading.contains(p) {
                         StatusCard(title: String(localized: "Downloading the code…"), detail: String(localized: "You can chat already. The agent sees the code when the download ends."), color: .iconCommand)
@@ -175,6 +177,24 @@ struct EnvironmentCard: View {
     }
 
     var body: some View {
+        if let folder = model.settings(project).lightFolder { light(folder) } else { isolated }
+    }
+
+    /// The folder has gone, or macOS does not keep commands in as it should.
+    @ViewBuilder private func light(_ folder: String) -> some View {
+        switch model.setup.state(project) {
+        case .off(let why):
+            let isThere = FileManager.default.fileExists(atPath: folder)
+            StatusCard(title: why, detail: without, jelly: .shieldAlert, color: .iconWaiting) {
+                if isThere { Button("Try again") { Task { await model.setup.refresh(project) } } }
+                else { Button("Choose the folder…") { model.changeFolder(of: project) }.disabled(!model.engine.isAtRest) }
+            }
+        case .deleting: StatusCard(title: String(localized: "Deleting the project…"), color: .iconCommand)
+        default: EmptyView()
+        }
+    }
+
+    @ViewBuilder private var isolated: some View {
         switch model.setup.state(project) {
         case .unknown, .ready: EmptyView()
         case .queued: StatusCard(title: String(localized: "In line: another project is being prepared"), detail: later, jelly: .clock, color: .iconCommand)

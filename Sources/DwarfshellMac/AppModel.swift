@@ -28,6 +28,9 @@ final class AppModel {
     let engine: ChatEngine
     let setup: WorkshopSetup
     let workshop: Workshop
+    let light: LightMode
+    /// The two together: each project goes to its own.
+    let places: Places
     let repository: Repository
     let space: SpaceMonitor
     let health: HealthMonitor
@@ -133,17 +136,21 @@ final class AppModel {
         unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
         lima = LimaInstaller(support: support)
         workshop = Workshop(places: LimaInstaller.places(in: support), scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
-        setup = WorkshopSetup(workshop)
+        light = LightMode(support: support.appending(path: "Light"), caches: URL.cachesDirectory.appending(path: "Dwarfshell/Light"))
+        for (p, s) in settings { light.set(s.lightFolder, for: p) }
+        places = Places(workshop: workshop, light: light)
+        setup = WorkshopSetup(places)
         space = SpaceMonitor(workshop)
         health = HealthMonitor(workshop)
         repository = Repository(workshop: workshop, folder: support.appending(path: "Repositories"))
         do {
-            engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")), runner: workshop)
+            engine = ChatEngine(store: try ConversationStore(folder: support.appending(path: "Conversations")), runner: places)
         } catch {
             fatalError("Cannot create the conversations folder: \(error)")
         }
         engine.commandsPerRequest = commandsPerRequest
         engine.confirmsEverything = { [weak self] in self?.settings($0).confirmsEverything ?? true }
+        engine.lightFolder = { [weak self] in self?.settings($0).lightFolder }
         engine.keys = { [weak self] project in
             guard let self else { return [] }
             try await self.applyStart(project)
@@ -260,14 +267,14 @@ final class AppModel {
     func installLima() async {
         await lima.install()
         await checkHealth()
-        if setupStatus.hasLima { for p in projects { await setup.refresh(p) } }
+        if setupStatus.hasLima { for p in isolatedProjects { await setup.refresh(p) } }
     }
 
-    func checkHealth() async { lookAtSetup(); await health.check(projects) }
+    func checkHealth() async { lookAtSetup(); await health.check(isolatedProjects) }
 
     /// What stops something from working. What rests, or was never set up, is not counted.
     var faults: Int {
-        var n = health.faults(needed: !projects.isEmpty)
+        var n = health.faults(needed: !isolatedProjects.isEmpty)
         if !setupStatus.canChat { n += downloader.isBusy ? 0 : 1 } else if case .failed = engine.server.state { n += 1 }
         if case .failed = remote.status { n += 1 }
         return n
@@ -280,6 +287,7 @@ final class AppModel {
 
     /// During the first steps something may still be missing: it is not an error yet.
     func launch() {
+        light.begin()
         if welcomePage != nil { adoptFolder() }
         readSetup()
         if welcomePage == nil || setupStatus.canChat { start() }
@@ -392,6 +400,39 @@ final class AppModel {
 
     var projects: [String] { Set(addedProjects + engine.conversations.compactMap(\.project)).sorted { title($0).localizedStandardCompare(title($1)) == .orderedAscending } }
 
+    func isLight(_ project: String) -> Bool { settings(project).lightFolder != nil }
+    /// The ones that need the VM.
+    var isolatedProjects: [String] { projects.filter { !isLight($0) } }
+
+    /// Checks a folder for a light project. The `project` that already has one may keep it.
+    func checkFolder(_ u: URL, for project: String? = nil) throws -> LightFolder {
+        try LightFolder(u, kept: [Bundle.main.bundleURL, support, modelFolder] + (engineFolder.map { [$0] } ?? []),
+                        others: projectSettings.compactMap { $0.key == project ? nil : $0.value.lightFolder })
+    }
+
+    /// Nil when the user changes their mind.
+    func askFolder() -> URL? {
+        let p = NSOpenPanel()
+        p.canChooseFiles = false
+        p.canChooseDirectories = true
+        p.canCreateDirectories = true
+        p.message = String(localized: "The agent will be able to read, change and delete everything in this folder")
+        p.prompt = String(localized: "Choose")
+        return p.runModal() == .OK ? p.url : nil
+    }
+
+    /// When the user has moved it in the Finder.
+    func changeFolder(of project: String) {
+        guard engine.isAtRest, let old = settings(project).lightFolder, let u = askFolder() else { return }
+        do {
+            let new = try checkFolder(u, for: project).path
+            change(project) { $0.lightFolder = new }
+            light.set(new, for: project)
+            engine.moveFolder(of: project, from: old, to: new)
+            Task { await setup.refresh(project) }
+        } catch { engine.alert = error.localizedDescription }
+    }
+
     /// On top of the sidebar, in the order the user gave them.
     private(set) var pinned: [String] { didSet { defaults.set(pinned, forKey: "pinned") } }
 
@@ -400,6 +441,8 @@ final class AppModel {
         if on { pinned.append(project) }
     }
     func pin(_ project: String, at i: Int) { pinned.move(project, to: i) }
+    /// Also one that is not pinned yet.
+    func pin(_ project: String, droppedAt i: Int) { pinned.place(project, at: i) }
 
     func showAllChats() { openProject = nil; closeSettings() }
 
@@ -458,7 +501,7 @@ final class AppModel {
 
     func readWebMode(_ project: String) async {
         try? await applyStart(project)
-        if let m = try? await workshop.web(in: project).mode { webModes[project] = m }
+        if let m = try? await places.web(in: project).mode { webModes[project] = m }
     }
 
     func setWebMode(_ m: WebMode, _ project: String) async {
@@ -528,11 +571,17 @@ final class AppModel {
     }
 
     /// `opens` when the user is not already choosing a project for a new chat.
-    func createProject(_ look: ProjectLook, repository url: String? = nil, opens: Bool = false) {
+    /// With a `folder` it is a light one.
+    func createProject(_ look: ProjectLook, repository url: String? = nil, folder: LightFolder? = nil, opens: Bool = false) {
         guard !look.cleanTitle.isEmpty else { return }
         // A chat that has started keeps its project.
         if current?.messages.isEmpty != true { newChat() }
         let name = slug(for: look.cleanTitle)
+        if let folder {
+            projectSettings[name] = .light(folder.path)
+            light.set(folder.path, for: name)
+            addedProjects.append(name)
+        }
         setProject(name)
         change(name) { $0.take(look) }
         if newProject.pins { pin(name, true) }
@@ -561,6 +610,7 @@ final class AppModel {
         for c in engine.conversations where c.project == project { engine.delete(c.id); unread.remove(c.id) }
         addedProjects.removeAll { $0 == project }
         projectSettings[project] = nil
+        light.set(nil, for: project)
         pin(project, false)
         repositoryProblems[project] = nil
         if openProject == project { openProject = nil }

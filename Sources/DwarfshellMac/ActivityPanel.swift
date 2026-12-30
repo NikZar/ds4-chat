@@ -19,7 +19,7 @@ struct ActivityPanel: View {
                 ProjectIcon(project: project, size: 16)
                 Text(verbatim: model.title(project)).font(.headline).lineLimit(1).allowsHitTesting(false)
                 Spacer(minLength: 4)
-                BarButton(title: "Files, sites, versions, repository and keys", icon: .tools) { showing = .files }
+                BarButton(title: model.isLight(project) ? "Files, sites and versions" : "Files, sites, versions, repository and keys", icon: .tools) { showing = .files }
                 BarButton(title: "Hide Activity", icon: .close) { model.showsActivity = false }
             }
             .padding(.leading, 16).padding(.trailing, 10)
@@ -54,7 +54,7 @@ struct ActivityPanel: View {
             while !Task.isCancelled {
                 do {
                     // The same list again must not draw the panel again.
-                    let new = try await model.workshop.accesses(in: project)
+                    let new = try await model.places.accesses(in: project)
                     if new != web { web = new }
                     if problem != nil { problem = nil }
                 }

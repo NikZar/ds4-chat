@@ -1,62 +1,154 @@
 import DwarfshellCore
 import SwiftUI
 
-/// The pinned projects, which can be dragged into another order, and the
-/// button for a new one.
-struct PinnedProjects: View {
-    private struct Drag { let project: String; var at: CGPoint; let grip: CGSize }
-    private static let space = "pinned"
+/// A project that follows the pointer, between the pinned ones and the others.
+/// The lists change only where it is dropped: a view that goes away would end the drag.
+@MainActor @Observable final class ProjectDrag {
+    static let space = "sidebar"
 
-    @Environment(AppModel.self) private var model
-    @Environment(\.accessibilityReduceMotion) private var still
-    @State private var width = 0.0
-    @State private var drag: Drag?
-    @State private var naming = false
+    private(set) var project: String?
+    private(set) var wasPinned = false
+    /// Where it would be dropped among the pinned ones. Nil outside.
+    private(set) var slot: Int?
+    /// Changes at every step of the pointer: only the copy reads it.
+    private(set) var at = CGPoint.zero
+    @ObservationIgnored private var start = CGPoint.zero
+    @ObservationIgnored private var isLanding = false
+    /// The pinned projects, in the space of the sidebar.
+    @ObservationIgnored var area = CGRect.zero
+    /// The title of the others while they are closed, and how to open them.
+    @ObservationIgnored var closed: (title: CGRect, open: () -> Void)?
+    @ObservationIgnored private var opening: Task<Void, Never>?
 
-    var body: some View {
-        let layout = PinnedLayout(width: width), pinned = model.pinned
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: PinnedLayout.gap), count: PinnedLayout.columns), spacing: PinnedLayout.gap) {
-            ForEach(pinned, id: \.self) { p in
-                ProjectTile(project: p)
-                    // Its place stays empty while a copy follows the pointer.
-                    .opacity(drag?.project == p ? 0 : 1)
-                    .highPriorityGesture(dragging(p, layout))
-                    .accessibilityAction(named: "Move Back") { model.pin(p, at: (pinned.firstIndex(of: p) ?? 0) - 1) }
-                    .accessibilityAction(named: "Move Forward") { model.pin(p, at: (pinned.firstIndex(of: p) ?? 0) + 1) }
+    var layout: PinnedLayout { PinnedLayout(width: area.width) }
+
+    func follow(_ p: String, _ g: DragGesture.Value, _ model: AppModel, still: Bool) {
+        if project != p || isLanding { project = p; wasPinned = model.pinned.contains(p); slot = nil; isLanding = false; start = g.startLocation }
+        at = g.location
+        if isOverClosed {
+            // Not for one that only passes by.
+            if opening == nil {
+                opening = Task {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    if !Task.isCancelled, isOverClosed { closed?.open() }
+                }
             }
-            NewProjectTile { naming = true }
+        } else { opening?.cancel(); opening = nil }
+        // Some room around, so that a shaky hand does not remove what it only wants to move.
+        var now: Int?
+        if area.insetBy(dx: -24, dy: -20).contains(at) {
+            now = layout.slot(at: CGPoint(x: at.x - area.minX, y: at.y - area.minY), count: model.pinned.count + (wasPinned ? 0 : 1))
         }
-        .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
-        .overlay(alignment: .topLeading) {
-            if let drag {
-                ProjectTile(project: drag.project).frame(width: layout.tile)
-                    .background(.regularMaterial, in: .rect(cornerRadius: 11))
-                    .shadow(color: .black.opacity(0.25), radius: 6, y: 3).scaleEffect(1.06)
-                    .position(drag.at).allowsHitTesting(false).accessibilityHidden(true)
-            }
+        guard now != slot else { return }
+        withAnimation(still ? nil : .snappy(duration: 0.22)) {
+            slot = now
+            if wasPinned, let now { model.pin(p, at: now) }
         }
-        .coordinateSpace(.named(Self.space))
-        .sheet(isPresented: $naming) { NewProjectSheet(opens: true) }
     }
 
-    private func dragging(_ p: String, _ layout: PinnedLayout) -> some Gesture {
-        DragGesture(minimumDistance: 5, coordinateSpace: .named(Self.space))
-            .onChanged { g in
-                guard let now = model.pinned.firstIndex(of: p) else { drag = nil; return }
-                if drag?.project != p {
-                    let c = layout.center(now)
-                    drag = Drag(project: p, at: c, grip: CGSize(width: c.x - g.startLocation.x, height: c.y - g.startLocation.y))
+    func drop(_ p: String, _ model: AppModel, still: Bool) {
+        guard project == p, !isLanding else { return }
+        isLanding = true
+        if wasPinned, slot == nil, isOverClosed { closed?.open() }
+        let end: CGPoint? = if let slot { CGPoint(x: area.minX + layout.center(slot).x, y: area.minY + layout.center(slot).y) } else { wasPinned ? nil : start }
+        withAnimation(still ? nil : .snappy(duration: 0.2)) {
+            if let slot { model.pin(p, droppedAt: slot) } else if wasPinned { model.pin(p, false) }
+        }
+        guard let end, !still else { clear(); return }
+        withAnimation(.snappy(duration: 0.18)) { at = end } completion: { if self.isLanding { self.clear() } }
+    }
+
+    /// Its view has gone, for example because the project was deleted.
+    func lost(_ p: String) { if project == p, !isLanding { clear() } }
+
+    private var isOverClosed: Bool { closed?.title.insetBy(dx: 0, dy: -6).contains(at) == true }
+    private func clear() { project = nil; slot = nil; isLanding = false; opening?.cancel(); opening = nil }
+}
+
+extension View {
+    func draggable(_ project: String, _ drag: ProjectDrag) -> some View { modifier(Dragging(project: project, drag: drag)) }
+}
+
+private struct Dragging: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var still
+    let project: String
+    let drag: ProjectDrag
+
+    func body(content: Content) -> some View {
+        content.highPriorityGesture(DragGesture(minimumDistance: 5, coordinateSpace: .named(ProjectDrag.space))
+            .onChanged { drag.follow(project, $0, model, still: still) }
+            .onEnded { _ in drag.drop(project, model, still: still) })
+    }
+}
+
+/// Looks like what it would become there: a tile among the pinned ones, a row outside.
+struct DraggedProject: View {
+    @Environment(AppModel.self) private var model
+    let drag: ProjectDrag
+
+    var body: some View {
+        if let p = drag.project {
+            Group {
+                if drag.slot != nil { ProjectTile(project: p).frame(width: drag.layout.tile) }
+                else {
+                    HStack(spacing: 8) {
+                        ProjectIcon(project: p, size: 15, muted: true).frame(width: 20)
+                        Text(verbatim: model.title(p)).fontWeight(.medium).lineLimit(1)
+                    }
+                    .padding(.horizontal, 10).frame(height: 34).frame(maxWidth: 200).fixedSize()
                 }
-                guard let grip = drag?.grip else { return }
-                let at = CGPoint(x: g.location.x + grip.width, y: g.location.y + grip.height)
-                drag?.at = at
-                let slot = layout.slot(at: at, count: model.pinned.count)
-                if slot != now { withAnimation(still ? nil : .snappy(duration: 0.22)) { model.pin(p, at: slot) } }
             }
-            .onEnded { _ in
-                guard drag?.project == p, let i = model.pinned.firstIndex(of: p), !still else { drag = nil; return }
-                withAnimation(.snappy(duration: 0.18)) { drag?.at = layout.center(i) } completion: { drag = nil }
+            .background(.regularMaterial, in: .rect(cornerRadius: 11))
+            .shadow(color: .black.opacity(0.25), radius: 6, y: 3).scaleEffect(1.06)
+            .position(drag.at).allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+}
+
+/// The pinned projects, which can be dragged into another order or away, and the
+/// button for a new one.
+struct PinnedProjects: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var still
+    let drag: ProjectDrag
+    @State private var naming = false
+    @State private var isOver = false
+    @State private var showsNew = false
+
+    /// With an empty place for one that comes from the others.
+    private var shown: [String] {
+        var all = model.pinned
+        if let p = drag.project, !drag.wasPinned, let i = drag.slot { all.place(p, at: i) }
+        return all
+    }
+
+    var body: some View {
+        let shown = shown
+        // With full rows it would need one only for itself: it comes when the pointer is here.
+        let hasRoom = !shown.count.isMultiple(of: PinnedLayout.columns) || shown.isEmpty
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: PinnedLayout.gap), count: PinnedLayout.columns), spacing: PinnedLayout.gap) {
+            ForEach(shown, id: \.self) { p in
+                ProjectTile(project: p)
+                    // Its place stays empty while a copy follows the pointer.
+                    .opacity(drag.project == p ? 0 : 1)
+                    .draggable(p, drag)
+                    .onDisappear { if drag.wasPinned { drag.lost(p) } }
+                    .accessibilityAction(named: "Move Back") { model.pin(p, at: (model.pinned.firstIndex(of: p) ?? 0) - 1) }
+                    .accessibilityAction(named: "Move Forward") { model.pin(p, at: (model.pinned.firstIndex(of: p) ?? 0) + 1) }
             }
+            if hasRoom || showsNew { NewProjectTile { naming = true }.transition(.opacity) }
+        }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ProjectDrag.space)) } action: { drag.area = $0 }
+        .contentShape(.rect)
+        .onHover { isOver = $0 }
+        // Not for a pointer that only passes by, and with time to reach the new row.
+        .task(id: isOver) {
+            try? await Task.sleep(for: .milliseconds(isOver ? 150 : 300))
+            guard !Task.isCancelled, showsNew != isOver else { return }
+            withAnimation(still ? nil : .snappy(duration: 0.2)) { showsNew = isOver }
+        }
+        .sheet(isPresented: $naming) { NewProjectSheet(opens: true) }
     }
 }
 

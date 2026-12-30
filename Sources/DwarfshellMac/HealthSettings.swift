@@ -80,12 +80,12 @@ private struct ProjectsHealth: View {
                 case true: Step(.done, "Network isolation", "The rules are active: the projects go out only through the site control.") {}
                 case false:
                     Step(.attention, "Network isolation", "The rules are not active. Until they are, no command runs.") {
-                        if let p = model.projects.first { prepare(p) }
+                        if let p = model.isolatedProjects.first { prepare(p) }
                     }
                 default: EmptyView()
                 }
             }
-            if health.vm == .on || health.vm == .off { ForEach(model.projects, id: \.self) { project($0) } }
+            if health.vm == .on || health.vm == .off { ForEach(model.isolatedProjects, id: \.self) { project($0) } }
         }
     }
 
@@ -93,14 +93,14 @@ private struct ProjectsHealth: View {
         switch vm {
         case .on: Step(.done, "The virtual machine", "Running") {}
         case .off: Step(.later, "The virtual machine", "Off, for example after restarting the Mac. It starts when you prepare a project.") {}
-        case .missing where model.projects.isEmpty:
+        case .missing where model.isolatedProjects.isEmpty:
             Step(.later, "The virtual machine", "Dwarfshell creates it with your first project, after your yes. It takes about 8 GB of disk and several minutes, only once.") {}
         case .missing:
             Step(.attention, "The virtual machine", "It is not there, and your projects need it.") {
                 Button("Create the virtual machine…") { creating = true }.disabled(model.setup.isPreparing)
             }
             .confirmationDialog("Create the virtual machine?", isPresented: $creating) {
-                Button("Create") { if let p = model.projects.first { model.setup.prepare(p) } }
+                Button("Create") { if let p = model.isolatedProjects.first { model.setup.prepare(p) } }
             } message: {
                 Text("It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 8 GB of disk and can take several minutes.")
             }

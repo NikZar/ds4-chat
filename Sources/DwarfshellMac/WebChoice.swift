@@ -38,7 +38,7 @@ struct WebMenu: View {
     var body: some View {
         let ready = model.setup.state(project) == .ready
         Group {
-            if ready, let mode = model.webModes[project] {
+            if ready, !model.isLight(project), let mode = model.webModes[project] {
                 Button { isOpen.toggle() } label: {
                     // The unsafe one keeps its colour: it must not be forgotten.
                     if short { Image(jelly: mode.jelly, plain: mode != .open) }

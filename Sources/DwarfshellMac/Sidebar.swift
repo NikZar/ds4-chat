@@ -6,7 +6,12 @@ import SwiftUI
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
     @AppStorage("showsSidebar") private var showsSidebar = true
+    @AppStorage("showsOtherProjects") private var showsOthers = false
     @State private var deleting: UUID?
+    @State private var naming = false
+    @State private var drag = ProjectDrag()
+    @State private var titleFrame = CGRect.zero
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -17,17 +22,29 @@ struct Sidebar: View {
             .padding(.leading, WindowLayout.buttons)
             .frame(height: WindowLayout.bar)
             .titleArea()
-            PinnedProjects().padding(.top, 4).padding(.bottom, 6)
+            PinnedProjects(drag: drag).padding(.top, 4).padding(.bottom, 6)
             if let p = model.openProject { ProjectHeader(project: p) }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     if model.openProject == nil {
                         let others = model.projects.filter { !model.pinned.contains($0) }
-                        if !others.isEmpty {
-                            SidebarTitle("Projects")
-                            ForEach(others, id: \.self) { ProjectRow(project: $0) }
+                        // Without pinned projects these are not the "other" ones, and nothing hides them.
+                        let folds = !model.pinned.isEmpty && !others.isEmpty
+                        SidebarSection(title: model.pinned.isEmpty ? "Projects" : "Other projects", isOpen: folds ? $showsOthers : nil,
+                                       hidden: folds && !showsOthers ? others : [], add: "New project") { naming = true }
+                            // A pinned project held over the closed title opens it.
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ProjectDrag.space)) } action: { titleFrame = $0 }
+                            .onChange(of: folds && !showsOthers ? titleFrame : nil, initial: true) { _, f in
+                                drag.closed = f.map { f in (f, { withAnimation(still ? nil : .snappy(duration: 0.2)) { showsOthers = true } }) }
+                            }
+                            .onDisappear { drag.closed = nil }
+                        if !folds || showsOthers {
+                            ForEach(others, id: \.self) { p in
+                                ProjectRow(project: p).opacity(drag.project == p ? 0.35 : 1).draggable(p, drag)
+                                    .onDisappear { if !drag.wasPinned { drag.lost(p) } }
+                            }
                         }
-                        SidebarTitle("Recent")
+                        SidebarSection(title: "Recent conversations", add: "New chat") { model.newChat() }
                     }
                     ForEach(model.listed) { c in ChatRow(chat: c, showsProject: model.openProject == nil) { deleting = c.id }
                         // Inside its project.
@@ -39,6 +56,11 @@ struct Sidebar: View {
             SidebarFooter()
         }
         .padding(.leading, 10)
+        .coordinateSpace(.named(ProjectDrag.space))
+        .overlay(alignment: .topLeading) { DraggedProject(drag: drag) }
+        // The copy may go over the card.
+        .zIndex(drag.project == nil ? 0 : 1)
+        .sheet(isPresented: $naming) { NewProjectSheet(opens: true) }
         .sheet(item: Binding { model.customizing } set: { model.customizing = $0 }) { CustomizeProjectSheet(project: $0.id, look: model.look($0.id)) }
         .sheet(item: Binding { model.deletingProject } set: { model.deletingProject = $0 }) { DeleteProjectSheet(project: $0.id) }
         .confirmationDialog("Delete this chat? This cannot be undone.",
@@ -97,6 +119,49 @@ struct SidebarTitle: View {
     var body: some View {
         Text(text).font(.callout).foregroundStyle(.secondary).padding(.leading, 8).padding(.top, 12).padding(.bottom, 4)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The title of a list, with a way to add to it. Some lists fold.
+private struct SidebarSection: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var still
+    let title: LocalizedStringResource
+    var isOpen: Binding<Bool>?
+    /// The projects that cannot be seen: one of them may be waiting.
+    var hidden: [String] = []
+    let add: LocalizedStringResource
+    let action: () -> Void
+    @State private var plays = 0
+    @State private var overAdd = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let isOpen {
+                Button { withAnimation(still ? nil : .snappy(duration: 0.2)) { isOpen.wrappedValue.toggle() } } label: {
+                    HStack(spacing: 5) {
+                        Text(title).lineLimit(1)
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).rotationEffect(.degrees(isOpen.wrappedValue ? 90 : 0))
+                        Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: 24).contentShape(.rect)
+                }
+                .buttonStyle(.plain).accessibilityAddTraits(.isHeader)
+                .accessibilityValue(isOpen.wrappedValue ? Text("Open") : Text("Closed"))
+            } else {
+                Text(title).lineLimit(1).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+            }
+            if let p = hidden.first(where: { Waiting.has($0, model) }) { Waiting(project: p) }
+            Button(action: action) {
+                MovingIcon(jelly: .plus, plain: !overAdd, size: 13, plays: plays).frame(width: 24, height: 24)
+                    .background(.primary.opacity(overAdd ? 0.07 : 0), in: .rect(cornerRadius: 6)).contentShape(.rect)
+            }
+            .buttonStyle(.jelly).onHover { overAdd = $0; if $0 { plays += 1 } }
+            .help(Text(add)).accessibilityLabel(Text(add))
+        }
+        .font(.callout).foregroundStyle(.secondary)
+        .padding(.leading, 8).padding(.trailing, 5).padding(.top, 8)
     }
 }
 
@@ -208,6 +273,11 @@ private struct Waiting: View {
     @Environment(AppModel.self) private var model
     let project: String
 
+    static func has(_ project: String, _ model: AppModel) -> Bool {
+        model.engine.conversation(model.engine.activeConversation)?.project == project
+            || model.engine.conversations.contains { $0.project == project && model.unread.contains($0.id) }
+    }
+
     var body: some View {
         if let c = model.engine.conversation(model.engine.activeConversation), c.project == project {
             if model.engine.waitsForUser(c.id) {
@@ -243,6 +313,9 @@ struct ProjectTile: View {
 private struct ProjectHeader: View {
     @Environment(AppModel.self) private var model
     let project: String
+    // Gray until the pointer arrives, so that the project's own icon stands out. The pin of a pinned project keeps its color.
+    @State private var overPin = false
+    @State private var overMore = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -257,10 +330,13 @@ private struct ProjectHeader: View {
                 Text(verbatim: model.title(project)).font(.title3.weight(.semibold)).lineLimit(1)
                 Spacer()
                 let pinned = model.pinned.contains(project)
-                Button(pinned ? "Remove from Pinned" : "Add to Pinned", jelly: .pin, plain: !pinned) { model.pin(project, !pinned) }
-                    .labelStyle(.iconOnly).buttonStyle(.jelly).help(pinned ? "Remove from Pinned" : "Keep at the Top of the Sidebar")
-                Menu("More", jelly: .more, plain: true) { ProjectActions(project: project) }
-                    .labelStyle(.iconOnly).menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                Button(pinned ? "Remove from Pinned" : "Add to Pinned", jelly: .pin, plain: !pinned && !overPin) { model.pin(project, !pinned) }
+                    .labelStyle(.iconOnly).buttonStyle(.jelly).foregroundStyle(.secondary).onHover { overPin = $0 }
+                    .help(pinned ? "Remove from Pinned" : "Keep at the Top of the Sidebar")
+                // The borderless style of menus would give the gray icon the accent color.
+                Menu("More", jelly: .more, plain: !overMore) { ProjectActions(project: project) }
+                    .labelStyle(.iconOnly).menuStyle(.button).buttonStyle(.jelly).menuIndicator(.hidden).fixedSize()
+                    .foregroundStyle(.secondary).onHover { overMore = $0 }
             }
             .padding(.horizontal, 8).frame(minHeight: 34)
         }

@@ -23,6 +23,9 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
     public var startingPacks: [SitePack] = []
     /// The sites the user keeps allowing once, only to read.
     public var habits: [String: SiteHabit] = [:]
+    /// The folder of the Mac where a light project lives and its commands run, in a
+    /// fence. Nil for a project in the VM. It never changes from one to the other.
+    public var lightFolder: String?
     public init() {}
 
     /// Learns from an answer. `message` is what the user had asked: a command that
@@ -53,6 +56,7 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
         keys = try c.decodeIfPresent([ProjectKey].self, forKey: .keys) ?? []
         title = try c.decodeIfPresent(String.self, forKey: .title)
         color = try c.decodeIfPresent(String.self, forKey: .color)
+        lightFolder = try c.decodeIfPresent(String.self, forKey: .lightFolder)
         habits = try c.decodeIfPresent([String: SiteHabit].self, forKey: .habits) ?? [:]
         emoji = try c.decodeIfPresent(String.self, forKey: .emoji)
     }
@@ -80,6 +84,15 @@ public struct ProjectStart: Codable, Sendable, Equatable {
 }
 
 extension ProjectSettings {
+    /// The starting values are for the VM. A light project starts by asking for
+    /// every command and every site, whatever they say.
+    public static func light(_ folder: String) -> ProjectSettings {
+        var s = ProjectSettings()
+        s.lightFolder = folder
+        s.confirmsEverything = true
+        return s
+    }
+
     public mutating func take(_ s: ProjectStart) {
         confirmsEverything = s.confirmsEverything
         closesPackages = !s.allowsPackages

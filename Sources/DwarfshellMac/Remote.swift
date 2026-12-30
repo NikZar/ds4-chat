@@ -42,6 +42,7 @@ extension AppModel: RemoteDesk {
     func remoteAnswer(_ key: String, allows: Bool) -> Bool {
         guard engine.question?.id == key, let p = engine.proposal else { return false }
         if engine.activity == .confirming {
+            guard !isLight(p.project) else { return false }
             if allows { engine.approve(p.id) } else { engine.refuse(p.id) }
         } else {
             guard let r = engine.siteRequests.first else { return false }
@@ -56,13 +57,15 @@ extension AppModel: RemoteDesk {
         var rules: WebRules?
         if setup.state(project) == .ready {
             await readWebMode(project)
-            rules = try? await workshop.web(in: project)
+            rules = try? await places.web(in: project)
         }
         return ProjectPage(project, asksEverything: settings(project).confirmsEverything, rules: rules)
     }
 
     func remoteChange(_ c: ProjectChange, in project: String) async -> ChangeProblem? {
         guard projects.contains(project), c.isAllowed else { return .refused }
+        // More freedom for commands that run on the Mac is given only on the Mac.
+        if isLight(project), c == .asksEverything(false) { return .refused }
         if case .asksEverything(let all) = c {
             change(project) { $0.confirmsEverything = all }
             return nil
@@ -72,7 +75,7 @@ extension AppModel: RemoteDesk {
         await readWebMode(project)
         if case .web = c { change(project) { $0.startsReading = false } }
         // No alert here: nobody may be at the Mac.
-        guard let problem = try? await workshop.change(c, in: project) else { return .unavailable }
+        guard let problem = try? await places.change(c, in: project) else { return .unavailable }
         await readWebMode(project)
         return problem
     }

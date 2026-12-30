@@ -292,14 +292,15 @@ final class Subprocess: @unchecked Sendable {
     static var isInsideVM: Bool { inside.withLock { $0 > 0 } }
 
     init(_ executable: String, _ arguments: [String], input: Data = Data(), limit: Int = 100_000,
-         environment: [String: String] = [:], keepsInputOpen: Bool = false, onLine: (@Sendable (String) -> Void)? = nil) {
+         environment: [String: String] = [:], onlyThatEnvironment: Bool = false, folder: String = "/",
+         keepsInputOpen: Bool = false, onLine: (@Sendable (String) -> Void)? = nil) {
         self.limit = max(limit, 300)
         counts = arguments.first == "shell"
         let output = Pipe()
         process.executableURL = URL(filePath: executable)
         process.arguments = arguments
-        process.currentDirectoryURL = URL(filePath: "/")
-        process.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
+        process.currentDirectoryURL = URL(filePath: folder)
+        process.environment = onlyThatEnvironment ? environment : ProcessInfo.processInfo.environment.merging(environment) { $1 }
         process.standardInput = stdin
         process.standardOutput = output
         process.standardError = output
@@ -327,6 +328,7 @@ final class Subprocess: @unchecked Sendable {
     func closeInput() { try? stdin.fileHandleForWriting.close() }
 
     var ended: Bool { lock.withLock { exited } }
+    var outputSoFar: String { lock.withLock { Workshop.clip(head: head, tail: tail, omitted: total - head.count - tail.count) } }
 
     private func receive(_ d: Data, lines: Bool) -> [String] {
         lock.withLock {
@@ -370,9 +372,9 @@ public final class WorkshopSetup {
     /// Prepared a moment ago: the window says so once.
     public private(set) var fresh: Set<String> = []
     @ObservationIgnored private var waiting: [String] = []
-    @ObservationIgnored private let workshop: Workshop
+    @ObservationIgnored private let workshop: any ProjectPlace
 
-    public init(_ w: Workshop) { workshop = w }
+    public init(_ w: any ProjectPlace) { workshop = w }
 
     public func state(_ project: String) -> State { states[project] ?? .unknown }
     /// The VM is being changed: nobody may start it or look for a project in it.
@@ -388,14 +390,14 @@ public final class WorkshopSetup {
     }
 
     public func refresh(_ project: String) async {
-        if isHeld || isBusy(project) { return }
+        if isHeld && workshop.needsVM(project) || isBusy(project) { return }
         let new: State
         do { try await workshop.check(project); new = .ready } catch {
             // The project was ready before the app changed: no click needed.
             if error is OutdatedEnvironment { prepare(project); return }
             new = Self.problem(error)
         }
-        if isHeld || isBusy(project) { return }
+        if isHeld && workshop.needsVM(project) || isBusy(project) { return }
         states[project] = new
     }
 
@@ -404,7 +406,7 @@ public final class WorkshopSetup {
     public func hold(_ change: () async throws -> Void) async throws {
         guard !isPreparing else { throw ChatError("An environment is being prepared: try again when it is ready") }
         isHeld = true
-        let ready = states.filter { $0.value == .ready }.keys.sorted()
+        let ready = states.filter { $0.value == .ready && workshop.needsVM($0.key) }.keys.sorted()
         // Their windows say that commands and files must wait.
         for p in ready { states[p] = .preparing(String(localized: "Changing the space of the projects")) }
         var problem: Error?
@@ -424,7 +426,7 @@ public final class WorkshopSetup {
     /// itself is missing.
     public func prepareNew(_ project: String) async {
         await refresh(project)
-        if case .off = state(project) { prepare(project) }
+        if workshop.needsVM(project), case .off = state(project) { prepare(project) }
     }
 
     /// Waits for a preparation in progress. True when the project is ready.

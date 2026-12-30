@@ -7,26 +7,29 @@ struct SiteCard: View {
     let request: SiteRequest
 
     var body: some View {
-        let sends = request.level == .send
+        let sends = request.level == .send, isLight = model.isLight(request.project)
         VStack(alignment: .leading, spacing: 10) {
-            Label(sends ? "The project wants to send data to this site" : "The project wants to read from this site",
-                  jelly: sends ? .upload : .globe)
+            Label(isLight ? "The project wants to use this site" : sends ? "The project wants to send data to this site" : "The project wants to read from this site",
+                  jelly: sends && !isLight ? .upload : .globe)
                 .font(.headline)
             Text(verbatim: request.host).font(.system(.title3, design: .monospaced)).textSelection(.enabled)
-            Text(verbatim: Workshop.visible("\(request.method) \(request.path)"))
-                .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
-            Text(sends ? "It will be able to send any project file to this site." : "It will be able to download, but not to send files or forms.")
+            // Of an encrypted connection the filter of a light project knows only the name.
+            if !request.path.isEmpty {
+                Text(verbatim: Workshop.visible("\(request.method) \(request.path)"))
+                    .font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
+            }
+            Text(isLight ? "It will be able to download from this site and to send it any file of the folder. Say yes only to sites you trust." : sends ? "It will be able to send any project file to this site." : "It will be able to download, but not to send files or forms.")
                 .font(.callout).foregroundStyle(.secondary)
             if let n = model.settings(request.project).suggestion(for: request) {
                 Label("You have already allowed this site for \(n) of your messages in this project. If you trust it, you can choose “Always allow in the project”.", jelly: .lightbulb)
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
             }
-            Text("“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab.")
+            Text(isLight ? "The permission is only for this exact name. You can take it back in the project's “Sites” tab." : "“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("No") { model.answer(request, .no) }
                 Button("Always block") { model.answer(request, .block) }
-                    .help("In every project. You can undo it in the “Sites” tab.")
+                    .help(isLight ? "In every light project. You can undo it in the “Sites” tab." : "In every project. You can undo it in the “Sites” tab.")
                 Spacer()
                 Button("Always allow in the project") { model.answer(request, .always) }
                 Button("Allow once") { model.answer(request, .once) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)
@@ -50,10 +53,12 @@ struct SitesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                WebMenu(project: project)
-                Spacer()
-                Button("Site packs…") { showsPacks = true }.disabled(rules == nil || busy)
+            if !isLight {
+                HStack {
+                    WebMenu(project: project)
+                    Spacer()
+                    Button("Site packs…") { showsPacks = true }.disabled(rules == nil || busy)
+                }
             }
             Text(explanation)
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -63,12 +68,12 @@ struct SitesView: View {
                     if rules?.sites.isEmpty == true { Text("No allowed sites").foregroundStyle(.tertiary) }
                 }
                 if let blocked = rules?.blocked, !blocked.isEmpty {
-                    Section("Blocked by you, in every project") {
+                    Section(isLight ? "Blocked by you, in every light project" : "Blocked by you, in every project") {
                         ForEach(blocked, id: \.self) { h in
                             HStack {
                                 Label { Text(verbatim: h).lineLimit(1).truncationMode(.middle) } icon: { Image(jelly: .block, size: 16) }
                                 Spacer()
-                                Button("Unblock") { run { try await model.workshop.block(h, false, in: project) } }.buttonStyle(.link)
+                                Button("Unblock") { run { try await model.places.block(h, false, in: project) } }.buttonStyle(.link)
                             }
                         }
                     }
@@ -79,20 +84,22 @@ struct SitesView: View {
             if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             HStack {
                 TextField("example.com", text: $new).onSubmit(add)
-                Button("Block", action: block).disabled(busy || new.isEmpty).help("In every project, whatever the choice for the web")
+                Button("Block", action: block).disabled(busy || new.isEmpty).help(isLight ? "In every light project" : "In every project, whatever the choice for the web")
                 Button("Allow", action: add).disabled(busy || new.isEmpty)
             }
-            if let rules { DangerousList(rules: rules) }
+            if let rules, !isLight { DangerousList(rules: rules) }
         }
-        .task { run { try await model.workshop.web(in: project) } }
+        .task { run { try await model.places.web(in: project) } }
         .sheet(isPresented: $showsPacks) { SitePacksView(project: project, rules: $rules) }
         .alert("This site is on the list of dangerous sites", isPresented: Binding { doubtful != nil } set: { if !$0 { doubtful = nil } }, presenting: doubtful) { h in
-            Button("Allow it anyway", role: .destructive) { run { try await model.workshop.add(h, trust: true, in: project) } }
+            Button("Allow it anyway", role: .destructive) { run { try await model.places.add(h, trust: true, in: project) } }
             Button("Cancel", role: .cancel) {}
         } message: { h in
             Text("\(h) is reported for scams, malware or similar. Lists can be wrong, but allow it only if you know the site.")
         }
     }
+
+    private var isLight: Bool { model.isLight(project) }
 
     private func row(_ s: Site) -> some View {
         HStack {
@@ -103,17 +110,20 @@ struct SitesView: View {
                     .toggleStyle(.checkbox).font(.callout).fixedSize()
                     .help("Also read the sites under this one, like www.\(s.host). Sending always needs its own permission.")
             }
-            Picker("Permission for \(s.host)", selection: Binding { s.level } set: { set(s.host, $0) }) {
-                Text("Read only").tag(Site.Level.read)
-                Text("Read and send").tag(Site.Level.send)
+            if isLight { Text("Read and send").foregroundStyle(.secondary) } else {
+                Picker("Permission for \(s.host)", selection: Binding { s.level } set: { set(s.host, $0) }) {
+                    Text("Read only").tag(Site.Level.read)
+                    Text("Read and send").tag(Site.Level.send)
+                }
+                .labelsHidden().fixedSize()
             }
-            .labelsHidden().fixedSize()
             Button("Remove \(s.host)", jelly: .trash, plain: true) { set(s.host, nil) }.labelStyle(.iconOnly).buttonStyle(.borderless)
         }
     }
 
     private var explanation: LocalizedStringResource {
-        switch model.webModes[project] {
+        if isLight { return "The commands use these sites without asking, to read and to send. For every other one the app asks you. Here the list of dangerous sites does not apply." }
+        return switch model.webModes[project] {
         case .read: "The project reads every public site. This list matters only for sending: “Read and send” lets it send without asking."
         case .open: "The project reads every public site and sends to it. This list matters again when you go back to a safer choice."
         case .chosen, nil: "The project uses these sites without asking. For the others the app asks you. “Read and send” also lets the project's files be sent out."
@@ -130,7 +140,7 @@ struct SitesView: View {
         guard let h = typed() else { return }
         guard rules?.sites.contains(where: { $0.host == h }) != true else { new = ""; return }
         run {
-            let r = try await model.workshop.add(h, in: project)
+            let r = try await model.places.add(h, in: project)
             switch r.refused {
             case .list: doubtful = h
             case .user: throw ChatError("You have blocked this site: unblock it first")
@@ -142,13 +152,13 @@ struct SitesView: View {
 
     private func block() {
         guard let h = typed() else { return }
-        run { try await model.workshop.block(h, true, in: project) }
+        run { try await model.places.block(h, true, in: project) }
     }
 
     private func set(_ host: String, _ level: Site.Level?, subsites: Bool? = nil) {
         run {
-            _ = try await model.workshop.setSite(host, level, subsites: subsites, in: project)
-            return try await model.workshop.web(in: project)
+            _ = try await model.places.setSite(host, level, subsites: subsites, in: project)
+            return try await model.places.web(in: project)
         }
     }
 
