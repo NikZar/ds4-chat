@@ -17,7 +17,7 @@ public struct SetupStatus: Equatable, Sendable {
     /// Chats need nothing more. Projects also need Lima.
     public var canChat: Bool { engine == .ready && model > 0 }
 
-    public static func read(folder: URL?, limactl: String) -> Self {
+    public static func read(folder: URL?, model: URL? = nil, limactl: String) -> Self {
         let files = FileManager.default
         var s = Self()
         s.memory = Int(ProcessInfo.processInfo.physicalMemory)
@@ -26,7 +26,7 @@ public struct SetupStatus: Equatable, Sendable {
         guard let folder else { return s }
         if files.isExecutableFile(atPath: folder.appending(path: "ds4-server").path) { s.engine = .ready }
         else if files.fileExists(atPath: folder.appending(path: "ds4_server.c").path) { s.engine = .source }
-        s.model = modelBytes(in: folder)
+        s.model = modelBytes(in: model ?? folder)
         return s
     }
 

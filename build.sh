@@ -16,6 +16,8 @@ cp "$(swift build -c release --show-bin-path)/DwarfshellMac" "$app/Contents/MacO
 rm -rf "$app/Contents/Resources/workshop"
 mkdir -p "$app/Contents/Resources"
 cp -R workshop "$app/Contents/Resources/workshop"
+# ds4 comes along, so that nobody has to install it. Without the Internet the first time, the app looks for one on the Mac.
+./bundle-ds4.sh "$PWD/$app/Contents/Resources/ds4" || { rm -rf "$app/Contents/Resources/ds4"; echo "Built without ds4"; }
 rm -rf "$app/Contents/Resources/licenses"
 cp -R licenses "$app/Contents/Resources/licenses"
 cp CREDITS.md LICENSE "$app/Contents/Resources/"
@@ -54,7 +56,9 @@ P
 rm -f "$app/Contents/embedded.provisionprofile"
 if [ -f signing/embedded.provisionprofile ]; then
   cp signing/embedded.provisionprofile "$app/Contents/"
-  codesign --force --sign "$(cat signing/identity)" --entitlements signing/Mac.entitlements "$app"
+  who=$(cat signing/identity)
+  [ ! -f "$app/Contents/Resources/ds4/ds4-server" ] || codesign --force --options runtime --sign "$who" "$app/Contents/Resources/ds4/ds4-server"
+  codesign --force --sign "$who" --entitlements signing/Mac.entitlements "$app"
 else codesign --force --sign - "$app"; fi
 # macOS reads the Info.plist again only if the app itself looks newer. Otherwise it may
 # refuse what has changed there, such as the service the iPhone looks for.

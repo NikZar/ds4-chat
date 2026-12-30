@@ -1,4 +1,4 @@
-ds4: the design of the icon, and the way ds4-agent handles context and loops. None of its code is here. https://github.com/antirez/ds4
+ds4: ds4-server and its Metal files, inside the app; the design of the icon, and the way ds4-agent handles context and loops. https://github.com/antirez/ds4
 
 
 MIT License

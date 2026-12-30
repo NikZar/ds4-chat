@@ -5991,40 +5991,6 @@
         }
       }
     },
-    "It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 4 GB of disk and can take several minutes." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 4 GB of disk and can take several minutes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serve una volta sola, per tutti i progetti. Scarica Ubuntu e Workshop, occupa circa 4 GB di disco e può richiedere diversi minuti."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hace falta una sola vez, para todos los proyectos. Descarga Ubuntu y Workshop, ocupa unos 4 GB de disco y puede tardar varios minutos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une seule fois suffit, pour tous les projets. Ubuntu et Workshop sont téléchargés ; cela occupe environ 4 Go de disque et peut prendre plusieurs minutes."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur einmal für alle Projekte nötig. Ubuntu und Workshop werden geladen, das belegt etwa 4 GB und kann einige Minuten dauern."
-          }
-        }
-      }
-    },
     "It lights up, with its reflection on the ground, only when there is something for you." : {
       "localizations" : {
         "en" : {
@@ -6429,40 +6395,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lima antwortet nicht"
-          }
-        }
-      }
-    },
-    "Lima is not installed (%@ is missing)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lima is not installed (%@ is missing)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lima non è installato (manca %@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lima no está instalado (falta %@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lima n'est pas installé (%@ est absent)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lima ist nicht installiert (%@ fehlt)"
           }
         }
       }
@@ -26227,40 +26159,6 @@
         }
       }
     },
-    "A large file: the download can take hours. If it stops, run the last command again." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A large file: the download can take hours. If it stops, run the last command again."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un file grande: scaricarlo può richiedere ore. Se si interrompe, ripeti l'ultimo comando."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un archivo grande: la descarga puede tardar horas. Si se interrumpe, repite el último comando."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un gros fichier : le téléchargement peut prendre des heures. S'il s'arrête, relancez la dernière commande."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine große Datei: Das Laden kann Stunden dauern. Bricht es ab, wiederhole den letzten Befehl."
-          }
-        }
-      }
-    },
     "After ds4." : {
       "localizations" : {
         "en" : {
@@ -27175,40 +27073,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dwarfshell verbindet offene Projekte von anderen. Es ist unabhängig, und keines von ihnen unterstützt es offiziell."
-          }
-        }
-      }
-    },
-    "Dwarfshell creates it with your first project, after your yes. It takes about 4 GB of disk and several minutes, only once." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwarfshell creates it with your first project, after your yes. It takes about 4 GB of disk and several minutes, only once."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwarfshell la crea con il tuo primo progetto, dopo il tuo sì. Servono circa 4 GB di disco e diversi minuti, una volta sola."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwarfshell la crea con tu primer proyecto, después de tu sí. Ocupa unos 4 GB de disco y tarda varios minutos, solo una vez."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwarfshell la crée avec votre premier projet, après votre accord. Il faut environ 4 Go de disque et plusieurs minutes, une seule fois."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dwarfshell erstellt sie mit deinem ersten Projekt, nach deinem Ja. Das braucht etwa 4 GB Speicherplatz und mehrere Minuten, nur einmal."
           }
         }
       }
@@ -30273,40 +30137,6 @@
         }
       }
     },
-    "You install Lima. Dwarfshell adds the rest inside the virtual machine, not on the Mac." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You install Lima. Dwarfshell adds the rest inside the virtual machine, not on the Mac."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu installi Lima. Dwarfshell aggiunge il resto dentro la macchina virtuale, non sul Mac."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tú instalas Lima. Dwarfshell añade el resto dentro de la máquina virtual, no en el Mac."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous installez Lima. Dwarfshell ajoute le reste dans la machine virtuelle, pas sur le Mac."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du installierst Lima. Dwarfshell fügt den Rest in der virtuellen Maschine hinzu, nicht auf dem Mac."
-          }
-        }
-      }
-    },
     "Your keys stay outside" : {
       "localizations" : {
         "en" : {
@@ -30337,6 +30167,958 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deine Schlüssel bleiben draußen"
+          }
+        }
+      }
+    },
+    "%lld of %lld GB are already here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld GB are already here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld GB su %2$lld sono già qui."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld GB de %2$lld ya están aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Go sur %2$lld sont déjà ici."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld GB sind schon da."
+          }
+        }
+      }
+    },
+    "A large file: the download can take hours. You can pause it, and it continues from where it stopped." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A large file: the download can take hours. You can pause it, and it continues from where it stopped."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un file grande: il download può richiedere ore. Puoi metterlo in pausa, e riprende da dove si era fermato."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un archivo grande: la descarga puede tardar horas. Puedes pausarla, y continúa desde donde se detuvo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un gros fichier : le téléchargement peut prendre des heures. Vous pouvez le mettre en pause, et il reprend là où il s'était arrêté."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine große Datei: Das Laden kann Stunden dauern. Du kannst es anhalten, und es geht an derselben Stelle weiter."
+          }
+        }
+      }
+    },
+    "About %@ left" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %@ left"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa %@ alla fine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan unos %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore %@ environ"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch etwa %@"
+          }
+        }
+      }
+    },
+    "Checking that the file is intact…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking that the file is intact…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllo che il file sia integro…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando que el archivo esté íntegro…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de l'intégrité du fichier…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen, ob die Datei unversehrt ist…"
+          }
+        }
+      }
+    },
+    "Continue the Download" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue the Download"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprendi il download"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar la descarga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprendre le téléchargement"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download fortsetzen"
+          }
+        }
+      }
+    },
+    "Download the Model" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download the Model"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarica il modello"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar el modelo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger le modèle"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell laden"
+          }
+        }
+      }
+    },
+    "Downloading and installing…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading and installing…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarico e installo…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando e instalando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement et installation…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird geladen und installiert…"
+          }
+        }
+      }
+    },
+    "Downloading the model… %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading the model… %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarico il modello… %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando el modelo… %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement du modèle… %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell wird heruntergeladen… %@"
+          }
+        }
+      }
+    },
+    "Downloading. You can use other apps, but keep Dwarfshell open." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading. You can use other apps, but keep Dwarfshell open."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download in corso. Puoi usare altre app, ma tieni aperto Dwarfshell."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando. Puedes usar otras apps, pero mantén Dwarfshell abierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement en cours. Vous pouvez utiliser d'autres apps, mais gardez Dwarfshell ouvert."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird geladen. Du kannst andere Apps verwenden, aber lass Dwarfshell geöffnet."
+          }
+        }
+      }
+    },
+    "ds4 is in the app. You download the model in the next step." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4 is in the app. You download the model in the next step."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4 è nell'app. Il modello lo scarichi nel prossimo passo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4 está en la app. El modelo lo descargas en el siguiente paso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4 est dans l'app. Vous téléchargez le modèle à l'étape suivante."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4 ist in der App. Das Modell lädst du im nächsten Schritt."
+          }
+        }
+      }
+    },
+    "Dwarfshell creates it with your first project, after your yes. It takes about 8 GB of disk and several minutes, only once." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell creates it with your first project, after your yes. It takes about 8 GB of disk and several minutes, only once."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell la crea con il tuo primo progetto, dopo il tuo sì. Servono circa 8 GB di disco e diversi minuti, una volta sola."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell la crea con tu primer proyecto, después de tu sí. Ocupa unos 8 GB de disco y tarda varios minutos, solo una vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell la crée avec votre premier projet, après votre accord. Il faut environ 8 Go de disque et plusieurs minutes, une seule fois."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dwarfshell erstellt sie mit deinem ersten Projekt, nach deinem Ja. Das braucht etwa 8 GB Speicherplatz und mehrere Minuten, nur einmal."
+          }
+        }
+      }
+    },
+    "Included in the app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Included in the app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluso nell'app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluido en la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclus dans l'app"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der App enthalten"
+          }
+        }
+      }
+    },
+    "Install Lima" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install Lima"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installa Lima"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar Lima"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer Lima"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima installieren"
+          }
+        }
+      }
+    },
+    "Installing Lima…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installing Lima…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installo Lima…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalando Lima…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation de Lima…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima wird installiert…"
+          }
+        }
+      }
+    },
+    "It is already in the app: only the model is missing, and it is all you need to chat. You can continue while it downloads." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is already in the app: only the model is missing, and it is all you need to chat. You can continue while it downloads."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È già nell'app: manca solo il modello, e per chattare non serve altro. Puoi andare avanti mentre si scarica."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya está en la app: solo falta el modelo, y no necesitas nada más para chatear. Puedes continuar mientras se descarga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est déjà dans l'app : il ne manque que le modèle, et c'est tout ce qu'il faut pour discuter. Vous pouvez continuer pendant le téléchargement."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er ist schon in der App: Es fehlt nur das Modell, mehr brauchst du zum Chatten nicht. Du kannst weitermachen, während es lädt."
+          }
+        }
+      }
+    },
+    "It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 8 GB of disk and can take several minutes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 8 GB of disk and can take several minutes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serve una volta sola, per tutti i progetti. Scarica Ubuntu e Workshop, occupa circa 8 GB di disco e può richiedere diversi minuti."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace falta una sola vez, para todos los proyectos. Descarga Ubuntu y Workshop, ocupa unos 8 GB de disco y puede tardar varios minutos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une seule fois suffit, pour tous les projets. Ubuntu et Workshop sont téléchargés ; cela occupe environ 8 Go de disque et peut prendre plusieurs minutes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur einmal für alle Projekte nötig. Ubuntu und Workshop werden geladen, das belegt etwa 8 GB und kann einige Minuten dauern."
+          }
+        }
+      }
+    },
+    "It runs the virtual machine of the projects. The app downloads the official version, about 50 MB." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It runs the virtual machine of the projects. The app downloads the official version, about 50 MB."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fa girare la macchina virtuale dei progetti. L'app scarica la versione ufficiale, circa 50 MB."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace funcionar la máquina virtual de los proyectos. La app descarga la versión oficial, unos 50 MB."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il fait tourner la machine virtuelle des projets. L'app télécharge la version officielle, environ 50 Mo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es führt die virtuelle Maschine der Projekte aus. Die App lädt die offizielle Version, etwa 50 MB."
+          }
+        }
+      }
+    },
+    "Lima is not installed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima is not installed"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima non è installato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima no está instalado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima n'est pas installé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima ist nicht installiert"
+          }
+        }
+      }
+    },
+    "Lima was downloaded, but it does not start on this Mac." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima was downloaded, but it does not start on this Mac."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima è stato scaricato, ma non parte su questo Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima se ha descargado, pero no arranca en este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima a été téléchargé, mais il ne démarre pas sur ce Mac."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima wurde geladen, startet aber auf diesem Mac nicht."
+          }
+        }
+      }
+    },
+    "Only for projects. Lima goes on the Mac, everything else inside the virtual machine." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only for projects. Lima goes on the Mac, everything else inside the virtual machine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serve solo per i progetti. Lima va sul Mac, tutto il resto dentro la macchina virtuale."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo para los proyectos. Lima va en el Mac, todo lo demás dentro de la máquina virtual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement pour les projets. Lima va sur le Mac, tout le reste dans la machine virtuelle."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur für Projekte. Lima kommt auf den Mac, alles andere in die virtuelle Maschine."
+          }
+        }
+      }
+    },
+    "Pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhalten"
+          }
+        }
+      }
+    },
+    "Runs the virtual machine. The app downloads the official version, about 50 MB, and keeps it with its own data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs the virtual machine. The app downloads the official version, about 50 MB, and keeps it with its own data."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fa girare la macchina virtuale. L'app scarica la versione ufficiale, circa 50 MB, e la tiene insieme ai propri dati."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace funcionar la máquina virtual. La app descarga la versión oficial, unos 50 MB, y la guarda con sus datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fait tourner la machine virtuelle. L'app télécharge la version officielle, environ 50 Mo, et la garde avec ses données."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Führt die virtuelle Maschine aus. Die App lädt die offizielle Version, etwa 50 MB, und bewahrt sie bei ihren eigenen Daten auf."
+          }
+        }
+      }
+    },
+    "Starting this version deletes the unfinished download of the other." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting this version deletes the unfinished download of the other."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se scarichi questa versione, il download incompleto dell'altra viene eliminato."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si descargas esta versión, se elimina la descarga incompleta de la otra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger cette version supprime le téléchargement inachevé de l'autre."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du diese Version lädst, wird der unfertige Download der anderen gelöscht."
+          }
+        }
+      }
+    },
+    "The disk is too full: free %lld GB more, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The disk is too full: free %lld GB more, then try again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il disco è troppo pieno: libera altri %lld GB, poi riprova."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El disco está demasiado lleno: libera %lld GB más y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le disque est trop plein : libérez encore %lld Go, puis réessayez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Speicher ist zu voll: Gib weitere %lld GB frei und versuch es erneut."
+          }
+        }
+      }
+    },
+    "The downloaded file is damaged and was deleted. Download it again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The downloaded file is damaged and was deleted. Download it again."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file scaricato è danneggiato ed è stato eliminato. Scaricalo di nuovo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo descargado está dañado y se ha eliminado. Descárgalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier téléchargé est endommagé et a été supprimé. Téléchargez-le à nouveau."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die geladene Datei ist beschädigt und wurde gelöscht. Lade sie erneut."
+          }
+        }
+      }
+    },
+    "The engine that runs the model. It is included in the app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The engine that runs the model. It is included in the app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il motore che fa girare il modello. È incluso nell'app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El motor que hace funcionar el modelo. Está incluido en la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le moteur qui fait tourner le modèle. Il est inclus dans l'app."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Motor, der das Modell ausführt. Er ist in der App enthalten."
+          }
+        }
+      }
+    },
+    "The site of the model answered with the error %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The site of the model answered with the error %lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il sito del modello ha risposto con l'errore %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sitio del modelo respondió con el error %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le site du modèle a répondu avec l'erreur %lld."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Website des Modells hat mit dem Fehler %lld geantwortet."
+          }
+        }
+      }
+    },
+    "Use the Included One" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the Included One"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa quello incluso"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el incluido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser celui inclus"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den enthaltenen verwenden"
           }
         }
       }

@@ -2,14 +2,17 @@ import Foundation
 import Observation
 
 public struct ServerConfig: Sendable, Equatable {
+    /// Where the server runs and finds the model.
     public var folder: URL
+    /// Where the program is.
+    public var engine: URL
     public var context: Int
     public var mtp: Bool
     public var cache: URL
     public var cacheMB: Int
 
-    public init(folder: URL, context: Int, mtp: Bool, cache: URL, cacheMB: Int = 4096) {
-        self.folder = folder; self.context = context; self.mtp = mtp
+    public init(folder: URL, engine: URL? = nil, context: Int, mtp: Bool, cache: URL, cacheMB: Int = 4096) {
+        self.folder = folder; self.engine = engine ?? folder; self.context = context; self.mtp = mtp
         self.cache = cache; self.cacheMB = cacheMB
     }
 }
@@ -49,9 +52,9 @@ public final class ServerController {
 
     public func start(_ c: ServerConfig) {
         guard process == nil else { return }
-        let binary = c.folder.appending(path: "ds4-server")
+        let binary = c.engine.appending(path: "ds4-server")
         guard FileManager.default.isExecutableFile(atPath: binary.path) else {
-            state = .failed(String(localized: "ds4-server was not found in \(c.folder.path). Choose the ds4 folder in the settings."))
+            state = .failed(String(localized: "ds4-server was not found in \(c.engine.path). Choose the ds4 folder in the settings."))
             return
         }
         guard let port = Self.freePort() else {

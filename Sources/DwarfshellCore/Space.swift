@@ -83,7 +83,7 @@ public struct Space: Sendable, Equatable {
 extension Workshop {
     /// Never starts the VM. Throws `MissingVM` when there is none.
     public func space() async throws -> Space {
-        guard FileManager.default.isExecutableFile(atPath: limactl) else { throw ChatError("Lima is not installed (\(limactl) is missing)") }
+        guard FileManager.default.isExecutableFile(atPath: limactl) else { throw ChatError("Lima is not installed") }
         let list = await Subprocess(limactl, ["list", "--format", "{{.Name}} {{.Status}} {{.Memory}} {{.Disk}} {{.Dir}}"]).finish(within: .seconds(15))
         guard list.status == 0 else { throw ChatError("Lima does not answer") }
         let rows = list.output.split(separator: "\n").map { $0.split(separator: " ", maxSplits: 4).map(String.init) }

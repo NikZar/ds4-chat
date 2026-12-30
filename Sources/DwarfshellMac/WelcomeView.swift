@@ -112,11 +112,11 @@ private struct WhyPage: View {
 private struct PartsPage: View {
     var body: some View {
         Heading("What it stands on", "Dwarfshell brings together open projects made by others. It is independent, and none of them endorses it.")
-        part("The engine", "You install it, in the next step.") {
+        part("The engine", AppModel.included == nil ? "You install it, in the next step." : "ds4 is in the app. You download the model in the next step.") {
             Project("ds4", "https://github.com/antirez/ds4", "Salvatore Sanfilippo", "Runs the model on your Mac.")
             Project("Mistral 5 Nano", "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview", "Mistral", "The model: it reads, reasons and writes.")
         }
-        part("The closed box", "You install Lima. Dwarfshell adds the rest inside the virtual machine, not on the Mac.") {
+        part("The closed box", "Only for projects. Lima goes on the Mac, everything else inside the virtual machine.") {
             Project("Lima", "https://github.com/lima-vm/lima", nil, "Runs the virtual machine.")
             Project("Ubuntu", "https://ubuntu.com", "Canonical", "The system inside it.")
             Project("Workshop", "https://github.com/canonical/workshop", "Canonical", "Gives each project its own environment.")
@@ -146,9 +146,10 @@ private struct EnginePage: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Heading("The engine", "This is all you need to chat. Copy each command into the Terminal: this page notices by itself when it is done.")
+        if model.usesIncluded { Heading("The engine", "It is already in the app: only the model is missing, and it is all you need to chat. You can continue while it downloads.") }
+        else { Heading("The engine", "This is all you need to chat. Copy each command into the Terminal: this page notices by itself when it is done.") }
         EngineSteps()
-        if !model.setupStatus.canChat { TerminalButton() }
+        if model.setupStatus.engine != .ready { TerminalButton() }
     }
 }
 
@@ -162,11 +163,11 @@ private struct ProjectsPage: View {
         VStack(alignment: .leading, spacing: 22) {
             LimaStep()
             if hasVM { Step(.done, "The virtual machine", "Already there, for all projects.") {} } else {
-                Step(.later, "The virtual machine", "Dwarfshell creates it with your first project, after your yes. It takes about 4 GB of disk and several minutes, only once.") {}
+                Step(.later, "The virtual machine", "Dwarfshell creates it with your first project, after your yes. It takes about 8 GB of disk and several minutes, only once.") {}
             }
         }
         .task(id: lima) { let s = await model.workshop.vmState(); hasVM = s == .on || s == .off }
-        if !lima { TerminalButton() }
+        if !lima, !LimaInstaller.isSupported { TerminalButton() }
         Divider()
         VStack(alignment: .leading, spacing: 18) {
             Fact(.approval, "As free as you want", "In each project you choose whether the agent works on its own or asks before every command, and which sites it can read.")

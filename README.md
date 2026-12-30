@@ -26,55 +26,54 @@ dependencies; what it works with is listed in [CREDITS.md](CREDITS.md).
 
 ## Getting started
 
-From a Mac with nothing installed to the first isolated project. Dwarfshell and ds4 are separate
-projects: you download each from its own repository, into two folders side by side.
-
-You can also start from [Dwarfshell](#2-dwarfshell): the first time it opens, its first steps explain what it does and
-what it stands on, show the commands for what is missing, with the model that suits the memory of the Mac, and notice
-by themselves when each part is there. They install nothing on their own. The "Help" menu shows them again.
+From a Mac with nothing installed to the first isolated project.
 
 ### What you need
 
-- A Mac with Apple silicon and macOS 15.6 or later, which Xcode asks for; dictation needs macOS 26.
+- A Mac with Apple silicon and macOS 15 or later. Dictation, and Lima installed by the app, need macOS 26.
 - Memory for the model. The smallest file of Mistral 5 Nano takes about 34 GiB: Dwarfshell is developed
   on a Mac with 48 GB, while ds4 recommends 64 GB or more.
-- About 45 GB of free disk: the model, and about 5 GB for the virtual machine.
-- [Xcode](https://apps.apple.com/app/xcode/id497799835) 26 or later, opened once to finish its
-  installation, and [Homebrew](https://brew.sh).
+- About 45 GB of free disk: the model, and about 8 GB for the virtual machine.
 
-### 1. ds4 and the model
+### 1. Dwarfshell
 
-```sh
-mkdir -p ~/ds4-stack && cd ~/ds4-stack
-git clone https://github.com/antirez/ds4.git
-cd ds4
-make
-brew install hf
-./download_model.sh mistral5-nano-tq2
-```
+**[Download Dwarfshell](https://github.com/NikZar/dwarfshell/releases/latest/download/Dwarfshell.dmg)**, open the file and drag
+the app into Applications. It is signed and approved by Apple, so it opens like any other. [ds4](https://github.com/antirez/ds4)
+is already inside.
 
-`hf` is the Hugging Face tool that the download uses. If the download stops, repeat the last command.
-With 64 GB of memory use `mistral5-nano-balanced` (46 GiB), with 128 GB `mistral5-nano-best` (55 GiB).
-Read the model's license first: it is linked in [CREDITS.md](CREDITS.md).
+The download does one thing less than an app built with your own paid developer account: it does not notify the iPhone while
+the app there is closed.
 
-### 2. Dwarfshell
+**From the source.** This needs [Xcode](https://apps.apple.com/app/xcode/id497799835) 26 or later, opened once to finish its
+installation, and so macOS 15.6.
 
 ```sh
-cd ~/ds4-stack
 git clone https://github.com/NikZar/dwarfshell.git
 cd dwarfshell
 ./build.sh
 open "build/Dwarfshell.app"
 ```
 
-The app finds ds4 in the folder next to it and loads the model. When the icon turns white, write a
-message. For chats this is all.
+The build also downloads ds4 from its own repository, at the commit written in `DS4_COMMIT`, builds it and puts it in the app.
+None of its code is in this repository. `release.sh` makes the file of the download.
+
+### 2. The model
+
+The first time it opens, the app explains what it does and what it stands on, and suggests the version of the model
+that suits the memory of the Mac: read its license, linked there and in [CREDITS.md](CREDITS.md), then press "Download the
+Model". It can take hours. You can pause it: what has arrived stays, also if you quit. At the end the app checks the file
+against the fingerprint of the original, and loads it. When the icon turns white, write a message. For chats this is all.
+The "Help" menu shows the first steps again.
+
+**With a ds4 of your own.** If the app finds one with its model in a folder next to it, or in `~/ds4-stack`, it uses that.
+You can also choose the folder in the settings, "Model", and go back to the included one there.
 
 ### 3. Isolated projects
 
-```sh
-brew install lima
-```
+Projects need [Lima](https://github.com/lima-vm/lima), which runs the virtual machine. If it is missing, press "Install Lima" in
+the first steps, in "Status" or under the message: the app downloads the official release, checks its fingerprint and puts it
+in `Lima` in the [data folder](#data), about 115 MB. This needs macOS 26. On an older one use
+[Homebrew](https://brew.sh): `brew install lima`. A Lima from Homebrew is always used first.
 
 In a new chat, open the menu under the message, choose "New project…" and give it a name. The first
 time, choose "Create the virtual machine…" and confirm. The app then installs the rest by itself,
@@ -90,10 +89,11 @@ Open "Help", "Check the Status": it shows what is missing and what to do.
 
 | What you see | What to do |
 | --- | --- |
-| `make` or `./build.sh` cannot find the tools | `sudo xcode-select -s /Applications/Xcode.app`, then open Xcode once |
-| "ds4-server was not found" | Choose the ds4 folder in the settings (⌘,) |
+| `./build.sh` cannot find the tools | `sudo xcode-select -s /Applications/Xcode.app`, then open Xcode once |
+| "Built without ds4", from `./build.sh` | It could not be downloaded or built: check the connection and repeat |
+| "ds4-server was not found" | Choose the ds4 folder in the settings (⌘,), or "Use the Included One" |
 | The model does not start | Close other programs that use a lot of memory, and any other ds4; or choose a smaller context in the settings |
-| "Lima is not installed" | `brew install lima` |
+| "Lima is not installed" | "Install Lima", or `brew install lima` before macOS 26 |
 | The environment is off, for example after restarting the Mac | "Prepare the environment", in the project |
 
 ### 4. From an iPhone
@@ -123,8 +123,9 @@ To remove everything: delete the two folders and `~/Library/Application Support/
 
 ## How it starts
 
-The app looks for `ds4-server` in a `ds4` folder next to the project, then in `~/ds4-stack`; otherwise the first
-steps open again, and you can choose it there or in the settings. It starts the server on a free local port and closes it when it quits, even after a crash.
+The app uses the ds4 folder chosen in the settings, or one with its model in a `ds4` folder next to the project or in
+`~/ds4-stack`; otherwise the `ds4-server` inside the app, with the model in `Model` in the [data folder](#data). Without
+a model the first steps open again. It starts the server on a free local port and closes it when it quits, even after a crash.
 Only one ds4 can run at a time.
 
 ## The techniques of ds4-agent
@@ -151,7 +152,8 @@ server puts the reasoning in the reply.
 ## Data
 
 Everything is in `~/Library/Application Support/Dwarfshell`, readable only by the user but not encrypted.
-`Cache` contains text of the chats and can be deleted while the app is closed. Deleting a chat does not
+`Model` holds the downloaded model, which backups skip. `Lima` holds the Lima that the app installed: the virtual machine is not
+there, but in `~/.lima`. `Cache` contains text of the chats and can be deleted while the app is closed. Deleting a chat does not
 empty the cache.
 
 ## Languages
@@ -200,7 +202,7 @@ flowchart TB
     subgraph mac["Mac"]
         user(["You"])
         app["Dwarfshell"]
-        model["ds4-server: the model"]
+        model["ds4-server, included in the app:<br/>the model"]
         files["Your files"]
     end
     subgraph vm["Virtual machine lab4"]
@@ -234,6 +236,7 @@ flowchart TB
     app -->|"more space, only after your yes"| room
     guardian -->|"public sites, as chosen for the project"| internet
     internet -.->|"list of dangerous sites, about every 8 hours"| guardian
+    internet -.->|"the model and Lima, once, when you press the button"| app
 ```
 
 The model runs nothing: it proposes text. The workshops see neither the Mac nor each other. The
@@ -587,6 +590,9 @@ go back to an earlier version, the undone changes disappear.
 | --- | --- |
 | `Sources/DwarfshellMac/SettingsSidebar.swift`, `Sources/DwarfshellMac/SettingsView.swift` | The settings, page by page |
 | `Sources/DwarfshellCore/SetupStatus.swift`, `Sources/DwarfshellMac/WelcomeView.swift`, `Sources/DwarfshellMac/SetupSteps.swift` | The first steps, and the rows they share with the status page |
+| `bundle-ds4.sh`, `DS4_COMMIT` | Builds ds4 and puts it in the app |
+| `Sources/DwarfshellCore/LimaInstaller.swift` | Installs the official Lima for who does not have it |
+| `Sources/DwarfshellCore/ModelDownloader.swift` | Downloads the model, continues after a stop, checks the file |
 | `Sources/DwarfshellCore/Health.swift`, `Sources/DwarfshellMac/HealthSettings.swift` | The status page: what is broken, what only rests. It only looks |
 | `Sources/DwarfshellCore/ProjectSettings.swift` | What the Mac remembers of a project, and how new ones start |
 | `Sources/DwarfshellCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
@@ -661,7 +667,7 @@ There is a single Lima virtual machine (`lab4`), shared by the whole app. Inside
 own Canonical Workshop, which sees only the folder `~/projects/NAME` of the VM, mounted as `/project`.
 A new project is prepared right away; for the others there is "Prepare the environment", which starts
 what is missing. If the VM itself is missing, the app asks before downloading and creating it (about
-4 GB of disk). Lima is needed (`brew install lima`). A command never starts anything: if the
+8 GB of disk). Lima is needed: the app can install it. A command never starts anything: if the
 environment is off, the app stops and says so. When an update of the app changes the environment, a
 project that was ready updates itself.
 

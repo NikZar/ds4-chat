@@ -80,14 +80,21 @@ extension CommandRunner {
 /// path that runs a proposed command on the Mac.
 public struct Workshop: CommandRunner {
     public static let vmName = "lab4"
-    public let limactl: String
+    /// Where Lima may be. It can appear while the app is open.
+    let places: [String]
+    public var limactl: String { places.first { FileManager.default.isExecutableFile(atPath: $0) } ?? places[0] }
+    public var hasLima: Bool { FileManager.default.isExecutableFile(atPath: limactl) }
     public let vm: String
     public let scripts: URL
     let timeout: Duration
 
     public init(limactl: String = "/opt/homebrew/bin/limactl", vm: String = Workshop.vmName,
                 scripts: URL, timeout: Duration = .seconds(120)) {
-        self.limactl = limactl; self.vm = vm; self.scripts = scripts; self.timeout = timeout
+        self.init(places: [limactl], vm: vm, scripts: scripts, timeout: timeout)
+    }
+
+    public init(places: [String], vm: String = Workshop.vmName, scripts: URL, timeout: Duration = .seconds(120)) {
+        self.places = places; self.vm = vm; self.scripts = scripts; self.timeout = timeout
     }
 
     /// How long one command may wait for answers about sites.
@@ -133,7 +140,7 @@ public struct Workshop: CommandRunner {
         guard Self.isValidName(project), Self.isValidName(vm) else { throw ChatError("Invalid project or VM name") }
         switch await vmState() {
         case .on: return
-        case .noLima: throw ChatError("Lima is not installed (\(limactl) is missing)")
+        case .noLima: throw ChatError("Lima is not installed")
         case .noAnswer: throw ChatError("Lima does not answer")
         case .missing: throw MissingVM(name: vm)
         case .off: throw ChatError("The virtual machine \(vm) is off")

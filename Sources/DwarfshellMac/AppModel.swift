@@ -53,6 +53,8 @@ final class AppModel {
         didSet { UserDefaults.standard.set(showsActivity, forKey: "showsActivity") }
     }
     let dictation = Dictation()
+    let downloader = ModelDownloader()
+    let lima: LimaInstaller
     /// The project whose chats fill the sidebar.
     var openProject: String?
     var attachments: [Attachment] = []
@@ -127,7 +129,8 @@ final class AppModel {
         pinned = defaults.stringArray(forKey: "pinned")
             ?? settings.compactMap { p, s in s.favoriteSince.map { (p, $0) } }.sorted { $0.1 < $1.1 }.map(\.0)
         unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
-        workshop = Workshop(scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
+        lima = LimaInstaller(support: support)
+        workshop = Workshop(places: LimaInstaller.places(in: support), scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
         setup = WorkshopSetup(workshop)
         space = SpaceMonitor(workshop)
         health = HealthMonitor(workshop)
@@ -153,10 +156,15 @@ final class AppModel {
             guard !(NSApp.isActive && self.selection == id && self.showsChat) else { return }
             self.unread.insert(id)
         }
+        downloader.onDone = { [weak self] in
+            guard let self else { return }
+            self.readSetup()
+            if self.setupStatus.canChat { self.start() }
+        }
         newChat()
         // Who already has chats knows the app: the Help menu shows the first steps again.
         let isNew = defaults.object(forKey: "welcomed") == nil ? listed.isEmpty : !defaults.bool(forKey: "welcomed")
-        if isNew { welcomePage = .why } else if folder.isEmpty { welcomePage = .engine }
+        if isNew { welcomePage = .why } else if engineFolder == nil || lacksModel { welcomePage = .engine }
     }
 
     /// Look for a ds4 checkout next to any folder that contains the app, then where the first steps put it.
@@ -165,11 +173,33 @@ final class AppModel {
         while u.path != "/" {
             u.deleteLastPathComponent()
             let f = u.appending(path: "ds4")
-            if FileManager.default.isExecutableFile(atPath: f.appending(path: "ds4-server").path) { return f.path }
+            if isUseful(f) { return f.path }
         }
         let f = stack.appending(path: "ds4")
-        return FileManager.default.isExecutableFile(atPath: f.appending(path: "ds4-server").path) ? f.path : nil
+        return isUseful(f) ? f.path : nil
     }
+
+    private static func hasServer(_ f: URL) -> Bool { FileManager.default.isExecutableFile(atPath: f.appending(path: "ds4-server").path) }
+
+    /// Next to the ds4 that comes with the app, another one is worth it only for its model.
+    private static func isUseful(_ f: URL) -> Bool { hasServer(f) && (included == nil || SetupStatus.modelBytes(in: f) > 0) }
+
+    /// The ds4 inside the app. Nil if the app was built without it.
+    static let included: URL? = {
+        let f = Bundle.main.resourceURL!.appending(path: "ds4")
+        return hasServer(f) ? f : nil
+    }()
+
+    /// A folder that the user chose wins, as long as ds4 is there.
+    var usesIncluded: Bool { Self.included != nil && (folder.isEmpty || !Self.hasServer(URL(filePath: folder))) }
+    var engineFolder: URL? { usesIncluded ? Self.included : folder.isEmpty ? nil : URL(filePath: folder) }
+    /// Where the model is, or will be. The app itself cannot hold it: an update replaces the app.
+    var modelFolder: URL {
+        usesIncluded ? support.appending(path: "Model") : folder.isEmpty ? Self.stack.appending(path: "ds4") : URL(filePath: folder)
+    }
+    private var lacksModel: Bool { usesIncluded && SetupStatus.modelBytes(in: modelFolder) == 0 }
+
+    func useIncluded() { folder = ""; readSetup(); restart() }
 
     /// Where the first steps put ds4: next to the code of the app, or in the folder that the README uses.
     static let stack: URL = {
@@ -211,23 +241,32 @@ final class AppModel {
 
     /// Takes a ds4 that has just appeared, unless the current one works.
     private func adoptFolder() {
+        // With a ds4 of its own the app does not look for others after a choice.
+        if Self.included != nil, defaults.object(forKey: "folder") != nil { return }
         if !FileManager.default.isExecutableFile(atPath: folder + "/ds4-server"), let f = Self.findFolder() { folder = f }
     }
 
     private func readSetup() {
-        let s = SetupStatus.read(folder: folder.isEmpty ? Self.stack.appending(path: "ds4") : URL(filePath: folder), limactl: workshop.limactl)
+        let s = SetupStatus.read(folder: engineFolder ?? modelFolder, model: modelFolder, limactl: workshop.limactl)
         if s != setupStatus { setupStatus = s }
     }
 
     /// Looks at the files, and starts nothing.
     func lookAtSetup() { adoptFolder(); readSetup() }
 
+    /// Then the projects that waited for Lima look again.
+    func installLima() async {
+        await lima.install()
+        await checkHealth()
+        if setupStatus.hasLima { for p in projects { await setup.refresh(p) } }
+    }
+
     func checkHealth() async { lookAtSetup(); await health.check(projects) }
 
     /// What stops something from working. What rests, or was never set up, is not counted.
     var faults: Int {
         var n = health.faults(needed: !projects.isEmpty)
-        if !setupStatus.canChat { n += 1 } else if case .failed = engine.server.state { n += 1 }
+        if !setupStatus.canChat { n += downloader.isBusy ? 0 : 1 } else if case .failed = engine.server.state { n += 1 }
         if case .failed = remote.status { n += 1 }
         return n
     }
@@ -266,8 +305,8 @@ final class AppModel {
     func start() {
         isResting = false
         idle.used()
-        guard !folder.isEmpty else { openWelcome(.engine); return }
-        engine.server.start(ServerConfig(folder: URL(filePath: folder), context: context, mtp: mtp,
+        guard let engineFolder, !lacksModel else { openWelcome(.engine); return }
+        engine.server.start(ServerConfig(folder: modelFolder, engine: engineFolder, context: context, mtp: mtp,
                                          cache: support.appending(path: "Cache")))
     }
 

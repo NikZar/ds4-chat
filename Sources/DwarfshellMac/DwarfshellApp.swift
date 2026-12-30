@@ -78,12 +78,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_: Notification) { model.markSeen(); model.used(); notifier?.clear() }
     /// A phone needs the app also without its window: the Dock icon brings it back.
-    func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { !model.allowsPhones }
+    func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { !model.allowsPhones && !model.downloader.isBusy }
 
     /// Let the server save its cache and free the memory before we go.
     func applicationShouldTerminate(_ app: NSApplication) -> NSApplication.TerminateReply {
         Task {
             model.remote.stop()
+            await model.downloader.stop()
             await model.engine.shutdown()
             dock?.leave()
             app.reply(toApplicationShouldTerminate: true)

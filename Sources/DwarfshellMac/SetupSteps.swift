@@ -10,7 +10,7 @@ struct EngineSteps: View {
     @State private var chosen: ModelVersion?
 
     var body: some View {
-        let s = model.setupStatus, version = chosen ?? .suggested(memory: s.memory)
+        let s = model.setupStatus, version = chosen ?? unfinished ?? .suggested(memory: s.memory)
         VStack(alignment: .leading, spacing: 22) {
             mac(s, version)
             ds4(s)
@@ -22,7 +22,8 @@ struct EngineSteps: View {
     private func mac(_ s: SetupStatus, _ v: ModelVersion) -> some View {
         let memory = s.memory / SetupStatus.gib, disk = s.freeDisk / SetupStatus.gib
         // The model, and the virtual machine for the projects.
-        let needed = v.size + 5, fits = s.model > 0 || disk >= needed
+        // What has already arrived does not count.
+        let needed = v.size + 8 - ModelDownloader.partial(v.file, in: model.modelFolder) / SetupStatus.gib, fits = s.model > 0 || disk >= needed
         // A Mac with little memory where the model runs has no problem to show.
         let failed = if case .failed = model.engine.server.state { true } else { false }
         let tight = memory < 48 && (!s.canChat || failed)
@@ -36,6 +37,10 @@ struct EngineSteps: View {
     @ViewBuilder private func ds4(_ s: SetupStatus) -> some View {
         let folder = model.folder.isEmpty ? AppModel.stack.appending(path: "ds4").path : model.folder
         switch s.engine {
+        case .ready where model.usesIncluded:
+            Step(.done, "ds4", "The engine that runs the model. It is included in the app.") {
+                if !model.folder.isEmpty { Label("ds4 is not in the folder \(model.folder)", jelly: .warning).font(.callout) }
+            }
         case .ready: Step(.done, "ds4", "Installed") { PathText(model.folder) }
         case .source:
             Step(.todo, "ds4", "Downloaded: it still has to be built.") {
@@ -57,25 +62,39 @@ struct EngineSteps: View {
     }
 
     @ViewBuilder private func weights(_ s: SetupStatus, _ v: ModelVersion) -> some View {
+        let d = model.downloader
         if s.model > 0 {
             Step(.done, "The model", "Installed, \((s.model + SetupStatus.gib - 1) / SetupStatus.gib) GB") {}
         } else if s.engine != .ready {
             Step(.later, "The model", "After ds4.") {}
+        } else if d.isBusy, d.state == .checking {
+            Step(.working, "The model", "Checking that the file is intact…") {}
+        } else if d.isBusy {
+            Step(.working, "The model", "Downloading. You can use other apps, but keep Dwarfshell open.") {
+                DownloadProgress()
+                Button("Pause") { Task { await d.stop() } }
+            }
         } else {
-            Step(.todo, "The model", "A large file: the download can take hours. If it stops, run the last command again.") {
+            let part = ModelDownloader.partial(v.file, in: model.modelFolder)
+            Step(.todo, "The model", "A large file: the download can take hours. You can pause it, and it continues from where it stopped.") {
+                if case .failed(let why) = d.state { Label(why, jelly: .warning).font(.callout) }
                 Picker("Version", selection: Binding { v } set: { chosen = $0 }) {
                     ForEach(ModelVersion.allCases, id: \.self) { Text("\($0.title), \($0.size) GB").tag($0) }
                 }
                 .fixedSize()
-                CopyCommand("brew install hf\ncd \(SetupStatus.quoted(model.folder))\n./download_model.sh \(v.rawValue)")
+                if v != unfinished, unfinished != nil { Note("Starting this version deletes the unfinished download of the other.") }
                 HStack(spacing: 14) {
-                    Link("Read the model's license first", destination: URL(string: "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md")!)
-                    BrewLink()
+                    if part > 0 { Button("Continue the Download") { d.start(v.file, in: model.modelFolder) } }
+                    else { Button("Download the Model") { d.start(v.file, in: model.modelFolder) } }
+                    if part >= SetupStatus.gib { Note("\(part / SetupStatus.gib) of \(v.size) GB are already here.") }
                 }
-                .font(.callout)
+                Link("Read the model's license first", destination: URL(string: "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md")!).font(.callout)
+                if model.usesIncluded { choose }
             }
         }
     }
+
+    private var unfinished: ModelVersion? { ModelVersion.allCases.first { ModelDownloader.partial($0.file, in: model.modelFolder) > 0 } }
 
     @ViewBuilder private var state: some View {
         switch model.engine.server.state {
@@ -92,16 +111,45 @@ struct EngineSteps: View {
     }
 }
 
+/// How much has arrived and how long is left.
+struct DownloadProgress: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let d = model.downloader, gib = Double(SetupStatus.gib), one = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
+        VStack(alignment: .leading, spacing: 4) {
+            ProgressView(value: d.fraction)
+            HStack {
+                Text("\((Double(d.received) / gib).formatted(one)) of \((Double(d.file?.bytes ?? 0) / gib).formatted(one)) GB")
+                Spacer()
+                if let s = d.secondsLeft { Text("About \(Duration.seconds(max(60, s)).formatted(.units(allowed: [.hours, .minutes], width: .wide, maximumUnitCount: 2))) left") }
+            }
+            .font(.callout).foregroundStyle(.secondary).monospacedDigit()
+        }
+    }
+}
+
 struct LimaStep: View {
     @Environment(AppModel.self) private var model
     var body: some View {
-        if model.setupStatus.hasLima { Step(.done, "Lima", "Installed") {} } else {
+        if model.setupStatus.hasLima { Step(.done, "Lima", "Installed") {} }
+        else if model.lima.state == .working { Step(.working, "Lima", "Downloading and installing…") {} }
+        else if LimaInstaller.isSupported {
+            Step(.todo, "Lima", "Runs the virtual machine. The app downloads the official version, about 50 MB, and keeps it with its own data.") {
+                if case .failed(let why) = model.lima.state { Label(why, jelly: .warning).font(.callout) }
+                LimaButton()
+            }
+        } else {
             Step(.todo, "Lima", "Runs the virtual machine.") {
                 CopyCommand("brew install lima")
                 BrewLink().font(.callout)
             }
         }
     }
+}
+
+struct LimaButton: View {
+    @Environment(AppModel.self) private var model
+    var body: some View { Button("Install Lima") { Task { await model.installLima() } }.disabled(model.lima.state == .working) }
 }
 
 extension ModelVersion {

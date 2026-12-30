@@ -342,6 +342,15 @@ private struct ServerBanner: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        if model.downloader.isBusy {
+            StatusCard(title: String(localized: "Downloading the model… \(model.downloader.fraction.formatted(.percent.precision(.fractionLength(0))))"),
+                       detail: String(localized: "You can already write: the message leaves on its own when the model is ready."), color: .iconModel) {
+                Button("Show") { model.openSettings(.health) }
+            }
+        } else { server }
+    }
+
+    @ViewBuilder private var server: some View {
         switch model.engine.server.state {
         case .ready: EmptyView()
         case .starting:

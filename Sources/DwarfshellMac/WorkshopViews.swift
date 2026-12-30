@@ -201,6 +201,10 @@ struct EnvironmentCard: View {
             : String(localized: "For now the agent cannot run commands, work on files or use the web.")
     }
 
+    private var limaProblem: String {
+        if case .failed(let why) = model.lima.state { why } else { String(localized: "Lima is not installed") }
+    }
+
     var body: some View {
         switch model.setup.state(project) {
         case .unknown, .ready: EmptyView()
@@ -214,7 +218,11 @@ struct EnvironmentCard: View {
             .confirmationDialog("Create the virtual machine?", isPresented: $creating) {
                 Button("Create") { model.setup.prepare(project) }
             } message: {
-                Text("It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 4 GB of disk and can take several minutes.")
+                Text("It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 8 GB of disk and can take several minutes.")
+            }
+        case .off where !model.workshop.hasLima && LimaInstaller.isSupported:
+            if model.lima.state == .working { StatusCard(title: String(localized: "Installing Lima…"), detail: later, color: .iconCommand) } else {
+                StatusCard(title: limaProblem, detail: String(localized: "It runs the virtual machine of the projects. The app downloads the official version, about 50 MB."), jelly: .shieldAlert, color: .iconWaiting) { LimaButton() }
             }
         case .off(let why):
             StatusCard(title: why, detail: without, jelly: .shieldAlert, color: .iconWaiting) {

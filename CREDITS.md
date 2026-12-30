@@ -4,7 +4,7 @@ Dwarfshell is by Niko Zarzani, under the MIT License. It stands on the work of o
 
 ## Inside the app
 
-- [ds4](https://github.com/antirez/ds4) by Salvatore Sanfilippo and the ds4.c authors, MIT. The app is a window onto its server. The icon takes after its logo; context and loops are handled the way ds4-agent does. None of its code is here: it is downloaded from its own repository
+- [ds4](https://github.com/antirez/ds4) by Salvatore Sanfilippo and the ds4.c authors, MIT. The app is a window onto its server. The icon takes after its logo; context and loops are handled the way ds4-agent does. The app contains `ds4-server` and its Metal files, built from its own repository without changes. This repository has none of its code
 - [Jelly](https://madeofjelly.com) by Minwook Shin, MIT. The icons ([source](https://github.com/minwookshin/madeofjelly))
 
 ## Installed separately, not included

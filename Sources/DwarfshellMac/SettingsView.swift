@@ -115,7 +115,8 @@ private struct ModelSettings: View {
             Section {
                 LabeledContent("ds4 folder") {
                     HStack {
-                        (model.folder.isEmpty ? Text("Not chosen") : Text(verbatim: model.folder)).lineLimit(1).truncationMode(.middle)
+                        (model.usesIncluded ? Text("Included in the app") : model.folder.isEmpty ? Text("Not chosen") : Text(verbatim: model.folder)).lineLimit(1).truncationMode(.middle)
+                        if AppModel.included != nil, !model.usesIncluded { Button("Use the Included One") { model.useIncluded() } }
                         Button("Choose…") { model.chooseFolder() }
                     }
                 }

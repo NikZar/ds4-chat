@@ -14,7 +14,7 @@ struct HealthSettings: View {
             Section("Chat") {
                 VStack(alignment: .leading, spacing: 18) {
                     EngineSteps()
-                    if !model.setupStatus.canChat { TerminalButton() }
+                    if model.setupStatus.engine != .ready { TerminalButton() }
                 }
                 .padding(.vertical, 6)
             }
@@ -94,7 +94,7 @@ private struct ProjectsHealth: View {
         case .on: Step(.done, "The virtual machine", "Running") {}
         case .off: Step(.later, "The virtual machine", "Off, for example after restarting the Mac. It starts when you prepare a project.") {}
         case .missing where model.projects.isEmpty:
-            Step(.later, "The virtual machine", "Dwarfshell creates it with your first project, after your yes. It takes about 4 GB of disk and several minutes, only once.") {}
+            Step(.later, "The virtual machine", "Dwarfshell creates it with your first project, after your yes. It takes about 8 GB of disk and several minutes, only once.") {}
         case .missing:
             Step(.attention, "The virtual machine", "It is not there, and your projects need it.") {
                 Button("Create the virtual machine…") { creating = true }.disabled(model.setup.isPreparing)
@@ -102,7 +102,7 @@ private struct ProjectsHealth: View {
             .confirmationDialog("Create the virtual machine?", isPresented: $creating) {
                 Button("Create") { if let p = model.projects.first { model.setup.prepare(p) } }
             } message: {
-                Text("It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 4 GB of disk and can take several minutes.")
+                Text("It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 8 GB of disk and can take several minutes.")
             }
         case .exposed: Step(.attention, "The virtual machine", "It can read folders of the Mac, so Dwarfshell does not use it. Remove the shared folders in Lima.") {}
         case .noAnswer, .noLima: Step(.attention, "The virtual machine", "Lima does not answer. Try again in a moment, or restart the Mac.") {}

@@ -81,7 +81,7 @@ extension AppModel: RemoteDesk {
     func remoteUsed() {
         used()
         // Without a folder the app would open a panel that nobody sees.
-        if engine.server.state == .stopped, !folder.isEmpty { start() }
+        if engine.server.state == .stopped, setupStatus.canChat { start() }
     }
 
     static var macName: String { Host.current().localizedName ?? "Mac" }
