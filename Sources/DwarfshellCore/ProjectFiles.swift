@@ -46,6 +46,21 @@ public struct NameConflict: LocalizedError, Equatable {
 }
 
 /// Files are copied, never shared: the workshop must not see any Mac folder.
+extension LightMode {
+    public func files(in project: String, folders: [Data]) async throws -> ProjectTree {
+        guard let f = folder(of: project) else { throw ChatError("The project files cannot be read") }
+        // Reading a folder can wait for a disk.
+        let t = await Task.detached { LightFiles.list(f, folders) }.value
+        guard !folders.contains(Data()) || t[Data()] != nil else { throw ChatError("The project files cannot be read") }
+        return t
+    }
+
+    public func read(_ path: String, in project: String, limit: Int) async -> Data? {
+        guard let f = folder(of: project) else { return nil }
+        return LightFiles.read(f, path, limit: limit)
+    }
+}
+
 extension Workshop {
     public static let transferLimit = 1 << 30
     private static let reserved: Set<String> = [".workshop", ".workshop.lock"]

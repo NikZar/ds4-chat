@@ -18,12 +18,12 @@ final class FilesWork {
     var conflict: (names: [String], urls: [URL])?
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var pending: [URL] = []
-    @ObservationIgnored private let workshop: Workshop
+    @ObservationIgnored private let places: Places
     @ObservationIgnored private let project: String
-    /// Where a light project is on the Mac. Nil for an isolated one.
-    @ObservationIgnored private let folder: @MainActor () -> String?
+    /// Copies between the Mac and a project are only for the isolated ones: the files of the others are on the Mac already.
+    private var workshop: Workshop { places.workshop }
 
-    init(_ workshop: Workshop, _ project: String, folder: @escaping @MainActor () -> String?) { self.workshop = workshop; self.project = project; self.folder = folder }
+    init(_ places: Places, _ project: String) { self.places = places; self.project = project }
 
     /// What is on screen: the open folders have their files under them.
     var rows: [Row] {
@@ -77,16 +77,11 @@ final class FilesWork {
         }
     }
 
-    private func list(_ folders: [Data]) async throws -> ProjectTree {
-        guard let f = folder() else { return try await workshop.files(in: project, folders: folders) }
-        let t = await Task.detached { LightFiles.list(f, folders) }.value
-        guard !folders.contains(Data()) || t[Data()] != nil else { throw ChatError("The project files cannot be read") }
-        return t
-    }
+    private func list(_ folders: [Data]) async throws -> ProjectTree { try await places.files(in: project, folders: folders) }
 
     /// In the Finder: a folder open, a file chosen in its own. Only in a light project, whose files are on the Mac.
     func reveal(_ ids: Set<ProjectItem.ID>) {
-        guard let f = folder() else { return }
+        guard let f = places.light.folder(of: project) else { return }
         let urls = ids.map { URL(filePath: f).appending(path: String(decoding: $0, as: UTF8.self)) }
         // An app is a folder too, and opening one made by the agent would start it.
         if urls.count == 1, let v = try? urls[0].resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey]), v.isDirectory == true, v.isPackage != true, v.isSymbolicLink != true {

@@ -131,7 +131,7 @@ import Testing
         let u = FileManager.default.temporaryDirectory.appending(path: "reveal \(UUID().uuidString)")
         try FileManager.default.createDirectory(at: u.appending(path: "p/b/deep"), withIntermediateDirectories: true)
         for f in ["p/a.txt", "p/b/deep/è.txt"] { try Data("1".utf8).write(to: u.appending(path: f)) }
-        let p = RealPath.of(u.appending(path: "p"))!, w = FilesWork(Workshop(scripts: URL(filePath: "/")), "p") { p }
+        let p = RealPath.of(u.appending(path: "p"))!, w = FilesWork(Places.light(p), "p")
         func until(_ f: () -> Bool, _ l: Int = #line) async throws { for _ in 0..<300 where !f() { try await Task.sleep(for: .milliseconds(10)) }; #expect(f(), "line \(l)") }
         w.reveal("b/deep/è.txt"); try await until { w.revealed != nil }
         #expect(w.rows.map(\.item.name).map(\.precomposedStringWithCanonicalMapping) == ["b", "deep", "è.txt", "a.txt"] && w.selection == [w.rows[2].id] && w.revealed?.id == w.rows[2].id)

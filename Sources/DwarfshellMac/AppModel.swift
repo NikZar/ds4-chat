@@ -675,7 +675,7 @@ final class AppModel {
 
     func filesWork(_ project: String) -> FilesWork {
         if let w = filesWorks[project] { return w }
-        let w = FilesWork(workshop, project) { [weak self] in self?.settings(project).lightFolder }
+        let w = FilesWork(places, project)
         filesWorks[project] = w
         return w
     }
@@ -701,12 +701,8 @@ final class AppModel {
     /// A picture among the files of a project, read again each time: the agent may have changed it.
     /// Only the plain kind of PNG, which the app reads by itself: the file is the agent's.
     func picture(_ path: String, in project: String) async -> PlainPNG? {
-        let key = project + "\u{0}" + path, folder = settings(project).lightFolder, workshop = workshop
-        let image = await Task.detached { () -> PlainPNG? in
-            let limit = 9 << 20
-            let data = if let folder { LightFiles.read(folder, path, limit: limit) } else { await workshop.read(path, in: project, limit: limit) }
-            return data.flatMap { PlainPNG($0) }
-        }.value
+        let key = project + "\u{0}" + path, places = places
+        let image = await Task.detached { await places.read(path, in: project, limit: 9 << 20).flatMap { PlainPNG($0) } }.value
         // Each can be 16 MB once read. Those on screen are read again when needed.
         if pictures.count >= 8, pictures[key] == nil { pictures.removeAll() }
         pictures[key] = image

@@ -16,6 +16,10 @@ public protocol ProjectPlace: CommandRunner {
     func delete(_ project: String) async throws
     /// Whether it stops working while the VM restarts.
     func needsVM(_ project: String) -> Bool
+    /// What is in some folders of a project, each named by its path from the root. One that cannot be read is left out.
+    func files(in project: String, folders: [Data]) async throws -> ProjectTree
+    /// The bytes of one file. Nil if it is not a plain file inside the project, or too large.
+    func read(_ path: String, in project: String, limit: Int) async -> Data?
 }
 
 extension Workshop: ProjectPlace {
@@ -66,4 +70,6 @@ public struct Places: ProjectPlace {
     public func prepare(_ p: String, progress: @escaping @Sendable (String) -> Void) async throws { try await of(p).prepare(p, progress: progress) }
     public func delete(_ p: String) async throws { try await of(p).delete(p) }
     public func needsVM(_ p: String) -> Bool { !isLight(p) }
+    public func files(in p: String, folders: [Data]) async throws -> ProjectTree { try await of(p).files(in: p, folders: folders) }
+    public func read(_ path: String, in p: String, limit: Int) async -> Data? { await of(p).read(path, in: p, limit: limit) }
 }
