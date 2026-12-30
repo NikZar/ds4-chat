@@ -35,13 +35,16 @@ cat > "$work/app.entitlements" <<P
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>com.apple.security.device.audio-input</key><true/></dict></plist>
 P
+# A new signature does not erase the old one: pieces of it, with the email of the developer, would stay in the file.
+codesign --remove-signature "$app/Contents/Resources/ds4/ds4-server"
+codesign --remove-signature "$app"
 # The symbols for debugging hold the folders of the Mac that built them.
 strip -S -x "$app/Contents/MacOS/Dwarfshell" "$app/Contents/Resources/ds4/ds4-server" 2>/dev/null
-# Nothing personal of the Mac that built it may go out.
-if grep -rqF "$HOME" "$app"; then echo "The app contains the path of your home folder."; exit 1; fi
 codesign --force --options runtime $stamp --sign "$who" "$app/Contents/Resources/ds4/ds4-server"
 codesign --force --options runtime $stamp --sign "$who" --entitlements "$work/app.entitlements" "$app"
 codesign --verify --deep --strict "$app"
+# Nothing personal of who built it may go out.
+if grep -rqaF -e "$HOME" -e "Apple Development:" "$app"; then echo "The app contains your home folder or your development certificate."; exit 1; fi
 
 # Apple answers in a few minutes. The approval is then attached, so the first opening needs no Internet.
 approve() {
