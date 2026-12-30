@@ -1,0 +1,71 @@
+== runCommand
+c=$(cat); exec bash -lc "$c" </dev/null 2>&1
+
+== listFiles
+cd /project || exit 1
+while IFS= read -r -d '' d; do
+  [ -d "$d" ] && [ ! -L "$d" ] || continue
+  printf 'd\0%s\0' "$d"
+  find "$d" -mindepth 1 -maxdepth 1 \( -type f -o -type d \) ! -name '.ds4-import.*' -printf 'i\0%y %s %f\0' 2>/dev/null
+done; exit 0
+
+== unpackFiles
+set -e; shopt -s dotglob nullglob; cd /project
+t=$(mktemp -d ./.ds4-import.XXXXXX); trap 'rm -rf -- "$t"' EXIT
+tar -x -f - -C "$t" --no-same-owner --warning=no-unknown-keyword
+python3 -I -c '
+import os, sys, unicodedata
+for d, folders, files in os.walk(sys.argv[1], topdown=False):
+    for n in folders + files:
+        m = os.path.join(d, unicodedata.normalize("NFC", n))
+        if not os.path.lexists(m): os.rename(os.path.join(d, n), m)
+' "$t"
+clash=
+for f in "$t"/*; do n=${f##*/}; if [ -e "./$n" ] || [ -L "./$n" ]; then clash=1; [ "$1" = 1 ] || printf '%s\0' "$n"; fi; done
+if [ -n "$clash" ] && [ "$1" != 1 ]; then exit 17; fi
+for f in "$t"/*; do n=${f##*/}; rm -rf -- "./$n"; mv -T -- "$f" "./$n"; done
+
+== receiveFile
+set -eu; [ -d received ] || mkdir received
+n=1; while [ -e "received/$1-$n.$2" ] || [ -L "received/$1-$n.$2" ]; do n=$((n + 1)); [ $n -lt 10000 ] || exit 1; done
+cat > "received/$1-$n.$2" || { rm -f "received/$1-$n.$2"; exit 1; }
+echo "$n"
+
+== packFiles
+cd /project && exec tar -c -f - --format=gnu --hard-dereference --null --verbatim-files-from --files-from=-
+
+== readFile
+cd /project || exit 1
+root=$(realpath -e .) && real=$(realpath -e -- "./$1") || exit 3
+[ -f "$real" ] && [ ! -L "./$1" ] || exit 3
+case "$real" in "$root"/*) ;; *) exit 3;; esac
+[ "$(stat -c %s -- "$real")" -le "$2" ] || exit 4
+exec cat -- "$real"
+
+== unpackRepository
+set -e; shopt -s dotglob nullglob; cd /project
+for f in ./*; do case $f in ./.workshop|./.workshop.lock) ;; *) exit 18 ;; esac; done
+t=$(mktemp -d ./.ds4-import.XXXXXX); trap 'rm -rf -- "$t"' EXIT
+cat > "$t/in.bundle"
+git clone -q -b "$1" "$t/in.bundle" "$t/r"
+[ ! -e "$t/r/.workshop" ] && [ ! -e "$t/r/.workshop.lock" ] || exit 19
+cd "$t/r"; git remote remove origin
+printf '%s\n' /.workshop /.workshop.lock '/.ds4-*' >> .git/info/exclude
+git config user.name 'DS4 Agent'; git config user.email agent@ds4.invalid
+cd /project; for f in "$t/r"/*; do mv -T -- "$f" "./${f##*/}"; done
+
+== packChanges
+set -e; cd /project; d=$(mktemp -d /tmp/ds4-index.XXXXXX); trap 'rm -rf "$d"' EXIT; export GIT_INDEX_FILE=$d/index
+printf '%s\n' /.workshop /.workshop.lock '/.ds4-*' > "$d/excluded"
+git -c core.excludesFile="$d/excluded" -c advice.addEmbeddedRepo=false add -A
+export GIT_AUTHOR_NAME=ds4 GIT_AUTHOR_EMAIL=agent@ds4.invalid GIT_COMMITTER_NAME=ds4 GIT_COMMITTER_EMAIL=agent@ds4.invalid
+c=$(git commit-tree "$(git write-tree)" -m ds4 </dev/null)
+git update-ref refs/ds4/outgoing "$c"
+old=; if git cat-file -e "$1^{commit}" 2>/dev/null; then old="^$1"; fi
+git bundle create -q - refs/ds4/outgoing $old
+
+== browserVersion
+cat /opt/ds4-browser/ds4-version 2>/dev/null || echo none
+
+== replaceBrowserCommands
+[ -x /opt/ds4-browser/chrome-headless-shell ] || exit 9; cat > /usr/local/bin/browser.new && chmod 755 /usr/local/bin/browser.new && mv /usr/local/bin/browser.new /usr/local/bin/browser

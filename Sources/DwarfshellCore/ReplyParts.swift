@@ -242,15 +242,7 @@ extension Workshop {
     public func read(_ path: String, in project: String, limit: Int) async -> Data? {
         guard ReplyPart.path(path) == path, let t = try? TemporaryFolder() else { return nil }
         let out = t.url.appending(path: "out")
-        let cat = #"""
-            cd /project || exit 1
-            root=$(realpath -e .) && real=$(realpath -e -- "./$1") || exit 3
-            [ -f "$real" ] && [ ! -L "./$1" ] || exit 3
-            case "$real" in "$root"/*) ;; *) exit 3;; esac
-            [ "$(stat -c %s -- "$real")" -le "$2" ] || exit 4
-            exec cat -- "$real"
-            """#
-        guard let arguments = try? await script(cat, project, [path, "\(limit)"]),
+        guard let arguments = try? await script(AgentScript.readFile, project, [path, "\(limit)"]),
               let r = try? await transfer(limactl, arguments, output: out, limit: limit), r.status == 0 else { return nil }
         return try? Data(contentsOf: out)
     }

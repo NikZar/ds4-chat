@@ -47,7 +47,7 @@ final class LightPlace {
     @Test func whatArrivesStaysInside() async throws {
         let p = try LightPlace(), big = Data((0..<3_000_000).map { UInt8(truncatingIfNeeded: $0 &* 7) })
         func put(_ d: Data) async throws -> String {
-            let r = await p.fence().feed(Workshop.receiving, ["figma", "png"], d).finish(within: .seconds(30))
+            let r = await p.fence().feed(AgentScript.receiveFile, ["figma", "png"], d).finish(within: .seconds(30))
             return try Workshop.received("figma", "png", status: r.status, r.output)
         }
         #expect(try await put(big) == "received/figma-1.png" && Data(contentsOf: URL(filePath: p.folder + "/received/figma-1.png")) == big)

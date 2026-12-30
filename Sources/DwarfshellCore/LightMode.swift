@@ -122,7 +122,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
         let fence = Fence(folder: folder, home: home, port: exit.port, roots: trial.withLock { roots }, projectMark: mark(project), runMark: "\(tag).run.\(UUID().uuidString.lowercased())")
         // Detached, because a cancelled task cannot wait.
         let r = await Task.detached {
-            let r = await fence.feed(Workshop.receiving, [name, kind], data).finish(within: .seconds(30))
+            let r = await fence.feed(AgentScript.receiveFile, [name, kind], data).finish(within: .seconds(30))
             Fence.end(fence.runMark)
             return r
         }.value

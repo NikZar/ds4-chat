@@ -98,19 +98,7 @@ public struct Repository: Sendable {
         _ = try await git(["-C", fresh.path, "bundle", "create", "--quiet", bundle.path, "refs/heads/\(b)"], seconds: 600)
         let size = (try FileManager.default.attributesOfItem(atPath: bundle.path)[.size] as? Int) ?? 0
         guard size <= Workshop.transferLimit else { throw ChatError("The repository is larger than 1 GB") }
-        let unpack = #"""
-            set -e; shopt -s dotglob nullglob; cd /project
-            for f in ./*; do case $f in ./.workshop|./.workshop.lock) ;; *) exit 18 ;; esac; done
-            t=$(mktemp -d ./.ds4-import.XXXXXX); trap 'rm -rf -- "$t"' EXIT
-            cat > "$t/in.bundle"
-            git clone -q -b "$1" "$t/in.bundle" "$t/r"
-            [ ! -e "$t/r/.workshop" ] && [ ! -e "$t/r/.workshop.lock" ] || exit 19
-            cd "$t/r"; git remote remove origin
-            printf '%s\n' /.workshop /.workshop.lock '/.ds4-*' >> .git/info/exclude
-            git config user.name 'DS4 Agent'; git config user.email agent@ds4.invalid
-            cd /project; for f in "$t/r"/*; do mv -T -- "$f" "./${f##*/}"; done
-            """#
-        let r = try await workshop.transfer(workshop.limactl, workshop.script(unpack, project, [b]), input: bundle, output: out, limit: 1 << 20)
+        let r = try await workshop.transfer(workshop.limactl, workshop.script(AgentScript.unpackRepository, project, [b]), input: bundle, output: out, limit: 1 << 20)
         switch r.status {
         case 0: break
         case 18: throw ChatError("The project already contains files: a repository needs an empty project")
@@ -133,17 +121,7 @@ public struct Repository: Sendable {
     public func changes(_ link: RepositoryLink, project: String) async throws -> Changes {
         guard let base = link.base else { throw ChatError("The code is not in the project yet") }
         let m = mirror(project).path, t = try TemporaryFolder(), bundle = t.url.appending(path: "out.bundle")
-        let pack = #"""
-            set -e; cd /project; d=$(mktemp -d /tmp/ds4-index.XXXXXX); trap 'rm -rf "$d"' EXIT; export GIT_INDEX_FILE=$d/index
-            printf '%s\n' /.workshop /.workshop.lock '/.ds4-*' > "$d/excluded"
-            git -c core.excludesFile="$d/excluded" -c advice.addEmbeddedRepo=false add -A
-            export GIT_AUTHOR_NAME=ds4 GIT_AUTHOR_EMAIL=agent@ds4.invalid GIT_COMMITTER_NAME=ds4 GIT_COMMITTER_EMAIL=agent@ds4.invalid
-            c=$(git commit-tree "$(git write-tree)" -m ds4 </dev/null)
-            git update-ref refs/ds4/outgoing "$c"
-            old=; if git cat-file -e "$1^{commit}" 2>/dev/null; then old="^$1"; fi
-            git bundle create -q - refs/ds4/outgoing $old
-            """#
-        let r = try await workshop.transfer(workshop.limactl, workshop.script(pack, project, [base]), output: bundle, limit: Workshop.transferLimit)
+        let r = try await workshop.transfer(workshop.limactl, workshop.script(AgentScript.packChanges, project, [base]), output: bundle, limit: Workshop.transferLimit)
         guard r.status == 0 else { throw ChatError("The changes cannot be read. \(r.message)") }
         _ = try await git(["-C", m, "-c", "fetch.fsckObjects=true", "-c", "gc.auto=0", "fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules",
                            bundle.path, "+refs/ds4/outgoing:refs/ds4/incoming"], protocols: "file", seconds: 300)

@@ -100,7 +100,7 @@ public struct Workshop: CommandRunner {
         inside(dir) + ["systemd-run", "--quiet", "--pipe", "--wait", "--collect", "--unit=\(unit)",
                        "--uid=workshop", "--gid=workshop", "--working-directory=/project",
                        "-p", "RuntimeMaxSec=\(seconds)", "-p", "TimeoutStopSec=2"] + environment.map { "--setenv=" + $0 } + [
-                       "bash", "-c", #"c=$(cat); exec bash -lc "$c" </dev/null 2>&1"#]
+                       "bash", "-c", AgentScript.runCommand]
     }
 
     static func inside(_ dir: String) -> [String] {

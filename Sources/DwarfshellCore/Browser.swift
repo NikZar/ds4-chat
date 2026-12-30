@@ -49,7 +49,7 @@ extension Workshop {
     private func browserCode() throws -> Data { try Data(contentsOf: scripts.appending(path: "browser.py")) }
 
     func browserState(in project: String) async throws -> BrowserState {
-        let r = await Subprocess(limactl, inVM + Self.inside(try await folder(of: project)) + ["sh", "-c", "cat /opt/ds4-browser/ds4-version 2>/dev/null || echo none"]).finish(within: .seconds(20))
+        let r = await Subprocess(limactl, inVM + Self.inside(try await folder(of: project)) + ["sh", "-c", AgentScript.browserVersion]).finish(within: .seconds(20))
         // A workshop that does not answer is not one without a browser.
         guard r.status == 0 else { throw ChatError("The browser of the agent does not answer") }
         let v = r.output.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -72,7 +72,7 @@ extension Workshop {
 
     /// Before the browser starts: the commands it answers are those of this version of the app.
     func refreshBrowser(_ dir: String) async throws {
-        let r = await Subprocess(limactl, inVM + Self.inside(dir) + ["sh", "-c", "[ -x /opt/ds4-browser/chrome-headless-shell ] || exit 9; cat > /usr/local/bin/browser.new && chmod 755 /usr/local/bin/browser.new && mv /usr/local/bin/browser.new /usr/local/bin/browser"],
+        let r = await Subprocess(limactl, inVM + Self.inside(dir) + ["sh", "-c", AgentScript.replaceBrowserCommands],
                                  input: try browserCode()).finish(within: .seconds(20))
         if r.status == 9 { throw Sessions.Refusal(text: AgentBrowser.missing) }
         guard r.status == 0 else { throw ChatError("The browser of the agent does not answer") }

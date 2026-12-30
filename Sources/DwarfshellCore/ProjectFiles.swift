@@ -76,16 +76,7 @@ extension Workshop {
         let t = try TemporaryFolder()
         let asked = t.url.appending(path: "folders"), out = t.url.appending(path: "list")
         try Data(folders.flatMap { "./".utf8 + $0 + [0] }).write(to: asked)
-        // "d" and a folder, then "i", its kind, size and name for each item in it.
-        let find = #"""
-            cd /project || exit 1
-            while IFS= read -r -d '' d; do
-              [ -d "$d" ] && [ ! -L "$d" ] || continue
-              printf 'd\0%s\0' "$d"
-              find "$d" -mindepth 1 -maxdepth 1 \( -type f -o -type d \) ! -name '.ds4-import.*' -printf 'i\0%y %s %f\0' 2>/dev/null
-            done; exit 0
-            """#
-        let r = try await transfer(limactl, script(find, project), input: asked, output: out, limit: 32 << 20)
+        let r = try await transfer(limactl, script(AgentScript.listFiles, project), input: asked, output: out, limit: 32 << 20)
         guard r.status == 0 else { throw ChatError("The project files cannot be read") }
         var tree = ProjectTree(), now: Data?
         let parts = try Data(contentsOf: out).split(separator: 0, omittingEmptySubsequences: false)
@@ -118,39 +109,13 @@ extension Workshop {
             throw ChatError("macOS does not let Dwarfshell read these files. You can allow it in System Settings, Privacy & Security, Files & Folders")
         }
         guard packed.status == 0 else { throw ChatError("The chosen files cannot be read. \(packed.message)") }
-
-        // macOS often stores "è" as two characters. Linux compares names byte by
-        // byte, so the agent would not find the file by typing its name.
-        let unpack = #"""
-            set -e; shopt -s dotglob nullglob; cd /project
-            t=$(mktemp -d ./.ds4-import.XXXXXX); trap 'rm -rf -- "$t"' EXIT
-            tar -x -f - -C "$t" --no-same-owner --warning=no-unknown-keyword
-            python3 -I -c '
-            import os, sys, unicodedata
-            for d, folders, files in os.walk(sys.argv[1], topdown=False):
-                for n in folders + files:
-                    m = os.path.join(d, unicodedata.normalize("NFC", n))
-                    if not os.path.lexists(m): os.rename(os.path.join(d, n), m)
-            ' "$t"
-            clash=
-            for f in "$t"/*; do n=${f##*/}; if [ -e "./$n" ] || [ -L "./$n" ]; then clash=1; [ "$1" = 1 ] || printf '%s\0' "$n"; fi; done
-            if [ -n "$clash" ] && [ "$1" != 1 ]; then exit 17; fi
-            for f in "$t"/*; do n=${f##*/}; rm -rf -- "./$n"; mv -T -- "$f" "./$n"; done
-            """#
-        let r = try await transfer(limactl, script(unpack, project, [replacing ? "1" : "0"]), input: archive, output: out, limit: 4 << 20)
+        let r = try await transfer(limactl, script(AgentScript.unpackFiles, project, [replacing ? "1" : "0"]), input: archive, output: out, limit: 4 << 20)
         if r.status == 17 {
             throw NameConflict(names: try Data(contentsOf: out).split(separator: 0).map { VisibleText.of(String(decoding: $0, as: UTF8.self)) })
         }
         guard r.status == 0 else { throw ChatError("Copying into the project failed. \(r.message)") }
     }
 
-    /// Run where the agent runs, so that a link left there by the agent leads nowhere it could not go by itself.
-    static let receiving = #"""
-        set -eu; [ -d received ] || mkdir received
-        n=1; while [ -e "received/$1-$n.$2" ] || [ -L "received/$1-$n.$2" ]; do n=$((n + 1)); [ $n -lt 10000 ] || exit 1; done
-        cat > "received/$1-$n.$2" || { rm -f "received/$1-$n.$2"; exit 1; }
-        echo "$n"
-        """#
 
     /// The path that the script has chosen.
     static func received(_ name: String, _ kind: String, status: Int, _ output: String) throws -> String {
@@ -163,7 +128,7 @@ extension Workshop {
     public func receive(_ data: Data, name: String, kind: String, in project: String) async throws -> String {
         let t = try TemporaryFolder(), file = t.url.appending(path: "in"), out = t.url.appending(path: "out")
         try data.write(to: file)
-        let r = try await transfer(limactl, script("cd /project; " + Self.receiving, project, [name, kind]), input: file, output: out, limit: 4096)
+        let r = try await transfer(limactl, script("cd /project; " + AgentScript.receiveFile, project, [name, kind]), input: file, output: out, limit: 4096)
         return try Self.received(name, kind, status: r.status, r.status == 0 ? String(decoding: Data(contentsOf: out), as: UTF8.self) : r.message)
     }
 
@@ -174,8 +139,7 @@ extension Workshop {
         let t = try TemporaryFolder()
         let list = t.url.appending(path: "names"), archive = t.url.appending(path: "out.tar"), staging = t.url.appending(path: "files")
         try Data(items.flatMap { Data("./".utf8) + $0.id + [0] }).write(to: list)
-        let pack = "cd /project && exec tar -c -f - --format=gnu --hard-dereference --null --verbatim-files-from --files-from=-"
-        let r = try await transfer(limactl, script(pack, project), input: list, output: archive, limit: Self.transferLimit)
+        let r = try await transfer(limactl, script(AgentScript.packFiles, project), input: list, output: archive, limit: Self.transferLimit)
         guard r.status == 0 else { throw ChatError("Copying from the project failed. \(r.message)") }
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: false)
         let skipped = try await Task.detached { try Untar.extract(archive, to: staging) }.value
