@@ -68,29 +68,27 @@ public typealias SiteQuestion = @Sendable (SiteRequest) async -> SiteRequest.Ans
 extension Workshop {
     private static let control = ["sudo", "python3", "/usr/local/lib/ds4-proxy/control.py"]
 
-    public func web(in project: String) async throws -> WebRules { try await guardian(project, ["op": "list"]) }
+    public func web(in project: String) async throws -> WebRules { try await guardian(project, .list) }
     public func sites(in project: String) async throws -> [Site] { try await web(in: project).sites }
 
     public func block(_ host: String, _ on: Bool, in project: String) async throws -> WebRules {
-        try await guardian(project, ["op": "block", "host": host, "on": on])
+        try await guardian(project, .block(host: host, on: on))
     }
 
     /// `trust` adds a site although the public list calls it dangerous.
     public func add(_ host: String, trust: Bool = false, in project: String) async throws -> WebRules {
-        try await guardian(project, ["op": "set", "host": host, "level": Site.Level.read.rawValue, "trust": trust])
+        try await guardian(project, .set(host: host, level: .read, trust: trust))
     }
 
     public func setWeb(_ mode: WebMode, in project: String) async throws -> WebMode {
-        let now = try await guardian(project, ["op": "web", "web": mode.rawValue]).mode
+        let now = try await guardian(project, .web(mode)).mode
         guard now == mode else { throw ChatError("The site control does not answer") }
         return now
     }
 
     /// A nil level removes the site. Without a word about the subsites, they stay as they are.
     public func setSite(_ host: String, _ level: Site.Level?, subsites: Bool? = nil, in project: String) async throws -> [Site] {
-        var o: [String: Any] = ["op": "set", "host": host, "level": level?.rawValue as Any? ?? NSNull()]
-        if let subsites { o["subsites"] = subsites }
-        return try await guardian(project, o).sites
+        try await guardian(project, .set(host: host, level: level, subsites: subsites)).sites
     }
 
     /// From now on the project asks for the package sites too.
@@ -101,39 +99,22 @@ extension Workshop {
     }
 
     /// The browser has gone off: the pages the user opened in it close.
-    func closePages(of project: String) async { _ = try? await tell(project, ["op": "closed"]) }
+    func closePages(of project: String) async { _ = try? await tell(project, .closed) }
 
     @discardableResult
     func answer(_ r: SiteRequest, _ a: SiteRequest.Answer) async throws -> [Site] {
-        try await guardian(r.project, ["op": "answer", "host": r.host, "level": r.level.rawValue, "choice": a.rawValue, "page": r.page != nil]).sites
+        try await guardian(r.project, .answer(r, a)).sites
     }
 
-    private func guardian(_ project: String, _ request: [String: Any]) async throws -> WebRules {
-        guard let o = Self.object(try await tell(project, request)), let all = o["sites"] as? [String: String] else {
-            throw ChatError("The site control does not answer")
-        }
-        let subsites = o["subsites"] as? [String: Bool] ?? [:]
-        var r = WebRules(mode: (o["web"] as? String).flatMap(WebMode.init) ?? .chosen,
-                        sites: all.compactMap { h, l in Site.Level(rawValue: l).map { Site(host: h, level: $0, subsites: subsites[h]) } }.sorted { $0.host < $1.host })
-        r.blocked = o["blocked"] as? [String] ?? []
-        r.dangerous = o["dangerous"] as? Int ?? 0
-        r.updated = (o["updated"] as? Double).flatMap { $0 > 0 ? Date(timeIntervalSince1970: $0) : nil }
-        r.refused = (o["refused"] as? String).flatMap(WebRules.Refusal.init)
-        return r
+    private func guardian(_ project: String, _ request: GuardianRequest) async throws -> WebRules {
+        guard let r = GuardianReply(try await tell(project, request)) else { throw ChatError("The site control does not answer") }
+        return r.rules
     }
 
-    func tell(_ project: String, _ request: [String: Any], limit: Int = 100_000) async throws -> String {
-        let r = await Subprocess(limactl, inVM + Self.control, input: try Self.line(project, request), limit: limit).finish(within: .seconds(20))
+    func tell(_ project: String, _ request: GuardianRequest, limit: Int = 100_000) async throws -> String {
+        let r = await Subprocess(limactl, inVM + Self.control, input: try request.line(for: project), limit: limit).finish(within: .seconds(20))
         guard r.status == 0 else { throw ChatError("The site control does not answer") }
         return r.output
-    }
-
-    private static func line(_ project: String, _ request: [String: Any]) throws -> Data {
-        try JSONSerialization.data(withJSONObject: request.merging(["project": project]) { a, _ in a }) + Data("\n".utf8)
-    }
-
-    private static func object(_ s: String) -> [String: Any]? {
-        (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? [String: Any]
     }
 
     /// Hears what the guardian asks while one command runs. Closing it ends
@@ -147,10 +128,8 @@ extension Workshop {
 
         init(_ w: Workshop, _ job: CommandJob, _ question: @escaping SiteQuestion) throws {
             workshop = w; project = job.project; self.question = question
-            let input = try Workshop.line(job.project, [
-                "op": "listen", "command": job.id, "browser": job.browserIsOn,
-                "keys": job.keys.map { ["host": $0.key.host, "placeholder": job.placeholder($0.key), "value": $0.value] },
-            ])
+            let keys = job.keys.map { GuardianRequest.Key(host: $0.key.host, placeholder: job.placeholder($0.key), value: $0.value) }
+            let input = try GuardianRequest.listen(command: job.id, browser: job.browserIsOn, keys: keys).line(for: job.project)
             let p = Subprocess(w.limactl, w.inVM + Workshop.control, input: input, keepsInputOpen: true) { [weak self] in self?.receive($0) }
             lock.withLock { process = p }
         }
@@ -175,14 +154,13 @@ extension Workshop {
         }
 
         private func receive(_ line: String) {
-            guard let o = Workshop.object(line) else { return }
-            if o["ready"] != nil { lock.withLock { isReady = true }; return }
-            guard let host = (o["host"] ?? o["expired"]) as? String, Site.host(from: host) == host,
-                  let level = (o["level"] as? String).flatMap(Site.Level.init) else { return }
-            let r = SiteRequest(project: project, host: host, level: level, method: o["method"] as? String ?? "", path: o["path"] as? String ?? "",
-                                page: (o["page"] as? String).flatMap { Site.host(from: $0) == $0 ? $0 : nil })
+            guard let e = GuardianEvent(line) else { return }
+            if e.isReady { lock.withLock { isReady = true }; return }
+            guard let host = e.host, Site.host(from: host) == host, let level = e.level else { return }
+            let r = SiteRequest(project: project, host: host, level: level, method: e.method, path: e.path,
+                                page: e.page.flatMap { Site.host(from: $0) == $0 ? $0 : nil })
             lock.withLock {
-                if o["expired"] != nil { tasks.removeValue(forKey: r.id)?.cancel(); return }
+                if e.isExpired { tasks.removeValue(forKey: r.id)?.cancel(); return }
                 guard !isClosed, tasks[r.id] == nil else { return }
                 tasks[r.id] = Task { [workshop, question] in
                     if let a = await question(r), !Task.isCancelled { _ = try? await workshop.answer(r, a) }
