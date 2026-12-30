@@ -5,11 +5,12 @@ import SwiftUI
 struct ProjectSheet: View {
     enum Tab: String, CaseIterable, Identifiable {
         var id: Self { self }
-        case files, sites, sessions, versions, repository, keys
+        case files, sites, doors, sessions, versions, repository, keys
         var title: LocalizedStringResource {
             switch self {
             case .files: "Files"
             case .sites: "Sites"
+            case .doors: "Doors"
             case .sessions: "Programs"
             case .versions: "Versions"
             case .repository: "Repository"
@@ -20,6 +21,7 @@ struct ProjectSheet: View {
             switch self {
             case .files: .files
             case .sites: .globe
+            case .doors: .puzzle
             case .sessions: .terminal
             case .versions: .history
             case .repository: .repository
@@ -42,15 +44,16 @@ struct ProjectSheet: View {
                 ConfirmationMenu(project: project)
             }
             HStack(spacing: 6) {
-                ForEach(model.isLight(project) ? [.files, .sites, .sessions, .versions] : Tab.allCases, id: \.self) { t in
+                ForEach(model.isLight(project) ? [.files, .sites, .doors, .sessions, .versions] : Tab.allCases, id: \.self) { t in
                     TabButton(tab: t, isSelected: tab == t) { tab = t }
                 }
             }
             Group {
                 // The address of the code and the keys stay on the Mac: they can be changed at any time.
-                if tab != .repository, tab != .keys, tab != .sessions, !works { EnvironmentCard(project: project) } else { switch tab {
+                if tab != .repository, tab != .keys, tab != .doors, tab != .sessions, !works { EnvironmentCard(project: project) } else { switch tab {
                 case .files: if let f = model.settings(project).lightFolder { LightFolderView(project: project, folder: f) } else { ProjectFilesView(project: project) }
                 case .sites: SitesView(project: project)
+                case .doors: DoorsView(project: project)
                 case .sessions: SessionsView(project: project, selected: program)
                 case .versions: VersionsView(project: project)
                 case .repository: RepositoryView(project: project)

@@ -17,6 +17,8 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
     /// The project must lose its access to the package sites before its first
     /// command. True until the guardian has done it.
     public var closesPackages = false
+    /// The services the agent may use through the app. The tokens are in the Keychain.
+    public var doors: [Door] = []
     /// What a new project still has to receive from the guardian. Unlike the
     /// line above it only gives access, so commands do not wait for it.
     public var startsReading = false
@@ -54,6 +56,7 @@ public struct ProjectSettings: Codable, Sendable, Equatable {
         favoriteSince = try c.decodeIfPresent(Date.self, forKey: .favoriteSince)
         repository = try c.decodeIfPresent(RepositoryLink.self, forKey: .repository)
         keys = try c.decodeIfPresent([ProjectKey].self, forKey: .keys) ?? []
+        doors = try c.decodeIfPresent([Door].self, forKey: .doors) ?? []
         title = try c.decodeIfPresent(String.self, forKey: .title)
         color = try c.decodeIfPresent(String.self, forKey: .color)
         lightFolder = try c.decodeIfPresent(String.self, forKey: .lightFolder)

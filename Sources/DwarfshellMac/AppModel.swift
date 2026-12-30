@@ -30,6 +30,8 @@ final class AppModel {
     /// The browser of the agent, project by project.
     let browser: BrowserSetup
     let workshop: Workshop
+    /// Talks to the services of the projects, and keeps their tokens.
+    let doorKeeper = DoorKeeper()
     let light: LightMode
     /// The two together: each project goes to its own.
     let places: Places
@@ -156,6 +158,14 @@ final class AppModel {
         engine.lightFolder = { [weak self] in self?.settings($0).lightFolder }
         engine.lacksBrowser = { [weak self] in await self?.browser.isMissing($0) ?? false }
         engine.addBrowser = { [weak self] in try await self?.browser.install(in: $0) }
+        engine.doorKeeper = doorKeeper
+        engine.doors = { [weak self] in self?.settings($0).doors ?? [] }
+        engine.changeDoor = { [weak self] project, door, f in
+            guard let self, var d = self.settings(project).doors.first(where: { $0.id == door }) else { return }
+            let old = d
+            f(&d)
+            if d != old { self.change(project) { s in if let i = s.doors.firstIndex(where: { $0.id == door }) { s.doors[i] = d } } }
+        }
         engine.keys = { [weak self] project in
             guard let self else { return [] }
             try await self.applyStart(project)
@@ -517,6 +527,10 @@ final class AppModel {
     }
 
     func setWebMode(_ m: WebMode, _ project: String) async {
+        guard m != .open || settings(project).doors.isEmpty else {
+            engine.alert = String(localized: "This project has doors: with the open web, what the agent reads in a service could leave without a question. Close the doors first, or choose a safer web.")
+            return
+        }
         // The user's choice comes after the starting one, and replaces it.
         _ = try? await starting[project]?.value
         if settings(project).startsReading { change(project) { $0.startsReading = false } }
@@ -622,6 +636,7 @@ final class AppModel {
         engine.sessions.forget(project: project)
         browser.forget(project)
         try repository.forget(project)
+        for d in settings(project).doors { try await doorKeeper.forget(d.id, in: project) }
         for k in settings(project).keys { try KeyStore().remove(project: project, name: k.name) }
         for c in engine.conversations where c.project == project { engine.delete(c.id); unread.remove(c.id) }
         addedProjects.removeAll { $0 == project }

@@ -50,7 +50,7 @@ public struct ToolCall: Codable, Sendable, Equatable {
     }
 
     /// To be read by a person, whatever the call is.
-    public var shown: String { command ?? session?.shown ?? arguments }
+    public var shown: String { command ?? session?.shown ?? (name.contains("__") ? name + " " : "") + arguments }
 
     private var values: [String: Any]? { try? JSONSerialization.jsonObject(with: Data(arguments.utf8)) as? [String: Any] }
 
@@ -61,7 +61,7 @@ public struct ToolCall: Codable, Sendable, Equatable {
     }
 
     /// Chats older than sessions keep the only tool they know.
-    static func schemas(light: Bool, sessions: Bool) -> [[String: Any]] { [schema(light: light)] + (sessions ? [sessionSchema(light: light)] : []) }
+    static func schemas(light: Bool, sessions: Bool, doors: [DoorTool] = []) -> [[String: Any]] { [schema(light: light)] + (sessions ? [sessionSchema(light: light)] : []) + doors.map(\.json) }
 
     private static func sessionSchema(light: Bool) -> [String: Any] {
         ["type": "function", "function": [
@@ -184,6 +184,8 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
     public var isLight: Bool?
     /// The chat has the tool for sessions too. Fixed with the project: older chats never heard of it.
     public var hasSessions: Bool?
+    /// The actions of services that the chat has as tools. Fixed by the first message.
+    public var doorTools: [DoorTool]?
     public var messages: [Message] = []
     public var compaction: Compaction?
     /// Something the model must know with the next message.

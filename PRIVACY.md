@@ -25,9 +25,10 @@ email address. An invitation by email also shows them; a public link does not:
 
 Chats, projects and the model stay on your Mac, and the model runs there. Dictation is done on the Mac too. The app uses
 the Internet for what you ask it: downloading the model, Lima and the language of dictation, preparing the virtual machine,
-copying a repository you connect, and reading the sites you allow for a project. By itself, while the virtual machine is on,
+copying a repository you connect, reading the sites you allow for a project, and using the services you connect to one as “doors”. By itself, while the virtual machine is on,
 it only downloads a public list of dangerous sites from GitHub, about every 8 hours.
-Those sites see your visit, as with a browser, and an allowed site could receive what the agent writes to it. Where
+Those sites see your visit, as with a browser, and an allowed site could receive what the agent writes to it.
+A service behind a door receives what each action sends: the app shows it to you before, until you unlock that action. Where
 each thing is kept is in the [README](README.md#where-the-data-is).
 
 ## Questions

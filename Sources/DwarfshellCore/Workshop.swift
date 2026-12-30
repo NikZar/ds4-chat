@@ -19,6 +19,8 @@ public struct CommandRecord: Codable, Sendable, Equatable {
     public var unanswered: [String]?
     /// Set when it was about a session. Then `command` is what was started, or the call in words.
     public var session: SessionUse?
+    /// Set when it was an action of a service. Then `command` says it in words.
+    public var door: DoorUse?
 
     /// It did not get to its end, or ended with an error.
     public var failed: Bool { outcome != .finished || exitCode != 0 }

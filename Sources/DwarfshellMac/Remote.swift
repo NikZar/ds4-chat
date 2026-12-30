@@ -42,7 +42,7 @@ extension AppModel: RemoteDesk {
     func remoteAnswer(_ key: String, allows: Bool) -> Bool {
         guard engine.question?.id == key, let p = engine.proposal else { return false }
         if engine.activity == .confirming {
-            guard !isLight(p.project), !p.addsBrowser else { return false }
+            guard !isLight(p.project), !p.addsBrowser, p.door == nil else { return false }
             if allows { engine.approve(p.id) } else { engine.refuse(p.id) }
         } else {
             guard let r = engine.siteRequests.first else { return false }
@@ -71,6 +71,8 @@ extension AppModel: RemoteDesk {
             return nil
         }
         guard setup.state(project) == .ready else { return .unavailable }
+        // What the agent reads in a service could leave without a question.
+        if c == .web(.open), !settings(project).doors.isEmpty { return .refused }
         // The user's choice comes after the starting one, and replaces it.
         await readWebMode(project)
         if case .web = c { change(project) { $0.startsReading = false } }

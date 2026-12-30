@@ -137,7 +137,7 @@ private struct StepRow: View {
                         ArrivingIcon(jelly: r.label.1, since: r.outcome == .finished && r.exitCode == 0 ? r.startedAt?.addingTimeInterval(r.seconds ?? 0) : nil)
                             .frame(width: 16).accessibilityLabel(r.label.0).help(r.label.0)
                     } else { Image(jelly: command == nil ? .brain : .clock, plain: true, size: 14).frame(width: 16) }
-                    ((record?.session ?? step.call?.session).map(\.text) ?? command.map { CommandName($0).text } ?? Text("Reasoning")).lineLimit(1).truncationMode(.tail)
+                    ((record?.session ?? step.call?.session).map(\.text) ?? record?.door.map(\.text) ?? command.map { CommandName($0).text } ?? Text("Reasoning")).lineLimit(1).truncationMode(.tail)
                     Spacer(minLength: 4)
                     Chevron(isOpen: isOpen)
                 }

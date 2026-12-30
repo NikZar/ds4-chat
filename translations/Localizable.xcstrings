@@ -5307,62 +5307,6 @@
         }
       }
     },
-    "Files, sites, programs and versions of “%@”" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateien, Websites, Programme und Versionen von “%@”"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivos, sitios, programas y versiones de “%@”"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fichiers, sites, programmes et versions de “%@”"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File, siti, programmi e versioni di “%@”"
-          }
-        }
-      }
-    },
-    "Files, sites, programs, versions, repository and keys of “%@”" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateien, Websites, Programme, Versionen, Repository und Schlüssel von “%@”"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivos, sitios, programas, versiones, repositorio y claves de “%@”"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fichiers, sites, programmes, versions, dépôt et clés de “%@”"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File, siti, programmi, versioni, repository e chiavi di “%@”"
-          }
-        }
-      }
-    },
     "Files, sites, versions and keys…" : {
       "localizations" : {
         "en" : {
@@ -36447,6 +36391,2204 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L'agente vuole usare un browser, e questo progetto non ne ha ancora uno. Resta nell'ambiente isolato, separato dal tuo. L'agente ci prova il sito che sta facendo e può aprire pagine di Internet: l'app ti chiede il permesso per ogni nuovo sito. Vedrai la pagina con un pulsante qui nella chat."
+          }
+        }
+      }
+    },
+    "“%@” in “%@”" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” in “%@”"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” in “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» en «%@»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » dans « %@ »"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ in „%@“"
+          }
+        }
+      }
+    },
+    "“%@” wants to know who you are" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” wants to know who you are"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” vuole sapere chi sei"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» quiere saber quién eres"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » veut savoir qui vous êtes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ möchte wissen, wer du bist"
+          }
+        }
+      }
+    },
+    "%lld of %lld actions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld actions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld azioni su %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de %lld acciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld actions sur %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von %lld Aktionen"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        }
+      }
+    },
+    "Choose its actions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose its actions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli le azioni"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige sus acciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez ses actions"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktionen auswählen"
+          }
+        }
+      }
+    },
+    "Close the door" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the door"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi la porta"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar la puerta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer la porte"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür schließen"
+          }
+        }
+      }
+    },
+    "Close the door…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the door…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi la porta…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar la puerta…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer la porte…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür schließen …"
+          }
+        }
+      }
+    },
+    "Close this door?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close this door?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudere questa porta?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cerrar esta puerta?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer cette porte ?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Tür schließen?"
+          }
+        }
+      }
+    },
+    "Connect" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collega"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden"
+          }
+        }
+      }
+    },
+    "Connecting…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegamento in corso…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion en cours…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung wird hergestellt …"
+          }
+        }
+      }
+    },
+    "Doors" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doors"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puertas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Türen"
+          }
+        }
+      }
+    },
+    "Find the address in the help pages of the service, under “MCP”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find the address in the help pages of the service, under “MCP”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trovi l'indirizzo nelle pagine di aiuto del servizio, alla voce “MCP”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrarás la dirección en las páginas de ayuda del servicio, en «MCP»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'adresse se trouve dans les pages d'aide du service, sous « MCP »."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Adresse steht auf den Hilfeseiten des Dienstes unter „MCP“."
+          }
+        }
+      }
+    },
+    "I have a token…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I have a token…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho un token…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tengo un token…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'ai un jeton…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe ein Token …"
+          }
+        }
+      }
+    },
+    "It sends nothing else." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It sends nothing else."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non invia altro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No envía nada más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle n'envoie rien d'autre."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonst wird nichts gesendet."
+          }
+        }
+      }
+    },
+    "MCP address" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP address"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indirizzo MCP"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección MCP"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse MCP"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP-Adresse"
+          }
+        }
+      }
+    },
+    "More about %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More about %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altro su %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más sobre %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus sur %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr zu %@"
+          }
+        }
+      }
+    },
+    "Never asks" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never asks"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non chiede mai"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pregunta nunca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne demande jamais"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nie"
+          }
+        }
+      }
+    },
+    "No doors" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No doors"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna porta"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna puerta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune porte"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Türen"
+          }
+        }
+      }
+    },
+    "Nobody signed in within five minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody signed in within five minutes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno ha fatto l'accesso entro cinque minuti"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie ha iniciado sesión en cinco minutos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne ne s'est connecté dans les cinq minutes"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innerhalb von fünf Minuten hat sich niemand angemeldet"
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine"
+          }
+        }
+      }
+    },
+    "Only this action, whatever it sends. You can change it in the project's “Doors” tab." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only this action, whatever it sends. You can change it in the project's “Doors” tab."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo questa azione, qualunque cosa invii. Puoi cambiarlo nella scheda “Porte” del progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo esta acción, envíe lo que envíe. Puedes cambiarlo en la pestaña «Puertas» del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement cette action, quoi qu'elle envoie. Vous pouvez le changer dans l'onglet « Portes » du projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur diese Aktion, egal was sie sendet. Du kannst es im Tab „Türen“ des Projekts ändern."
+          }
+        }
+      }
+    },
+    "Read its actions again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read its actions again"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rileggi le sue azioni"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a leer sus acciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relire ses actions"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktionen neu einlesen"
+          }
+        }
+      }
+    },
+    "Sign in again…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in again…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi di nuovo…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión de nuevo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se reconnecter…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut anmelden …"
+          }
+        }
+      }
+    },
+    "Sign in…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmelden …"
+          }
+        }
+      }
+    },
+    "The agent wants to use “%@”" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent wants to use “%@”"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente vuole usare “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente quiere usar «%@»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent veut utiliser « %@ »"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent möchte „%@“ verwenden"
+          }
+        }
+      }
+    },
+    "The answer of the service is too long" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer of the service is too long"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La risposta del servizio è troppo lunga"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respuesta del servicio es demasiado larga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse du service est trop longue"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort des Dienstes ist zu lang"
+          }
+        }
+      }
+    },
+    "The chosen ones take %lld%% of the room for actions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chosen ones take %lld%% of the room for actions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle scelte occupano il %lld%% dello spazio per le azioni"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las elegidas ocupan el %lld%% del espacio para acciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celles choisies prennent %lld%% de la place pour les actions"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ausgewählten belegen %lld%% des Platzes für Aktionen"
+          }
+        }
+      }
+    },
+    "The environment of the project must be ready first" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The environment of the project must be ready first"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima l'ambiente del progetto deve essere pronto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero debe estar listo el entorno del proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'environnement du projet doit d'abord être prêt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst muss die Umgebung des Projekts bereit sein"
+          }
+        }
+      }
+    },
+    "The permission was not given" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The permission was not given"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il permesso non è stato dato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha dado el permiso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'autorisation n'a pas été donnée"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erlaubnis wurde nicht erteilt"
+          }
+        }
+      }
+    },
+    "The project can no longer use “%@”, and its token is deleted from this Mac. To take the permission back there too, look in the settings of the service." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project can no longer use “%@”, and its token is deleted from this Mac. To take the permission back there too, look in the settings of the service."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto non può più usare “%@” e il suo token viene eliminato da questo Mac. Per togliere il permesso anche lì, guarda nelle impostazioni del servizio."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto ya no podrá usar «%@» y su token se eliminará de este Mac. Para retirar el permiso también allí, mira en los ajustes del servicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet ne pourra plus utiliser « %@ » et son jeton sera supprimé de ce Mac. Pour retirer aussi l'autorisation là-bas, regardez dans les réglages du service."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt kann „%@“ nicht mehr verwenden, und das Token wird von diesem Mac gelöscht. Um die Erlaubnis auch dort zurückzunehmen, sieh in den Einstellungen des Dienstes nach."
+          }
+        }
+      }
+    },
+    "The service answered with error %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service answered with error %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio ha risposto con l'errore %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio ha respondido con el error %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service a répondu par l'erreur %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst hat mit Fehler %lld geantwortet"
+          }
+        }
+      }
+    },
+    "The service asks for a wider permission: sign in again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service asks for a wider permission: sign in again"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio chiede un permesso più ampio: accedi di nuovo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio pide un permiso más amplio: inicia sesión de nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service demande une autorisation plus large : reconnectez-vous"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst verlangt eine weitergehende Erlaubnis: Melde dich erneut an"
+          }
+        }
+      }
+    },
+    "The service asks for more information in a way that the app does not know" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service asks for more information in a way that the app does not know"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio chiede altre informazioni in un modo che l'app non conosce"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio pide más información de una forma que la app no conoce"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service demande d'autres informations d'une façon que l'app ne connaît pas"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst fragt auf eine Weise nach weiteren Angaben, die die App nicht kennt"
+          }
+        }
+      }
+    },
+    "The service asks you to sign in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service asks you to sign in"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio ti chiede di accedere"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio te pide que inicies sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service vous demande de vous connecter"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst verlangt eine Anmeldung"
+          }
+        }
+      }
+    },
+    "The service did not answer in time: the action may have been done all the same" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service did not answer in time: the action may have been done all the same"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non ha risposto in tempo: l'azione potrebbe essere stata fatta lo stesso"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no ha respondido a tiempo: puede que la acción se haya hecho igualmente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service n'a pas répondu à temps : l'action a peut-être été faite quand même"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst hat nicht rechtzeitig geantwortet: Die Aktion wurde vielleicht trotzdem ausgeführt"
+          }
+        }
+      }
+    },
+    "The service did not complete the sign-in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service did not complete the sign-in"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non ha completato l'accesso"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no ha completado el inicio de sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service n'a pas terminé la connexion"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst hat die Anmeldung nicht abgeschlossen"
+          }
+        }
+      }
+    },
+    "The service does not accept this token" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service does not accept this token"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non accetta questo token"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no acepta este token"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service n'accepte pas ce jeton"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst akzeptiert dieses Token nicht"
+          }
+        }
+      }
+    },
+    "The service does not answer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service does not answer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non risponde"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no responde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service ne répond pas"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst antwortet nicht"
+          }
+        }
+      }
+    },
+    "The service does not answer like one with an MCP address" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service does not answer like one with an MCP address"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non risponde come uno con un indirizzo MCP"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no responde como uno con dirección MCP"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service ne répond pas comme un service avec une adresse MCP"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst antwortet nicht wie einer mit einer MCP-Adresse"
+          }
+        }
+      }
+    },
+    "The service does not say how to sign in. If it gives you a token, paste it here" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service does not say how to sign in. If it gives you a token, paste it here"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non dice come accedere. Se ti dà un token, incollalo qui"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no dice cómo iniciar sesión. Si te da un token, pégalo aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service ne dit pas comment se connecter. S'il vous donne un jeton, collez-le ici"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst sagt nicht, wie man sich anmeldet. Wenn er dir ein Token gibt, füge es hier ein"
+          }
+        }
+      }
+    },
+    "The service has changed this action since you chose it. Look at it again in the project's “Doors” tab." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service has changed this action since you chose it. Look at it again in the project's “Doors” tab."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio ha cambiato questa azione da quando l'hai scelta. Riguardala nella scheda “Porte” del progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio ha cambiado esta acción desde que la elegiste. Vuelve a mirarla en la pestaña «Puertas» del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service a changé cette action depuis que vous l'avez choisie. Regardez-la à nouveau dans l'onglet « Portes » du projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst hat diese Aktion geändert, seit du sie ausgewählt hast. Sieh sie dir im Tab „Türen“ des Projekts noch einmal an."
+          }
+        }
+      }
+    },
+    "The service offers no actions that the app can use" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service offers no actions that the app can use"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non offre azioni che l'app può usare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no ofrece acciones que la app pueda usar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service ne propose aucune action que l'app puisse utiliser"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst bietet keine Aktionen, die die App verwenden kann"
+          }
+        }
+      }
+    },
+    "The service says that this action only reads. The app cannot check it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service says that this action only reads. The app cannot check it."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio dice che questa azione legge soltanto. L'app non può verificarlo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio dice que esta acción solo lee. La app no puede comprobarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service dit que cette action ne fait que lire. L'app ne peut pas le vérifier."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst sagt, dass diese Aktion nur liest. Die App kann das nicht prüfen."
+          }
+        }
+      }
+    },
+    "The service sends elsewhere, and the app does not follow it: write its final address" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service sends elsewhere, and the app does not follow it: write its final address"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio rimanda altrove e l'app non lo segue: scrivi il suo indirizzo finale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio redirige a otro sitio y la app no lo sigue: escribe su dirección final"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service renvoie ailleurs et l'app ne le suit pas : écrivez son adresse finale"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst verweist woandershin, und die App folgt nicht: Gib seine endgültige Adresse ein"
+          }
+        }
+      }
+    },
+    "The service speaks a version of MCP that the app does not know" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service speaks a version of MCP that the app does not know"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio usa una versione di MCP che l'app non conosce"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio usa una versión de MCP que la app no conoce"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service utilise une version de MCP que l'app ne connaît pas"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst verwendet eine MCP-Version, die die App nicht kennt"
+          }
+        }
+      }
+    },
+    "The services you connect always ask before an action, also when the agent works on its own, until you unlock that action. What the agent reads there may have been written by others, and could end up in the sites you have allowed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The services you connect always ask before an action, also when the agent works on its own, until you unlock that action. What the agent reads there may have been written by others, and could end up in the sites you have allowed."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per i servizi che colleghi l'app chiede prima di ogni azione, anche quando l'agente fa da solo, finché non sblocchi quell'azione. Ciò che l'agente legge lì può averlo scritto qualcun altro, e potrebbe finire nei siti che hai permesso."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con los servicios que conectas, la app pregunta antes de cada acción, también cuando el agente trabaja por su cuenta, hasta que desbloquees esa acción. Lo que el agente lee allí puede haberlo escrito otra persona, y podría acabar en los sitios que has permitido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les services que vous connectez, l'app demande avant chaque action, même quand l'agent travaille seul, jusqu'à ce que vous débloquiez cette action. Ce que l'agent y lit a pu être écrit par d'autres, et pourrait finir sur les sites que vous avez autorisés."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei den Diensten, die du verbindest, fragt die App vor jeder Aktion, auch wenn der Agent selbstständig arbeitet, bis du diese Aktion freigibst. Was der Agent dort liest, können andere geschrieben haben, und es könnte auf den Websites landen, die du erlaubt hast."
+          }
+        }
+      }
+    },
+    "The sign-in of this service does not add up, so the app stopped it" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sign-in of this service does not add up, so the app stopped it"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'accesso di questo servizio non torna, quindi l'app l'ha fermato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión de este servicio no cuadra, así que la app lo ha detenido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion de ce service n'est pas cohérente, l'app l'a donc arrêtée"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung dieses Dienstes ist nicht stimmig, deshalb hat die App sie abgebrochen"
+          }
+        }
+      }
+    },
+    "The sign-in of this service is not safe enough" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sign-in of this service is not safe enough"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'accesso di questo servizio non è abbastanza sicuro"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión de este servicio no es lo bastante seguro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion de ce service n'est pas assez sûre"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung dieses Dienstes ist nicht sicher genug"
+          }
+        }
+      }
+    },
+    "The sign-in opens in your browser. There you see what you give permission for, and you can take it back when you want." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sign-in opens in your browser. There you see what you give permission for, and you can take it back when you want."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'accesso si apre nel tuo browser. Lì vedi per che cosa dai il permesso, e puoi toglierlo quando vuoi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión se abre en tu navegador. Allí ves para qué das permiso, y puedes retirarlo cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion s'ouvre dans votre navigateur. Vous y voyez ce que vous autorisez, et vous pouvez le retirer quand vous voulez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung öffnet sich in deinem Browser. Dort siehst du, was du erlaubst, und kannst es jederzeit zurücknehmen."
+          }
+        }
+      }
+    },
+    "The token must be one word, without spaces or accented letters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The token must be one word, without spaces or accented letters"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il token deve essere una sola parola, senza spazi né lettere accentate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El token debe ser una sola palabra, sin espacios ni letras acentuadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le jeton doit être un seul mot, sans espaces ni lettres accentuées"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Token muss ein einziges Wort sein, ohne Leerzeichen und Umlaute"
+          }
+        }
+      }
+    },
+    "The token that the service gave you: it stays in the Mac's keychain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The token that the service gave you: it stays in the Mac's keychain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il token che ti ha dato il servizio: resta nel portachiavi del Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El token que te dio el servicio: se queda en el llavero del Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le jeton que le service vous a donné : il reste dans le trousseau du Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Token, das du vom Dienst hast: Es bleibt im Schlüsselbund des Mac"
+          }
+        }
+      }
+    },
+    "This action may change something in the service, and the app cannot undo it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action may change something in the service, and the app cannot undo it."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa azione può cambiare qualcosa nel servizio, e l'app non può annullarla."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta acción puede cambiar algo en el servicio, y la app no puede deshacerlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette action peut changer quelque chose dans le service, et l'app ne peut pas l'annuler."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Aktion kann im Dienst etwas ändern, und die App kann es nicht rückgängig machen."
+          }
+        }
+      }
+    },
+    "This project has doors: with the open web, what the agent reads in a service could leave without a question. Close the doors first, or choose a safer web." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project has doors: with the open web, what the agent reads in a service could leave without a question. Close the doors first, or choose a safer web."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo progetto ha delle porte: con il web aperto, ciò che l'agente legge in un servizio potrebbe uscire senza una domanda. Prima chiudi le porte, oppure scegli un web più sicuro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este proyecto tiene puertas: con la web abierta, lo que el agente lee en un servicio podría salir sin preguntar. Cierra antes las puertas o elige una web más segura."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce projet a des portes : avec le web ouvert, ce que l'agent lit dans un service pourrait sortir sans question. Fermez d'abord les portes, ou choisissez un web plus sûr."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Projekt hat Türen: Mit dem offenen Web könnte das, was der Agent in einem Dienst liest, ohne Nachfrage hinausgehen. Schließe zuerst die Türen oder wähle ein sichereres Web."
+          }
+        }
+      }
+    },
+    "This project has the open web: what the agent reads in a service could leave without a question. Choose a safer web in the “Sites” tab first" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project has the open web: what the agent reads in a service could leave without a question. Choose a safer web in the “Sites” tab first"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo progetto ha il web aperto: ciò che l'agente legge in un servizio potrebbe uscire senza una domanda. Prima scegli un web più sicuro nella scheda “Siti”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este proyecto tiene la web abierta: lo que el agente lee en un servicio podría salir sin preguntar. Elige antes una web más segura en la pestaña «Sitios»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce projet a le web ouvert : ce que l'agent lit dans un service pourrait sortir sans question. Choisissez d'abord un web plus sûr dans l'onglet « Sites »"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Projekt hat das offene Web: Was der Agent in einem Dienst liest, könnte ohne Nachfrage hinausgehen. Wähle zuerst im Tab „Websites“ ein sichereres Web"
+          }
+        }
+      }
+    },
+    "This project reads the whole web: a little at a time, what the agent reads in a service could leave in the addresses it opens. “Only chosen sites” is safer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project reads the whole web: a little at a time, what the agent reads in a service could leave in the addresses it opens. “Only chosen sites” is safer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo progetto legge tutto il web: un po' alla volta, ciò che l'agente legge in un servizio potrebbe uscire negli indirizzi che apre. “Solo siti scelti” è più sicuro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este proyecto lee toda la web: poco a poco, lo que el agente lee en un servicio podría salir en las direcciones que abre. «Solo sitios elegidos» es más seguro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce projet lit tout le web : petit à petit, ce que l'agent lit dans un service pourrait sortir dans les adresses qu'il ouvre. « Sites choisis seulement » est plus sûr."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Projekt liest das ganze Web: Nach und nach könnte das, was der Agent in einem Dienst liest, in den Adressen hinausgehen, die er öffnet. „Nur gewählte Websites“ ist sicherer."
+          }
+        }
+      }
+    },
+    "This service is already here" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This service is already here"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo servizio c'è già"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servicio ya está aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce service est déjà là"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Dienst ist schon da"
+          }
+        }
+      }
+    },
+    "This service lets in only the apps it knows, and Dwarfshell is not one of them. If it gives you a token, paste it here" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This service lets in only the apps it knows, and Dwarfshell is not one of them. If it gives you a token, paste it here"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo servizio fa entrare solo le app che conosce, e Dwarfshell non è tra quelle. Se ti dà un token, incollalo qui"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servicio solo deja entrar a las apps que conoce, y Dwarfshell no es una de ellas. Si te da un token, pégalo aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce service n'accepte que les apps qu'il connaît, et Dwarfshell n'en fait pas partie. S'il vous donne un jeton, collez-le ici"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Dienst lässt nur Apps herein, die er kennt, und Dwarfshell gehört nicht dazu. Wenn er dir ein Token gibt, füge es hier ein"
+          }
+        }
+      }
+    },
+    "Use the token" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the token"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa il token"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el token"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser le jeton"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token verwenden"
+          }
+        }
+      }
+    },
+    "Waiting for the sign-in to “%@”…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the sign-in to “%@”…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa dell'accesso a “%@”…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el inicio de sesión en «%@»…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la connexion à « %@ »…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf die Anmeldung bei „%@“ …"
+          }
+        }
+      }
+    },
+    "What it sends" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What it sends"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che cosa invia"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué envía"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qu'elle envoie"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was gesendet wird"
+          }
+        }
+      }
+    },
+    "With a door the agent uses a service such as Notion or Figma, without ever seeing your password or token. You choose the actions it knows, and each one asks you first until you unlock it. New chats know them; those already started do not." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a door the agent uses a service such as Notion or Figma, without ever seeing your password or token. You choose the actions it knows, and each one asks you first until you unlock it. New chats know them; those already started do not."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con una porta l'agente usa un servizio come Notion o Figma, senza mai vedere la tua password o il token. Scegli tu le azioni che conosce, e per ognuna l'app ti chiede prima, finché non la sblocchi. Le conoscono le chat nuove, non quelle già iniziate."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con una puerta el agente usa un servicio como Notion o Figma, sin ver nunca tu contraseña ni el token. Tú eliges las acciones que conoce, y para cada una la app te pregunta antes, hasta que la desbloquees. Las conocen los chats nuevos, no los ya empezados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec une porte, l'agent utilise un service comme Notion ou Figma, sans jamais voir votre mot de passe ni le jeton. Vous choisissez les actions qu'il connaît, et pour chacune l'app vous demande d'abord, jusqu'à ce que vous la débloquiez. Les nouvelles discussions les connaissent, pas celles déjà commencées."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über eine Tür nutzt der Agent einen Dienst wie Notion oder Figma, ohne je dein Passwort oder das Token zu sehen. Du wählst die Aktionen, die er kennt, und bei jeder fragt die App zuerst, bis du sie freigibst. Neue Chats kennen sie, bereits begonnene nicht."
+          }
+        }
+      }
+    },
+    "Write an https address, or the one of an app on this Mac, like http://127.0.0.1:3845/mcp" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write an https address, or the one of an app on this Mac, like http://127.0.0.1:3845/mcp"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi un indirizzo https, oppure quello di un'app su questo Mac, come http://127.0.0.1:3845/mcp"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una dirección https, o la de una app en este Mac, como http://127.0.0.1:3845/mcp"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrivez une adresse https, ou celle d'une app sur ce Mac, comme http://127.0.0.1:3845/mcp"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib eine https-Adresse ein oder die einer App auf diesem Mac, z. B. http://127.0.0.1:3845/mcp"
+          }
+        }
+      }
+    },
+    "You can close this page and go back to Dwarfshell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can close this page and go back to Dwarfshell."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi chiudere questa pagina e tornare a Dwarfshell."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cerrar esta página y volver a Dwarfshell."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez fermer cette page et revenir à Dwarfshell."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst diese Seite schließen und zu Dwarfshell zurückkehren."
+          }
+        }
+      }
+    },
+    "Files, sites, doors, programs and versions of “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien, Websites, Türen, Programme und Versionen von “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos, sitios, puertas, programas y versiones de “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers, sites, portes, programmes et versions de “%@”"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File, siti, porte, programmi e versioni di “%@”"
+          }
+        }
+      }
+    },
+    "Files, sites, doors, programs, versions, repository and keys of “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien, Websites, Türen, Programme, Versionen, Repository und Schlüssel von “%@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos, sitios, puertas, programas, versiones, repositorio y claves de “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers, sites, portes, programmes, versions, dépôt et clés de “%@”"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File, siti, porte, programmi, versioni, repository e chiavi di “%@”"
           }
         }
       }

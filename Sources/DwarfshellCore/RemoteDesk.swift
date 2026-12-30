@@ -29,8 +29,8 @@ extension ChatEngine {
         if activity == .confirming {
             // An iPhone of version 0.1 writes “never on the Mac” under every command.
             // Here it would not be true, so this yes is given only on the Mac.
-            // So is the one to a download, which that version would show as an ordinary command.
-            guard lightFolder(p.project) == nil, !p.addsBrowser else { return nil }
+            // So is the one to a download, or to an action of a service, which that version would show as an ordinary command.
+            guard lightFolder(p.project) == nil, !p.addsBrowser, p.door == nil else { return nil }
             let staysOn = p.session == nil ? nil : String(localized: "It stays on after the reply, until you stop it on the Mac or after two hours without activity.")
             return (q.id, MacQuestion(chat: p.conversation, project: p.project, subject: .command(p.command, warning: p.warning ?? staysOn)))
         }

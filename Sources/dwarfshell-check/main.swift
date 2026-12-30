@@ -8,6 +8,7 @@
 //        dwarfshell-check - phone                (a trial Mac for the iPhone app: the model is a stand-in and nothing runs)
 //        dwarfshell-check /path/to/ds4 light     (a light project in a trial folder; needs no VM)
 //        dwarfshell-check /path/to/ds4 sessions  (only the sessions of a light project)
+//        dwarfshell-check /path/to/ds4 doors     (the doors, with a stand-in service; "doors real" also reads a public one)
 //        dwarfshell-check - PROJECT sessions     (only the sessions of an isolated project; "-" for no model)
 //        dwarfshell-check - git                  (repositories, in the project "test-git")
 import DwarfshellCore
@@ -15,10 +16,10 @@ import Foundation
 
 @MainActor func run() async throws -> Int32 {
     let arguments = CommandLine.arguments
-    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || ["sessions", "browser"].contains(arguments[3]))) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
+    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || ["sessions", "browser"].contains(arguments[3]) || arguments[2] == "doors")) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
     let tmp = FileManager.default.temporaryDirectory.appending(path: "dwarfshell-check-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }
-    let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count == 3 ? 32_768 : 4096, mtp: true,
+    let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count == 3 || arguments[2] == "doors" ? 32_768 : 4096, mtp: true,
                               cache: tmp.appending(path: "kv"), cacheMB: 1024)
     let store = try ConversationStore(folder: tmp.appending(path: "chats"))
     var failed = 0
@@ -44,7 +45,7 @@ import Foundation
         try await servePhone(tmp)
         return 0
     }
-    if arguments.count == 3, ["light", "sessions"].contains(arguments[2]) {
+    if arguments.count >= 3, ["light", "sessions", "doors"].contains(arguments[2]) {
         let folder = tmp.appending(path: "site"), light = LightMode(support: tmp.appending(path: "support"), caches: tmp.appending(path: "caches"))
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("The launch is on 14 March.\n".utf8).write(to: folder.appending(path: "notes.txt"))
@@ -69,6 +70,10 @@ import Foundation
             let new = Array(e.conversation(id)!.messages.dropFirst(before))
             for m in new { if let r = m.record { print("     $ \(r.command.replacing("\n", with: " ⏎ ").prefix(200)) → \(r.outcome) \(r.exitCode ?? -1)") } }
             return new
+        }
+        if arguments[2] == "doors" {
+            try await checkDoors(e, "light", real: arguments.count > 3 && arguments[3] == "real", check)
+            await e.shutdown(); light.endEverything(); return failed == 0 ? 0 : 1
         }
         await checkLightSessions(e, folder, { await ask($0) }, check)
         if arguments[2] == "sessions" { await e.shutdown(); light.endEverything(); return failed == 0 ? 0 : 1 }

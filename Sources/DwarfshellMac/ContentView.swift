@@ -157,7 +157,7 @@ private struct Transcript: View {
                     if live { ActivityLine(afterSteps: steps != nil) }
                     // A command that runs on its own is in the line of the steps. It is shown whole when the user must decide.
                     if let p = engine.proposal, p.conversation == c.id, engine.activity != .running || !engine.siteRequests.isEmpty || p.addsBrowser {
-                        if p.addsBrowser { BrowserCard(proposal: p) } else { ProposalCard(proposal: p) }
+                        if p.addsBrowser { BrowserCard(proposal: p) } else if let d = p.door { DoorCard(proposal: p, door: d) } else { ProposalCard(proposal: p) }
                         if let r = engine.siteRequests.first { SiteCard(request: r) }
                     }
                 }
@@ -207,7 +207,7 @@ struct ActivityLine: View {
         switch engine.activity {
         case .idle, .answering, .compacting: nil
         case .running where engine.proposal?.addsBrowser == true: Text("Adding the browser")
-        case .running: engine.proposal?.session.map(\.text) ?? Text("Running: \(CommandName(engine.proposal?.command ?? "").text)")
+        case .running: (engine.proposal?.session.map(\.text) ?? engine.proposal?.door.map(\.text)) ?? Text("Running: \(CommandName(engine.proposal?.command ?? "").text)")
         case .confirming: Text("Waiting for your answer")
         default: words(engine).map { Text(verbatim: $0) }
         }

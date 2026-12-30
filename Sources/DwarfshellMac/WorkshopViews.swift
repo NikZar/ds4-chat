@@ -186,7 +186,7 @@ struct ProjectPicker: View {
                 .help("In a project the model can propose commands, which run only in its isolated workshop or in the folder you chose")
             } else if project != nil {
                 FooterButton(title: title, jelly: .package) { showing = true }
-                    .help(project.map(model.isLight) == true ? "Files, sites, programs and versions of “\(title)”" : "Files, sites, programs, versions, repository and keys of “\(title)”")
+                    .help(project.map(model.isLight) == true ? "Files, sites, doors, programs and versions of “\(title)”" : "Files, sites, doors, programs, versions, repository and keys of “\(title)”")
             } else {
                 Label(title, jelly: .thread, plain: true).labelStyle(.titleAndIcon).foregroundStyle(.secondary).fixedSize()
             }

@@ -13,6 +13,6 @@ let package = Package(
         .target(name: "DwarfshellCore", dependencies: ["DS4Link", "CFence"]),
         .executableTarget(name: "DwarfshellMac", dependencies: ["DwarfshellCore", "DS4Link"]),
         .executableTarget(name: "dwarfshell-check", dependencies: ["DwarfshellCore", "DS4Link"]),
-        .testTarget(name: "DwarfshellCoreTests", dependencies: ["DwarfshellCore", "DwarfshellMac", "DS4Link"], exclude: ["JellyMoments.json"]),
+        .testTarget(name: "DwarfshellCoreTests", dependencies: ["DwarfshellCore", "DwarfshellMac", "DS4Link"], exclude: ["JellyMoments.json", "service.py"]),
     ]
 )

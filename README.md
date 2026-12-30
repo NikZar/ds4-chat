@@ -219,6 +219,7 @@ flowchart TB
             cl["Commands and running programs,<br/>in the folder you chose"]
         end
         filter["Site filter, inside the app"]
+        doors["Doors, inside the app:<br/>actions of the services you connect"]
     end
     subgraph vm["Virtual machine lab4"]
         guardian["Site guardian"]
@@ -238,6 +239,8 @@ flowchart TB
     app -.->|"only: it waits, or has finished"| icloud
     icloud -.->|"Apple's notification"| phone
     app <-->|"text"| model
+    app <-->|"what the agent asks to do,<br/>your yes, the answer"| doors
+    doors <-->|"only the addresses you add,<br/>with your token"| internet
     files <-->|"only copies, started by you"| app
     app -->|"commands and copies"| ca
     app -->|"commands and copies"| cb
@@ -621,6 +624,7 @@ be closed.
 | Light projects: caches of the programs | Mac, `~/Library/Caches/Dwarfshell/Light/NAME` | Yes, only of its own project |
 | Repository, with Git's copy | Mac, `Repositories` in the data folder | Only the code |
 | Keys | The Mac's Keychain | No, only a placeholder |
+| Doors: tokens | The Mac's Keychain | No |
 | Project choices, and how often you allowed a site once | Mac, app preferences | No |
 | Paired iPhones: names, public keys and the secret of each connection | Mac, `phones.json` in the data folder, readable only by the user | No |
 | What the iPhones did, without texts | Mac, `phones-log.json` in the data folder, the latest 200 | No |
@@ -638,7 +642,7 @@ Each project has its own choice, saved on the Mac:
 
 | Choice | The app asks |
 | --- | --- |
-| **Works on its own** (default) | For the web only, as chosen for the project. Commands run on their own |
+| **Works on its own** (default) | For the web, as chosen for the project, and for the actions of the [doors](#doors) you have not unlocked. Commands run on their own |
 | **Asks every time** | Before every command too |
 
 A light project starts with "Asks every time", whatever the starting values.
@@ -701,6 +705,51 @@ it could not recognize the key, is blocked.
 Limits: the agent can use the key for everything the key allows, and a site that returned it in another
 form would reveal it. It does not work for keys written in the address, database passwords and
 signatures computed by the program, such as those of AWS.
+
+### Doors
+
+A door lets the agent of one project use a service that speaks [MCP](https://modelcontextprotocol.io), such as Notion or
+Figma. You add its address in the project's "Doors"; the services that run on this Mac work too, if they already listen on an address
+like `http://127.0.0.1:3845/mcp`. The app never starts a program for this.
+
+```mermaid
+sequenceDiagram
+    participant M as Model
+    participant A as Dwarfshell
+    participant U as You
+    participant S as Service
+    Note over A,S: Once, when you add the door
+    A->>S: which actions do you have?
+    U->>S: you sign in, in your browser
+    S-->>A: a token, kept in the Mac's Keychain
+    U->>A: choose the actions that the agent knows
+    Note over M,S: Each time
+    M->>A: proposes an action, with its data
+    A->>S: is the action still as you chose it?
+    opt Not unlocked, or changed by the service
+        A->>U: shows the service, the action and all the data
+        U->>A: no, once, or always
+    end
+    A->>S: the action, with the token
+    S-->>A: answer
+    A-->>M: answer, treated as data
+```
+
+- **Every action asks first**, in projects that work on their own too, until you choose "Always allow in the project" for that one. If the
+  service later changes the name, the text or the data of an action, the permission ends and the app asks again.
+- **The agent never sees the token.** The calls start from the app, not from the workshop or the fence. If the service repeats the token
+  in an answer, the app covers it.
+- A chat keeps the actions that were chosen when it began: they are part of what the model has already read. Taking an action away works at once
+  everywhere.
+- An action is never repeated by itself. If the service does not answer in time, the app says that it may have been done all the same.
+- The app connects only over HTTPS, or to this Mac, follows no redirects, and stops a sign-in whose addresses do not match the service or lead into
+  the local network.
+- The questions appear only on the Mac: a paired iPhone cannot answer them. It can read the finished actions in the chat, like everything else there.
+
+Limits: what the agent reads in a service enters the chat, so it could end up in the sites you have allowed. For this reason a project with doors cannot
+have "Open web, not safe", and "Reads the whole web" shows a warning. The text of a service may have been written by others to deceive the agent: read what each
+question sends. "It only reads" is the word of the service, and the app cannot check it. The app cannot undo what an action has done. Some
+services let in only the apps they know: there you need a token, if they give one. MCP servers that are programs to start on the Mac do not work.
 
 ### Activity
 
@@ -769,6 +818,8 @@ and the app draws them; a line that it cannot read is left out.
 | `Sources/DwarfshellCore/Snapshots.swift`, `workshop/copies.py` | Copies and restoring |
 | `Sources/DwarfshellCore/Repository.swift` | Clone, changes and sending |
 | `Sources/DwarfshellCore/Keys.swift` | Keys and Keychain |
+| `Sources/DwarfshellCore/Doors.swift`, `Sources/DwarfshellMac/DoorSetup.swift`, `Sources/DwarfshellMac/DoorsView.swift` | The services of a project, their actions and permissions, the question before each one |
+| `Sources/DwarfshellCore/DoorClient.swift`, `Sources/DwarfshellCore/DoorLogin.swift`, `Sources/DwarfshellCore/DoorKeeper.swift` | Speaks MCP with a service, signs in through the browser, keeps and renews the token |
 | `Sources/DwarfshellCore/Monitor.swift`, `Sources/DwarfshellCore/FileChanges.swift` | Activity: commands, network, files. Version of the environment |
 | `Sources/DwarfshellCore/IconState.swift`, `Sources/DwarfshellCore/IconArt.swift`, `Sources/DwarfshellMac/DockIcon.swift` | The icon: rules, drawing and Dock. Inspired by the logo of ds4 |
 | `Sources/DwarfshellMac/IconGuide.swift` | The page that explains the icon |
@@ -823,8 +874,8 @@ In the chat, all that the agent does before a reply is one line, such as "16 com
 opens the steps, another one the reasoning, the exact command and the result of a step. What asks for
 an answer, the errors and what the agent writes on its way always stay in sight.
 
-Under the message, the name of the project opens files, sites, programs,
-versions, repository and keys.
+Under the message, the name of the project opens files, sites, doors,
+programs, versions, repository and keys.
 
 There is a single Lima virtual machine (`lab4`), shared by the whole app. Inside, each project has its
 own Canonical Workshop, which sees only the folder `~/projects/NAME` of the VM, mounted as `/project`.
@@ -947,6 +998,7 @@ swift run dwarfshell-check ../ds4         # with the real model, about a minute
 swift run dwarfshell-check ../ds4 test    # real commands in the project "test", approved automatically
 swift run dwarfshell-check ../ds4 light   # a light project, with the real model and no VM
 swift run dwarfshell-check ../ds4 sessions # only the running programs of a light project, with the real model
+swift run dwarfshell-check ../ds4 doors   # the doors, with the real model and a stand-in service; "doors real" also asks DeepWiki, on the Internet
 swift run dwarfshell-check - test sessions # only the running programs of an isolated project, without a model
 swift run dwarfshell-check - test browser # only the browser of the agent, without a model; ../ds4 instead of - for the model too
 swift run dwarfshell-check - test         # only the workshop, without a model
@@ -956,6 +1008,7 @@ swift run dwarfshell-check - space        # makes a VM of its own, changes its s
 swift run dwarfshell-check - git          # repositories, with a fake GitHub on disk; empties the project test-git
 ```
 
+`DoorTests.swift` talks to `service.py`, a stand-in for the services behind a door, with sign-in, renewals and deceptions.
 `LightTests.swift` tries to get out of the fence and around the filter, with real commands on this Mac.
 
 The project `test` must have been prepared first, from the app or with `prepare-environment.sh`.
