@@ -16,6 +16,11 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/Health.swift`, `Sources/DwarfshellMac/HealthSettings.swift` | The status page: what is broken, what only rests. It only looks |
 | `Sources/DwarfshellCore/ProjectSettings.swift` | What the Mac remembers of a project, and how new ones start |
 | `Sources/DwarfshellCore/ProjectStore.swift` | Keeps the projects, their settings and the pinned ones in the preferences, and is the only one that tells the light projects where their folder is |
+| `Sources/DwarfshellCore/ProjectLife.swift` | A project from when it is created to when it is deleted: its name, the values it starts with, the code it begins with, and everything that goes when it goes |
+| `Sources/DwarfshellMac/AppModel.swift` | What the views know of the app: which chat and which project are on screen, the message being written, and the way to everything else |
+| `Sources/DwarfshellMac/Preferences.swift` | What the user chose for the whole app and what the window was showing, under the names they have always had in the preferences of macOS |
+| `Sources/DwarfshellMac/ModelLife.swift`, `Sources/DwarfshellCore/EngineFolders.swift` | The model in memory: with what it starts, when it starts again, when it rests and comes back. And where ds4 and its model are on the Mac |
+| `Sources/DwarfshellMac/AttachedFile.swift` | Reads a file to send with a message: the text whole, an image made small enough |
 | `Sources/DwarfshellCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
 | `Sources/DwarfshellCore/SystemPrompt.swift`, `Sources/DwarfshellCore/ToolSchemas.swift`, `Sources/DwarfshellCore/ModelNotes.swift`, `Sources/DwarfshellCore/ToolResults.swift` | What the model reads, in English: the system prompt of each kind of chat, the tools, the notes after a message of the user, and what the app answers in place of a command or of a service |
 | `Sources/DwarfshellCore/Models.swift` | A chat and its messages, as they are saved and as they are sent to the model |

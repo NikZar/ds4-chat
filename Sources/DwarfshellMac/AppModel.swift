@@ -24,7 +24,7 @@ final class AppModel {
     /// Nil without a developer account: see build.sh.
     let cloud = CloudNotices()
     var notifiesPhones: Bool { get { preferences.notifiesPhones } set { preferences.notifiesPhones = newValue } }
-    private(set) var repositoryProblems: [String: String] = [:]
+    var repositoryProblems: [String: String] { projectLife.repositoryProblems }
     /// The first steps take the place of the whole window.
     private(set) var welcomePage: WelcomePage? { didSet { markSeen() } }
     /// The first steps of a new Mac, not those opened again from the Help menu: the window follows them.
@@ -98,6 +98,8 @@ final class AppModel {
     let folders: EngineFolders
     /// The model in memory: its start, its rest and its return.
     let modelLife: ModelLife
+    /// A project from when it is created to when it is deleted.
+    let projectLife: ProjectLife
 
     /// The projects, their settings and the pinned ones, as they are kept.
     let projectStore: ProjectStore
@@ -134,6 +136,7 @@ final class AppModel {
         } catch {
             fatalError("Cannot create the conversations folder: \(error)")
         }
+        projectLife = ProjectLife(engine: engine, store: projectStore, places: places, setup: setup, browser: browser, repository: repository, doorKeeper: doorKeeper)
         modelLife = ModelLife(engine: engine, preferences: preferences, folders: folders, cache: support.appending(path: "Cache"))
         modelLife.onMissing = { [weak self] in self?.openWelcome(.engine) }
         modelLife.isBusyElsewhere = { [dictation] in dictation.state != .idle }
@@ -147,10 +150,16 @@ final class AppModel {
         engine.changeDoor = { [weak self] project, door, f in self?.projectStore.changeDoor(door, of: project, f) }
         engine.keys = { [weak self] project in
             guard let self else { return [] }
-            try await self.applyStart(project)
+            try await self.projectLife.applyStart(project)
             let wanted = await self.settings(project).keys
             // macOS may ask the user, which must not block the window.
             return try await Task.detached { try wanted.map { KeyGrant(key: $0, value: try KeyStore().value(project: project, name: $0.name)) } }.value
+        }
+        projectLife.onDelete = { [weak self] project in
+            guard let self else { return }
+            self.filesWorks.removeValue(forKey: project)?.cancel()
+            self.doorSetups.removeValue(forKey: project)?.cancel()
+            self.repositoryWorks[project] = nil
         }
         unread.formIntersection(engine.conversations.map(\.id))
         let pump = engine.server.onReady
@@ -372,7 +381,7 @@ final class AppModel {
         if let selection { engine.setEffort(e, for: selection) }
     }
 
-    var projects: [String] { Set(projectStore.added + engine.conversations.compactMap(\.project)).sorted { title($0).localizedStandardCompare(title($1)) == .orderedAscending } }
+    var projects: [String] { projectLife.names.sorted { title($0).localizedStandardCompare(title($1)) == .orderedAscending } }
 
     func isLight(_ project: String) -> Bool { projectStore.isLight(project) }
     /// The ones that need the VM.
@@ -459,7 +468,7 @@ final class AppModel {
     /// What the user has asked to delete, before the confirmation.
     var deletingProject: ChosenProject?
     /// Avoids also the projects whose chats are gone.
-    func slug(for title: String) -> String { ProjectName.slug(for: title, avoiding: Set(projects).union(projectStore.all.keys)) }
+    func slug(for title: String) -> String { projectLife.slug(for: title) }
     func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { projectStore.change(project, f) }
 
     func answer(_ r: SiteRequest, _ a: SiteRequest.Answer) {
@@ -471,53 +480,19 @@ final class AppModel {
     }
 
     /// What the guardian says about each project's web.
-    private(set) var webModes: [String: WebMode] = [:]
+    var webModes: [String: WebMode] { projectLife.webModes }
 
-    func readWebMode(_ project: String) async {
-        try? await applyStart(project)
-        if let m = try? await places.web(in: project).mode { webModes[project] = m }
-    }
+    func readWebMode(_ project: String) async { await projectLife.readWebMode(project) }
 
     func setWebMode(_ m: WebMode, _ project: String) async {
         guard m != .open || settings(project).doors.isEmpty else {
             alert = String(localized: "This project has doors: with the open web, what the agent reads in a service could leave without a question. Close the doors first, or choose a safer web.")
             return
         }
-        // The user's choice comes after the starting one, and replaces it.
-        _ = try? await starting[project]?.value
-        if settings(project).startsReading { change(project) { $0.startsReading = false } }
-        do { webModes[project] = try await workshop.setWeb(m, in: project) } catch {
+        do { try await projectLife.setWebMode(m, project) } catch {
             alert = error.localizedDescription
             await readWebMode(project)
         }
-    }
-
-    @ObservationIgnored private var starting: [String: Task<Void, Error>] = [:]
-
-    /// Gives a new project its starting values. Tried when it is ready, and again
-    /// before any command: until the package sites are closed, nothing runs.
-    private func applyStart(_ project: String) async throws {
-        if let t = starting[project] { return try await t.value }
-        let s = settings(project)
-        guard s.closesPackages || s.startsReading || !s.startingPacks.isEmpty else { return }
-        let t = Task {
-            if s.closesPackages {
-                try await workshop.closePackages(in: project)
-                change(project) { $0.closesPackages = false }
-            }
-            if s.startsReading {
-                guard let m = try? await workshop.setWeb(.read, in: project) else { return }
-                webModes[project] = m
-                change(project) { $0.startsReading = false }
-            }
-            for p in s.startingPacks {
-                guard (try? await workshop.add(p, in: project)) != nil else { return }
-                change(project) { $0.startingPacks.removeAll { $0 == p } }
-            }
-        }
-        starting[project] = t
-        defer { starting[project] = nil }
-        try await t.value
     }
 
     // MARK: The panel of the project
@@ -620,44 +595,14 @@ final class AppModel {
         guard !look.cleanTitle.isEmpty else { return }
         // A chat that has started keeps its project.
         if current?.messages.isEmpty != true { newChat() }
-        let name = slug(for: look.cleanTitle)
-        if let folder { projectStore.addLight(name, folder: folder.path) }
+        let name = projectLife.create(look.cleanTitle, start: newProject, repository: url, folder: folder?.path) { $0.take(look) }
         setProject(name)
-        change(name) { $0.take(look) }
-        if newProject.pins { pin(name, true) }
         if opens { openProject = name }
-        if let url { change(name) { $0.repository = RepositoryLink(url: url) } }
-        Task {
-            await setup.prepareNew(name)
-            guard await setup.isReady(afterPreparing: name) else { return }
-            try? await applyStart(name)
-            guard let url else { return }
-            downloading.insert(name)
-            await download(url, project: name)
-            downloading.remove(name)
-        }
     }
 
-    /// Everything the app and the VM have of a project. The VM comes first: if it
-    /// fails, the project is still there and the user can try again.
+    /// Everything the app and the VM have of a project.
     func deleteProject(_ project: String) async throws {
-        guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
-        guard !downloading.contains(project) else { throw ChatError("The code is still being downloaded: try again when it has finished") }
-        guard !browser.isAdding(project) else { throw ChatError("The browser is being added: try again when it has finished") }
-        filesWorks.removeValue(forKey: project)?.cancel()
-        doorSetups.removeValue(forKey: project)?.cancel()
-        repositoryWorks[project] = nil
-        await engine.settle()
-        guard await engine.sessions.stopAll(in: { $0 == project }) else { throw ChatError("A program of the project does not stop") }
-        try await setup.delete(project)
-        engine.sessions.forget(project: project)
-        browser.forget(project)
-        try repository.forget(project)
-        for d in settings(project).doors { try await doorKeeper.forget(d.id, in: project) }
-        for k in settings(project).keys { try KeyStore().remove(project: project, name: k.name) }
-        for c in engine.conversations where c.project == project { engine.delete(c.id); unread.remove(c.id) }
-        projectStore.forget(project)
-        repositoryProblems[project] = nil
+        unread.subtract(try await projectLife.delete(project))
         if openProject == project { openProject = nil }
         if current == nil { newChat() }
     }
@@ -665,7 +610,7 @@ final class AppModel {
     /// May restart the VM, so nothing may be at work in any project.
     func resizeSpace(to new: SpaceSize) async throws {
         guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
-        guard downloading.isEmpty else { throw ChatError("The code is still being downloaded: try again when it has finished") }
+        guard projectLife.downloading.isEmpty else { throw ChatError("The code is still being downloaded: try again when it has finished") }
         guard !browser.isAdding else { throw ChatError("The browser is being added: try again when it has finished") }
         await engine.settle()
         guard await engine.sessions.stopAll(in: { !self.isLight($0) }) else { throw ChatError("A program of the project does not stop") }
@@ -678,15 +623,9 @@ final class AppModel {
     var modelBytes: Int { SetupStatus.modelBytes(in: URL(filePath: folder)) }
 
     /// Projects whose code is on its way.
-    private(set) var downloading: Set<String> = []
+    var downloading: Set<String> { projectLife.downloading }
 
-    func download(_ url: String, project: String) async {
-        repositoryProblems[project] = nil
-        do {
-            let link = try await repository.start(RepositoryLink(url: url), project: project)
-            change(project) { $0.repository = link }
-        } catch { repositoryProblems[project] = error.localizedDescription }
-    }
+    func download(_ url: String, project: String) async { await projectLife.download(url, project: project) }
 
     /// While the agent works on this chat it reads the message before its next step; `later`, when it has finished.
     func send(later: Bool = false) {
