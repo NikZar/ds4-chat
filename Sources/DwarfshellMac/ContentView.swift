@@ -7,7 +7,6 @@ struct ContentView: View {
     @AppStorage("showsSidebar") private var showsSidebar = true
     @AppStorage("sidebarWidth") private var sidebarWidth = 240.0
     @AppStorage("activityWidth") private var activityWidth = 340.0
-    @State private var peeks = false
 
     var body: some View {
         @Bindable var model = model
@@ -36,7 +35,7 @@ struct ContentView: View {
             ZStack {
                 // It stays there, to be found at the same point.
                 VStack(spacing: 0) {
-                    ChatBar(showsSidebar: $showsSidebar, peeks: $peeks)
+                    ChatBar(showsSidebar: $showsSidebar)
                     Transcript()
                     Composer()
                 }
@@ -59,7 +58,6 @@ struct ContentView: View {
             }
             Color.clear.frame(width: WindowLayout.gap)
         }
-        .modifier(SidebarPeek(isAllowed: !sidebar, width: sidebarWidth, isOpen: $peeks))
         .animation(.snappy(duration: 0.25), value: sidebar)
         .animation(.snappy(duration: 0.25), value: activity)
         .frame(minWidth: (sidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
@@ -70,14 +68,12 @@ struct ContentView: View {
 private struct ChatBar: View {
     @Environment(AppModel.self) private var model
     @Binding var showsSidebar: Bool
-    @Binding var peeks: Bool
 
     var body: some View {
         let title = model.current?.title ?? ""
         HStack(spacing: 8) {
             if !showsSidebar {
                 BarButton(title: "Show Sidebar", icon: .sidebar) { showsSidebar = true }
-                    .modifier(PeekTrigger(isOpen: $peeks))
                     .padding(.leading, WindowLayout.buttons - WindowLayout.gap)
             }
             Text(title.isEmpty ? String(localized: "New chat") : title).font(.headline).lineLimit(1).allowsHitTesting(false)
