@@ -78,8 +78,8 @@ private final class NamedRunner: CommandRunner, @unchecked Sendable {
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bin.path)
         let e = ChatEngine(store: try ConversationStore(folder: dir.appending(path: "c")), runner: runner)
         // "notes" is a light project, the others are isolated.
-        e.lightFolder = { $0 == "notes" ? "/Users/someone/notes" : nil }
-        e.confirmsEverything = { _ in false }
+        e.scripted.lightFolder = { $0 == "notes" ? "/Users/someone/notes" : nil }
+        e.scripted.confirmsEverything = { _ in false }
         e.server.start(ServerConfig(folder: dir, context: 32_768, mtp: false, cache: dir.appending(path: "kv")))
         return e
     }
@@ -128,17 +128,17 @@ private final class NamedRunner: CommandRunner, @unchecked Sendable {
         all += try await scene("a session that is not there, and one that cannot start", [["session", #"{"action":"read","name":"web"}"#], ["session", #"{"action":"stop","name":"web"}"#],
                                                                                          ["session", #"{"action":"start","name":"web","command":"serve"}"#], ["run_in_workshop", #"{"command":"ok"}"#]], on: e)
 
-        e.confirmsEverything = { _ in true }
+        e.scripted.confirmsEverything = { _ in true }
         all += try await scene("the user says yes, then no", Self.run("ok", "exit3", "ok"), [.yes, .no], on: e)
         all += try await scene("a no in a light project", Self.run("ok"), in: "notes", [.no], on: e)
         all += try await scene("a no to a session", [["session", #"{"action":"start","name":"web","command":"serve"}"#]], [.no], on: e)
         all += try await scene("reading a session asks nothing", [["session", #"{"action":"read","name":"web"}"#]], on: e)
         all += try await scene("the user stops the reply at the question", Self.run("ok", "ok"), [.stop], on: e)
-        e.confirmsEverything = { _ in false }
+        e.scripted.confirmsEverything = { _ in false }
 
-        e.keys = { _ in throw ChatError("The package sites cannot be removed") }
+        e.scripted.keys = { _ in throw ChatError("The package sites cannot be removed") }
         all += try await scene("the settings of the project do not apply", Self.run("ok", "ok"), on: e)
-        e.keys = { _ in [] }
+        e.scripted.keys = { _ in [] }
 
         r.set(copyFails: true, checkFails: true)
         all += try await scene("no copy, and the place is off", Self.run("ok", "ok"), on: e)

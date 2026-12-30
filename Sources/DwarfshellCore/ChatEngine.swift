@@ -52,19 +52,25 @@ public final class ChatEngine {
     public private(set) var siteRequests: [SiteRequest] = []
     public var alert: String?
     public let server = ServerController()
-    /// Whether every command of a project needs a yes, or only what crosses its borders.
-    @ObservationIgnored public var confirmsEverything: @MainActor (String) -> Bool = { _ in true }
-    /// The folder of a light project, whose commands run on the Mac. Nil for the others.
-    @ObservationIgnored public var lightFolder: @MainActor (String) -> String? = { _ in nil }
-    /// The keys the user gave to a project. Asked before every command: when it
-    /// throws, the command does not run.
-    @ObservationIgnored public var keys: @Sendable (String) async throws -> [KeyGrant] = { _ in [] }
-    /// Whether a project surely has no browser for the agent, and how to add it after a yes.
-    @ObservationIgnored public var lacksBrowser: @MainActor (String) async -> Bool = { _ in false }
-    @ObservationIgnored public var addBrowser: @MainActor (String) async throws -> Void = { _ in }
-    /// The services of a project, and what the user or the services have changed in one of them.
-    @ObservationIgnored public var doors: @MainActor (String) -> [Door] = { _ in [] }
-    @ObservationIgnored public var changeDoor: @MainActor (_ project: String, _ door: Door.ID, _ change: (inout Door) -> Void) -> Void = { _, _, _ in }
+    /// Who answers about the projects. Without one every command asks, no project is light,
+    /// and there are no keys and no services.
+    @ObservationIgnored public weak var host: (any ChatHost)?
+    @ObservationIgnored private var ownHost: ScriptedHost?
+    /// A host to give answers to one by one, made and kept the first time it is asked for: for the checks and the tests.
+    public var scripted: ScriptedHost {
+        if let s = host as? ScriptedHost { return s }
+        let s = ScriptedHost()
+        ownHost = s; host = s
+        return s
+    }
+    private func confirmsEverything(_ project: String) -> Bool { host?.confirmsEverything(in: project) ?? true }
+    func lightFolder(_ project: String) -> String? { host?.lightFolder(of: project) }
+    private func keys(_ project: String) async throws -> [KeyGrant] { try await host?.keys(of: project) ?? [] }
+    private func lacksBrowser(_ project: String) async -> Bool { await host?.lacksBrowser(in: project) ?? false }
+    private func addBrowser(_ project: String) async throws { try await host?.addBrowser(to: project) }
+    private func doors(_ project: String) -> [Door] { host?.doors(of: project) ?? [] }
+    private func changeDoor(_ project: String, _ door: Door.ID, _ change: (inout Door) -> Void) { host?.changeDoor(door, of: project, change) }
+    /// Reaches the services of the projects. Without it no chat knows any.
     @ObservationIgnored public var doorKeeper: DoorKeeper?
     /// A chat has something new to read. Not called when the user stopped it.
     @ObservationIgnored public var onAnswer: (@MainActor (UUID) -> Void)?

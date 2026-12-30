@@ -284,7 +284,7 @@ private final class SessionRunner: CommandRunner, @unchecked Sendable {
         let dir = try temporary(), r = SessionRunner()
         try executable(Self.fake, dir.appending(path: "ds4-server"))
         let store = try ConversationStore(folder: dir.appending(path: "c")), e = ChatEngine(store: store, runner: r)
-        e.keys = { _ in [KeyGrant(key: ProjectKey(name: "TOKEN", host: "a.com"), value: "secret")] }
+        e.scripted.keys = { _ in [KeyGrant(key: ProjectKey(name: "TOKEN", host: "a.com"), value: "secret")] }
         func idle() -> Bool { e.queue.isEmpty && e.activity == .idle }
         let id = e.newConversation(effort: .low)
         e.setProject("test", for: id)
@@ -323,9 +323,9 @@ private final class SessionRunner: CommandRunner, @unchecked Sendable {
         let e = ChatEngine(store: try ConversationStore(folder: dir.appending(path: "c")), runner: r)
         var isThere = false, added = 0, fails = false, waits = false
         // Even in a project whose commands run by themselves.
-        e.confirmsEverything = { _ in false }
-        e.lacksBrowser = { _ in !isThere }
-        e.addBrowser = { _ in
+        e.scripted.confirmsEverything = { _ in false }
+        e.scripted.lacksBrowser = { _ in !isThere }
+        e.scripted.addBrowser = { _ in
             added += 1
             if waits { try await Task.sleep(for: .seconds(50)) }
             if fails { throw ChatError("no network") }
@@ -353,7 +353,7 @@ private final class SessionRunner: CommandRunner, @unchecked Sendable {
         e.stop(); try await until { idle() }
         #expect(r.all.isEmpty)
         // Yes: one answer is enough, also where every command asks.
-        waits = false; e.confirmsEverything = { _ in true }
+        waits = false; e.scripted.confirmsEverything = { _ in true }
         e.send(ask, to: id); try await until { e.activity == .confirming }
         e.approve(e.proposal!.id); try await until { idle() }
         #expect(added == 3 && e.sessions.on("test").first?.isBrowser == true && !e.conversation(id)!.lacksBrowser)

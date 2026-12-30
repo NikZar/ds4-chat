@@ -148,3 +148,21 @@ public final class ProjectLife {
         return chats
     }
 }
+
+/// The engine asks the projects through their life: what it answers is what the store holds now.
+extension ProjectLife: ChatHost {
+    public func confirmsEverything(in project: String) -> Bool { store.settings(project).confirmsEverything }
+    public func lightFolder(of project: String) -> String? { store.settings(project).lightFolder }
+    public func lacksBrowser(in project: String) async -> Bool { await browser.isMissing(project) }
+    public func addBrowser(to project: String) async throws { try await browser.install(in: project) }
+    public func doors(of project: String) -> [Door] { store.settings(project).doors }
+    public func changeDoor(_ door: Door.ID, of project: String, _ change: (inout Door) -> Void) { store.changeDoor(door, of: project, change) }
+
+    /// Before every command: it also puts the first rules of a new project in place, and until then nothing runs.
+    public func keys(of project: String) async throws -> [KeyGrant] {
+        try await applyStart(project)
+        let wanted = store.settings(project).keys, keys = keys
+        // macOS may ask the user, which must not block the window.
+        return try await Task.detached { try wanted.map { KeyGrant(key: $0, value: try keys.value(project: project, name: $0.name)) } }.value
+    }
+}

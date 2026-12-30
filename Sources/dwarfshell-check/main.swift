@@ -57,8 +57,8 @@ import Foundation
         light.set(real, for: "light")
         try await light.check("light")
         let e = ChatEngine(store: store, runner: light)
-        e.lightFolder = { _ in real }
-        e.confirmsEverything = { _ in false }
+        e.scripted.lightFolder = { _ in real }
+        e.scripted.confirmsEverything = { _ in false }
         e.server.start(config)
         check("server ready", await ready(e), "\(e.server.state)")
         let id = e.newConversation(effort: .low)

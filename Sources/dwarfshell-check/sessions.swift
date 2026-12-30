@@ -50,7 +50,7 @@ import Foundation
 @MainActor func checkSessionTurns(_ e: ChatEngine, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
     let id = e.newConversation(effort: .low)
     e.setProject(project, for: id)
-    e.confirmsEverything = { _ in false }
+    e.scripted.confirmsEverything = { _ in false }
     func ask(_ t: String) async -> [Message] { await asked(t, id, e) }
     var m = await ask("Make the folder /tmp/ds4check with a page index.html that says Aurora, keep a web server on for it on port 4871, then check with curl that it answers.")
     check("a command goes to the workshop, the server to a session", e.sessions.on(project).count == 1 && m.contains { $0.record?.session == nil && $0.record?.failed == false && $0.text.contains("Aurora") }, m.last!.text)
@@ -216,7 +216,7 @@ import Foundation
 @MainActor func checkBrowserTurns(_ e: ChatEngine, _ project: String, _ check: @MainActor (String, Bool, String) -> Void) async {
     let id = e.newConversation(effort: .low)
     e.setProject(project, for: id)
-    e.confirmsEverything = { _ in false }
+    e.scripted.confirmsEverything = { _ in false }
     var m = await asked("""
         Make the folder /tmp/ds4check with an index.html that has a field called Name, a button Greet and an empty paragraph: the button writes "Hello " and the name \
         in the paragraph. Keep a web server on for it on port 4871, then try the page in the browser with the name Ann and tell me what it shows.

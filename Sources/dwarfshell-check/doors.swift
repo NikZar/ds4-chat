@@ -22,9 +22,9 @@ import Foundation
     }
     if !figma { await checkDoorSecrets("http://127.0.0.1:\(port)", check) }
     e.doorKeeper = k
-    e.doors = { _ in doors }
-    e.changeDoor = { _, id, f in if let i = doors.firstIndex(where: { $0.id == id }) { f(&doors[i]) } }
-    e.confirmsEverything = { _ in false }
+    e.scripted.doors = { _ in doors }
+    e.scripted.changeDoor = { _, id, f in if let i = doors.firstIndex(where: { $0.id == id }) { f(&doors[i]) } }
+    e.scripted.confirmsEverything = { _ in false }
     let id = e.newConversation(effort: .low)
     e.setProject(project, for: id)
     func ask(_ t: String, _ yes: Bool = true) async -> (new: [Message], asked: [DoorUse]) {

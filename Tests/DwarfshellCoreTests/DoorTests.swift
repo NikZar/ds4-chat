@@ -335,9 +335,9 @@ private final class WebRunner: CommandRunner, @unchecked Sendable {
         all[0].take(try await k.actions(of: all[0], in: "test"))
         for i in all[0].actions.indices { all[0].actions[i].isShown = all[0].actions[i].name != "slow" }
         // Also where commands run by themselves.
-        e.confirmsEverything = { _ in false }
-        e.doors = { _ in all }
-        e.changeDoor = { _, id, f in if let i = all.firstIndex(where: { $0.id == id }) { f(&all[i]) } }
+        e.scripted.confirmsEverything = { _ in false }
+        e.scripted.doors = { _ in all }
+        e.scripted.changeDoor = { _, id, f in if let i = all.firstIndex(where: { $0.id == id }) { f(&all[i]) } }
         e.doorKeeper = k
         func idle() -> Bool { e.queue.isEmpty && e.activity == .idle }
         let id = e.newConversation(effort: .low)

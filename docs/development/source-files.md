@@ -23,6 +23,7 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellMac/SitesWork.swift` | The work behind the views of the web of a project, apart from them: the sites and what the user changes in them, the site packs, the list of the visited sites and the picture of the agent's browser |
 | `Sources/DwarfshellMac/AttachedFile.swift` | Reads a file to send with a message: the text whole, an image made small enough |
 | `Sources/DwarfshellCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
+| `Sources/DwarfshellCore/ChatHost.swift` | What the engine asks about a project each time it needs it, in one protocol: who keeps the projects answers. And a host of fixed answers for the checks and the tests |
 | `Sources/DwarfshellCore/SystemPrompt.swift`, `Sources/DwarfshellCore/ToolSchemas.swift`, `Sources/DwarfshellCore/ModelNotes.swift`, `Sources/DwarfshellCore/ToolResults.swift` | What the model reads, in English: the system prompt of each kind of chat, the tools, the notes after a message of the user, and what the app answers in place of a command or of a service |
 | `Sources/DwarfshellCore/Models.swift` | A chat and its messages, as they are saved and as they are sent to the model |
 | `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. The only part that runs on both |

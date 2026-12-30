@@ -130,6 +130,31 @@ private final class StartPlace: ProjectStartPlace, @unchecked Sendable {
         #expect(life.webModes["site"] == .chosen)
     }
 
+    /// What the engine asks is answered with what the store holds at that moment.
+    @Test(.timeLimit(.minutes(1))) func theEngineIsAnsweredWithWhatTheProjectsAreNow() async throws {
+        defer { clean() }
+        let (life, store, engine, _) = try parts()
+        let host: any ChatHost = life
+        engine.host = life
+        #expect(!host.confirmsEverything(in: "site") && host.lightFolder(of: "site") == nil && host.doors(of: "site").isEmpty)
+        store.change("site") { $0.confirmsEverything = true; $0.doors = [Door(id: "a", title: "A", url: URL(string: "https://a.example")!)] }
+        store.addLight("notes", folder: "/Users/someone/notes")
+        #expect(host.confirmsEverything(in: "site") && host.lightFolder(of: "notes") == "/Users/someone/notes" && host.doors(of: "site").map(\.id) == ["a"])
+        host.changeDoor("a", of: "site") { $0.needsAccess = true }
+        #expect(store.settings("site").doors.first?.needsAccess == true)
+        // A chat that takes a light project knows it from here.
+        let chat = engine.newConversation(effort: .low)
+        engine.setProject("notes", for: chat)
+        #expect(engine.conversation(chat)?.isLight == true)
+
+        // The keys are asked before every command: the starting values come first, and when they fail nothing may run.
+        store.change("site") { $0.closesPackages = true }
+        web.fail("packages")
+        await #expect(throws: (any Error).self) { _ = try await host.keys(of: "site") }
+        web.fail()
+        #expect(try await host.keys(of: "site").isEmpty && !store.settings("site").closesPackages && web.asked == ["packages site", "packages site"])
+    }
+
     @Test(.timeLimit(.minutes(1))) func aLightProjectStartsByAskingAndLeavesItsFolderWhenItGoes() async throws {
         defer { clean() }
         let (life, store, engine, light) = try parts()

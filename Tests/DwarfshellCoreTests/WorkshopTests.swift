@@ -328,7 +328,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         try executable(Self.fake, dir.appending(path: "ds4-server"))
         let store = try ConversationStore(folder: dir.appending(path: "c"))
         let e = ChatEngine(store: store, runner: runner)
-        e.lightFolder = { _ in folder }
+        e.scripted.lightFolder = { _ in folder }
         let id = e.newConversation(effort: .low)
         e.setProject("test", for: id)
         e.send(text, to: id)
@@ -386,7 +386,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     @Test(.timeLimit(.minutes(1))) func notesTheFilesOfEachRequest() async throws {
         let (e, id, store) = try start(FakeRunner(), "go")
-        e.confirmsEverything = { _ in false }
+        e.scripted.confirmsEverything = { _ in false }
         try await until { idle(e) && e.conversation(id)?.messages.first?.changes != nil }
         #expect(e.conversation(id)?.messages.first?.changes?.listed.map(\.path) == ["from copy"])
         #expect(try store.load().conversations.first?.messages.first?.changes != nil)
@@ -467,7 +467,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     @Test(.timeLimit(.minutes(1))) func freeCommandsAreCopiedFirstAndCanBeUndone() async throws {
         let r = FakeRunner()
         let (e, id, _) = try start(r, "two")
-        e.confirmsEverything = { _ in false }
+        e.scripted.confirmsEverything = { _ in false }
         try await until { idle(e) && !r.commands.isEmpty }
         #expect(r.commands == ["cmd0", "cmd1"] && r.copied == 1)
         #expect(e.conversation(id)!.messages[0].snapshot == "copy")
@@ -485,7 +485,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     @Test(.timeLimit(.minutes(1))) func asksAfterTheChosenNumberOfCommands() async throws {
         let r = FakeRunner()
         let (e, _, _) = try start(r, "two")
-        e.confirmsEverything = { _ in false }
+        e.scripted.confirmsEverything = { _ in false }
         e.commandsPerRequest = 1
         try await until { e.activity == .confirming }
         #expect(r.commands == ["cmd0"] && e.proposal?.warning != nil)
@@ -498,8 +498,8 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
     @Test(.timeLimit(.minutes(1))) func nothingRunsUntilTheSettingsApply() async throws {
         let r = FakeRunner()
         let (e, id, _) = try start(r, "go")
-        e.confirmsEverything = { _ in false }
-        e.keys = { _ in throw ChatError("Cannot do it") }
+        e.scripted.confirmsEverything = { _ in false }
+        e.scripted.keys = { _ in throw ChatError("Cannot do it") }
         try await until { idle(e) }
         #expect(r.commands.isEmpty && e.conversation(id)!.messages.last?.error?.contains("Cannot do it") == true)
         await e.shutdown()
@@ -509,7 +509,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         let r = FakeRunner()
         r.snapshotProblem = "Disk full"
         let (e, _, _) = try start(r, "go")
-        e.confirmsEverything = { _ in false }
+        e.scripted.confirmsEverything = { _ in false }
         try await until { e.activity == .confirming }
         #expect(r.commands.isEmpty && e.proposal?.warning?.contains("Disk full") == true)
         e.refuse(e.proposal!.id)
@@ -539,7 +539,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
 
     @Test(.timeLimit(.minutes(1))) func saysWhenThePermissionCameTooLate() async throws {
         let (e, id, _) = try start(HastyRunner(), "go")
-        e.confirmsEverything = { _ in false }
+        e.scripted.confirmsEverything = { _ in false }
         try await until { e.conversation(id)!.messages.contains { $0.record != nil } }
         let m = e.conversation(id)!.messages.first { $0.record != nil }!
         #expect(m.record?.unanswered == ["late.com"] && m.text.contains("still asking the user about late.com") && m.text.contains("exit code: 28"))

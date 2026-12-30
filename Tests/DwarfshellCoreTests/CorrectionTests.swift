@@ -81,7 +81,7 @@ private final class HoldingRunner: CommandRunner, @unchecked Sendable {
         let dir = try temporary(), r = HoldingRunner()
         try executable(Self.fake, dir.appending(path: "ds4-server"))
         let e = ChatEngine(store: try ConversationStore(folder: dir.appending(path: "c")), runner: r)
-        e.confirmsEverything = { _ in asks }
+        e.scripted.confirmsEverything = { _ in asks }
         let id = e.newConversation(effort: .low)
         e.setProject("test", for: id)
         e.server.start(ServerConfig(folder: dir, context: 32_768, mtp: false, cache: dir.appending(path: "kv")))

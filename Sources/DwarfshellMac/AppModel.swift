@@ -141,20 +141,8 @@ final class AppModel {
         modelLife.onMissing = { [weak self] in self?.openWelcome(.engine) }
         modelLife.isBusyElsewhere = { [dictation] in dictation.state != .idle }
         engine.commandsPerRequest = commandsPerRequest
-        engine.confirmsEverything = { [weak self] in self?.settings($0).confirmsEverything ?? true }
-        engine.lightFolder = { [weak self] in self?.settings($0).lightFolder }
-        engine.lacksBrowser = { [weak self] in await self?.browser.isMissing($0) ?? false }
-        engine.addBrowser = { [weak self] in try await self?.browser.install(in: $0) }
+        engine.host = projectLife
         engine.doorKeeper = doorKeeper
-        engine.doors = { [weak self] in self?.settings($0).doors ?? [] }
-        engine.changeDoor = { [weak self] project, door, f in self?.projectStore.changeDoor(door, of: project, f) }
-        engine.keys = { [weak self] project in
-            guard let self else { return [] }
-            try await self.projectLife.applyStart(project)
-            let wanted = await self.settings(project).keys
-            // macOS may ask the user, which must not block the window.
-            return try await Task.detached { try wanted.map { KeyGrant(key: $0, value: try KeyStore().value(project: project, name: $0.name)) } }.value
-        }
         projectLife.onDelete = { [weak self] project in
             guard let self else { return }
             self.filesWorks.removeValue(forKey: project)?.cancel()

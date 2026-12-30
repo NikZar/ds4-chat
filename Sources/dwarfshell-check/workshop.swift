@@ -63,8 +63,8 @@ import Foundation
     check("not on the Mac", !FileManager.default.fileExists(atPath: NSHomeDirectory() + "/" + name) && !FileManager.default.fileExists(atPath: "/project"), "")
     let free = e.newConversation(effort: .low)
     e.setProject(project, for: free)
-    e.confirmsEverything = { _ in false }
-    e.keys = { _ in [KeyGrant(key: ProjectKey(name: "TEST_KEY", host: "httpbin.org"), value: "dummy-0123456789-abcdefghij")] }
+    e.scripted.confirmsEverything = { _ in false }
+    e.scripted.keys = { _ in [KeyGrant(key: ProjectKey(name: "TEST_KEY", host: "httpbin.org"), value: "dummy-0123456789-abcdefghij")] }
     let f = "free-\(Int.random(in: 1000...9999)).txt"
     let g = await turn("Create the file \(f) containing hello.", free, approve: false)
     let there = await w.run("cat \(f)", in: project, limit: 100)
@@ -80,8 +80,8 @@ import Foundation
     }
     let k = await turn("Call https://httpbin.org/bearer using my key TEST_KEY and tell me whether access works.", free)
     check("the model uses a key without seeing it", k.contains { $0.record != nil && $0.text.contains("authenticated") }, k.last?.text ?? "")
-    e.confirmsEverything = { _ in true }
-    e.keys = { _ in [] }
+    e.scripted.confirmsEverything = { _ in true }
+    e.scripted.keys = { _ in [] }
     let web = e.newConversation(effort: .low)
     e.setProject(project, for: web)
     let t = await turn("Download the page https://example.com and tell me its title.", web)
