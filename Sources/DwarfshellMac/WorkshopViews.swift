@@ -121,12 +121,15 @@ struct BrowserOffer: View {
 
 /// While the browser is on, also as the agent uses it.
 struct SeeBrowser: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
     let project: String
-    @State private var isOpen = false
 
     var body: some View {
-        Button("See the agent's browser", jelly: .globe) { isOpen = true }
-            .sheet(isPresented: $isOpen) { ProjectSheet(project: project, tab: .sessions) }
+        Button("See the agent's browser", jelly: .globe) {
+            // Already in its own window: that one comes to the front.
+            if model.detachedBrowsers.contains(project) { openWindow(id: BrowserWindow.id, value: project) } else { model.show(.browser) }
+        }
     }
 }
 
@@ -165,7 +168,6 @@ extension CommandRecord {
 struct ProjectPicker: View {
     @Environment(AppModel.self) private var model
     @State private var naming = false
-    @State private var showing = false
 
     var body: some View {
         let project = model.current?.project, title = project.map(model.title) ?? String(localized: "Chat only")
@@ -178,14 +180,14 @@ struct ProjectPicker: View {
                     if !light.isEmpty { Section("Work in a folder of the Mac") { choices(light) } }
                     Divider()
                     Button("New project…") { naming = true }
-                    if project != nil { Button(project.map(model.isLight) == true ? "Files, sites and versions…" : "Files, sites, versions and keys…") { showing = true } }
+                    if project != nil { Button(project.map(model.isLight) == true ? "Files, sites and versions…" : "Files, sites, versions and keys…") { model.show(.files) } }
                 } label: {
                     Label(title, jelly: project == nil ? .thread : .package, plain: project == nil).labelStyle(.titleAndIcon)
                 }
                 .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
                 .help("In a project the model can propose commands, which run only in its isolated workshop or in the folder you chose")
             } else if project != nil {
-                FooterButton(title: title, jelly: .package) { showing = true }
+                FooterButton(title: title, jelly: .package) { model.show(.files) }
                     .help(project.map(model.isLight) == true ? "Files, sites, doors, programs and versions of “\(title)”" : "Files, sites, doors, programs, versions, repository and keys of “\(title)”")
             } else {
                 Label(title, jelly: .thread, plain: true).labelStyle(.titleAndIcon).foregroundStyle(.secondary).fixedSize()
@@ -193,7 +195,6 @@ struct ProjectPicker: View {
         }
         .accessibilityLabel(Text(verbatim: title))
         .sheet(isPresented: $naming) { NewProjectSheet() }
-        .sheet(isPresented: $showing) { if let project { ProjectSheet(project: project) } }
     }
 
     private func choices(_ projects: [String]) -> some View {
@@ -204,7 +205,6 @@ struct ProjectPicker: View {
 /// The state of the project's environment and what works meanwhile, in its own box above the field.
 struct WorkshopBanner: View {
     @Environment(AppModel.self) private var model
-    @State private var showsRepository = false
 
     var body: some View {
         if let p = model.current?.project {
@@ -216,7 +216,7 @@ struct WorkshopBanner: View {
                         StatusCard(title: String(localized: "Downloading the code…"), detail: String(localized: "You can chat already. The agent sees the code when the download ends."), color: .iconCommand)
                     } else if let why = model.repositoryProblems[p] {
                         StatusCard(title: String(localized: "The code was not downloaded"), detail: why, jelly: .warning, color: .iconWaiting) {
-                            Button("Repository…") { showsRepository = true }
+                            Button("Repository…") { model.show(.repository) }
                         }
                     } else if model.setup.fresh.contains(p) {
                         StatusCard(title: String(localized: "The environment is ready"), detail: String(localized: "The agent can now run commands, work on files and use the web."), jelly: .check, color: .iconUnread)
@@ -225,7 +225,6 @@ struct WorkshopBanner: View {
                 default: EnvironmentCard(project: p, chatting: model.engine.server.client != nil)
                 }
             }
-            .sheet(isPresented: $showsRepository) { ProjectSheet(project: p, tab: .repository) }
         }
     }
 

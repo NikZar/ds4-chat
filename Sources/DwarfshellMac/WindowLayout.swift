@@ -13,6 +13,11 @@ enum WindowLayout {
     static let chatMargin = 28.0
     /// From the same sides to the messages.
     static let messageMargin = 64.0
+    /// The width of the panel on the right. A page of the agent's browser wants room, but the window must still fit the screen.
+    @MainActor static func panel(beside sidebar: Double) -> ClosedRange<Double> {
+        let least = 340.0, screen = Double(NSScreen.main?.visibleFrame.width ?? 1440)
+        return least...max(least, min(900, screen - sidebar - 430))
+    }
     /// What a scroll bar that is always there takes on the right: part of the margin, not more of it.
     @MainActor static var scrollBar: Double {
         NSScroller.preferredScrollerStyle == .legacy ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0

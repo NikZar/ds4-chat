@@ -6,7 +6,7 @@ struct ContentView: View {
 
     @AppStorage("showsSidebar") private var showsSidebar = true
     @AppStorage("sidebarWidth") private var sidebarWidth = 240.0
-    @AppStorage("activityWidth") private var activityWidth = 340.0
+    @AppStorage("activityWidth") private var panelWidth = 360.0
     @State private var peeks = false
 
     var body: some View {
@@ -25,9 +25,10 @@ struct ContentView: View {
 
     private var main: some View {
         let page = model.settingsPage
-        let activity = model.showsActivity && page == nil ? model.current?.project : nil
+        let panel = model.showsPanel && page == nil ? model.current?.project : nil
         // The settings are chosen there, even when the user keeps it hidden.
         let sidebar = showsSidebar || page != nil
+        let range = WindowLayout.panel(beside: sidebar ? sidebarWidth : 0), width = min(max(panelWidth, range.lowerBound), range.upperBound)
         return HStack(spacing: 0) {
             if sidebar {
                 Group { if page == nil { Sidebar() } else { SettingsSidebar() } }.frame(width: sidebarWidth).transition(.move(edge: .leading).combined(with: .opacity))
@@ -51,18 +52,19 @@ struct ContentView: View {
                 return true
             }
             .padding(.vertical, WindowLayout.gap)
-            if let activity {
-                WidthHandle(width: $activityWidth, range: 260...560, trailing: true)
-                ActivityPanel(project: activity, chat: model.selection).frame(maxHeight: .infinity, alignment: .top)
-                    .frame(width: activityWidth).card().padding(.vertical, WindowLayout.gap)
+            if let panel {
+                WidthHandle(width: Binding { width } set: { panelWidth = $0 }, range: range, trailing: true)
+                // Another project starts anew: nothing typed for one ends up in the other.
+                ProjectPanel(project: panel, chat: model.selection).id(panel).frame(maxHeight: .infinity, alignment: .top)
+                    .frame(width: width).card().padding(.vertical, WindowLayout.gap)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
             Color.clear.frame(width: WindowLayout.gap)
         }
         .modifier(SidebarPeek(isAllowed: !sidebar, width: sidebarWidth, isOpen: $peeks))
         .animation(.snappy(duration: 0.25), value: sidebar)
-        .animation(.snappy(duration: 0.25), value: activity)
-        .frame(minWidth: (sidebar ? sidebarWidth : 0) + (activity == nil ? 0 : activityWidth) + 430, minHeight: 420)
+        .animation(.snappy(duration: 0.25), value: panel)
+        .frame(minWidth: (sidebar ? sidebarWidth : 0) + (panel == nil ? 0 : width) + 430, minHeight: 420)
     }
 }
 
@@ -89,13 +91,13 @@ private struct ChatBar: View {
             }
             if let p = model.current?.project {
                 let programs = model.engine.sessions.on(p).count
-                BarButton(title: model.showsActivity ? "Hide Activity" : "Show Activity", icon: .activity, help: "Activity: commands, network and files (⌥⌘A)", colored: model.showsActivity) {
-                    model.showsActivity.toggle()
+                BarButton(title: model.showsPanel ? "Hide the project" : "Show the project", icon: .activity, help: "The project: activity, files, sites and the rest (⌥⌘A)", colored: model.showsPanel) {
+                    model.showsPanel.toggle()
                 }
                 .keyboardShortcut("a", modifiers: [.command, .option])
                 // With the panel closed, a dot says that something is still on.
                 .overlay(alignment: .topTrailing) {
-                    if programs > 0, !model.showsActivity { Circle().fill(.green).frame(width: 7, height: 7).padding(4).allowsHitTesting(false) }
+                    if programs > 0, !model.showsPanel { Circle().fill(.green).frame(width: 7, height: 7).padding(4).allowsHitTesting(false) }
                 }
                 .accessibilityValue(programs > 0 ? Text("\(programs) running programs") : Text(verbatim: ""))
             }
@@ -192,7 +194,7 @@ extension Transcript {
         UserDefaults.standard.set(false, forKey: "activityWholeProject")
         UserDefaults.standard.set(true, forKey: "activity.recap")
         model.recapShown = asked.id == c.messages.last(where: { $0.role == .user })?.id ? nil : asked.id
-        model.showsActivity = true
+        model.show(.activity)
         if asked.recap == nil { model.recap(asked.id, in: c.id) }
     }
 }

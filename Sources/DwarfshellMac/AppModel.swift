@@ -58,9 +58,20 @@ final class AppModel {
     var draft = ""
     /// The request whose recap is in the panel. Nil means the latest.
     var recapShown: Message.ID?
-    var showsActivity = UserDefaults.standard.object(forKey: "showsActivity") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(showsActivity, forKey: "showsActivity") }
+    /// The panel on the right, with everything about the project of the chat.
+    var showsPanel = UserDefaults.standard.object(forKey: "showsActivity") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showsPanel, forKey: "showsActivity") }
     }
+    private var panelSection = ProjectSection(rawValue: UserDefaults.standard.string(forKey: "panelSection") ?? "") ?? .activity {
+        didSet { UserDefaults.standard.set(panelSection.rawValue, forKey: "panelSection") }
+    }
+    /// The one to show first among the programs.
+    var shownProgram: Sessions.Session.ID?
+    /// Projects whose browser is in a window of its own.
+    var detachedBrowsers: Set<String> = []
+    @ObservationIgnored private var filesWorks: [String: FilesWork] = [:]
+    @ObservationIgnored private var repositoryWorks: [String: RepositoryWork] = [:]
+    @ObservationIgnored private var doorSetups: [String: DoorSetup] = [:]
     let dictation = Dictation()
     let downloader = ModelDownloader()
     let lima: LimaInstaller
@@ -568,6 +579,40 @@ final class AppModel {
         try await t.value
     }
 
+    // MARK: The panel of the project
+
+    /// A light project does not have them all: there the panel falls back, and remembers the choice for the others.
+    func section(of project: String) -> ProjectSection {
+        ProjectSection.groups(isLight: isLight(project)).joined().contains(panelSection) ? panelSection : .activity
+    }
+
+    /// Opens the panel, if it is closed.
+    func show(_ s: ProjectSection, program: Sessions.Session.ID? = nil) {
+        if let program { shownProgram = program }
+        panelSection = s
+        showsPanel = true
+    }
+
+    func filesWork(_ project: String) -> FilesWork {
+        if let w = filesWorks[project] { return w }
+        let w = FilesWork(workshop, project)
+        filesWorks[project] = w
+        return w
+    }
+    func repositoryWork(_ project: String) -> RepositoryWork {
+        if let w = repositoryWorks[project] { return w }
+        let w = RepositoryWork(self, project)
+        repositoryWorks[project] = w
+        return w
+    }
+    /// A sign-in goes on in the browser of the user, whatever the panel shows meanwhile.
+    func doorSetup(_ project: String) -> DoorSetup {
+        if let s = doorSetups[project] { return s }
+        let s = DoorSetup(self, project)
+        doorSetups[project] = s
+        return s
+    }
+
     func setKey(_ k: ProjectKey, value: String, project: String) throws {
         try KeyStore().set(value, project: project, name: k.name)
         change(project) { $0.keys = ($0.keys.filter { $0.name != k.name } + [k]).sorted { $0.name < $1.name } }
@@ -630,6 +675,9 @@ final class AppModel {
         guard engine.isAtRest else { throw ChatError("The agent is working: wait for it to finish, or stop it") }
         guard !downloading.contains(project) else { throw ChatError("The code is still being downloaded: try again when it has finished") }
         guard !browser.isAdding(project) else { throw ChatError("The browser is being added: try again when it has finished") }
+        filesWorks.removeValue(forKey: project)?.cancel()
+        doorSetups.removeValue(forKey: project)?.cancel()
+        repositoryWorks[project] = nil
         await engine.settle()
         guard await engine.sessions.stopAll(in: { $0 == project }) else { throw ChatError("A program of the project does not stop") }
         try await setup.delete(project)

@@ -273,7 +273,7 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             To see and try a site you are making, there is a browser, driven by commands: start a session named browser with the command "browser serve", \
             then use ordinary commands such as browser open http://localhost:3000, browser read, browser click 3, browser type 2 'text', \
             browser size phone and browser errors; browser help lists them all. They print the page as text, with a number for each thing to use. \
-            You do not see its colors or layout: the user does, in the same "\(String(localized: "Programs"))" of the project. A page on localhost gets nothing from the Internet, \
+            You do not see its colors or layout: the user does, in "\(String(localized: "Browser"))" of the project. A page on localhost gets nothing from the Internet, \
             so what it loads from other sites is missing. \
             The same browser opens pages of the Internet, such as browser open https://example.org: use it when a page needs JavaScript or clicks, otherwise curl is quicker. \
             The app asks the user for every new site, and the command waits. Parts of a page that come from other sites are not loaded and nobody is asked: \

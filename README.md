@@ -448,8 +448,8 @@ stateDiagram-v2
     Ended --> [*]
 ```
 
-- "Running programs", in the panel on the right (⌥⌘A), lists them, with "Stop". With the panel
-  closed, its button has a green dot. A click opens the project's "Programs": what each one writes, as plain text. It is a mirror:
+- "Running programs", in "Activity" in the panel on the right (⌥⌘A), lists them, with "Stop". With the panel
+  closed, its button has a green dot. A click on one opens "Programs": what each one writes, as plain text. It is a mirror:
   nothing you type there reaches the program.
 - Starting one asks like a command, and counts as one. Reading and stopping never ask.
 - A project can have 3 running programs, and the app 8 in all. Of what they write the app keeps the latest part, in memory only.
@@ -487,12 +487,12 @@ flowchart LR
 ```
 
 - **You add it.** The app asks when the agent first needs it, and with a yes the agent waits for it and goes on. After a "Not now" the agent does without, and
-  the button stays under its reply; it is also in "Programs" in the project. An iPhone is not asked. The VM downloads it, not the project, and throws it away unless it is exactly the file that was
+  the button stays under its reply; it is also in "Browser" in the panel of the project. An iPhone is not asked. The VM downloads it, not the project, and throws it away unless it is exactly the file that was
   tried with this version of the app. The libraries come from Ubuntu, through the guardian. It takes about 400 MB in each project.
 - **It is a running program**, so it starts, stops and expires like the others and is one of the three of the project. Its commands are ordinary ones: they ask when the project
   asks, and a copy of the files comes first.
 - **The model reads text**, not pictures: titles, texts, and a number for each thing it can use, 6,000 characters at a time, with the errors of the page. It does not know how the page
-  looks. You do: "See the agent's browser" in the chat, or "Programs", shows it, at the size of a desktop, a tablet or a phone.
+  looks. You do: "See the agent's browser" in the chat, or "Browser" in the panel, shows it, at the size of a desktop, a tablet or a phone.
 - **One side at a time.** On the project's side it reaches only `localhost`, without the guardian: fonts and scripts that come from other sites are missing, and the answer says
   which. On the side of the Internet it reaches only the guardian, which refuses `localhost`. To change side it starts again empty, so a page of the Internet finds neither the
   project's site nor its cookies.
@@ -751,9 +751,26 @@ have "Open web, not safe", and "Reads the whole web" shows a warning. The text o
 question sends. "It only reads" is the word of the service, and the app cannot check it. The app cannot undo what an action has done. Some
 services let in only the apps they know: there you need a token, if they give one. MCP servers that are programs to start on the Mac do not work.
 
+### The panel of a project
+
+The panel on the right (⌥⌘A) holds everything about the project of the open chat. The icons on top choose what it shows; the one
+that is open has its colours, and the panel never changes section by itself.
+
+| Group | Sections |
+| --- | --- |
+| What happens now | Activity, Programs, Browser |
+| What the project is made of | Files, Versions, Repository |
+| What it may do | Sites, Keys, Doors |
+
+A green dot means that something is on, an orange one that something needs a look. A light project has no Browser, Repository or Keys.
+The name of the project under the message opens the panel on "Files". What you start there, like a copy, a sign-in or a message for the repository,
+goes on while you look at another section.
+
+"Open in a window", in "Browser", moves the agent's page to a window of its own, also on another screen. Closing it brings the page back to the panel.
+
 ### Activity
 
-The panel on the right (⌥⌘A) sums up what the agent did, in this chat or in the whole project. Click a
+"Activity", the first section of the project's panel, sums up what the agent did, in this chat or in the whole project. Click a
 command to see its details and the sites it reached or tried.
 
 | Section | Where the data comes from |
@@ -767,7 +784,7 @@ Files are updated at the end of each request. They also include what you change 
 not say which files the agent only read. Installed packages and caches are counted, not listed. If you
 go back to an earlier version, the undone changes disappear.
 
-**The recap.** At the top of the panel, or from the light bulb under a reply, you can ask what a request has led to: the
+**The recap.** At the top of "Activity", or from the light bulb under a reply, you can ask what a request has led to: the
 result, a drawing of how its parts fit together, the choices the agent made and what is worth a look. The model writes it from the
 request, the reasoning, the commands with their results and the reply, shortened when they are long, so it can be wrong. The commands and
 the changed files below it are counted by the app.
@@ -782,6 +799,8 @@ and the app draws them; a line that it cannot read is left out.
 
 | File | Task |
 | --- | --- |
+| `Sources/DwarfshellMac/ProjectPanel.swift`, `Sources/DwarfshellMac/ActivityView.swift`, `Sources/DwarfshellMac/ProjectWork.swift` | The panel of a project: its sections, the activity, and the work that goes on when another section is open |
+| `Sources/DwarfshellMac/BrowserView.swift` | What the agent sees in its browser, in the panel or in a window |
 | `Sources/DwarfshellMac/SettingsSidebar.swift`, `Sources/DwarfshellMac/SettingsView.swift` | The settings, page by page |
 | `Sources/DwarfshellCore/ChatParts.swift`, `Sources/DwarfshellMac/StepsView.swift` | The steps before a reply, gathered in one line |
 | `Sources/DwarfshellCore/Recap.swift`, `Sources/DwarfshellMac/RecapView.swift` | The recap of a request: what the model reads, what it answers, and the drawing |
@@ -874,7 +893,7 @@ In the chat, all that the agent does before a reply is one line, such as "16 com
 opens the steps, another one the reasoning, the exact command and the result of a step. What asks for
 an answer, the errors and what the agent writes on its way always stay in sight.
 
-Under the message, the name of the project opens files, sites, doors,
+Under the message, the name of the project opens the panel on the right, with files, sites, doors,
 programs, versions, repository and keys.
 
 There is a single Lima virtual machine (`lab4`), shared by the whole app. Inside, each project has its

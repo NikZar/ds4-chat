@@ -1,30 +1,19 @@
 import DwarfshellCore
 import SwiftUI
 
-/// What the agent did, at a glance: commands, network, files. Every section
+/// What the agent did, at a glance: commands, network, files. Every part
 /// opens on the details.
-struct ActivityPanel: View {
+struct ActivityView: View {
     @Environment(AppModel.self) private var model
     let project: String
     let chat: UUID?
     @AppStorage("activityWholeProject") private var whole = false
     @State private var web: [WebAccess] = []
     @State private var problem: String?
-    @State private var showing: ProjectSheet.Tab?
-    @State private var program: Sessions.Session?
 
     var body: some View {
         let s = ActivitySummary(project: project, chat: whole ? nil : chat, conversations: model.engine.conversations, web: web)
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                ProjectIcon(project: project, size: 16)
-                Text(verbatim: model.title(project)).font(.headline).lineLimit(1).allowsHitTesting(false)
-                Spacer(minLength: 4)
-                BarButton(title: model.isLight(project) ? "Files, sites and versions" : "Files, sites, versions, repository and keys", icon: .tools) { showing = .files }
-                BarButton(title: "Hide Activity", icon: .close) { model.showsActivity = false }
-            }
-            .padding(.leading, 16).padding(.trailing, 10)
-            .cardBar()
             SteadyScroll {
                 VStack(alignment: .leading, spacing: 14) {
                     Picker("Show", selection: $whole) { Text("This chat").tag(false); Text("Whole project").tag(true) }
@@ -37,16 +26,16 @@ struct ActivityPanel: View {
                     let programs = model.engine.sessions.on(project)
                     if !programs.isEmpty {
                         PanelSection(title: "Running programs", jelly: .terminal, summary: programs.count.formatted(), key: "programs",
-                                     items: programs, empty: "No running programs") { s in ProgramRow(session: s) { program = s } }
+                                     items: programs, empty: "No running programs") { s in ProgramRow(session: s) { model.show(s.isBrowser ? .browser : .programs, program: s.id) } }
                         Divider()
                     }
                     PanelSection(title: "Commands", jelly: .terminal, summary: commands(s), alarming: s.failed > 0, key: "commands",
                                  items: s.entries, empty: "No commands") { ActivityRow(entry: $0) }
                     Divider()
-                    PanelSection(title: "Network", jelly: .globe, summary: network(s), alarming: s.blocked > 0, key: "network",
+                    PanelSection(title: "Network", jelly: .globe, summary: network(s), alarming: s.blocked > 0, key: "network", goes: .sites,
                                  items: s.hosts, empty: ready ? "No access" : "The web comes when the environment is ready") { HostRow(host: $0) }
                     Divider()
-                    PanelSection(title: "Changed files", jelly: .files, summary: files(s), key: "files",
+                    PanelSection(title: "Changed files", jelly: .files, summary: files(s), key: "files", goes: .files,
                                  items: s.files.listed, empty: "No changed files") { FileRow(file: $0) }
                     if s.files.others > 0 {
                         Text("Plus \(s.files.others) in installed packages, caches and the like").font(.caption).foregroundStyle(.secondary)
@@ -55,8 +44,6 @@ struct ActivityPanel: View {
                 .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 16)
             }
         }
-        .sheet(item: $showing) { ProjectSheet(project: project, tab: $0) }
-        .sheet(item: $program) { ProjectSheet(project: project, tab: .sessions, program: $0.id) }
         .task(id: [project, "\(ready)"]) {
             web = []; problem = nil
             while !Task.isCancelled {
@@ -101,14 +88,16 @@ private struct PanelSection<Item: Identifiable, Row: View>: View {
     var alarming = false
     let items: [Item]
     let empty: LocalizedStringResource
+    let goes: ProjectSection?
     let row: (Item) -> Row
+    @Environment(AppModel.self) private var model
     @AppStorage private var isOpen: Bool
     @State private var all = false
     @State private var plays = 0
 
-    init(title: LocalizedStringResource, jelly: Jelly, summary: String, alarming: Bool = false, key: String, items: [Item], empty: LocalizedStringResource, @ViewBuilder row: @escaping (Item) -> Row) {
+    init(title: LocalizedStringResource, jelly: Jelly, summary: String, alarming: Bool = false, key: String, goes: ProjectSection? = nil, items: [Item], empty: LocalizedStringResource, @ViewBuilder row: @escaping (Item) -> Row) {
         self.title = title; self.jelly = jelly; self.summary = summary; self.alarming = alarming
-        self.items = items; self.empty = empty; self.row = row
+        self.items = items; self.goes = goes; self.empty = empty; self.row = row
         _isOpen = AppStorage(wrappedValue: true, "activity.\(key)")
     }
 
@@ -132,6 +121,9 @@ private struct PanelSection<Item: Identifiable, Row: View>: View {
             if isOpen {
                 if items.isEmpty { Text(empty).font(.callout).foregroundStyle(.tertiary).padding(.leading, 26) }
                 VStack(alignment: .leading, spacing: 10) { ForEach(shown) { item in row(item) } }.padding(.leading, 26)
+                if let goes {
+                    Button { model.show(goes) } label: { Text("Open “\(String(localized: goes.title))”") }.buttonStyle(.link).font(.callout).padding(.leading, 26)
+                }
                 if items.count > 5 {
                     Button { all.toggle() } label: { Text(verbatim: more) }.buttonStyle(.link).font(.callout).padding(.leading, 26)
                 }

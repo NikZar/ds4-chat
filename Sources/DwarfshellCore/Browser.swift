@@ -11,7 +11,7 @@ public enum AgentBrowser {
     /// What it downloads, once for all the projects.
     public static let bytes = 130_065_932
     static let absent = "this project has no browser yet"
-    static let missing = absent + ". Only the user can add it, by clicking the name of the project under the message, \"\(String(localized: "Programs"))\", \"\(String(localized: "Add the browser"))\". Tell them, and do not install another one"
+    static let missing = absent + ". Only the user can add it, by clicking the name of the project under the message, \"\(String(localized: "Browser"))\", \"\(String(localized: "Add the browser"))\". Tell them, and do not install another one"
     static func isIt(_ command: String) -> Bool { command.trimmingCharacters(in: .whitespacesAndNewlines) == Self.command }
 }
 

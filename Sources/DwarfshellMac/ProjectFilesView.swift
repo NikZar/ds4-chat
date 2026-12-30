@@ -6,17 +6,13 @@ import SwiftUI
 struct ProjectFilesView: View {
     @Environment(AppModel.self) private var model
     let project: String
-    @State private var items: [ProjectItem] = []
-    @State private var selection: Set<ProjectItem.ID> = []
-    @State private var status: String?
-    @State private var problem: String?
-    @State private var work: Task<Void, Never>?
-    @State private var conflict: (names: [String], urls: [URL])?
+    private var work: FilesWork { model.filesWork(project) }
 
     var body: some View {
+        @Bindable var work = work
         VStack(alignment: .leading, spacing: 12) {
-            Text("These are copies: the project cannot see the Mac's folders. The agent can read what you add and use the sites allowed for the project.").font(.callout).foregroundStyle(.secondary)
-            List(items, selection: $selection) { i in
+            Text("These are copies: the project cannot see the Mac's folders. The agent can read what you add and use the sites allowed for the project.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            List(work.items, selection: $work.selection) { i in
                 HStack {
                     Label(i.name, jelly: i.isFolder ? .folder : .file).lineLimit(1).truncationMode(.middle)
                     Spacer()
@@ -24,57 +20,36 @@ struct ProjectFilesView: View {
                 }
             }
             .overlay {
-                if items.isEmpty, work == nil {
+                if work.items.isEmpty, !work.isBusy {
                     ContentUnavailableView("No files", jelly: .folder, description: Text("Drag files or folders here from the Mac."))
                 }
             }
             .dropDestination(for: URL.self) { urls, _ in
                 let files = urls.filter(\.isFileURL)
-                guard work == nil, !files.isEmpty else { return false }
-                add(files, replacing: false)
+                guard !work.isBusy, !files.isEmpty else { return false }
+                work.add(files, replacing: false)
                 return true
             }
-            if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).textSelection(.enabled) }
-            else if let status { Text(status).foregroundStyle(.secondary) }
+            if let p = work.problem { Label(p, jelly: .warning).foregroundStyle(.red).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
+            else if let s = work.status { Text(verbatim: s).foregroundStyle(.secondary) }
             HStack {
-                Button("Add from the Mac…") { choose() }.disabled(work != nil)
-                Button("Save to the Mac…") { save() }.disabled(work != nil || selection.isEmpty)
-                if work != nil {
-                    ProgressView().controlSize(.small)
-                    Button("Cancel") { work?.cancel() }
-                }
-                Spacer()
+                Button("Add from the Mac…") { choose() }
+                Button("Save to the Mac…") { save() }.disabled(work.selection.isEmpty)
+            }
+            .disabled(work.isBusy)
+            if work.isBusy, work.status != nil {
+                HStack(spacing: 8) { ProgressView().controlSize(.small); Button("Cancel") { work.cancel() } }
             }
         }
-        .onAppear { run(nil) {} }
-        .onDisappear { work?.cancel() }
-        .alert("Replace?", isPresented: Binding { conflict != nil } set: { if !$0 { conflict = nil } }, presenting: conflict) { c in
-            Button("Replace", role: .destructive) { add(c.urls, replacing: true) }
+        // Again when the agent has finished: it may have changed them.
+        .task(id: model.engine.activity == .idle) { work.refresh() }
+        .alert("Replace?", isPresented: Binding { work.conflict != nil } set: { if !$0 { work.conflict = nil } }, presenting: work.conflict) { c in
+            Button("Replace", role: .destructive) { work.add(c.urls, replacing: true) }
             Button("Cancel", role: .cancel) {}
         } message: { c in
             Text("Already in the project: \(c.names.joined(separator: ", ")). The version in the project will be lost.")
         }
     }
-
-    /// One job at a time, then the list is read again.
-    private func run(_ doing: LocalizedStringResource?, _ job: @escaping @MainActor () async throws -> Void) {
-        guard work == nil else { return }
-        problem = nil
-        status = doing.map { String(localized: $0) }
-        work = Task {
-            do {
-                try await job()
-                items = try await model.workshop.files(in: project)
-                selection.formIntersection(items.map(\.id))
-            } catch is CancellationError { status = String(localized: "Cancelled") } catch let c as NameConflict {
-                conflict = (c.names, pendingURLs)
-                status = nil
-            } catch { problem = error.localizedDescription }
-            work = nil
-        }
-    }
-
-    @State private var pendingURLs: [URL] = []
 
     private func choose() {
         let p = NSOpenPanel()
@@ -82,15 +57,7 @@ struct ProjectFilesView: View {
         p.canChooseDirectories = true
         p.message = String(localized: "They will be copied to the project")
         p.prompt = String(localized: "Copy to Project")
-        if p.runModal() == .OK { add(p.urls, replacing: false) }
-    }
-
-    private func add(_ urls: [URL], replacing: Bool) {
-        pendingURLs = urls
-        run("Copying to the project…") {
-            try await model.workshop.add(urls, to: project, replacing: replacing)
-            status = urls.count == 1 ? String(localized: "Copied to the project: \(urls[0].lastPathComponent)") : String(localized: "\(urls.count) items copied to the project")
-        }
+        if p.runModal() == .OK { work.add(p.urls, replacing: false) }
     }
 
     private func save() {
@@ -101,13 +68,7 @@ struct ProjectFilesView: View {
         p.message = String(localized: "Choose where to save the copies. Files already there are not replaced.")
         p.prompt = String(localized: "Save Here")
         guard p.runModal() == .OK, let folder = p.url else { return }
-        let chosen = items.filter { selection.contains($0.id) }
-        run("Saving to the Mac…") {
-            let r = try await model.workshop.save(chosen, from: project, to: folder)
-            status = [String(localized: "\(r.saved.count) saved in \(folder.lastPathComponent)."),
-                      r.skipped > 0 ? String(localized: "\(r.skipped) links or special files left out.") : nil].compactMap(\.self).joined(separator: " ")
-            if !r.saved.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(r.saved) }
-        }
+        work.save(to: folder)
     }
 }
 
@@ -122,7 +83,7 @@ struct LightFolderView: View {
             Text("The project lives in this folder of the Mac. These are your real files, not copies: the agent can read, change and delete all of them, and nothing outside.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Label { Text(verbatim: (folder as NSString).abbreviatingWithTildeInPath).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) } icon: { Image(jelly: .folder, size: 20) }
-            HStack {
+            VStack(alignment: .leading, spacing: 8) {
                 Button("Show in the Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: folder)]) }
                 Button("Choose another folder…") { model.changeFolder(of: project) }.disabled(!model.engine.isAtRest)
                     .help("If you have moved it. The files are not copied.")

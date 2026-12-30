@@ -46,6 +46,11 @@ struct DwarfshellApp: App {
                 Button("Unload from Memory") { delegate.model.unload() }
             }
         }
+        WindowGroup("The agent's browser", id: BrowserWindow.id, for: String.self) { $project in
+            if let project { BrowserWindow(project: project).environment(delegate.model) }
+        }
+        .defaultSize(width: 900, height: 720)
+        .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled)
         Window("The Dwarfshell Icon", id: IconGuide.window) {
             IconGuide()
         }

@@ -1757,36 +1757,30 @@
         }
       }
     },
-    "Activity: commands, network and files (⌥⌘A)" : {
+    "Activity" : {
       "localizations" : {
-        "en" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activity: commands, network and files (⌥⌘A)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attività: comandi, rete e file (⌥⌘A)"
+            "value" : "Aktivität"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actividad: comandos, red y archivos (⌥⌘A)"
+            "value" : "Actividad"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activité : commandes, réseau et fichiers (⌥⌘A)"
+            "value" : "Activité"
           }
         },
-        "de" : {
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktivität: Befehle, Netzwerk und Dateien (⌥⌘A)"
+            "value" : "Attività"
           }
         }
       }
@@ -2743,6 +2737,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blockiert: %@"
+          }
+        }
+      }
+    },
+    "Bring it back here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hierher zurückholen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traerlo de vuelta aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le ramener ici"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riportalo qui"
+          }
+        }
+      }
+    },
+    "Bring it back to the panel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In die Leiste zurückholen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devolverlo al panel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le ramener dans le panneau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riportalo nel pannello"
+          }
+        }
+      }
+    },
+    "Browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser"
           }
         }
       }
@@ -5341,40 +5419,6 @@
         }
       }
     },
-    "Files, sites, versions, repository and keys" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Files, sites, versions, repository and keys"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File, siti, versioni, repository e chiavi"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivos, sitios, versiones, repositorio y claves"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fichiers, sites, versions, dépôt et clés"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateien, Websites, Versionen, Repository und Schlüssel"
-          }
-        }
-      }
-    },
     "Finished" : {
       "localizations" : {
         "en" : {
@@ -5681,40 +5725,6 @@
         }
       }
     },
-    "Hide Activity" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide Activity"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nascondi Attività"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ocultar Actividad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masquer l'activité"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktivität ausblenden"
-          }
-        }
-      }
-    },
     "Hide Sidebar" : {
       "localizations" : {
         "en" : {
@@ -5745,6 +5755,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seitenleiste ausblenden"
+          }
+        }
+      }
+    },
+    "Hide the project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt ausblenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar el proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer le projet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nascondi il progetto"
           }
         }
       }
@@ -7189,6 +7227,34 @@
         }
       }
     },
+    "Needs a look" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte ansehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requiere atención"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À vérifier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da controllare"
+          }
+        }
+      }
+    },
     "Network" : {
       "localizations" : {
         "en" : {
@@ -8219,6 +8285,34 @@
         }
       }
     },
+    "Open in a window" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In einem Fenster öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en una ventana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir dans une fenêtre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri in una finestra"
+          }
+        }
+      }
+    },
     "Open in the browser" : {
       "localizations" : {
         "de" : {
@@ -8277,6 +8371,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf GitHub öffnen"
+          }
+        }
+      }
+    },
+    "Open “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir «%@»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir « %@ »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri “%@”"
           }
         }
       }
@@ -10413,6 +10535,34 @@
         }
       }
     },
+    "Sections of the project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereiche des Projekts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secciones del proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sections du projet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sezioni del progetto"
+          }
+        }
+      }
+    },
     "Send" : {
       "localizations" : {
         "en" : {
@@ -10835,40 +10985,6 @@
         }
       }
     },
-    "Show Activity" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show Activity"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostra Attività"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar Actividad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher l'activité"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktivität einblenden"
-          }
-        }
-      }
-    },
     "Show Sidebar" : {
       "localizations" : {
         "en" : {
@@ -11061,6 +11177,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Details ein- oder ausblenden"
+          }
+        }
+      }
+    },
+    "Show the project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt einblenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le projet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra il progetto"
+          }
+        }
+      }
+    },
+    "Show the window" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster zeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la ventana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher la fenêtre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra la finestra"
           }
         }
       }
@@ -11693,6 +11865,34 @@
         }
       }
     },
+    "The agent has worked since you read these changes. Read them again to send the latest ones." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent hat gearbeitet, seit du diese Änderungen gelesen hast. Lies sie erneut, um die neuesten zu senden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente ha trabajado desde que leíste estos cambios. Vuelve a leerlos para enviar los últimos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent a travaillé depuis que vous avez lu ces modifications. Relisez-les pour envoyer les dernières."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente ha lavorato dopo che hai letto queste modifiche. Rileggile per inviare le ultime."
+          }
+        }
+      }
+    },
     "The agent opens the site it is making, reads it and tries it, and here you see what it sees. It can open pages of the Internet too, but the app asks you for every new site. It stays in the isolated environment." : {
       "localizations" : {
         "de" : {
@@ -11777,6 +11977,62 @@
         }
       }
     },
+    "The agent's browser" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser des Agenten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador del agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur de l'agent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser dell'agente"
+          }
+        }
+      }
+    },
+    "The agent's browser: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser des Agenten: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador del agente: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur de l'agent : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser dell'agente: %@"
+          }
+        }
+      }
+    },
     "The browser cannot be downloaded" : {
       "localizations" : {
         "de" : {
@@ -11857,6 +12113,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il browser è in arrivo: riprova quando ha finito"
+          }
+        }
+      }
+    },
+    "The browser is in its own window" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser ist in einem eigenen Fenster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador está en su propia ventana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur est dans sa propre fenêtre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser è in una finestra a parte"
+          }
+        }
+      }
+    },
+    "The browser is off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser ist aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador está apagado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur est éteint"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser è spento"
           }
         }
       }
@@ -13705,6 +14017,34 @@
         }
       }
     },
+    "The project: activity, files, sites and the rest (⌥⌘A)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt: Aktivität, Dateien, Websites und mehr (⌥⌘A)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto: actividad, archivos, sitios y lo demás (⌥⌘A)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet : activité, fichiers, sites et le reste (⌥⌘A)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto: attività, file, siti e il resto (⌥⌘A)"
+          }
+        }
+      }
+    },
     "The red is colder than in reality" : {
       "localizations" : {
         "en" : {
@@ -15517,34 +15857,6 @@
         }
       }
     },
-    "What the agent sees" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was der Agent sieht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que ve el agente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que voit l'agent"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quello che vede l'agente"
-          }
-        }
-      }
-    },
     "What the Icon Says" : {
       "localizations" : {
         "en" : {
@@ -15603,6 +15915,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quello che il programma ha scritto"
+          }
+        }
+      }
+    },
+    "When the agent turns it on again, the page appears here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn der Agent ihn wieder einschaltet, erscheint die Seite hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando el agente vuelva a encenderlo, la página aparecerá aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand l'agent le rallumera, la page apparaîtra ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando l'agente lo riaccende, la pagina compare qui."
           }
         }
       }
@@ -33731,34 +34071,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alles im Ordner von “%@” wird wieder wie damals, auch was du selbst geändert hast. Die App sichert vorher die aktuelle Version, du kannst es dir also anders überlegen."
-          }
-        }
-      }
-    },
-    "Files, sites and versions" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File, siti e versioni"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivos, sitios y versiones"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fichiers, sites et versions"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateien, Websites und Versionen"
           }
         }
       }

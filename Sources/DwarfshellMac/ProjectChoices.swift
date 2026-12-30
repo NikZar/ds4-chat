@@ -1,96 +1,6 @@
 import DwarfshellCore
 import SwiftUI
 
-/// Everything about one project, in one place.
-struct ProjectSheet: View {
-    enum Tab: String, CaseIterable, Identifiable {
-        var id: Self { self }
-        case files, sites, doors, sessions, versions, repository, keys
-        var title: LocalizedStringResource {
-            switch self {
-            case .files: "Files"
-            case .sites: "Sites"
-            case .doors: "Doors"
-            case .sessions: "Programs"
-            case .versions: "Versions"
-            case .repository: "Repository"
-            case .keys: "Keys"
-            }
-        }
-        var icon: Jelly {
-            switch self {
-            case .files: .files
-            case .sites: .globe
-            case .doors: .puzzle
-            case .sessions: .terminal
-            case .versions: .history
-            case .repository: .repository
-            case .keys: .key
-            }
-        }
-    }
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    let project: String
-    @State var tab = Tab.files
-    /// The one to show first among the programs.
-    var program: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(verbatim: model.title(project)).font(.title2.bold()).lineLimit(1)
-                Spacer()
-                ConfirmationMenu(project: project)
-            }
-            HStack(spacing: 6) {
-                ForEach(model.isLight(project) ? [.files, .sites, .doors, .sessions, .versions] : Tab.allCases, id: \.self) { t in
-                    TabButton(tab: t, isSelected: tab == t) { tab = t }
-                }
-            }
-            Group {
-                // The address of the code and the keys stay on the Mac: they can be changed at any time.
-                if tab != .repository, tab != .keys, tab != .doors, tab != .sessions, !works { EnvironmentCard(project: project) } else { switch tab {
-                case .files: if let f = model.settings(project).lightFolder { LightFolderView(project: project, folder: f) } else { ProjectFilesView(project: project) }
-                case .sites: SitesView(project: project)
-                case .doors: DoorsView(project: project)
-                case .sessions: SessionsView(project: project, selected: program)
-                case .versions: VersionsView(project: project)
-                case .repository: RepositoryView(project: project)
-                case .keys: KeysView(project: project)
-                } }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            HStack { Spacer(); Button("Close") { dismiss() }.keyboardShortcut(.cancelAction) }
-        }
-        .padding(20)
-        // The page that the agent sees needs room.
-        .frame(width: 620, height: tab == .sessions && model.engine.sessions.on(project).contains(where: \.isBrowser) ? 740 : 560)
-        .task { await model.setup.refresh(project) }
-    }
-
-    private var works: Bool { [.ready, .unknown].contains(model.setup.state(project)) }
-}
-
-private struct TabButton: View {
-    let tab: ProjectSheet.Tab
-    let isSelected: Bool
-    let action: () -> Void
-    @State private var plays = 0
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 4) { MovingIcon(jelly: tab.icon, size: 22, plays: plays); Text(tab.title).font(.callout) }
-                .frame(maxWidth: .infinity).padding(.vertical, 8)
-                .background(.primary.opacity(isSelected ? 0.08 : 0), in: .rect(cornerRadius: 10))
-                .contentShape(.rect)
-        }
-        .buttonStyle(.jelly).foregroundStyle(isSelected ? .primary : .secondary)
-        .onHover { if $0 { plays += 1 } }
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
 /// How much the app asks in one project.
 struct ConfirmationMenu: View {
     @Environment(AppModel.self) private var model
@@ -203,11 +113,11 @@ struct VersionsView: View {
             List(all ?? []) { s in
                 HStack {
                     VStack(alignment: .leading) {
-                        Text(s.date, format: .dateTime.weekday().day().month().hour().minute())
-                        Text(label(s)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        Text(s.date, format: .dateTime.weekday().day().month().hour().minute()).lineLimit(1)
+                        Text(label(s)).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(label(s))
+                        Text(s.bytes.formatted(.byteCount(style: .file))).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Text(s.bytes.formatted(.byteCount(style: .file))).foregroundStyle(.secondary)
                     Button("Restore…") { chosen = s.id }.disabled(busy)
                 }
             }

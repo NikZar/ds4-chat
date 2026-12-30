@@ -33,7 +33,7 @@ struct KeysView: View {
             }
             if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             HStack {
-                Text("The site must be allowed separately, when the app asks.").font(.callout).foregroundStyle(.secondary)
+                Text("The site must be allowed separately, when the app asks.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button("Add") { add() }.disabled(name.isEmpty || host.isEmpty || value.isEmpty)
             }

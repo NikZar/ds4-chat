@@ -36,6 +36,7 @@ extension View {
 
 /// One state of the system: what happens, and what can be done meanwhile.
 struct StatusCard<Actions: View>: View {
+    @Environment(\.isNarrow) private var isNarrow
     let title: String
     var detail: String?
     var jelly: Jelly?
@@ -45,14 +46,15 @@ struct StatusCard<Actions: View>: View {
     var body: some View {
         HStack(spacing: 10) {
             if let jelly { Image(jelly: jelly, size: 20) } else { ProgressView().controlSize(.small).frame(width: 20) }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: isNarrow ? 8 : 2) {
                 Text(verbatim: title).fontWeight(.medium)
                 if let detail { Text(verbatim: detail).foregroundStyle(.secondary) }
+                if isNarrow { actions }
             }
             .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: isNarrow ? .contain : .combine)
             Spacer(minLength: 0)
-            actions.fixedSize()
+            if !isNarrow { actions.fixedSize() }
         }
         .barCard(color)
     }

@@ -5,47 +5,49 @@ import SwiftUI
 struct RepositoryView: View {
     @Environment(AppModel.self) private var model
     let project: String
-    @State private var changes: Changes?
-    @State private var message = ""
     @State private var url = ""
-    @State private var problem: String?
-    @State private var working: String?
     @State private var confirming = false
+    private var work: RepositoryWork { model.repositoryWork(project) }
 
     var body: some View {
-        let link = model.settings(project).repository
+        let link = model.settings(project).repository, working = work.working
         VStack(alignment: .leading, spacing: 12) {
             if let link, link.base != nil { review(link) }
             else if let link {
                 Text("The code of \(link.url) is not in the project yet.").textSelection(.enabled)
-                Button("Download the code") { download(link.url) }.disabled(working != nil)
-                Button("Disconnect the repository") { model.change(project) { $0.repository = nil } }.buttonStyle(.link).disabled(working != nil)
+                Button("Download the code") { work.download(link.url) }.disabled(work.working != nil)
+                Button("Disconnect the repository") { model.change(project) { $0.repository = nil } }.buttonStyle(.link).disabled(work.working != nil)
             } else {
-                Text("Connect a repository to this project. The project must be empty.").foregroundStyle(.secondary)
-                HStack {
+                Text("Connect a repository to this project. The project must be empty.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 8) {
                     TextField("https://github.com/name/project", text: $url)
-                    Button("Download the code") { download(url.trimmingCharacters(in: .whitespacesAndNewlines)) }.disabled(url.isEmpty || working != nil)
+                    Button("Download the code") { work.download(url.trimmingCharacters(in: .whitespacesAndNewlines)) }.disabled(url.isEmpty || work.working != nil)
                 }
             }
             if let working { HStack(spacing: 8) { ProgressView().controlSize(.small); Text(working).foregroundStyle(.secondary) } }
-            if let p = problem ?? model.repositoryProblems[project] {
+            if let p = work.problem ?? model.repositoryProblems[project] {
                 Label(p, jelly: .warning).foregroundStyle(.red).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .task { if link?.base != nil { await read() } }
+        // Kept while the user looks at something else, also half written.
+        .task { if work.changes == nil || work.isOld && work.message.isEmpty { await work.read() } }
     }
 
     @ViewBuilder private func review(_ link: RepositoryLink) -> some View {
-        HStack {
+        @Bindable var work = work
+        HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: link.url).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
-                Text("Changes go to the branch “\(Repository.branch(for: project))”, never to “\(link.branch ?? "")”.").font(.callout).foregroundStyle(.secondary)
+                Text("Changes go to the branch “\(Repository.branch(for: project))”, never to “\(link.branch ?? "")”.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                if link.sent != nil, let u = Repository.page(for: link, project: project) { Link("Open on GitHub", destination: u) }
             }
             Spacer()
-            if link.sent != nil, let u = Repository.page(for: link, project: project) { Link("Open on GitHub", destination: u) }
-            Button("Read again", jelly: .retry, plain: true) { Task { await read() } }.labelStyle(.iconOnly).disabled(working != nil)
+            Button("Read again", jelly: .retry, plain: true) { Task { await work.read() } }.labelStyle(.iconOnly).disabled(work.working != nil)
         }
-        if let c = changes {
+        if work.isOld {
+            Label("The agent has worked since you read these changes. Read them again to send the latest ones.", jelly: .clock).font(.callout).fixedSize(horizontal: false, vertical: true)
+        }
+        if let c = work.changes {
             if c.files.isEmpty {
                 ContentUnavailableView(link.sent == nil ? "No changes" : "Everything sent", jelly: .check)
             } else {
@@ -77,45 +79,15 @@ struct RepositoryView: View {
                 .background(.background.secondary, in: .rect(cornerRadius: 8))
                 if c.isPartial { Text("There are many changes: here you see only the beginning and the end, but all of them will be sent.").font(.callout).foregroundStyle(.orange) }
                 HStack {
-                    TextField("What has changed?", text: $message)
+                    TextField("What has changed?", text: $work.message)
                     Button("Send…") { confirming = true }.buttonStyle(.borderedProminent)
-                        .disabled(working != nil || message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(work.working != nil || work.message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 .confirmationDialog("Send \(c.files.count) files to the branch “\(Repository.branch(for: project))”?", isPresented: $confirming) {
-                    Button("Send") { send(c, link) }
+                    Button("Send") { work.send(c, link) }
                     Button("Cancel", role: .cancel) {}
                 } message: { Text("The changes you have read will be visible to anyone who can see \(link.url), under your name.") }
             }
-        }
-    }
-
-    private func read() async {
-        guard working == nil, let link = model.settings(project).repository else { return }
-        working = String(localized: "Reading the changes…"); problem = nil
-        do { changes = try await model.repository.changes(link, project: project) } catch { problem = error.localizedDescription; changes = nil }
-        working = nil
-    }
-
-    private func download(_ url: String) {
-        if let p = Repository.problem(with: url) { problem = p; return }
-        working = String(localized: "Downloading the code…"); problem = nil
-        Task {
-            await model.download(url, project: project)
-            working = nil
-            if model.settings(project).repository?.base != nil { await read() }
-        }
-    }
-
-    private func send(_ c: Changes, _ link: RepositoryLink) {
-        guard working == nil else { return }
-        working = String(localized: "Sending…"); problem = nil
-        Task {
-            do {
-                let new = try await model.repository.send(c, message: message, link, project: project)
-                model.change(project) { $0.repository = new }
-                message = ""; working = nil
-                await read()
-            } catch { problem = error.localizedDescription; working = nil }
         }
     }
 }

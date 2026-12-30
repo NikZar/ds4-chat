@@ -54,10 +54,9 @@ struct SitesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if !isLight {
-                HStack {
-                    WebMenu(project: project)
-                    Spacer()
-                    Button("Site packs…") { showsPacks = true }.disabled(rules == nil || busy)
+                ViewThatFits(in: .horizontal) {
+                    HStack { WebMenu(project: project); Spacer(); packs }
+                    VStack(alignment: .leading, spacing: 8) { WebMenu(project: project); packs }
                 }
             }
             Text(explanation)
@@ -82,14 +81,16 @@ struct SitesView: View {
             .disabled(busy)
             .overlay { if rules == nil, problem == nil { ProgressView() } }
             if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            TextField("example.com", text: $new).onSubmit(add)
             HStack {
-                TextField("example.com", text: $new).onSubmit(add)
+                Spacer()
                 Button("Block", action: block).disabled(busy || new.isEmpty).help(isLight ? "In every light project" : "In every project, whatever the choice for the web")
                 Button("Allow", action: add).disabled(busy || new.isEmpty)
             }
             if let rules, !isLight { DangerousList(rules: rules) }
         }
-        .task { run { try await model.places.web(in: project) } }
+        // Again when an answer in the chat, or the agent's work, may have changed them.
+        .task(id: [model.engine.siteRequests.isEmpty, model.engine.activity == .idle]) { if !busy { await reload() } }
         .sheet(isPresented: $showsPacks) { SitePacksView(project: project, rules: $rules) }
         .alert("This site is on the list of dangerous sites", isPresented: Binding { doubtful != nil } set: { if !$0 { doubtful = nil } }, presenting: doubtful) { h in
             Button("Allow it anyway", role: .destructive) { run { try await model.places.add(h, trust: true, in: project) } }
@@ -100,24 +101,38 @@ struct SitesView: View {
     }
 
     private var isLight: Bool { model.isLight(project) }
+    private var packs: some View { Button("Site packs…") { showsPacks = true }.disabled(rules == nil || busy) }
+
+    /// In silence, and without touching what the user is writing.
+    private func reload() async {
+        do {
+            let new = try await model.places.web(in: project)
+            if !busy, new != rules { rules = new }
+            if rules != nil { problem = nil }
+        } catch { if rules == nil, !Task.isCancelled { problem = error.localizedDescription } }
+    }
 
     private func row(_ s: Site) -> some View {
-        HStack {
-            Text(verbatim: s.host).lineLimit(1).truncationMode(.middle)
-            Spacer()
-            if let all = s.subsites {
-                Toggle("Subsites too", isOn: Binding { all } set: { set(s.host, s.level, subsites: $0) })
-                    .toggleStyle(.checkbox).font(.callout).fixedSize()
-                    .help("Also read the sites under this one, like www.\(s.host). Sending always needs its own permission.")
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(verbatim: s.host).lineLimit(1).truncationMode(.middle).help(s.host)
+                Spacer()
+                Button("Remove \(s.host)", jelly: .trash, plain: true) { set(s.host, nil) }.labelStyle(.iconOnly).buttonStyle(.borderless)
             }
-            if isLight { Text("Read and send").foregroundStyle(.secondary) } else {
-                Picker("Permission for \(s.host)", selection: Binding { s.level } set: { set(s.host, $0) }) {
-                    Text("Read only").tag(Site.Level.read)
-                    Text("Read and send").tag(Site.Level.send)
-                }
-                .labelsHidden().fixedSize()
-            }
-            Button("Remove \(s.host)", jelly: .trash, plain: true) { set(s.host, nil) }.labelStyle(.iconOnly).buttonStyle(.borderless)
+            if isLight { Text("Read and send").font(.callout).foregroundStyle(.secondary) } else { ViewThatFits(in: .horizontal) { HStack { rights(s) }; VStack(alignment: .leading, spacing: 4) { rights(s) } } }
+        }
+    }
+
+    @ViewBuilder private func rights(_ s: Site) -> some View {
+        Picker("Permission for \(s.host)", selection: Binding { s.level } set: { set(s.host, $0) }) {
+            Text("Read only").tag(Site.Level.read)
+            Text("Read and send").tag(Site.Level.send)
+        }
+        .labelsHidden().fixedSize()
+        if let all = s.subsites {
+            Toggle("Subsites too", isOn: Binding { all } set: { set(s.host, s.level, subsites: $0) })
+                .toggleStyle(.checkbox).font(.callout).fixedSize()
+                .help("Also read the sites under this one, like www.\(s.host). Sending always needs its own permission.")
         }
     }
 

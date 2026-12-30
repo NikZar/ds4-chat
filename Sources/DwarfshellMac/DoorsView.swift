@@ -5,14 +5,13 @@ import SwiftUI
 struct DoorsView: View {
     @Environment(AppModel.self) private var model
     let project: String
-    @State private var setup: DoorSetup?
     @State private var name = ""
     @State private var address = ""
     @State private var open: Door.ID?
     @State private var removing: Door?
 
     var body: some View {
-        let doors = model.settings(project).doors
+        let doors = model.settings(project).doors, setup = model.doorSetup(project)
         VStack(alignment: .leading, spacing: 12) {
             Text("With a door the agent uses a service such as Notion or Figma, without ever seeing your password or token. You choose the actions it knows, and each one asks you first until you unlock it. New chats know them; those already started do not.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -23,27 +22,26 @@ struct DoorsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(doors) { d in
-                        DoorRow(project: project, door: d, isOpen: open == d.id, isBusy: setup?.step != .idle) { open = open == d.id ? nil : d.id }
-                            refresh: { setup?.refresh(d) } access: { setup?.askAccess(d) } remove: { removing = d }
+                        DoorRow(project: project, door: d, isOpen: open == d.id, isBusy: setup.step != .idle) { open = open == d.id ? nil : d.id }
+                            refresh: { setup.refresh(d) } access: { setup.askAccess(d) } remove: { removing = d }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .overlay { if doors.isEmpty, setup?.step == .idle { ContentUnavailableView("No doors", jelly: .puzzle) } }
-            if let p = setup?.problem { Label(p, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
-            if let setup { switch setup.step {
+            .overlay { if doors.isEmpty, setup.step == .idle { ContentUnavailableView("No doors", jelly: .puzzle) } }
+            if let p = setup.problem { Label(p, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
+            switch setup.step {
             case .idle: form(setup)
             case .connecting: waiting("Connecting…", setup)
             case .signingIn(let d): waiting("Waiting for the sign-in to “\(d.title)”…", setup)
             case .needsAccess(let d, let c): DoorAccess(door: d) { setup.signIn(d, challenge: c) } token: { setup.use($0, d) } cancel: { setup.cancel() }.id(d.id)
-            } }
+            }
         }
-        .task { if setup == nil { setup = DoorSetup(model, project) }; await model.readWebMode(project) }
-        .onDisappear { setup?.cancel() }
+        .task { await model.readWebMode(project) }
         // A new door shows its actions, to choose them.
         .onChange(of: doors.map(\.id)) { old, new in if let d = new.first(where: { !old.contains($0) }) { open = d } }
         .confirmationDialog("Close this door?", isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, presenting: removing) { d in
-            Button("Close the door", role: .destructive) { setup?.remove(d) }
+            Button("Close the door", role: .destructive) { setup.remove(d) }
             Button("Cancel", role: .cancel) {}
         } message: { d in
             Text("The project can no longer use “\(d.title)”, and its token is deleted from this Mac. To take the permission back there too, look in the settings of the service.")
@@ -57,7 +55,7 @@ struct DoorsView: View {
                 GridRow { Text("MCP address"); TextField("MCP address", text: $address, prompt: Text(verbatim: "https://mcp.notion.com/mcp")).labelsHidden() }
             }
             HStack {
-                Text("Find the address in the help pages of the service, under “MCP”.").font(.callout).foregroundStyle(.secondary)
+                Text("Find the address in the help pages of the service, under “MCP”.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button("Connect") { setup.add(name, address) { [oldName = name, oldAddress = address] in if name == oldName, address == oldAddress { name = ""; address = "" } } }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || address.isEmpty)
@@ -85,10 +83,10 @@ struct DoorAccess: View {
             Text("The sign-in opens in your browser. There you see what you give permission for, and you can take it back when you want.")
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
             if hasToken { SecureField("The token that the service gave you: it stays in the Mac's keychain", text: $value).onSubmit { if !value.isEmpty { token(value) } } }
+            if hasToken { Button("Use the token") { token(value) }.disabled(value.isEmpty) } else { Button("I have a token…") { hasToken = true } }
             HStack {
                 Button("Cancel", action: cancel)
                 Spacer()
-                if hasToken { Button("Use the token") { token(value) }.disabled(value.isEmpty) } else { Button("I have a token…") { hasToken = true } }
                 Button("Sign in…", action: signIn).buttonStyle(.borderedProminent).tint(.iconWaitingButton)
             }
         }
@@ -125,7 +123,6 @@ private struct DoorRow: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain).accessibilityValue(isOpen ? Text("Open") : Text("Closed"))
-                if door.needsAccess { Button("Sign in again…", action: access).disabled(isBusy) }
                 Menu("More about \(door.title)", jelly: .more, plain: true) {
                     Button("Read its actions again", action: refresh)
                     if door.access != .none { Button("Sign in again…", action: access) }
@@ -133,6 +130,7 @@ private struct DoorRow: View {
                 }
                 .labelStyle(.iconOnly).menuStyle(.button).buttonStyle(.borderless).menuIndicator(.hidden).fixedSize().disabled(isBusy)
             }
+            if door.needsAccess { Button("Sign in again…", action: access).disabled(isBusy).padding(.leading, 20) }
             if isOpen { actions }
         }
         .padding(10).background(.primary.opacity(0.05), in: .rect(cornerRadius: 10))
@@ -154,7 +152,7 @@ private struct DoorRow: View {
                 .buttonStyle(.link)
             }
             ForEach(door.actions) { a in
-                HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
                     Toggle(isOn: Binding { a.isShown } set: { on in set(a) { $0.isShown = on; if !on { $0.isFree = false } } }) {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(verbatim: a.shownTitle).lineLimit(1)
@@ -162,13 +160,12 @@ private struct DoorRow: View {
                         }
                     }
                     .toggleStyle(.checkbox).help(a.detail).disabled(!a.isShown && used + a.bytes > room)
-                    Spacer(minLength: 4)
                     if a.isShown {
                         Picker("Permission for \(a.shownTitle)", selection: Binding { a.isFree } set: { on in set(a) { $0.isFree = on } }) {
                             Text("Asks every time").tag(false)
                             Text("Never asks").tag(true)
                         }
-                        .labelsHidden().fixedSize()
+                        .labelsHidden().fixedSize().padding(.leading, 20)
                     }
                 }
             }
