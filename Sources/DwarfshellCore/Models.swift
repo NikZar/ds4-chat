@@ -72,6 +72,8 @@ public struct Message: Codable, Identifiable, Sendable, Equatable {
     public var snapshot: String?
     /// For a user's message: what the request did to the files.
     public var changes: FileChanges?
+    /// For a user's message: what came of it, told to the user. Never sent to the model.
+    public var recap: Recap?
     /// Text for the model that follows the user's own words.
     public var note: String?
     public var interrupted = false

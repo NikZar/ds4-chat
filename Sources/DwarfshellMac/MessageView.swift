@@ -1,20 +1,23 @@
 import DwarfshellCore
 import SwiftUI
 
-struct MessageView: View {
+struct MessageView: View, Equatable {
     let message: Message
     @Environment(AppModel.self) private var model
     let live: Bool
     var project: String?
     @State private var restoring: String?
-    let regenerate: (() -> Void)?
+    let regenerate: (@MainActor () -> Void)?
+    /// For a reply that comes after some commands.
+    var recap: (@MainActor () -> Void)?
+
+    /// The messages of before stay as they are while the agent works: closures cannot be compared, and would have them all drawn again.
+    nonisolated static func == (a: Self, b: Self) -> Bool {
+        a.message == b.message && a.live == b.live && a.project == b.project && (a.regenerate == nil) == (b.regenerate == nil) && (a.recap == nil) == (b.recap == nil)
+    }
 
     var body: some View {
-        switch message.role {
-        case .user: user
-        case .assistant: assistant
-        case .tool: CommandResultView(message: message)
-        }
+        if message.role == .user { user } else { assistant }
     }
 
     private var user: some View {
@@ -45,17 +48,10 @@ struct MessageView: View {
 
     private var assistant: some View {
         // Only the reply on its way follows every word.
-        let incoming = live ? model.engine.incoming : ChatEngine.Incoming()
-        let reasoning = incoming.reasoning.isEmpty ? message.reasoning : incoming.reasoning
+        let incoming = live ? model.engine.incomingText : ""
         return VStack(alignment: .leading, spacing: 8) {
-            if !reasoning.isEmpty {
-                DisclosureGroup("Reasoning") {
-                    Text(reasoning).textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
-                }
-                .font(.callout).foregroundStyle(.secondary)
-            }
-            MarkdownView(text: incoming.text.isEmpty ? message.text : incoming.text)
+            let text = incoming.isEmpty ? message.text : LiveMarkdown.settled(incoming)
+            if !text.isEmpty { MarkdownView(text: text) }
             if message.interrupted { note("Reply interrupted") }
             if message.truncated { note("Reply cut short: there was no more room for it") }
             if let e = message.error { Label(e, jelly: .warning).foregroundStyle(.red) }
@@ -72,6 +68,7 @@ struct MessageView: View {
                 Button("Copy", jelly: .copy, plain: true) { copy(message.text) }
             }
             if let regenerate { Button("Regenerate", jelly: .retry, plain: true) { regenerate() } }
+            if let recap { Button("Recap", jelly: .lightbulb, plain: true) { recap() }.help("Tell me what was done") }
             if let s = message.stats {
                 Text("\(s.tokensPerSecond.formatted(.number.precision(.fractionLength(0)))) tokens/s · started after \(s.firstTokenSeconds.formatted(.number.precision(.fractionLength(1)))) s")
                     .help("\(s.cachedTokens) of \(s.promptTokens) tokens already in the cache")

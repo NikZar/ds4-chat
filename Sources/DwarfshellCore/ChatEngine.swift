@@ -51,7 +51,29 @@ public final class ChatEngine {
     /// The reply on its way. Apart from the conversations, which half the window
     /// and the menus depend on: they would be rebuilt at every word.
     public struct Incoming: Sendable, Equatable { public var reasoning = "", text = ""; public init() {} }
-    public private(set) var incoming = Incoming()
+    public private(set) var incoming: Incoming {
+        get { var i = Incoming(); i.reasoning = incomingReasoning; i.text = incomingText; return i }
+        set {
+            if newValue.reasoning != incomingReasoning { incomingReasoning = newValue.reasoning }
+            if newValue.text != incomingText { incomingText = newValue.text }
+        }
+    }
+    /// One by one: nothing on screen is drawn again for a thought that nobody has open.
+    public private(set) var incomingReasoning = ""
+    public private(set) var incomingText = ""
+
+    /// Work for the window alone. The engine holds one conversation at a time, so
+    /// this waits while the agent has something to do, and gives way at once.
+    public struct RecapJob: Identifiable, Sendable, Equatable {
+        /// The user's message it is about.
+        public let id: Message.ID
+        public let conversation: UUID
+    }
+    public private(set) var recaps: [RecapJob] = []
+    /// The one being written now. The others wait.
+    public private(set) var writingRecap: Message.ID?
+    public private(set) var recapProblems: [Message.ID: String] = [:]
+    @ObservationIgnored private var recapping: Task<Void, Never>?
     @ObservationIgnored private var request = Request()
     @ObservationIgnored private var tracking: Task<Void, Never>?
 
@@ -122,6 +144,7 @@ public final class ChatEngine {
     public func delete(_ id: UUID) {
         if activeConversation == id { turn?.cancel() }
         queue.removeAll { $0.conversation == id }
+        for r in recaps where r.conversation == id { cancelRecap(r.id) }
         let saved = conversation(id)?.messages.isEmpty == false
         conversations.removeAll { $0.id == id }
         guard saved else { return }
@@ -162,8 +185,11 @@ public final class ChatEngine {
     public func stop() { turn?.cancel() }
 
     public func shutdown() async {
+        recaps = []
+        recapping?.cancel()
         turn?.cancel()
         await turn?.value
+        await recapping?.value
         await server.stop()
     }
 
@@ -177,12 +203,22 @@ public final class ChatEngine {
     /// Ask again for the last reply. Commands that already ran are not repeated.
     public func regenerate(_ id: UUID) {
         guard canRegenerate(id), server.client != nil else { return }
-        update(id) { $0.messages.removeLast() }
+        // What is told about the old reply does not hold for the new one.
+        if let asked = conversation(id)?.messages.last(where: { $0.role == .user })?.id {
+            cancelRecap(asked)
+            update(id) { c in if let i = c.messages.firstIndex(where: { $0.id == asked }) { c.messages[i].recap = nil } }
+        }
+        update(id) {
+            // The old reply no longer takes room.
+            let old = $0.messages.removeLast(), new = $0.messages.last.map { $0.role == .user ? $0.estimatedTokens : 0 } ?? 0
+            if let prompt = old.stats?.promptTokens, prompt > 0 { $0.contextUsed = max(prompt - new, 1) }
+        }
         begin(id) { await self.converse(id); self.answered(id) }
     }
 
     private func pump() {
-        guard turn == nil, server.client != nil, let id = queue.first?.conversation else { return }
+        guard turn == nil, server.client != nil else { return }
+        guard let id = queue.first?.conversation else { writeNextRecap(); return }
         let batch = queue.filter { $0.conversation == id }
         queue.removeAll { $0.conversation == id }
         let text = batch.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n\n")
@@ -198,7 +234,11 @@ public final class ChatEngine {
         activeConversation = id
         activity = .reading
         request = Request()
+        // The user comes first: a recap stops here, and starts again later.
+        let recap = recapping
+        recap?.cancel()
         turn = Task {
+            await recap?.value
             await work()
             if self.request.commands > 0 { self.track(id) }
             self.activity = .idle
@@ -208,10 +248,78 @@ public final class ChatEngine {
         }
     }
 
+    // MARK: Recaps
+
+    /// Never blocks, like a message: it is written when nothing else needs the model.
+    public func recap(_ request: Message.ID, in id: UUID) {
+        guard conversation(id)?.messages.contains(where: { $0.id == request && $0.role == .user }) == true,
+              !recaps.contains(where: { $0.id == request }) else { return }
+        recapProblems[request] = nil
+        recaps.append(RecapJob(id: request, conversation: id))
+        pump()
+    }
+
+    public func cancelRecap(_ request: Message.ID) {
+        recaps.removeAll { $0.id == request }
+        recapProblems[request] = nil
+        if writingRecap == request { recapping?.cancel() }
+    }
+
+    private func writeNextRecap() {
+        guard recapping == nil, let job = recaps.first else { return }
+        writingRecap = job.id
+        recapping = Task {
+            do {
+                let recap = try await self.write(job)
+                self.recaps.removeAll { $0.id == job.id }
+                self.update(job.conversation) { c in
+                    if let i = c.messages.firstIndex(where: { $0.id == job.id }) { c.messages[i].recap = recap }
+                }
+                self.store(job.conversation)
+            } catch {
+                // Stopped for a message, or because the model is leaving the memory: its turn will come again.
+                if !Task.isCancelled, self.server.client != nil {
+                    self.recaps.removeAll { $0.id == job.id }
+                    self.recapProblems[job.id] = error.localizedDescription
+                }
+            }
+            self.writingRecap = nil
+            self.recapping = nil
+            self.pump()
+        }
+    }
+
+    /// A request of its own, not one more message of the chat: the agent does not
+    /// read it, and the server can put the whole chat aside and take it back.
+    private func write(_ job: RecapJob) async throws -> Recap {
+        // The list of the changed files may still be on its way.
+        await tracking?.value
+        try Task.checkCancellation()
+        let ctx = contextSize
+        guard let client = server.client, let c = conversation(job.conversation) else { throw CancellationError() }
+        guard let text = Recapper.material(c, request: job.id, budget: Recapper.budget(ctx)) else {
+            throw ChatError("There is nothing to tell about this request")
+        }
+        let messages = [WireMessage(role: "system", text: Recapper.instructions), WireMessage(role: "user", text: text)]
+        let room = ctx - messages.reduce(0) { $0 + Tokens.estimate($1.text) + 8 } - 64
+        var said = "", finish = "", loops = LoopDetector()
+        for try await e in client.stream(messages, effort: .low, maxTokens: max(min(room, 6000), 256)) {
+            switch e {
+            case .reasoning(let s): if loops.append(s) { throw ChatError("The model could not write it") }
+            case .content(let s): said += s
+            case .finish(let s): finish = s
+            default: break
+            }
+        }
+        try Task.checkCancellation()
+        guard finish == "stop", let recap = Recap(said) else { throw ChatError("The model could not write it") }
+        return recap
+    }
+
     // MARK: Turns
 
     private func ask(_ message: Message, _ id: UUID) async {
-        guard var c = conversation(id) else { return }
+        guard let c = conversation(id) else { return }
         var message = message
         message.note = c.pendingNote
         update(id) { $0.pendingNote = nil }
@@ -240,35 +348,51 @@ public final class ChatEngine {
             fail(id, String(localized: "The message is too long for a context of \(ctx) tokens."))
             return
         }
-        if c.contextUsed > 0, Compactor.shouldCompact(used: c.contextUsed + size, ctx: ctx) {
-            // The new message is not part of what gets summarized.
-            await compact(id, end: c.messages.count)
-            if Task.isCancelled { fail(id, nil); return }
-            c = conversation(id) ?? c
-            if c.contextUsed + size > ctx - 256 {
-                fail(id, String(localized: "The message does not fit in the context, not even after compaction."))
-                return
-            }
-        }
         await converse(id)
     }
 
     /// Reply, run what the user approves, and reply again until the model is done.
     private func converse(_ id: UUID) async {
-        while true {
+        var again = true
+        while await makeRoom(id) {
             let calls = await reply(id)
-            if calls.isEmpty { return }
-            guard await handle(calls, id) else { return }
-            guard let c = conversation(id) else { return }
-            if Compactor.shouldCompact(used: c.contextUsed, ctx: contextSize) {
-                await compact(id, end: c.messages.count)
-                if Task.isCancelled { fail(id, nil); return }
-                if (conversation(id)?.contextUsed ?? 0) > contextSize - 256 {
-                    fail(id, String(localized: "The result does not fit in the context, not even after compaction."))
-                    return
-                }
+            if calls.isEmpty {
+                guard again, await makeRoomForCutReply(id) else { return }
+                again = false
+                continue
             }
+            guard await handle(calls, id) else { return }
         }
+    }
+
+    /// Summarizes the chat when the reply would have too little room. False ends the turn.
+    private func makeRoom(_ id: UUID) async -> Bool {
+        guard let c = conversation(id) else { return false }
+        // Results are already counted, a new message is not. Nor is it part of what gets summarized.
+        let new = c.messages.last.map { $0.role == .user ? $0.estimatedTokens : 0 } ?? 0, ctx = contextSize
+        guard c.contextUsed > 0, Compactor.shouldCompact(used: c.contextUsed + new, ctx: ctx) else { return true }
+        await compact(id, end: c.messages.count - (new > 0 ? 1 : 0))
+        if Task.isCancelled { fail(id, nil); return false }
+        guard (conversation(id)?.contextUsed ?? 0) + new > ctx - 256 else { return true }
+        fail(id, new > 0 ? String(localized: "The message does not fit in the context, not even after compaction.")
+            : String(localized: "The result does not fit in the context, not even after compaction."))
+        return false
+    }
+
+    /// A long reasoning can fill the room and leave the reply in half. Then what comes
+    /// before is summarized and the reply starts again, once. True when it can.
+    private func makeRoomForCutReply(_ id: UUID) async -> Bool {
+        guard !Task.isCancelled, let c = conversation(id), let cut = c.messages.last, cut.truncated,
+              let asked = c.messages.dropLast().last, let prompt = cut.stats?.promptTokens, prompt > contextSize / 4 else { return false }
+        let new = asked.role == .user ? asked.estimatedTokens : 0
+        update(id) { $0.messages.removeLast(); $0.contextUsed = max(prompt - new, 1) }
+        await compact(id, end: c.messages.count - 1 - (new > 0 ? 1 : 0))
+        guard let now = conversation(id) else { return false }
+        if !Task.isCancelled, now.compaction != c.compaction, now.contextUsed + new < prompt { return true }
+        // Half a reply is better than none.
+        update(id) { $0.messages.append(cut); $0.contextUsed = c.contextUsed }
+        save(id)
+        return false
     }
 
     // MARK: Commands
@@ -546,7 +670,7 @@ public final class ChatEngine {
         save(id)
         if !calls.isEmpty { return calls }
         // Do it now, while the user reads, rather than before the next answer.
-        if !Task.isCancelled, let c = conversation(id),
+        if !Task.isCancelled, r.finish != "length", let c = conversation(id),
            Compactor.shouldCompact(used: c.contextUsed, ctx: ctx) {
             await compact(id, end: c.messages.count)
         }
@@ -589,9 +713,10 @@ public final class ChatEngine {
                 r.stats.completionTokens = n
             }
             if firstToken == nil, !(r.reasoning.isEmpty && r.content.isEmpty) { firstToken = clock.now }
-            // Fifteen redraws a second are enough to look continuous. A long text
-            // takes longer to lay out: fewer leave time for what the user types.
-            let pause = min(66 + (r.reasoning.utf8.count + r.content.utf8.count) / 100, 250)
+            // The model leaves little of the graphics memory: when it runs out, macOS
+            // throws frames away, so the fewer the better. Seven a second are enough
+            // to follow a reply, two for a thought. A long text takes longer to lay out.
+            let pause = r.content.isEmpty ? 500 : min(140 + r.content.utf8.count / 100, 300)
             if changed || clock.now - shown > .milliseconds(pause) { show(); shown = clock.now }
         }
         try Task.checkCancellation()

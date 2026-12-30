@@ -89,7 +89,7 @@ public struct ActivitySummary: Sendable, Equatable {
     public var files: FileChanges
 
     public var commands: Int { entries.count { $0.record != nil } }
-    public var failed: Int { entries.count { e in e.record.map { $0.outcome != .finished || $0.exitCode != 0 } ?? false } }
+    public var failed: Int { entries.count { $0.record?.failed ?? false } }
     public var seconds: Double { entries.reduce(0) { $0 + ($1.record?.seconds ?? 0) } }
     public var accesses: Int { hosts.reduce(0) { $0 + $1.reads + $1.sends } }
     public var blocked: Int { hosts.reduce(0) { $0 + $1.blocked } }

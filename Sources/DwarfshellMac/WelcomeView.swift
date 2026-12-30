@@ -191,7 +191,7 @@ private struct ReadyPage: View {
             Fact(.thread, "Chat only, or in a project", "Choose it under the message, before you write the first one.")
             Fact(.flame, "The icon speaks", "The fire tells you about the engine. The monolith speaks to you.")
             Fact(.smartphone, "Also from an iPhone", "You can follow the chats and answer the agent from your iPhone. Turn it on in the settings.")
-            Fact(.settings, "Everything can change", "The settings (⌘,) hold the model, the starting values of new projects and the language.")
+            Fact(.settings, "Everything can change", "The settings (⌘,) hold the model, how new projects start and the language.")
         }
         Note("You find the first steps again in the Help menu.")
     }

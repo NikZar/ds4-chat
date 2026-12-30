@@ -49,6 +49,8 @@ final class AppModel {
     /// Chats that got an answer while the user was looking elsewhere.
     private(set) var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
     var draft = ""
+    /// The request whose recap is in the panel. Nil means the latest.
+    var recapShown: Message.ID?
     var showsActivity = UserDefaults.standard.object(forKey: "showsActivity") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showsActivity, forKey: "showsActivity") }
     }
@@ -321,7 +323,7 @@ final class AppModel {
     func watchIdle() async {
         while !Task.isCancelled {
             try? await Task.sleep(for: min(.seconds(15), (Self.limit(unloadAfter) ?? .seconds(60)) / 4), tolerance: .seconds(2))
-            let busy = engine.activity != .idle || !engine.queue.isEmpty || dictation.state != .idle
+            let busy = engine.activity != .idle || !engine.queue.isEmpty || !engine.recaps.isEmpty || dictation.state != .idle
             guard case .ready = engine.server.state, idle.isOver(busy: busy) else { continue }
             isResting = true
             leaving = Task { await engine.server.stop() }
@@ -338,6 +340,12 @@ final class AppModel {
             // Something else may have been asked in the meantime.
             if engine.server.state == .stopped { start() }
         }
+    }
+
+    /// Asked for by the user, so it also brings the model back.
+    func recap(_ request: Message.ID, in chat: UUID) {
+        used()
+        engine.recap(request, in: chat)
     }
 
     func unload() {

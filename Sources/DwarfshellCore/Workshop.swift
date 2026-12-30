@@ -17,6 +17,9 @@ public struct CommandRecord: Codable, Sendable, Equatable {
     public var runID: String?
     /// Sites the app was still asking about when the command ended.
     public var unanswered: [String]?
+
+    /// It did not get to its end, or ended with an error.
+    public var failed: Bool { outcome != .finished || exitCode != 0 }
 }
 
 /// Told apart because an update may follow by itself.

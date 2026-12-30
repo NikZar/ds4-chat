@@ -1,31 +1,51 @@
 import DwarfshellCore
 import SwiftUI
 
+/// The pages in the order of the sidebar.
+enum SettingsGroup: CaseIterable {
+    case general, agent, support
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .general: "General"
+        case .agent: "Agent"
+        case .support: "Support"
+        }
+    }
+    var pages: [SettingsPage] {
+        switch self {
+        case .general: [.look, .notifications, .phone]
+        case .agent: [.model, .work, .space]
+        case .support: [.health, .info]
+        }
+    }
+}
+
 enum SettingsPage: CaseIterable {
-    case look, notifications, model, isolation, space, phone, health, start
+    case look, notifications, phone, model, work, space, health, info
 
     var title: LocalizedStringResource {
         switch self {
         case .look: "Appearance and language"
         case .notifications: "Notifications"
-        case .model: "Model"
-        case .isolation: "Isolation"
-        case .space: "Project space"
         case .phone: "iPhone"
-        case .health: "Status"
-        case .start: "New chats and projects"
+        case .model: "AI model"
+        case .work: "Chats and projects"
+        case .space: "Memory and disk"
+        case .health: "App status"
+        case .info: "Info"
         }
     }
     var jelly: Jelly {
         switch self {
         case .look: .palette
         case .notifications: .alarm
-        case .model: .brain
-        case .isolation: .guardrails
-        case .space: .package
         case .phone: .smartphone
+        case .model: .brain
+        case .work: .sprout
+        case .space: .package
         case .health: .heartPulse
-        case .start: .sprout
+        case .info: .knowledge
         }
     }
 }
@@ -37,7 +57,7 @@ struct SettingsSidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Color.clear.frame(height: WindowLayout.bar).titleArea()
-            SidebarRow(isSelected: false) { model.closeSettings() } label: {
+            SidebarRow(isSelected: false) { model.closeSettings() } label: { _ in
                 Image(systemName: "chevron.left").font(.callout.weight(.semibold)).foregroundStyle(.secondary).frame(width: 20)
                 Text("Back to the chats").lineLimit(1)
                 Spacer(minLength: 0)
@@ -48,13 +68,14 @@ struct SettingsSidebar: View {
             }
             .keyboardShortcut(.cancelAction)
             .help("Back to the chats (Esc)")
-            Text("Settings").font(.headline).padding(.horizontal, 8).padding(.top, 14).padding(.bottom, 8)
+            Text("Settings").font(.headline).padding(.horizontal, 8).padding(.top, 14)
                 .accessibilityAddTraits(.isHeader)
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
-                    ForEach(SettingsPage.allCases.filter { $0 != .start }, id: \.self) { row($0) }
-                    SidebarTitle("Starting values")
-                    row(.start)
+                    ForEach(SettingsGroup.allCases, id: \.self) { g in
+                        SidebarTitle(g.title)
+                        ForEach(g.pages, id: \.self) { row($0) }
+                    }
                 }
                 .padding(.bottom, 10)
             }
@@ -65,8 +86,9 @@ struct SettingsSidebar: View {
     }
 
     private func row(_ p: SettingsPage) -> some View {
-        SidebarRow(isSelected: model.settingsPage == p) { model.openSettings(p) } label: {
-            Image(jelly: p.jelly).frame(width: 20)
+        let isSelected = model.settingsPage == p
+        return SidebarRow(isSelected: isSelected) { model.openSettings(p) } label: { plays in
+            MovingIcon(jelly: p.jelly, plain: !isSelected, plays: plays).foregroundStyle(.secondary).frame(width: 20)
             Text(p.title).lineLimit(1)
             Spacer(minLength: 0)
             if p == .health, model.faults > 0 { Image(jelly: .circleAlert).help("Something needs fixing").accessibilityLabel("Something needs fixing") }

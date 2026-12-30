@@ -66,7 +66,7 @@ against the fingerprint of the original, and loads it. When the icon turns white
 The "Help" menu shows the first steps again.
 
 **With a ds4 of your own.** If the app finds one with its model in a folder next to it, or in `~/ds4-stack`, it uses that.
-You can also choose the folder in the settings, "Model", and go back to the included one there.
+You can also choose the folder in the settings, "AI model", and go back to the included one there.
 
 ### 3. Isolated projects
 
@@ -137,7 +137,7 @@ Only one ds4 can run at a time.
 | --- | --- |
 | Context reuse | The history only grows at the end. In plain chats the reasoning is not sent back: `ds4-server` recognizes the visible text and continues from the state in memory |
 | Sessions | One file per chat, plus the server's KV cache on disk (4 GiB at most) |
-| Compaction | A summary and the latest exchanges in full, as in the agent. It starts a little before 85% (at 74% with 32K) because over HTTP the reasoning of the summary has no separate limit, so room is needed for that too. It runs after the reply, while the user reads |
+| Compaction | A summary and the latest exchanges in full, as in the agent. It starts a little before 85% (at 74% with 64K, at 61% with 32K) because over HTTP the reasoning of the summary has no separate limit, so room is needed for that too, and for a whole reply. If a reply is cut short all the same, what comes before is summarized and the reply starts again, once. It runs after the reply, while the user reads |
 | Room for the reply | Every reply leaves enough free for a summary |
 | Message queue | You can write while the model works; waiting messages leave together |
 | Date and time | Only once, at the start of the chat |
@@ -351,7 +351,7 @@ opens, when the agent or a preparation ends, and when you look at it. Measuring 
 The panel also shows how many of the 20 versions of the open project are saved, and the free disk of the
 Mac. That one does not move the ring: the disk of the VM takes room on the Mac only as it fills up.
 
-"Manage" opens "Project space" in the settings, where each part can grow. The app offers only what the
+"Manage" opens "Memory and disk" in the settings, where each part can grow. The app offers only what the
 Mac could hold with 5 GB to spare, and warns when the memory left for the model is little. Disk and
 programs can never shrink. Memory and disk need the VM to restart: the app asks first, waits until no
 project is at work, never forces the VM to stop, and prepares again the projects that were ready. A
@@ -521,7 +521,7 @@ Each project has its own choice, saved on the Mac:
 Either way the agent is isolated from the Mac. On its own, it also asks when it cannot copy the files, and every 25 commands of the same request
 (or 10, or 50). A request can ask 10 questions about sites at most: after that, the answer is no.
 
-In the settings (⌘,), "New chats and projects" holds all the starting values. For a chat, how much it
+In the settings (⌘,), "Chats and projects" holds all the starting values. For a chat, how much it
 reasons. For a project: the confirmations, the web (only chosen sites, or reading all of it), the
 package sites, the site packs and whether it is pinned. Chats and projects you already have do not
 change. "Open web, not safe" cannot be a starting value: you choose it in one project, after its warning.
@@ -590,11 +590,24 @@ Files are updated at the end of each request. They also include what you change 
 not say which files the agent only read. Installed packages and caches are counted, not listed. If you
 go back to an earlier version, the undone changes disappear.
 
+**The recap.** At the top of the panel, or from the light bulb under a reply, you can ask what a request has led to: the
+result, a drawing of how its parts fit together, the choices the agent made and what is worth a look. The model writes it from the
+request, the reasoning, the commands with their results and the reply, shortened when they are long, so it can be wrong. The commands and
+the changed files below it are counted by the app.
+
+`ds4-server` holds one conversation at a time, so `ChatEngine` has two lanes. Messages, commands and compaction come first. A
+recap starts only when they have nothing to do, stops when you send a message, and starts again from the beginning later. It is a separate request
+without tools: the agent never reads it, and it takes no room in the context of the chat. The server puts the chat
+aside on the disk and takes it back at the next message, in about a second. For the drawing the model writes lines such as `orders page -> export.py: filters`,
+and the app draws them; a line that it cannot read is left out.
+
 ### The files
 
 | File | Task |
 | --- | --- |
 | `Sources/DwarfshellMac/SettingsSidebar.swift`, `Sources/DwarfshellMac/SettingsView.swift` | The settings, page by page |
+| `Sources/DwarfshellCore/ChatParts.swift`, `Sources/DwarfshellMac/StepsView.swift` | The steps before a reply, gathered in one line |
+| `Sources/DwarfshellCore/Recap.swift`, `Sources/DwarfshellMac/RecapView.swift` | The recap of a request: what the model reads, what it answers, and the drawing |
 | `Sources/DwarfshellCore/SetupStatus.swift`, `Sources/DwarfshellMac/WelcomeView.swift`, `Sources/DwarfshellMac/SetupSteps.swift` | The first steps, and the rows they share with the status page |
 | `bundle-ds4.sh`, `DS4_COMMIT` | Builds ds4 and puts it in the app |
 | `Sources/DwarfshellCore/LimaInstaller.swift` | Installs the official Lima for who does not have it |
@@ -627,6 +640,7 @@ go back to an earlier version, the undone changes disappear.
 | `Sources/DwarfshellMac/ProjectLook.swift` | Name, color and icon of a project |
 | `Sources/DwarfshellMac/DeleteProjectSheet.swift`, `workshop/delete-project.sh` | Deletes a project for good, after its slug has been typed |
 | `Sources/DwarfshellMac/JellyIcons.swift` | [Jelly](https://madeofjelly.com) icons |
+| `Sources/DwarfshellMac/JellyFilm.swift`, `Sources/DwarfshellMac/JellyMoves.swift` | Their original movements, and what plays them. The second is written by `icon/jelly-moves.mjs`, which runs the code of Jelly and records it |
 | `translations/*.xcstrings`, `Sources/DwarfshellMac/AppLanguage.swift` | Texts in the various languages and choice of the language |
 | `Sources/DwarfshellCore/ScriptText.swift` | Translates the sentences that come from the VM's scripts |
 | `Sources/DwarfshellMac/Notifier.swift` | Notifications: only the chat's name, because they show on the locked screen too. Commands are approved only in the window, where they are seen in full |
@@ -662,10 +676,14 @@ next to it says when a chat waits for you or has an answer to read.
 ```mermaid
 flowchart LR
     chats["Sidebar: chats<br/>Card: the open chat"] -->|"gear or ⌘,"| settings["Sidebar: pages<br/>Card: the settings"]
-    ring["Ring, Manage"] -->|"Project space"| settings
+    ring["Ring, Manage"] -->|"Memory and disk"| settings
     settings -->|"Back to the chats, or Esc"| chats
     settings -->|"⌘N, ⌘0…⌘9, a notification"| other["The chat you asked for"]
 ```
+
+In the chat, all that the agent does before a reply is one line, such as "16 commands, 3 failed". A click
+opens the steps, another one the reasoning, the exact command and the result of a step. What asks for
+an answer, the errors and what the agent writes on its way always stay in sight.
 
 Under the message, the name of the project opens files, sites,
 versions, repository and keys.
@@ -715,8 +733,8 @@ The project `test` must have been prepared first, from the app or with `prepare-
 
 ## Versions, credits and license
 
-The version is in `VERSION`; `./build.sh` writes it into the app, and "About Dwarfshell" shows it with the
-credits. What changes in each version is in [CHANGELOG.md](CHANGELOG.md). For a new version: move the
+The version is in `VERSION`; `./build.sh` writes it into the app, and "About Dwarfshell" and "Info" in the settings show it
+with the credits. What changes in each version is in [CHANGELOG.md](CHANGELOG.md). For a new version: move the
 entries out of "Unreleased", update `VERSION`, and tag the commit `vX.Y.Z`. `swift test` fails if the two
 do not match.
 

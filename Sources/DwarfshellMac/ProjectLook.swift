@@ -65,13 +65,15 @@ struct ProjectMark: View {
     let size: Double
     /// Grows when the icon should move.
     var plays = 0
+    /// Gray, for a project that is not the open one.
+    var muted = false
 
     var body: some View {
-        if let j = Jelly.chosen(look.icon) { MovingIcon(jelly: j, color: look.color, size: size * 1.15, plays: plays) }
-        else if let e = look.icon, !e.hasPrefix("jelly:") { Text(verbatim: e).font(.system(size: size)) }
+        if let j = Jelly.chosen(look.icon) { MovingIcon(jelly: j, plain: muted, color: look.color, size: size * 1.15, plays: plays).foregroundStyle(.secondary) }
+        else if let e = look.icon, !e.hasPrefix("jelly:") { Text(verbatim: e).font(.system(size: size)).grayscale(muted ? 1 : 0).opacity(muted ? 0.6 : 1) }
         else {
             Text(verbatim: look.title.trimmingCharacters(in: .whitespaces).prefix(1).uppercased())
-                .font(.system(size: size * 0.9, weight: .semibold, design: .rounded)).foregroundStyle(look.tint(slug))
+                .font(.system(size: size * 0.9, weight: .semibold, design: .rounded)).foregroundStyle(muted ? AnyShapeStyle(.secondary) : AnyShapeStyle(look.tint(slug)))
         }
     }
 }
@@ -81,8 +83,9 @@ struct ProjectIcon: View {
     let project: String
     let size: Double
     var plays = 0
+    var muted = false
 
-    var body: some View { ProjectMark(look: model.look(project), slug: project, size: size, plays: plays) }
+    var body: some View { ProjectMark(look: model.look(project), slug: project, size: size, plays: plays, muted: muted) }
 }
 
 /// Name, colour and icon, for new projects and for those that exist.
@@ -185,7 +188,7 @@ private struct Choice<Label: View>: View {
                 .overlay { if isSelected { RoundedRectangle(cornerRadius: 8).strokeBorder(tint.opacity(0.7), lineWidth: 1.5) } }
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jelly)
         .onHover { hovering = $0; if $0 { plays += 1 } }
         .help(name).accessibilityLabel(name).accessibilityAddTraits(isSelected ? .isSelected : [])
     }

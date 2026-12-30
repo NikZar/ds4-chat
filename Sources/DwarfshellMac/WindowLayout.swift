@@ -44,6 +44,18 @@ extension View {
     }
 }
 
+extension View {
+    /// The top of a card, as high in all of them, with its content in the middle and in line
+    /// with the window's own buttons. What scrolls goes behind it, out of sight.
+    func cardBar() -> some View {
+        frame(height: WindowLayout.bar - 2 * WindowLayout.gap)
+            .titleArea()
+            .background(Color(nsColor: .textBackgroundColor))
+            .overlay(alignment: .bottom) { Rectangle().fill(.separator.opacity(0.6)).frame(height: 0.5) }
+            .zIndex(1)
+    }
+}
+
 /// The space between two cards, which also changes the width of one of them.
 struct WidthHandle: View {
     @Binding var width: Double
@@ -79,11 +91,11 @@ struct BarButton: View {
 
     var body: some View {
         Button(action: action) {
-            MovingIcon(jelly: icon, plain: !colored, size: 17, plays: plays).frame(width: 28, height: 26)
+            MovingIcon(jelly: icon, plain: !colored, size: 17, plays: plays, isOver: hovering).frame(width: 28, height: 26)
                 .background(.primary.opacity(hovering ? 0.08 : 0), in: .rect(cornerRadius: 7))
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain).foregroundStyle(.secondary)
+        .buttonStyle(.jelly).foregroundStyle(.secondary)
         .onHover { hovering = $0; if $0 { plays += 1 } }
         .help(Text(help ?? title)).accessibilityLabel(Text(title))
     }

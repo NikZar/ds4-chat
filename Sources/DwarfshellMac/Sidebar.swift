@@ -29,7 +29,9 @@ struct Sidebar: View {
                         }
                         SidebarTitle("Recent")
                     }
-                    ForEach(model.listed) { c in ChatRow(chat: c, showsProject: model.openProject == nil) { deleting = c.id } }
+                    ForEach(model.listed) { c in ChatRow(chat: c, showsProject: model.openProject == nil) { deleting = c.id }
+                        // Inside its project.
+                        .padding(.leading, model.openProject == nil ? 0 : 14) }
                 }
                 .padding(.bottom, 10)
             }
@@ -49,6 +51,7 @@ struct Sidebar: View {
 /// Always in reach, however long the list is.
 private struct SidebarFooter: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.colorScheme) private var scheme
     @State private var newChatPlays = 0
     @State private var settingsPlays = 0
     @State private var overNewChat = false
@@ -64,14 +67,12 @@ private struct SidebarFooter: View {
                         MovingIcon(jelly: .canvas, size: 20, plays: newChatPlays)
                         Text("New chat").fontWeight(.medium).lineLimit(1)
                     }
-                    .foregroundStyle(.white)
                     .padding(.leading, 10).padding(.trailing, 13).frame(height: 34)
-                    .background(Color.iconModelButton, in: .rect(cornerRadius: 9))
-                    // All of it: the icon has the same blue inside.
-                    .brightness(overNewChat ? -0.05 : 0)
+                    // Without a colour: the icon has its own.
+                    .background(.primary.opacity((scheme == .dark ? 0.12 : 0.07) + (overNewChat ? 0.05 : 0)), in: .rect(cornerRadius: 9))
                     .contentShape(.rect)
                 }
-                .buttonStyle(.plain).fixedSize()
+                .buttonStyle(.jelly).fixedSize()
                 .onHover { overNewChat = $0; if $0 { newChatPlays += 1 } }
                 .help("New chat (⌘N)")
                 Spacer(minLength: 0)
@@ -81,7 +82,7 @@ private struct SidebarFooter: View {
                         .background(.primary.opacity(overSettings ? 0.08 : 0), in: .rect(cornerRadius: 9))
                         .contentShape(.rect)
                 }
-                .buttonStyle(.plain).foregroundStyle(.secondary)
+                .buttonStyle(.jelly).foregroundStyle(.secondary)
                 .onHover { overSettings = $0; if $0 { settingsPlays += 1 } }
                 .help("Settings (⌘,)").accessibilityLabel("Settings")
             }
@@ -99,27 +100,37 @@ struct SidebarTitle: View {
     }
 }
 
-/// One line of the sidebar. The open one looks like a piece of the card.
-struct SidebarRow<Label: View>: View {
+/// Behind what is open: a piece of the card.
+private struct SelectedShape: View {
     @Environment(\.colorScheme) private var scheme
+    let radius: Double
+    var body: some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous).fill(scheme == .dark ? Color.white.opacity(0.13) : .white.opacity(0.9))
+            .shadow(color: .black.opacity(0.08), radius: 1.5, y: 0.5)
+    }
+}
+
+/// One line of the sidebar. The open one looks like a piece of the card, and only its icon has colours.
+/// The label receives a number for its icon, which grows when the pointer arrives.
+struct SidebarRow<Label: View>: View {
     let isSelected: Bool
     let action: () -> Void
-    @ViewBuilder let label: Label
+    @ViewBuilder let label: (Int) -> Label
     @State private var hovering = false
+    @State private var plays = 0
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) { label }
+            HStack(spacing: 8) { label(plays) }
                 .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
                 .background {
-                    let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    if isSelected { shape.fill(scheme == .dark ? Color.white.opacity(0.13) : .white.opacity(0.9)).shadow(color: .black.opacity(0.08), radius: 1.5, y: 0.5) }
-                    else if hovering { shape.fill(.primary.opacity(0.05)) }
+                    if isSelected { SelectedShape(radius: 9) }
+                    else if hovering { RoundedRectangle(cornerRadius: 9, style: .continuous).fill(.primary.opacity(0.05)) }
                 }
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
+        .buttonStyle(.jelly)
+        .onHover { hovering = $0; if $0 { plays += 1 } }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
@@ -129,8 +140,8 @@ private struct ProjectRow: View {
     let project: String
 
     var body: some View {
-        SidebarRow(isSelected: false) { model.open(project) } label: {
-            ProjectIcon(project: project, size: 15).frame(width: 20)
+        SidebarRow(isSelected: false) { model.open(project) } label: { plays in
+            ProjectIcon(project: project, size: 15, plays: plays, muted: true).frame(width: 20)
             Text(verbatim: model.title(project)).fontWeight(.medium).lineLimit(1)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
             Spacer(minLength: 0)
@@ -150,10 +161,11 @@ private struct ChatRow: View {
     var body: some View {
         let title = chat.title.isEmpty ? String(localized: "New chat") : chat.title
         let canDelete = hovering && !chat.messages.isEmpty
-        SidebarRow(isSelected: model.selection == chat.id) { model.selection = chat.id } label: {
+        let isSelected = model.selection == chat.id
+        SidebarRow(isSelected: isSelected) { model.selection = chat.id } label: { plays in
             Group {
-                if showsProject, let p = chat.project { ProjectIcon(project: p, size: 15) }
-                else { Image(jelly: .thread, plain: true).foregroundStyle(.secondary) }
+                if showsProject, let p = chat.project { ProjectIcon(project: p, size: 15, plays: plays, muted: !isSelected) }
+                else { MovingIcon(jelly: .thread, plain: !isSelected, plays: plays).foregroundStyle(.secondary) }
             }
             .frame(width: 20)
             Text(verbatim: title).lineLimit(1)
@@ -161,13 +173,13 @@ private struct ChatRow: View {
             if canDelete { EmptyView() }
             else if model.engine.waitsForUser(chat.id) {
                 Image(jelly: .circleAlert).accessibilityLabel("Waiting for your answer")
-            } else if model.engine.activeConversation == chat.id { ProgressView().controlSize(.mini) }
+            } else if model.engine.activeConversation == chat.id { AtWork() }
             else if model.unread.contains(chat.id) { UnreadDot() }
         }
         .overlay(alignment: .trailing) {
             if canDelete {
                 Button("Delete…", jelly: .trash, plain: true) { delete() }
-                    .labelStyle(.iconOnly).buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(.secondary)
+                    .labelStyle(.iconOnly).buttonStyle(.jelly).font(.system(size: 12)).foregroundStyle(.secondary)
                     .frame(width: 24, height: 24).background(.primary.opacity(0.07), in: .rect(cornerRadius: 6))
                     .padding(.trailing, 5).help("Delete This Chat…")
             }
@@ -186,6 +198,11 @@ struct UnreadDot: View {
     }
 }
 
+/// The agent is at work in a chat. Still, like everything the model does not need while it runs.
+private struct AtWork: View {
+    var body: some View { Image(jelly: .more, size: 14).frame(width: 16).accessibilityLabel("At work") }
+}
+
 /// Shows that one of the project's chats needs the user, is at work, or has an answer to read.
 private struct Waiting: View {
     @Environment(AppModel.self) private var model
@@ -195,7 +212,7 @@ private struct Waiting: View {
         if let c = model.engine.conversation(model.engine.activeConversation), c.project == project {
             if model.engine.waitsForUser(c.id) {
                 Image(jelly: .circleAlert).accessibilityLabel("Waiting for your answer")
-            } else { ProgressView().controlSize(.mini) }
+            } else { AtWork() }
         } else if model.engine.conversations.contains(where: { $0.project == project && model.unread.contains($0.id) }) { UnreadDot() }
     }
 }
@@ -207,16 +224,14 @@ struct ProjectTile: View {
 
     var body: some View {
         let isOpen = model.openProject == project
-        let tint = model.look(project).tint(project)
         Button { model.open(project) } label: {
-            ProjectIcon(project: project, size: 22, plays: plays)
+            ProjectIcon(project: project, size: 22, plays: plays, muted: !isOpen)
                 .frame(maxWidth: .infinity, minHeight: PinnedLayout.height)
-                .background(isOpen ? AnyShapeStyle(tint.opacity(0.2)) : AnyShapeStyle(.primary.opacity(0.06)), in: .rect(cornerRadius: 11))
-                .overlay { if isOpen { RoundedRectangle(cornerRadius: 11).strokeBorder(tint.opacity(0.7), lineWidth: 1.5) } }
+                .background { if isOpen { SelectedShape(radius: 11) } else { RoundedRectangle(cornerRadius: 11).fill(.primary.opacity(0.06)) } }
                 .overlay(alignment: .topTrailing) { Waiting(project: project).padding(4) }
                 .contentShape(.rect(cornerRadius: 11))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jelly)
         .onHover { if $0 { plays += 1 } }
         .help(model.title(project))
         .accessibilityLabel("Project \(model.title(project))")
@@ -230,21 +245,26 @@ private struct ProjectHeader: View {
     let project: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button("All chats", systemImage: "chevron.left") { model.openProject = nil }
-                .buttonStyle(.plain).font(.callout).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 2) {
+            // Like the way back from the settings, with its words above those of the rows.
+            SidebarRow(isSelected: false) { model.openProject = nil } label: { _ in
+                Image(systemName: "chevron.left").font(.caption.weight(.semibold)).frame(width: 20)
+                Text("All chats").lineLimit(1)
+            }
+            .foregroundStyle(.secondary)
             HStack(spacing: 8) {
-                ProjectIcon(project: project, size: 16)
-                Text(verbatim: model.title(project)).font(.headline).lineLimit(1)
+                ProjectIcon(project: project, size: 16).frame(width: 20)
+                Text(verbatim: model.title(project)).font(.title3.weight(.semibold)).lineLimit(1)
                 Spacer()
                 let pinned = model.pinned.contains(project)
                 Button(pinned ? "Remove from Pinned" : "Add to Pinned", jelly: .pin, plain: !pinned) { model.pin(project, !pinned) }
-                    .labelStyle(.iconOnly).buttonStyle(.plain).help(pinned ? "Remove from Pinned" : "Keep at the Top of the Sidebar")
+                    .labelStyle(.iconOnly).buttonStyle(.jelly).help(pinned ? "Remove from Pinned" : "Keep at the Top of the Sidebar")
                 Menu("More", jelly: .more, plain: true) { ProjectActions(project: project) }
                     .labelStyle(.iconOnly).menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
             }
+            .padding(.horizontal, 8).frame(minHeight: 34)
         }
-        .padding(.horizontal, 8).padding(.vertical, 8)
+        .padding(.top, 8).padding(.bottom, 6)
     }
 }
 

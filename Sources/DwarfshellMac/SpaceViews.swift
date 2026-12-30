@@ -28,7 +28,7 @@ struct SpaceGauge: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help("Project space").accessibilityLabel("Project space")
+        .help("Memory and disk").accessibilityLabel("Memory and disk")
         .accessibilityValue(share.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "")
         .popover(isPresented: $isOpen, arrowEdge: .top) { SpacePanel { isOpen = false } }
         // At the start, and whenever the agent or a preparation ends.
@@ -45,7 +45,7 @@ struct SpacePanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Project space").font(.headline)
+                Text("Memory and disk").font(.headline)
                 Spacer()
                 Button { close(); model.openSettings(.space) } label: {
                     HStack(spacing: 4) { Text("Manage"); Image(systemName: "arrow.right").font(.caption.weight(.semibold)) }
@@ -147,6 +147,9 @@ struct SpaceSettings: View {
 
     var body: some View {
         Form {
+            Section {
+                Text("What the projects can use on this Mac. The memory of the model is in “AI model”.").font(.callout).foregroundStyle(.secondary)
+            }
             if let s = model.space.space {
                 Section("In use now") { SpaceUse(space: s).padding(.vertical, 4) }
                 choices(s)

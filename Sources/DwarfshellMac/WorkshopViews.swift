@@ -60,37 +60,6 @@ struct ProposalCard: View {
     }
 }
 
-struct CommandResultView: View {
-    let message: Message
-
-    var body: some View {
-        if let r = message.record {
-            let (title, icon) = r.label
-            DisclosureGroup {
-                VStack(alignment: .leading, spacing: 8) {
-                    CommandText(command: r.command)
-                    Text("Result read by the model").font(.caption).foregroundStyle(.secondary)
-                    ScrollView {
-                        Text(verbatim: Workshop.visible(message.text)).font(.system(.callout, design: .monospaced))
-                            .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .frame(maxHeight: 260)
-                }
-                .padding(.top, 6)
-            } label: {
-                HStack(spacing: 8) {
-                    Label { Text(title) } icon: {
-                        ArrivingIcon(jelly: icon, since: r.outcome == .finished && r.exitCode == 0 ? r.startedAt?.addingTimeInterval(r.seconds ?? 0) : nil)
-                    }
-                    Text(verbatim: Workshop.visible(r.command.split(separator: "\n").first.map(String.init) ?? ""))
-                        .font(.system(.callout, design: .monospaced)).lineLimit(1).truncationMode(.tail)
-                }
-            }
-            .font(.callout).foregroundStyle(.secondary)
-        }
-    }
-}
-
 extension CommandRecord {
     var label: (String, Jelly) {
         if let unanswered { return (String(localized: "Permission not given in time: \(unanswered.joined(separator: ", "))"), .clock) }

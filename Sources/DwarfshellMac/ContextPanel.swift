@@ -47,7 +47,7 @@ struct ContextPanel: View {
                 ForEach(use.parts, id: \.kind) { p in row(p.kind.color, Text(p.kind.label), p.tokens) }
             }
             VStack(spacing: 7) {
-                row(.secondary.opacity(0.6), Text("Kept for the summary"), use.reserved)
+                row(.secondary.opacity(0.6), Text("Kept for the reply and the summary"), use.reserved)
                 row(.primary.opacity(0.1), Text("Free space"), use.free)
             }
             Divider()

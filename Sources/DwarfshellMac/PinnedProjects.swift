@@ -73,7 +73,7 @@ private struct NewProjectTile: View {
                 .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(.primary.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [4, 3])) }
                 .contentShape(.rect(cornerRadius: 11))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.jelly)
         .onHover { hovering = $0; if $0 { plays += 1 } }
         .help("New project").accessibilityLabel("New project")
     }

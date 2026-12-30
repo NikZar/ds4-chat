@@ -34,8 +34,8 @@ extension ChatEngine {
     }
 
     public var remoteLive: Live? {
-        guard let activeConversation, !incoming.text.isEmpty else { return nil }
-        return Live(chat: activeConversation, text: incoming.text)
+        guard let activeConversation, !incomingText.isEmpty else { return nil }
+        return Live(chat: activeConversation, text: incomingText)
     }
 
     public func fillRemote(_ s: inout MacState) {

@@ -8,18 +8,18 @@ struct SettingsView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack { Text(page.title).font(.headline).lineLimit(1).allowsHitTesting(false); Spacer() }
-                .padding(.horizontal, 16).frame(height: WindowLayout.bar - 2 * WindowLayout.gap).padding(.bottom, 4)
-                .titleArea()
+                .padding(.horizontal, 16)
+                .cardBar()
                 .accessibilityAddTraits(.isHeader)
             switch page {
             case .look: LookSettings()
             case .notifications: NotificationSettings()
             case .model: ModelSettings()
-            case .isolation: IsolationSettings()
             case .space: SpaceSettings()
             case .phone: PhoneSettings()
             case .health: HealthSettings()
-            case .start: StartSettings()
+            case .info: InfoSettings()
+            case .work: WorkSettings()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -148,27 +148,8 @@ private struct ModelSettings: View {
     }
 }
 
-private struct IsolationSettings: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        @Bindable var model = model
-        Form {
-            Section("Isolation of all projects") {
-                Picker(selection: $model.commandsPerRequest) {
-                    ForEach([10, 25, 50], id: \.self) { Text("\($0) commands").tag($0) }
-                } label: {
-                    Text("Stop and ask after")
-                    Text("Applies to a single request, even when commands run on their own.")
-                }
-            }
-        }
-        .settingsForm()
-    }
-}
-
-/// How new chats and new projects start.
-private struct StartSettings: View {
+/// How new chats and new projects start, and what counts for all of them.
+private struct WorkSettings: View {
     @Environment(AppModel.self) private var model
     @State private var choosesPacks = false
 
@@ -219,6 +200,14 @@ private struct StartSettings: View {
                 }
             } header: { Text("Every new project") } footer: {
                 note("Projects you already have do not change: choose confirmations under the message, sites in the project's window.")
+            }
+            Section("All projects") {
+                Picker(selection: $model.commandsPerRequest) {
+                    ForEach([10, 25, 50], id: \.self) { Text("\($0) commands").tag($0) }
+                } label: {
+                    Text("Stop and ask after")
+                    Text("Applies to a single request, even when commands run on their own.")
+                }
             }
         }
         .settingsForm()

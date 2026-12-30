@@ -76,7 +76,7 @@ private struct TabButton: View {
                 .background(.primary.opacity(isSelected ? 0.08 : 0), in: .rect(cornerRadius: 10))
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain).foregroundStyle(isSelected ? .primary : .secondary)
+        .buttonStyle(.jelly).foregroundStyle(isSelected ? .primary : .secondary)
         .onHover { if $0 { plays += 1 } }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

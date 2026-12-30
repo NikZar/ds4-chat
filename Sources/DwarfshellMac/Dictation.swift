@@ -125,6 +125,7 @@ final class Dictation {
 struct DictationButton: View {
     @Environment(AppModel.self) private var model
     @State private var plays = 0
+    @State private var isOver = false
 
     var body: some View {
         @Bindable var d = model.dictation
@@ -133,7 +134,7 @@ struct DictationButton: View {
             ZStack {
                 if d.isOpen { RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.primary.opacity(0.1)) }
                 switch d.state {
-                case .idle: MovingIcon(jelly: .mic, plain: true, size: 18, plays: plays)
+                case .idle: MovingIcon(jelly: .mic, plain: true, size: 18, plays: plays, isOver: isOver)
                 case .listening: RoundedRectangle(cornerRadius: 2.5, style: .continuous).fill(.primary).frame(width: 11, height: 11)
                 case .downloading(let p): ProgressView(value: p).progressViewStyle(.circular).controlSize(.small)
                 case .starting, .finishing: ProgressView().controlSize(.small)
@@ -141,8 +142,8 @@ struct DictationButton: View {
             }
             .frame(width: 28, height: 28).contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .onHover { if $0 { plays += 1 } }
+        .buttonStyle(.jelly)
+        .onHover { isOver = $0; if $0 { plays += 1 } }
         .keyboardShortcut("d", modifiers: [.command, .shift])
         .help(on ? "Stop dictation (⇧⌘D)" : "Dictate the message (⇧⌘D). The audio stays on this Mac.")
         .accessibilityLabel(on ? "Stop dictation" : "Dictate the message")

@@ -91,9 +91,7 @@ private struct ChatBar: View {
             }
         }
         .padding(.leading, showsSidebar ? 16 : 0).padding(.trailing, 10)
-        .frame(height: WindowLayout.bar - 2 * WindowLayout.gap)
-        .padding(.bottom, 4)
-        .titleArea()
+        .cardBar()
     }
 }
 
@@ -102,6 +100,22 @@ private struct Transcript: View {
     /// Every message on screen is measured exactly: a very long chat starts from its last ones.
     private static let page = 30
     @State private var shown = Transcript.page
+    @State private var position = ScrollPosition(edge: .bottom)
+    /// Where the chat is. Read only at a click: no view depends on it.
+    @State private var offset = Offset()
+    private final class Offset { var y = 0.0 }
+
+    /// The steps whose reply has yet to come.
+    private static func ongoing(_ parts: [ChatPart]) -> String? {
+        for p in parts.reversed() {
+            switch p {
+            case .steps: return p.id
+            case .reply(let m) where m.text.isEmpty && m.error == nil && !m.interrupted: continue
+            default: return nil
+            }
+        }
+        return nil
+    }
 
     var body: some View {
         let engine = model.engine
@@ -109,19 +123,28 @@ private struct Transcript: View {
             let live = engine.activeConversation == c.id
             SteadyScroll {
                 VStack(alignment: .leading, spacing: 18) {
-                    let first = max(0, c.messages.count - shown)
+                    let parts = ChatPart.parts(of: c, live: live && ![.compacting, .restoring].contains(engine.activity)), first = max(0, parts.count - shown)
+                    let last = c.messages.last?.id, steps = Self.ongoing(parts)
                     if first > 0 {
                         Button("Show earlier messages") { shown += Self.page }.buttonStyle(.link).font(.callout).frame(maxWidth: .infinity)
                     }
-                    ForEach(Array(c.messages.enumerated().dropFirst(first)), id: \.element.id) { i, m in
-                        if let k = c.compaction, k.tailStart == i { CompactionMark(summary: k.summary) }
-                        let last = i == c.messages.count - 1
-                        MessageView(message: m, live: live && last, project: c.project,
-                                    regenerate: last && engine.canRegenerate(c.id) ? { engine.regenerate(c.id) } : nil)
+                    let told = Set(zip(parts, parts.dropFirst()).filter { $0.0.hasCommands }.map(\.1.id))
+                    ForEach(parts.dropFirst(first)) { part in
+                        switch part {
+                        case .user(let m): MessageView(message: m, live: false, project: c.project, regenerate: nil).equatable()
+                        case .steps(let s, _): StepsView(steps: s, live: live && part.id == steps).equatable()
+                        // Nothing to say yet: it would take an empty space. The line of the steps speaks for it.
+                        case .reply(let m) where live && m.id == last && m.text.isEmpty && engine.activity != .answering: EmptyView()
+                        case .reply(let m):
+                            MessageView(message: m, live: live && m.id == last, project: c.project,
+                                        regenerate: m.id == last && engine.canRegenerate(c.id) ? { @MainActor in engine.regenerate(c.id) } : nil,
+                                        recap: c.project != nil && told.contains(part.id) ? { @MainActor in recap(m.id, in: c.id) } : nil).equatable()
+                        case .summary(let s): CompactionMark(summary: s)
+                        }
                     }
-                    if let k = c.compaction, k.tailStart == c.messages.count { CompactionMark(summary: k.summary) }
-                    if live { ActivityLine() }
-                    if let p = engine.proposal, p.conversation == c.id {
+                    if live { ActivityLine(afterSteps: steps != nil) }
+                    // A command that runs on its own is in the line of the steps. It is shown whole when the user must decide.
+                    if let p = engine.proposal, p.conversation == c.id, engine.activity != .running || !engine.siteRequests.isEmpty {
                         ProposalCard(proposal: p)
                         if let r = engine.siteRequests.first { SiteCard(request: r) }
                     }
@@ -132,8 +155,16 @@ private struct Transcript: View {
                 .frame(maxWidth: .infinity)
             }
             .defaultScrollAnchor(.bottom)
+            .scrollPosition($position)
+            .onScrollGeometryChange(for: Double.self) { $0.contentOffset.y + $0.contentInsets.top } action: { offset.y = $1 }
+            .environment(\.holdsScroll, HoldsScroll(chat: c.id) { change in
+                // Otherwise the chat stays at its end, and what the user clicked runs away.
+                position.scrollTo(y: offset.y)
+                Task { try? await Task.sleep(for: .milliseconds(20)); change() }
+            })
+            .onChange(of: c.messages.last { $0.role == .user }?.id) { position.scrollTo(edge: .bottom) }
             .id(c.id)
-            .onChange(of: c.id) { shown = Self.page }
+            .onChange(of: c.id) { shown = Self.page; position = ScrollPosition(edge: .bottom) }
         } else {
             ContentUnavailableView("What shall we talk about?", jelly: .thread,
                                    description: Text("Everything stays on this Mac. You can drag text files and images here."))
@@ -142,21 +173,48 @@ private struct Transcript: View {
     }
 }
 
-private struct ActivityLine: View {
+extension Transcript {
+    /// Opens the panel on what came of the request that this reply answers, and has it written if it is missing.
+    fileprivate func recap(_ reply: Message.ID, in id: UUID) {
+        guard let c = model.engine.conversation(id), let asked = c.messages.prefix(while: { $0.id != reply }).last(where: { $0.role == .user }) else { return }
+        UserDefaults.standard.set(false, forKey: "activityWholeProject")
+        UserDefaults.standard.set(true, forKey: "activity.recap")
+        model.recapShown = asked.id == c.messages.last(where: { $0.role == .user })?.id ? nil : asked.id
+        model.showsActivity = true
+        if asked.recap == nil { model.recap(asked.id, in: c.id) }
+    }
+}
+
+struct ActivityLine: View {
     @Environment(AppModel.self) private var model
+    /// The line of the steps already says what the agent is doing.
+    var afterSteps = false
+
+    /// What the line of the steps says while they go on.
+    static func step(_ engine: ChatEngine) -> Text? {
+        switch engine.activity {
+        case .idle, .answering, .compacting: nil
+        case .running: Text("Running: \(CommandName(engine.proposal?.command ?? "").text)")
+        case .confirming: Text("Waiting for your answer")
+        default: words(engine).map { Text(verbatim: $0) }
+        }
+    }
 
     var body: some View {
-        let text: String? = switch model.engine.activity {
+        if let text = Self.words(model.engine), !afterSteps || model.engine.activity == .compacting {
+            HStack(spacing: 8) { Image(jelly: .clock, plain: true, size: 14).frame(width: 16); Text(text); Elapsed() }.font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private static func words(_ engine: ChatEngine) -> String? {
+        switch engine.activity {
         case .idle, .answering, .confirming, .running: nil
         case .saving: String(localized: "Saving a copy of the project…")
         case .restoring: String(localized: "Restoring the project files to the chosen copy…")
         case .reading:
-            model.engine.server.prefill.map { String(localized: "Reading the context… \(Int($0 * 100))%") } ?? String(localized: "Reading the context…")
+            engine.server.prefill.map { String(localized: "Reading the context… \(Int($0 * 100))%") } ?? String(localized: "Reading the context…")
         case .thinking: String(localized: "Reasoning…")
         case .compacting: String(localized: "Summarizing the conversation to free up space…")
-        }
-        if let text {
-            HStack(spacing: 8) { ProgressView().controlSize(.small); Text(text).foregroundStyle(.secondary) }
         }
     }
 }
@@ -201,8 +259,8 @@ struct FooterButton: View {
     let action: @MainActor () -> Void
 
     var body: some View {
-        if short { Button(title, jelly: jelly, action: action).labelStyle(.iconOnly).buttonStyle(.plain) }
-        else { Button(title, jelly: jelly, action: action).labelStyle(.titleAndIcon).buttonStyle(.plain).fixedSize() }
+        if short { Button(title, jelly: jelly, action: action).labelStyle(.iconOnly).buttonStyle(.jelly) }
+        else { Button(title, jelly: jelly, action: action).labelStyle(.titleAndIcon).buttonStyle(.jelly).fixedSize() }
     }
 }
 
@@ -268,7 +326,7 @@ private struct Composer: View {
                                 Button("Remove \(a.name)", jelly: .close, plain: true) {
                                     model.attachments.removeAll { $0.id == a.id }
                                 }
-                                .labelStyle(.iconOnly).buttonStyle(.plain)
+                                .labelStyle(.iconOnly).buttonStyle(.jelly)
                             }
                             .font(.callout)
                             .padding(.horizontal, 8).padding(.vertical, 4)
@@ -282,7 +340,7 @@ private struct Composer: View {
                 HStack {
                     Label(p, jelly: .warning).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button("Dismiss", jelly: .close, plain: true, size: 12) { model.dictation.problem = nil }.labelStyle(.iconOnly).buttonStyle(.plain)
+                    Button("Dismiss", jelly: .close, plain: true, size: 12) { model.dictation.problem = nil }.labelStyle(.iconOnly).buttonStyle(.jelly)
                 }
                 .barCard(.iconWaiting)
             }
@@ -305,18 +363,18 @@ private struct Composer: View {
                     .help("Return to send, Option-Return for a new line")
                 HStack(spacing: 6) {
                     Button("Attach files", jelly: .attach, plain: true, size: 18) { model.chooseFiles() }
-                        .labelStyle(.iconOnly).buttonStyle(.plain).frame(width: 28, height: 28)
+                        .labelStyle(.iconOnly).buttonStyle(.jelly).frame(width: 28, height: 28)
                         .help("Attach text or images")
                     if speaking { VoiceWave().padding(.horizontal, 4) } else { Spacer(minLength: 0) }
                     DictationButton()
                     // One stop at a time: ⌘. still stops the reply.
                     if busyHere, !speaking {
                         Button("Stop", jelly: .stop, size: 28) { engine.stop() }
-                            .labelStyle(.iconOnly).buttonStyle(.plain).help("Stop (⌘.)")
+                            .labelStyle(.iconOnly).buttonStyle(.jelly).help("Stop (⌘.)")
                     }
                     let empty = model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && model.attachments.isEmpty
                     Button { send() } label: { MovingIcon(jelly: .send, size: 28, plays: sent) }
-                        .buttonStyle(.plain).help("Send").accessibilityLabel("Send")
+                        .buttonStyle(.jelly).help("Send").accessibilityLabel("Send")
                         .opacity(empty ? 0.35 : 1).disabled(empty)
                         .animation(.easeOut(duration: 0.25).delay(empty ? 0.3 : 0), value: empty)
                 }

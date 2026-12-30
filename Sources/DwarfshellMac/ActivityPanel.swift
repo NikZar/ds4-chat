@@ -22,13 +22,17 @@ struct ActivityPanel: View {
                 BarButton(title: "Files, sites, versions, repository and keys", icon: .tools) { showing = .files }
                 BarButton(title: "Hide Activity", icon: .close) { model.showsActivity = false }
             }
-            .frame(height: WindowLayout.bar - 2 * WindowLayout.gap).padding(.leading, 16).padding(.trailing, 10)
-            .titleArea()
+            .padding(.leading, 16).padding(.trailing, 10)
+            .cardBar()
             SteadyScroll {
                 VStack(alignment: .leading, spacing: 14) {
                     Picker("Show", selection: $whole) { Text("This chat").tag(false); Text("Whole project").tag(true) }
                         .pickerStyle(.segmented).labelsHidden()
                     if ready, let problem { Label(problem, jelly: .warning).font(.callout).foregroundStyle(.secondary) }
+                    if !whole, let c = model.engine.conversation(chat), c.messages.contains(where: { $0.role == .user }) {
+                        RecapSection(chat: c)
+                        Divider()
+                    }
                     PanelSection(title: "Commands", jelly: .terminal, summary: commands(s), alarming: s.failed > 0, key: "commands",
                                  items: s.entries, empty: "No commands") { ActivityRow(entry: $0) }
                     Divider()
@@ -48,7 +52,12 @@ struct ActivityPanel: View {
         .task(id: [project, "\(ready)"]) {
             web = []; problem = nil
             while !Task.isCancelled {
-                do { web = try await model.workshop.accesses(in: project); problem = nil }
+                do {
+                    // The same list again must not draw the panel again.
+                    let new = try await model.workshop.accesses(in: project)
+                    if new != web { web = new }
+                    if problem != nil { problem = nil }
+                }
                 catch { problem = String(localized: "The list of visited sites cannot be read right now") }
                 try? await Task.sleep(for: .seconds(model.engine.activity == .running ? 2 : 10))
             }
@@ -110,7 +119,7 @@ private struct PanelSection<Item: Identifiable, Row: View>: View {
                 }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain).onHover { over in if over { plays += 1 } }
+            .buttonStyle(.jelly).onHover { over in if over { plays += 1 } }
             .accessibilityValue(isOpen ? "Open" : "Closed")
             if isOpen {
                 if items.isEmpty { Text(empty).font(.callout).foregroundStyle(.tertiary).padding(.leading, 26) }
@@ -139,7 +148,7 @@ private struct HostRow: View {
     }
 }
 
-private struct FileRow: View {
+struct FileRow: View {
     let file: FileChange
 
     private var kind: (sign: String, color: Color, word: String) {

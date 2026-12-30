@@ -17,8 +17,10 @@ extension Jelly {
         }
     }
 
-    func drawing(color: String?) -> String {
-        guard let color, let mainColor else { return rawValue }
-        return rawValue.replacing("#\(mainColor)", with: "#\(color)")
+    /// Of another drawing of the same icon, if there is one.
+    func drawing(color: String?, of other: String? = nil) -> String {
+        let drawing = other ?? rawValue
+        guard let color, let mainColor else { return drawing }
+        return drawing.replacing("#\(mainColor)", with: "#\(color)")
     }
 }

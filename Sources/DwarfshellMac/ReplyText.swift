@@ -32,6 +32,8 @@ final class ReplyTextView: NSTextView, NSTextViewDelegate {
         manager.addTextContainer(box)
         box.lineFragmentPadding = 0
         super.init(frame: .zero, textContainer: box)
+        // While it grows, its new lines must not be drawn over what is below.
+        clipsToBounds = true
         // Owned by the storage alone: the view must keep the storage.
         owned = storage
         isEditable = false; isSelectable = true; drawsBackground = false

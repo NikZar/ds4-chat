@@ -16,9 +16,13 @@ public enum Compactor {
         ctx > 0 && used > 0 && used >= threshold(ctx)
     }
 
-    /// From here on, the chat gets summarized.
+    /// What a reply needs at least, reasoning included.
+    static func replyRoom(_ ctx: Int) -> Int { min(8192, ctx / 8) }
+
+    /// From here on, the chat gets summarized. Later, a reply would find room
+    /// for its reasoning and little else.
     public static func threshold(_ ctx: Int) -> Int {
-        min(ctx * 85 / 100, ctx - max(min(8192, ctx / 8), reserve(ctx)))
+        min(ctx * 85 / 100, ctx - reserve(ctx) - replyRoom(ctx))
     }
 
     /// Keep whole exchanges, as close as possible to the tail budget and never

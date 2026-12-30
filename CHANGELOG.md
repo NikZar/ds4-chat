@@ -8,6 +8,25 @@ one for new features, the first for changes that break something you rely on. Th
 ### Added
 - "Try Without a Mac" in the iPhone app: a demo with an invented Mac, to see the app before installing anything. No model answers there.
 - A page about privacy, also in the settings of the iPhone app.
+- "Info" in the settings of the Mac: the version, and the projects Dwarfshell stands on, with their authors, licenses and links.
+- The icons of the sidebar, in the chats and in the settings, move when the pointer arrives. With "Reduce motion" they stay still.
+- In the sidebar only the icon of what is open has colours: the chat, the page of the settings, the pinned project. The others are gray.
+- "New chat" is gray, and its icon has the colours of Jelly.
+- The open project is white like the open chat, without a colour of its own, and its chats are a little further in.
+- "Recap", at the top of the activity panel and under a reply that used commands: on request, the model tells what a request has led to, with a drawing, the choices the agent made and what is worth a look. Commands and files are counted by the app. It is written only while the agent has nothing to do, stops as soon as you send a message, and the agent never reads it.
+- All the icons move as their author made them, part by part, and give under a click.
+
+### Changed
+- In the chat, the reasoning and the commands before a reply take one line, which also says what the agent is doing now. A click opens the steps, each with its reasoning, command and result.
+- A script is called "Python script" and not `python3 - <<'PY'`: the exact command is one click away, and whole when it needs your yes.
+- The settings are in three groups, "General", "Agent" and "Support", with simpler names: "AI model", "Chats and projects", "Memory and disk" (it was "Project space") and "App status". "Isolation" had one choice, now in "Chats and projects".
+
+### Fixed
+- A reply no longer stops in the middle because the chat is long: the older messages are summarized before the room for a reply gets short. "Regenerate" no longer counts the reply it replaces.
+- While a reply arrives, its text no longer shows the signs of Markdown before they take effect, tables grow by whole rows, and the lines about the reasoning no longer appear and disappear.
+- The window flickers less while the model works. The model takes most of the graphics memory, and when it runs out macOS throws frames away: now only the line that says what the agent is doing is drawn again, once a second, and no wheel turns. The reasoning follows the model only when it is open.
+- The tops of the chat, of the activity panel and of the settings have the same height, with the title in the middle.
+- The messages no longer show through the title of the chat while they scroll.
 
 ## [0.16.0] - 2026-12-30
 
