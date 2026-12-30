@@ -122,11 +122,8 @@ final class AppModel {
     @ObservationIgnored private var idle: IdleTimer
     @ObservationIgnored private var leaving: Task<Void, Never>?
 
-    private var addedProjects: [String] { didSet { defaults.set(addedProjects, forKey: "projects") } }
-
-    private var projectSettings: [String: ProjectSettings] {
-        didSet { defaults.set(try? JSONEncoder().encode(projectSettings), forKey: "projectSettings") }
-    }
+    /// The projects, their settings and the pinned ones, as they are kept.
+    let projectStore: ProjectStore
 
     @ObservationIgnored private let defaults = UserDefaults.standard
     #if SHOTS
@@ -164,16 +161,11 @@ final class AppModel {
         let minutes = defaults.double(forKey: "unloadAfter")
         unloadAfter = minutes
         idle = IdleTimer(limit: Self.limit(minutes))
-        addedProjects = defaults.stringArray(forKey: "projects") ?? []
-        let settings = defaults.data(forKey: "projectSettings").flatMap { try? JSONDecoder().decode([String: ProjectSettings].self, from: $0) } ?? [:]
-        projectSettings = settings
-        pinned = defaults.stringArray(forKey: "pinned")
-            ?? settings.compactMap { p, s in s.favoriteSince.map { (p, $0) } }.sorted { $0.1 < $1.1 }.map(\.0)
         unread = Set((defaults.stringArray(forKey: "unread") ?? []).compactMap(UUID.init))
         lima = LimaInstaller(support: support)
         workshop = Workshop(places: LimaInstaller.places(in: support), scripts: Bundle.main.resourceURL!.appending(path: "workshop"))
         light = LightMode(support: support.appending(path: "Light"), caches: caches)
-        for (p, s) in settings { light.set(s.lightFolder, for: p) }
+        projectStore = ProjectStore(defaults: defaults, light: light)
         places = Places(workshop: workshop, light: light)
         setup = WorkshopSetup(places)
         browser = BrowserSetup(workshop)
@@ -192,12 +184,7 @@ final class AppModel {
         engine.addBrowser = { [weak self] in try await self?.browser.install(in: $0) }
         engine.doorKeeper = doorKeeper
         engine.doors = { [weak self] in self?.settings($0).doors ?? [] }
-        engine.changeDoor = { [weak self] project, door, f in
-            guard let self, var d = self.settings(project).doors.first(where: { $0.id == door }) else { return }
-            let old = d
-            f(&d)
-            if d != old { self.change(project) { s in if let i = s.doors.firstIndex(where: { $0.id == door }) { s.doors[i] = d } } }
-        }
+        engine.changeDoor = { [weak self] project, door, f in self?.projectStore.changeDoor(door, of: project, f) }
         engine.keys = { [weak self] project in
             guard let self else { return [] }
             try await self.applyStart(project)
@@ -524,16 +511,16 @@ final class AppModel {
         if let selection { engine.setEffort(e, for: selection) }
     }
 
-    var projects: [String] { Set(addedProjects + engine.conversations.compactMap(\.project)).sorted { title($0).localizedStandardCompare(title($1)) == .orderedAscending } }
+    var projects: [String] { Set(projectStore.added + engine.conversations.compactMap(\.project)).sorted { title($0).localizedStandardCompare(title($1)) == .orderedAscending } }
 
-    func isLight(_ project: String) -> Bool { settings(project).lightFolder != nil }
+    func isLight(_ project: String) -> Bool { projectStore.isLight(project) }
     /// The ones that need the VM.
     var isolatedProjects: [String] { projects.filter { !isLight($0) } }
 
     /// Checks a folder for a light project. The `project` that already has one may keep it.
     func checkFolder(_ u: URL, for project: String? = nil) throws -> LightFolder {
         try LightFolder(u, kept: [Bundle.main.bundleURL, support, modelFolder] + (engineFolder.map { [$0] } ?? []),
-                        others: Dictionary(projectSettings.compactMap { p, s in p == project ? nil : s.lightFolder.map { ($0, p) } }) { a, _ in a })
+                        others: projectStore.lightFolders(except: project))
     }
 
     /// Nil when the user changes their mind.
@@ -556,7 +543,6 @@ final class AppModel {
             // They are fenced in the old folder.
             Task { await engine.sessions.stopAll(in: { $0 == project }) }
             change(project) { $0.lightFolder = new }
-            light.set(new, for: project)
             engine.moveFolder(of: project, from: old, to: new)
             Task { await setup.refresh(project) }
         } catch let e as LightFolderProblem { engine.alert = [e.title { look($0).title }, e.why, e.advice].joined(separator: "\n\n") }
@@ -564,15 +550,12 @@ final class AppModel {
     }
 
     /// On top of the sidebar, in the order the user gave them.
-    private(set) var pinned: [String] { didSet { defaults.set(pinned, forKey: "pinned") } }
+    var pinned: [String] { projectStore.pinned }
 
-    func pin(_ project: String, _ on: Bool) {
-        pinned.removeAll { $0 == project }
-        if on { pinned.append(project) }
-    }
-    func pin(_ project: String, at i: Int) { pinned.move(project, to: i) }
+    func pin(_ project: String, _ on: Bool) { projectStore.pin(project, on) }
+    func pin(_ project: String, at i: Int) { projectStore.pin(project, at: i) }
     /// Also one that is not pinned yet.
-    func pin(_ project: String, droppedAt i: Int) { pinned.place(project, at: i) }
+    func pin(_ project: String, droppedAt i: Int) { projectStore.pin(project, droppedAt: i) }
 
     func showAllChats() { openProject = nil; closeSettings() }
 
@@ -603,9 +586,9 @@ final class AppModel {
         if l.indices.contains(i + by) { selection = l[i + by].id }
     }
 
-    func settings(_ project: String) -> ProjectSettings { projectSettings[project] ?? ProjectSettings() }
+    func settings(_ project: String) -> ProjectSettings { projectStore.settings(project) }
     func look(_ project: String) -> ProjectLook { settings(project).look(project) }
-    func title(_ project: String) -> String { settings(project).title ?? project }
+    func title(_ project: String) -> String { projectStore.title(project) }
     /// Two projects with the same name would be hard to tell apart.
     func isTaken(_ title: String, except project: String? = nil) -> Bool {
         projects.contains { $0 != project && self.title($0).localizedCaseInsensitiveCompare(title) == .orderedSame }
@@ -615,8 +598,8 @@ final class AppModel {
     /// What the user has asked to delete, before the confirmation.
     var deletingProject: ChosenProject?
     /// Avoids also the projects whose chats are gone.
-    func slug(for title: String) -> String { ProjectName.slug(for: title, avoiding: Set(projects).union(projectSettings.keys)) }
-    func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { f(&projectSettings[project, default: ProjectSettings()]) }
+    func slug(for title: String) -> String { ProjectName.slug(for: title, avoiding: Set(projects).union(projectStore.all.keys)) }
+    func change(_ project: String, _ f: (inout ProjectSettings) -> Void) { projectStore.change(project, f) }
 
     func answer(_ r: SiteRequest, _ a: SiteRequest.Answer) {
         // It may have gone away while the user was clicking.
@@ -768,7 +751,7 @@ final class AppModel {
             if !projects.contains(name) {
                 change(name) { $0.take(newProject) }
             }
-            if !addedProjects.contains(name) { addedProjects.append(name) }
+            projectStore.add(name)
         }
         engine.setProject(name, for: selection)
         if openProject != nil, openProject != name { openProject = name }
@@ -781,11 +764,7 @@ final class AppModel {
         // A chat that has started keeps its project.
         if current?.messages.isEmpty != true { newChat() }
         let name = slug(for: look.cleanTitle)
-        if let folder {
-            projectSettings[name] = .light(folder.path)
-            light.set(folder.path, for: name)
-            addedProjects.append(name)
-        }
+        if let folder { projectStore.addLight(name, folder: folder.path) }
         setProject(name)
         change(name) { $0.take(look) }
         if newProject.pins { pin(name, true) }
@@ -820,10 +799,7 @@ final class AppModel {
         for d in settings(project).doors { try await doorKeeper.forget(d.id, in: project) }
         for k in settings(project).keys { try KeyStore().remove(project: project, name: k.name) }
         for c in engine.conversations where c.project == project { engine.delete(c.id); unread.remove(c.id) }
-        addedProjects.removeAll { $0 == project }
-        projectSettings[project] = nil
-        light.set(nil, for: project)
-        pin(project, false)
+        projectStore.forget(project)
         repositoryProblems[project] = nil
         if openProject == project { openProject = nil }
         if current == nil { newChat() }
