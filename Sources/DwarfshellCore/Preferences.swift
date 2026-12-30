@@ -1,23 +1,15 @@
-import AppKit
-import DwarfshellCore
+import Foundation
 import Observation
 
-enum Appearance: String, CaseIterable {
+public enum Appearance: String, CaseIterable {
     case system, light, dark
     /// Up to version 0.1 the choice was saved in Italian.
-    init(saved s: String?) { self = Self(rawValue: s ?? "") ?? ["Chiaro": .light, "Scuro": .dark][s ?? ""] ?? .system }
-    var label: LocalizedStringResource {
+    public init(saved s: String?) { self = Self(rawValue: s ?? "") ?? ["Chiaro": .light, "Scuro": .dark][s ?? ""] ?? .system }
+    public var label: LocalizedStringResource {
         switch self {
         case .system: "Same as Mac"
         case .light: "Light"
         case .dark: "Dark"
-        }
-    }
-    var native: NSAppearance? {
-        switch self {
-        case .system: nil
-        case .light: NSAppearance(named: .aqua)
-        case .dark: NSAppearance(named: .darkAqua)
         }
     }
 }
@@ -26,51 +18,51 @@ enum Appearance: String, CaseIterable {
 /// It is kept in the preferences of macOS, under the names it has always had: who already
 /// uses the app must find everything as they left it, so a name here never changes.
 @MainActor @Observable
-final class Preferences {
-    @ObservationIgnored let defaults: UserDefaults
+public final class Preferences {
+    @ObservationIgnored public let defaults: UserDefaults
 
     // MARK: The model
 
     /// Where ds4 is. Empty for the one that comes with the app.
-    var folder: String { didSet { defaults.set(folder, forKey: "folder") } }
+    public var folder: String { didSet { defaults.set(folder, forKey: "folder") } }
     /// False while the folder is only the one the app found by itself.
-    var hasChosenFolder: Bool { defaults.object(forKey: "folder") != nil }
-    var context: Int { didSet { defaults.set(context, forKey: "context") } }
-    var mtp: Bool { didSet { defaults.set(mtp, forKey: "mtp") } }
-    var tuning: ModelTuning { didSet { defaults.set(try? JSONEncoder().encode(tuning), forKey: "modelTuning") } }
+    public var hasChosenFolder: Bool { defaults.object(forKey: "folder") != nil }
+    public var context: Int { didSet { defaults.set(context, forKey: "context") } }
+    public var mtp: Bool { didSet { defaults.set(mtp, forKey: "mtp") } }
+    public var tuning: ModelTuning { didSet { defaults.set(try? JSONEncoder().encode(tuning), forKey: "modelTuning") } }
     /// The model that each file turned out to be, once ds4 has loaded it: needed before the next start.
-    var knownModels: [String: String] { didSet { defaults.set(knownModels, forKey: "knownModels") } }
+    public var knownModels: [String: String] { didSet { defaults.set(knownModels, forKey: "knownModels") } }
     /// Minutes without use before the model leaves the memory. 0: never.
-    var unloadAfter: Double { didSet { defaults.set(unloadAfter, forKey: "unloadAfter") } }
+    public var unloadAfter: Double { didSet { defaults.set(unloadAfter, forKey: "unloadAfter") } }
 
     // MARK: Chats and projects
 
-    var newEffort: Effort { didSet { defaults.set(newEffort.rawValue, forKey: "effort") } }
-    var newProject: ProjectStart { didSet { defaults.set(try? JSONEncoder().encode(newProject), forKey: "newProject") } }
-    var commandsPerRequest: Int { didSet { defaults.set(commandsPerRequest, forKey: "commandsPerRequest") } }
+    public var newEffort: Effort { didSet { defaults.set(newEffort.rawValue, forKey: "effort") } }
+    public var newProject: ProjectStart { didSet { defaults.set(try? JSONEncoder().encode(newProject), forKey: "newProject") } }
+    public var commandsPerRequest: Int { didSet { defaults.set(commandsPerRequest, forKey: "commandsPerRequest") } }
 
     // MARK: The app
 
-    var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance") } }
-    var notifiesQuestions: Bool { didSet { defaults.set(notifiesQuestions, forKey: "notifiesQuestions") } }
-    var notifiesEnd: Bool { didSet { defaults.set(notifiesEnd, forKey: "notifiesEnd") } }
-    var allowsPhones: Bool { didSet { defaults.set(allowsPhones, forKey: "allowsPhones") } }
-    var notifiesPhones: Bool { didSet { defaults.set(notifiesPhones, forKey: "notifiesPhones") } }
-    var staysAwake: Bool { didSet { defaults.set(staysAwake, forKey: "staysAwake") } }
+    public var appearance: Appearance { didSet { defaults.set(appearance.rawValue, forKey: "appearance") } }
+    public var notifiesQuestions: Bool { didSet { defaults.set(notifiesQuestions, forKey: "notifiesQuestions") } }
+    public var notifiesEnd: Bool { didSet { defaults.set(notifiesEnd, forKey: "notifiesEnd") } }
+    public var allowsPhones: Bool { didSet { defaults.set(allowsPhones, forKey: "allowsPhones") } }
+    public var notifiesPhones: Bool { didSet { defaults.set(notifiesPhones, forKey: "notifiesPhones") } }
+    public var staysAwake: Bool { didSet { defaults.set(staysAwake, forKey: "staysAwake") } }
 
     // MARK: The window, as the user left it
 
-    var openChat: UUID? { didSet { defaults.set(openChat?.uuidString, forKey: "openChat") } }
-    var openProject: String? { didSet { defaults.set(openProject, forKey: "openProject") } }
-    var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
+    public var openChat: UUID? { didSet { defaults.set(openChat?.uuidString, forKey: "openChat") } }
+    public var openProject: String? { didSet { defaults.set(openProject, forKey: "openProject") } }
+    public var unread: Set<UUID> { didSet { defaults.set(unread.map(\.uuidString), forKey: "unread") } }
     /// The panel of the project. Its name is of when it only showed the activity.
-    var showsPanel: Bool { didSet { defaults.set(showsPanel, forKey: "showsActivity") } }
-    var panelSection: String { didSet { defaults.set(panelSection, forKey: "panelSection") } }
+    public var showsPanel: Bool { didSet { defaults.set(showsPanel, forKey: "showsActivity") } }
+    public var panelSection: String { didSet { defaults.set(panelSection, forKey: "panelSection") } }
     /// Nil on a Mac that has never opened the app, or that used a version without the first steps.
-    var welcomed: Bool? { didSet { defaults.set(welcomed, forKey: "welcomed") } }
+    public var welcomed: Bool? { didSet { defaults.set(welcomed, forKey: "welcomed") } }
 
     /// `found` is the ds4 that the app sees on this Mac, for who has not chosen one.
-    init(defaults: UserDefaults = .standard, folder found: @autoclosure () -> String?) {
+    public init(defaults: UserDefaults = .standard, folder found: @autoclosure () -> String?) {
         self.defaults = defaults
         defaults.register(defaults: ["context": 32_768, "mtp": true, "newAllowsPackages": true, "commandsPerRequest": 25, "unloadAfter": 5, "notifiesQuestions": true, "notifiesEnd": true, "notifiesPhones": true])
         folder = defaults.string(forKey: "folder") ?? found() ?? ""

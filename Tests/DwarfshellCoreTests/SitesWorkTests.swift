@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 @testable import DwarfshellCore
-@testable import DwarfshellMac
 
 /// The work behind the "Sites" tab, on a light project: its sites are kept on the Mac, so no VM is needed.
 @Suite @MainActor struct SitesWorkTests {

@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 @testable import DwarfshellCore
-@testable import DwarfshellMac
 
 @Suite @MainActor struct PreferencesTests {
     private let name = "dwarfshell-tests-\(UUID().uuidString)"

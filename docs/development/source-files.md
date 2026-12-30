@@ -18,9 +18,9 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/ProjectStore.swift` | Keeps the projects, their settings and the pinned ones in the preferences, and is the only one that tells the light projects where their folder is |
 | `Sources/DwarfshellCore/ProjectLife.swift` | A project from when it is created to when it is deleted: its name, the values it starts with, the code it begins with, and everything that goes when it goes |
 | `Sources/DwarfshellMac/AppModel.swift` | What the views know of the app: which chat and which project are on screen, the message being written, and the way to everything else |
-| `Sources/DwarfshellMac/Preferences.swift` | What the user chose for the whole app and what the window was showing, under the names they have always had in the preferences of macOS |
-| `Sources/DwarfshellMac/ModelLife.swift`, `Sources/DwarfshellCore/EngineFolders.swift` | The model in memory: with what it starts, when it starts again, when it rests and comes back. And where ds4 and its model are on the Mac |
-| `Sources/DwarfshellMac/SitesWork.swift` | The work behind the views of the web of a project, apart from them: the sites and what the user changes in them, the site packs, the list of the visited sites and the picture of the agent's browser |
+| `Sources/DwarfshellCore/Preferences.swift`, `Sources/DwarfshellMac/AppearanceLook.swift` | What the user chose for the whole app and what the window was showing, under the names they have always had in the preferences of macOS. The second says what macOS calls the light and the dark look |
+| `Sources/DwarfshellCore/ModelLife.swift`, `Sources/DwarfshellCore/EngineFolders.swift` | The model in memory: with what it starts, when it starts again, when it rests and comes back. And where ds4 and its model are on the Mac |
+| `Sources/DwarfshellCore/SitesWork.swift`, `Sources/DwarfshellMac/BrowserMirrorWork.swift` | The work behind the views of the web of a project, apart from them: the sites and what the user changes in them, the site packs, the list of the visited sites. The second keeps the picture of the agent's browser, which only the Mac app draws |
 | `Sources/DwarfshellMac/AttachedFile.swift` | Reads a file to send with a message: the text whole, an image made small enough |
 | `Sources/DwarfshellCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
 | `Sources/DwarfshellCore/ReplyReader.swift` | Puts one reply of the model together from the pieces the server sends: thought, text, calls, tokens, and the thought that goes round in circles |
