@@ -906,12 +906,6 @@ public final class ChatEngine {
         save(id)
     }
 
-    private struct Reply {
-        var reasoning = "", content = "", finish = "", looped = false
-        var calls: [Int: ToolCall] = [:]
-        var stats = TurnStats()
-    }
-
     /// Returns the commands the model asks for, if any.
     private func reply(_ id: UUID) async -> [ToolCall] {
         guard let first = conversation(id) else { return [] }
@@ -928,15 +922,15 @@ public final class ChatEngine {
             $0.messages.append(m)
         }
 
-        var r = Reply(), calls: [ToolCall] = []
+        var r = ReplyReader(escapesLoops: true), calls: [ToolCall] = []
         do {
             for attempt in 0..<3 {
                 guard let c = conversation(id) else { return [] }
-                r = Reply()
+                r = ReplyReader(escapesLoops: attempt < 2)
                 activity = .reading
                 try await receive(client.stream(c.wireMessages(upTo: c.messages.count - 1),
                                                 effort: c.effort, maxTokens: room, tool: tool, light: c.isLight == true, sessions: c.hasSessions == true, doors: c.doorTools ?? []),
-                                  into: &r, id: id, escapeLoops: attempt < 2)
+                                  into: &r, id: id)
                 if !r.looped { break }
                 // The API cannot close a thought from outside, so ask again
                 // with a note. It becomes part of the fixed history.
@@ -946,8 +940,7 @@ public final class ChatEngine {
                     $0.messages[$0.messages.count - 1].reasoning = ""
                 }
             }
-            // A call cut short by the token limit must not reach the user.
-            if tool, r.finish == "tool_calls" { calls = r.calls.sorted { $0.key < $1.key }.map(\.value) }
+            if tool { calls = r.calls }
             update(id) {
                 let i = $0.messages.count - 1
                 if !calls.isEmpty { $0.messages[i].toolCalls = calls }
@@ -974,11 +967,10 @@ public final class ChatEngine {
         return []
     }
 
-    private func receive(_ stream: AsyncThrowingStream<ChatEvent, Error>, into r: inout Reply,
-                         id: UUID, escapeLoops: Bool) async throws {
+    /// Reads a reply to its end, showing it as it comes.
+    private func receive(_ stream: AsyncThrowingStream<ChatEvent, Error>, into r: inout ReplyReader, id: UUID) async throws {
         let clock = ContinuousClock(), start = clock.now
         var firstToken: ContinuousClock.Instant?, shown = start
-        var loops = LoopDetector()
         func show() { incoming.reasoning = r.reasoning; incoming.text = r.content }
         defer {
             update(id) {
@@ -987,41 +979,23 @@ public final class ChatEngine {
             }
             incoming = Incoming()
         }
-        events: for try await e in stream {
+        for try await e in stream {
             var changed = false
-            switch e {
-            case .reasoning(let s):
-                r.reasoning += s
+            switch r.take(e) {
+            case .thought:
                 changed = activity != .thinking
                 if changed { activity = .thinking }
-                if escapeLoops, loops.append(s) { r.looped = true; break events }
-            case .content(let s):
-                r.content += s
+            case .text:
                 changed = activity != .answering
                 if changed { activity = .answering }
-            case .toolCall(let i, let callID, let name, let arguments):
-                var c = r.calls[i] ?? ToolCall(id: "", name: "", arguments: "")
-                c.id += callID; c.name += name; c.arguments += arguments
-                r.calls[i] = c
-            case .finish(let s): r.finish = s
-            case .usage(let p, let cached, let n):
-                r.stats.promptTokens = p
-                r.stats.cachedTokens = cached
-                r.stats.completionTokens = n
+            case .other: break
             }
-            if firstToken == nil, !(r.reasoning.isEmpty && r.content.isEmpty) { firstToken = clock.now }
-            // The model leaves little of the graphics memory: when it runs out, macOS
-            // throws frames away, so the fewer the better. Seven a second are enough
-            // to follow a reply, two for a thought. A long text takes longer to lay out.
-            let pause = r.content.isEmpty ? 500 : min(140 + r.content.utf8.count / 100, 300)
-            if changed || clock.now - shown > .milliseconds(pause) { show(); shown = clock.now }
+            if r.looped { break }
+            if firstToken == nil, !r.isEmpty { firstToken = clock.now }
+            if changed || clock.now - shown > r.pause { show(); shown = clock.now }
         }
         try Task.checkCancellation()
-        if let firstToken {
-            r.stats.firstTokenSeconds = (firstToken - start) / .seconds(1)
-            let t = (clock.now - firstToken) / .seconds(1)
-            if t > 0 { r.stats.tokensPerSecond = Double(r.stats.completionTokens) / t }
-        }
+        if let firstToken { r.time(first: firstToken - start, rest: clock.now - firstToken) }
     }
 
     // MARK: Compaction
