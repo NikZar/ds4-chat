@@ -182,8 +182,8 @@ struct Step<Content: View>: View {
         HStack(alignment: .top, spacing: 14) {
             Group {
                 switch state {
-                case .done: Image(jelly: .check, size: 22).accessibilityLabel("Done")
-                case .attention: Image(jelly: .warning, size: 22).accessibilityLabel("Needs attention")
+                case .done: EnteringIcon(jelly: .check, size: 22).accessibilityLabel("Done")
+                case .attention: EnteringIcon(jelly: .warning, size: 22).accessibilityLabel("Needs attention")
                 case .working: ProgressView().controlSize(.small)
                 case .todo: Circle().strokeBorder(Color.iconModel, lineWidth: 2).frame(width: 20, height: 20).accessibilityLabel("To do")
                 case .later: Circle().strokeBorder(.quaternary, lineWidth: 2).frame(width: 20, height: 20).accessibilityLabel("Later")

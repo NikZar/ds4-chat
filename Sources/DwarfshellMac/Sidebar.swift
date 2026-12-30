@@ -206,16 +206,49 @@ struct SidebarRow<Label: View>: View {
 private struct ProjectRow: View {
     @Environment(AppModel.self) private var model
     let project: String
+    @State private var hovering = false
 
     var body: some View {
         SidebarRow(isSelected: false) { model.open(project) } label: { plays in
             ProjectIcon(project: project, size: 15, plays: plays, muted: true).frame(width: 20)
             Text(verbatim: model.title(project)).fontWeight(.medium).lineLimit(1)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
-            Spacer(minLength: 0)
-            Waiting(project: project)
+            // Room for the options that come with the pointer.
+            Spacer(minLength: hovering ? 76 : 0)
+            if !hovering { Waiting(project: project) }
         }
+        .overlay(alignment: .trailing) { if hovering { ProjectOptions(project: project).padding(.trailing, 5) } }
+        .onHover { hovering = $0 }
         .contextMenu { ProjectActions(project: project) }
+    }
+}
+
+/// What can be done with a project from its line: they come when the pointer is there, and the menu of the right click has them all.
+private struct ProjectOptions: View {
+    @Environment(AppModel.self) private var model
+    let project: String
+    @State private var over: Int?
+    @State private var plays = 0
+
+    var body: some View {
+        let pinned = model.pinned.contains(project)
+        HStack(spacing: 2) {
+            Button { model.newChat(in: project) } label: { MovingIcon(jelly: .plus, plain: over != 0, size: 13, plays: plays).frame(width: 24, height: 24) }
+                .buttonStyle(.jelly).background(.primary.opacity(over == 0 ? 0.07 : 0), in: .rect(cornerRadius: 6))
+                .onHover { over = $0 ? 0 : (over == 0 ? nil : over); if $0 { plays += 1 } }
+                .help("New chat in this project").accessibilityLabel("New chat in this project")
+            Button(pinned ? "Remove from Pinned" : "Add to Pinned", jelly: .pin, plain: !pinned && over != 1) { model.pin(project, !pinned) }
+                .labelStyle(.iconOnly).buttonStyle(.jelly).frame(width: 24, height: 24)
+                .background(.primary.opacity(over == 1 ? 0.07 : 0), in: .rect(cornerRadius: 6))
+                .onHover { over = $0 ? 1 : (over == 1 ? nil : over) }
+                .help(pinned ? "Remove from Pinned" : "Keep at the Top of the Sidebar")
+            // The borderless style of menus would give the gray icon the accent color.
+            Menu("More", jelly: .more, plain: over != 2) { ProjectActions(project: project) }
+                .labelStyle(.iconOnly).menuStyle(.button).buttonStyle(.jelly).menuIndicator(.hidden).fixedSize().frame(width: 24, height: 24)
+                .background(.primary.opacity(over == 2 ? 0.07 : 0), in: .rect(cornerRadius: 6))
+                .onHover { over = $0 ? 2 : (over == 2 ? nil : over) }
+        }
+        .foregroundStyle(.secondary)
     }
 }
 
@@ -316,9 +349,7 @@ struct ProjectTile: View {
 private struct ProjectHeader: View {
     @Environment(AppModel.self) private var model
     let project: String
-    // Gray until the pointer arrives, so that the project's own icon stands out. The pin of a pinned project keeps its color.
-    @State private var overPin = false
-    @State private var overMore = false
+    @State private var hovering = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -332,16 +363,13 @@ private struct ProjectHeader: View {
                 ProjectIcon(project: project, size: 16).frame(width: 20)
                 Text(verbatim: model.title(project)).font(.title3.weight(.semibold)).lineLimit(1)
                 Spacer()
-                let pinned = model.pinned.contains(project)
-                Button(pinned ? "Remove from Pinned" : "Add to Pinned", jelly: .pin, plain: !pinned && !overPin) { model.pin(project, !pinned) }
-                    .labelStyle(.iconOnly).buttonStyle(.jelly).foregroundStyle(.secondary).onHover { overPin = $0 }
-                    .help(pinned ? "Remove from Pinned" : "Keep at the Top of the Sidebar")
-                // The borderless style of menus would give the gray icon the accent color.
-                Menu("More", jelly: .more, plain: !overMore) { ProjectActions(project: project) }
-                    .labelStyle(.iconOnly).menuStyle(.button).buttonStyle(.jelly).menuIndicator(.hidden).fixedSize()
-                    .foregroundStyle(.secondary).onHover { overMore = $0 }
+                // Only with the pointer here, so that the project's own icon stands out.
+                if hovering { ProjectOptions(project: project) }
             }
-            .padding(.horizontal, 8).frame(minHeight: 34)
+            .padding(.leading, 8).padding(.trailing, 5).frame(maxWidth: .infinity, minHeight: 34)
+            .contentShape(.rect)
+            .onHover { hovering = $0 }
+            .contextMenu { ProjectActions(project: project) }
         }
         .padding(.top, 8).padding(.bottom, 6)
     }
@@ -353,6 +381,7 @@ private struct ProjectActions: View {
 
     var body: some View {
         let pinned = model.pinned.contains(project)
+        Button(inMenu: "New chat in this project", jelly: .plus) { model.newChat(in: project) }
         Button(inMenu: pinned ? "Remove from Pinned" : "Add to Pinned", jelly: .pin, plain: pinned) { model.pin(project, !pinned) }
         Button(inMenu: "Customize…", jelly: .palette) { model.customizing = ChosenProject(id: project) }
         Divider()

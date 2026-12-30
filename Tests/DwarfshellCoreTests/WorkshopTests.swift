@@ -88,7 +88,7 @@ private func executable(_ text: String, _ url: URL) throws {
         esac
         """#
 
-    private func make(timeout: Duration = .seconds(20), list: String = "lab4 Running 0") throws -> (Workshop, URL) {
+    private func make(timeout: Duration = .seconds(20), list: String = "dwarfshell-linux Running 0") throws -> (Workshop, URL) {
         let d = try temporary()
         try executable(Self.fake, d.appending(path: "limactl"))
         for (n, t) in ["list": list, "out": "hello\n", "check.sh": "#", "check": ""] {
@@ -109,8 +109,8 @@ private func executable(_ text: String, _ url: URL) throws {
     }
 
     @Test func offMeansNothingRuns() async throws {
-        for (list, check, word) in [("lab4 Stopped 0", "", "is off"), ("lab2 Running 1", "", "not exist"), ("lab4 Running 1", "", "folders of the Mac"),
-                                    ("lab4 Running 0", "21", "isolate"), ("lab4 Running 0", "22", "prepared"), ("lab4 Running 0", "23", "is off")] {
+        for (list, check, word) in [("dwarfshell-linux Stopped 0", "", "is off"), ("lab2 Running 1", "", "not exist"), ("dwarfshell-linux Running 1", "", "folders of the Mac"),
+                                    ("dwarfshell-linux Running 0", "21", "isolate"), ("dwarfshell-linux Running 0", "22", "prepared"), ("dwarfshell-linux Running 0", "23", "is off")] {
             let (w, d) = try make(list: list)
             try check.write(to: d.appending(path: "check"), atomically: true, encoding: .utf8)
             let r = await w.run("ls", in: "test", limit: 9000)
@@ -122,11 +122,11 @@ private func executable(_ text: String, _ url: URL) throws {
     @MainActor @Test func theStatusTellsFaultsFromRest() async throws {
         // What Lima and the VM say, then: the VM, the project, faults with and without projects.
         let cases: [(String, String, VMState, ProjectHealth?, Int, Int)] = [
-            ("lab4 Running 0", "", .on, .ready, 0, 0), ("lab4 Stopped 0", "", .off, nil, 0, 0),
-            ("lab2 Running 0", "", .missing, nil, 1, 0), ("lab4 Running 1", "", .exposed, nil, 1, 1),
-            ("lab4 Running 0", "21", .on, .networkOpen, 1, 1), ("lab4 Running 0", "22", .on, .notPrepared, 0, 0),
-            ("lab4 Running 0", "23", .on, .stopped, 0, 0), ("lab4 Running 0", "24", .on, .noGuardian, 1, 1),
-            ("lab4 Running 0", "25", .on, .outdated, 0, 0), ("lab4 Running 0", "9", .on, .noAnswer, 1, 1),
+            ("dwarfshell-linux Running 0", "", .on, .ready, 0, 0), ("dwarfshell-linux Stopped 0", "", .off, nil, 0, 0),
+            ("lab2 Running 0", "", .missing, nil, 1, 0), ("dwarfshell-linux Running 1", "", .exposed, nil, 1, 1),
+            ("dwarfshell-linux Running 0", "21", .on, .networkOpen, 1, 1), ("dwarfshell-linux Running 0", "22", .on, .notPrepared, 0, 0),
+            ("dwarfshell-linux Running 0", "23", .on, .stopped, 0, 0), ("dwarfshell-linux Running 0", "24", .on, .noGuardian, 1, 1),
+            ("dwarfshell-linux Running 0", "25", .on, .outdated, 0, 0), ("dwarfshell-linux Running 0", "9", .on, .noAnswer, 1, 1),
         ]
         for (list, check, vm, project, needed, not) in cases {
             let (w, d) = try make(list: list)
@@ -150,7 +150,7 @@ private func executable(_ text: String, _ url: URL) throws {
     }
 
     @Test func deletesOnlyWithTheVMOn() async throws {
-        func delete(_ project: String, list: String = "lab4 Running 0", status: String = "0") async throws -> (String?, Bool) {
+        func delete(_ project: String, list: String = "dwarfshell-linux Running 0", status: String = "0") async throws -> (String?, Bool) {
             let (w, d) = try make(list: list)
             try status.write(to: d.appending(path: "check"), atomically: true, encoding: .utf8)
             try "THE SCRIPT".write(to: d.appending(path: "delete-project.sh"), atomically: true, encoding: .utf8)
@@ -163,7 +163,7 @@ private func executable(_ text: String, _ url: URL) throws {
         #expect(failed.0?.contains("cannot be removed") == true && failed.1)
         // No VM, nothing to delete.
         #expect(try await delete("gone", list: "lab2 Running 0") == (nil, false))
-        for (p, list) in [("gone", "lab4 Stopped 0"), ("gone", "lab4 Running 1"), ("../x", "lab4 Running 0"), ("", "lab4 Running 0")] {
+        for (p, list) in [("gone", "dwarfshell-linux Stopped 0"), ("gone", "dwarfshell-linux Running 1"), ("../x", "dwarfshell-linux Running 0"), ("", "dwarfshell-linux Running 0")] {
             let r = try await delete(p, list: list)
             #expect(r.0 != nil && !r.1, "\(p) \(list)")
         }
@@ -185,8 +185,22 @@ private func executable(_ text: String, _ url: URL) throws {
         #expect(FileManager.default.fileExists(atPath: d2.appending(path: "stopped").path))
     }
 
+    @Test(.timeLimit(.minutes(1))) @MainActor func theVMIsPreparedWithoutAProject() async throws {
+        for (end, step) in [("", WorkshopSetup.VMStep.idle), ("echo broken; exit 3", .failed("Preparation failed. broken"))] {
+            let (w, d) = try make()
+            try executable("#!/bin/bash\nd=$(dirname \"$0\"); echo \"$#\" > \"$d/prepared\"; echo '==> Step'\n\(end)\n", d.appending(path: "prepare-environment.sh"))
+            let s = WorkshopSetup(w)
+            s.prepareVM { try await w.prepareVM(progress: $0) }
+            #expect(s.isPreparing)
+            for _ in 0..<300 where s.isPreparing { try await Task.sleep(for: .milliseconds(20)) }
+            #expect(s.vm == step)
+            // Only the name of the VM: no project is prepared.
+            #expect(try String(contentsOf: d.appending(path: "prepared"), encoding: .utf8) == "1\n")
+        }
+    }
+
     @Test(.timeLimit(.minutes(1))) @MainActor func newProjectsPrepareThemselvesUnlessTheVMIsMissing() async throws {
-        for (list, prepared) in [("lab4 Running 0", true), ("lab2 Running 1", false)] {
+        for (list, prepared) in [("dwarfshell-linux Running 0", true), ("lab2 Running 1", false)] {
             let (w, d) = try make(list: list)
             try "22".write(to: d.appending(path: "check"), atomically: true, encoding: .utf8)
             try executable("#!/bin/bash\nd=$(dirname \"$0\"); echo \"$1 $2\" > \"$d/prepared\"; echo '==> Step'; : > \"$d/check\"\n",
@@ -196,7 +210,7 @@ private func executable(_ text: String, _ url: URL) throws {
             for _ in 0..<300 where s.isPreparing { try await Task.sleep(for: .milliseconds(20)) }
             #expect(FileManager.default.fileExists(atPath: d.appending(path: "prepared").path) == prepared)
             if prepared { #expect(s.state("test") == .ready) }
-            else { #expect(s.state("test") == .missingVM("The virtual machine lab4 does not exist yet")) }
+            else { #expect(s.state("test") == .missingVM("The virtual machine dwarfshell-linux does not exist yet")) }
         }
     }
 

@@ -47,7 +47,7 @@ import Testing
         #!/bin/bash
         d=$(dirname "$0")
         case "$1" in
-            list) cat "$d/other"; echo "lab4 $(cat "$d/status") $(cat "$d/memory") $(cat "$d/disk") $d"; exit ;;
+            list) cat "$d/other"; echo "dwarfshell-linux $(cat "$d/status") $(cat "$d/memory") $(cat "$d/disk") $d"; exit ;;
             shell) case "$*" in
                 *"python3 -I -") cat >/dev/null; cat "$d/use"; exit ;;
                 esac ;;
@@ -83,14 +83,14 @@ import Testing
     }
 
     @Test func restartsOnlyWhenNeeded() async throws {
-        let edit = "edit --tty=false --memory=6 --disk=30 lab4", stop = "stop --tty=false lab4", start = "start --tty=false lab4"
+        let edit = "edit --tty=false --memory=6 --disk=30 dwarfshell-linux", stop = "stop --tty=false dwarfshell-linux", start = "start --tty=false dwarfshell-linux"
         let (w, asked) = try make()
         try await w.resize(to: SpaceSize(memory: 6, disk: 30, programs: 12)) { _ in }
         #expect(asked() == [stop, edit, start])
 
         let (w2, asked2) = try make()
         try await w2.resize(to: SpaceSize(memory: 4, disk: 30, programs: 16)) { _ in }
-        #expect(asked2() == ["shell --start=false --workdir / lab4 sudo -n /snap/bin/lxc storage set workshop size=16GiB"])
+        #expect(asked2() == ["shell --start=false --workdir / dwarfshell-linux sudo -n /snap/bin/lxc storage set workshop size=16GiB"])
 
         // A VM that was off stays off.
         let (w3, asked3) = try make(["status": "Stopped"])
@@ -107,7 +107,7 @@ import Testing
         // It does not stop: never forced, never changed.
         let (w2, asked2) = try make(["stuck": ""])
         await #expect(throws: ChatError.self) { try await w2.resize(to: new) { _ in } }
-        #expect(asked2() == ["stop --tty=false lab4"])
+        #expect(asked2() == ["stop --tty=false dwarfshell-linux"])
         // A choice that cannot be undone, or does not fit, asks for nothing.
         let (w3, asked3) = try make()
         await #expect(throws: ChatError.self) { try await w3.resize(to: SpaceSize(memory: 4, disk: 20, programs: 12)) { _ in } }

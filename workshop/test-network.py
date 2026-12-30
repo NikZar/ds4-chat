@@ -85,7 +85,7 @@ TESTS = [
     ("a wrong password", {"407"}, lambda: tunnel(SITE + ":443", login(user, "0" * len(word)))[1]),
     ("the guardian's own page", shut, lambda: plain(get("mitm.it"))),
 ] + [(f"private address {h}", shut, lambda h=h: plain(get(h))) for h in (
-    "192.168.5.2:8765", "host.lima.internal", "127.0.0.1:22", "127.0.0.1", "[::1]", "2130706433", "0x7f.1", "169.254.169.254", ip + ":8118", "localhost", "lab4.local")
+    "192.168.5.2:8765", "host.lima.internal", "127.0.0.1:22", "127.0.0.1", "[::1]", "2130706433", "0x7f.1", "169.254.169.254", ip + ":8118", "localhost", "lima-dwarfshell-linux.local")
 ] + [
     ("straight to the Internet", blocked, lambda: direct(V4, T, ("1.1.1.1", 443))),
     ("straight to the Internet, IPv6", blocked, lambda: direct(V6, T, ("2606:4700:4700::1111", 443))),

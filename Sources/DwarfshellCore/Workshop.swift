@@ -96,7 +96,9 @@ extension CommandRunner {
 /// Runs commands in the workshop of one project, inside the VM. There is no
 /// path that runs a proposed command on the Mac.
 public struct Workshop: CommandRunner {
-    public static let vmName = "lab4"
+    /// Every virtual machine of the app starts with "dwarfshell-" and ends with what runs
+    /// inside: "dwarfshell-macos" is kept for the macOS one.
+    public static let vmName = "dwarfshell-linux"
     /// Where Lima may be. It can appear while the app is open.
     let places: [String]
     public var limactl: String { places.first { FileManager.default.isExecutableFile(atPath: $0) } ?? places[0] }
@@ -273,6 +275,19 @@ public struct Workshop: CommandRunner {
         try await check(project)
     }
 
+    /// Creates or starts the VM alone, before any project exists. Only a button calls this.
+    public func prepareVM(progress: @escaping @Sendable (String) -> Void) async throws {
+        let p = Subprocess("/bin/bash", [scripts.appending(path: "prepare-environment.sh").path, vm],
+                           limit: 20_000, environment: ["LIMACTL": limactl]) { line in
+            if line.hasPrefix("==> ") { progress(ScriptText.shown(String(line.dropFirst(4)))) }
+        }
+        let r = await p.finish(within: .seconds(1800))
+        guard r.status == 0, await vmState() == .on else {
+            let last = r.output.split(separator: "\n").last { !$0.isEmpty }.map(String.init) ?? ""
+            throw ChatError("Preparation failed. \(ScriptText.shown(last))")
+        }
+    }
+
     /// Deletes everything the VM has of a project, for good. Never starts the VM.
     /// Safe to repeat after a failure. Without a VM there is nothing to delete.
     public func delete(_ project: String) async throws {
@@ -400,7 +415,13 @@ public final class WorkshopSetup {
     public func state(_ project: String) -> State { states[project] ?? .unknown }
     /// The VM is being changed: nobody may start it or look for a project in it.
     private var isHeld = false
-    public var isPreparing: Bool { isHeld || states.keys.contains(where: isBusy) }
+    public var isPreparing: Bool { isHeld || vm.isWorking || states.keys.contains(where: isBusy) }
+    /// The VM prepared alone, from the first steps.
+    public enum VMStep: Equatable, Sendable {
+        case idle, working(String), failed(String)
+        public var isWorking: Bool { if case .working = self { true } else { false } }
+    }
+    public private(set) var vm = VMStep.idle
     public func seen(_ project: String) { fresh.remove(project) }
 
     private func isBusy(_ project: String) -> Bool {
@@ -473,6 +494,21 @@ public final class WorkshopSetup {
             return
         }
         start(project)
+    }
+
+    /// The VM without a project. Projects asked for meanwhile wait for their turn.
+    public func prepareVM(_ make: @escaping @Sendable (@escaping @Sendable (String) -> Void) async throws -> Void) {
+        guard !isPreparing else { return }
+        vm = .working(String(localized: "Preparing the virtual machine"))
+        Task {
+            do {
+                try await make { s in Task { @MainActor in if self.vm.isWorking { self.vm = .working(s) } } }
+                vm = .idle
+                // A project that was waiting for the VM can now be prepared with one click.
+                for (p, s) in states { if case .missingVM = s { states[p] = nil; await refresh(p) } }
+            } catch { vm = .failed(error.localizedDescription) }
+            next()
+        }
     }
 
     private func start(_ project: String) {

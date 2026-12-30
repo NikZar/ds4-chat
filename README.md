@@ -62,10 +62,11 @@ None of its code is in this repository. `release.sh` makes the file of the downl
 
 ### 2. The model
 
-The first time it opens, the app explains what it does and what it stands on, and suggests the version of the model
-that suits the memory of the Mac: read its license, linked there and in [CREDITS.md](CREDITS.md), then press "Download the
+The first time it opens, the app says what it does, in four short steps, and right after the welcome suggests the version of
+the model that suits the memory of the Mac: read its license, linked there and in [CREDITS.md](CREDITS.md), then press "Download the
 Model". It can take hours. You can pause it: what has arrived stays, also if you quit. At the end the app checks the file
 against the fingerprint of the original, and loads it. When the icon turns white, write a message. For chats this is all.
+While it downloads, the next step, "Where the agent works", can prepare the virtual machine of the isolated projects.
 The "Help" menu shows the first steps again.
 
 **With a ds4 of your own.** If the app finds one with its model in a folder next to it, or in `~/ds4-stack`, it uses that.
@@ -73,15 +74,16 @@ You can also choose the folder in the settings, "AI model", and go back to the i
 
 ### 3. Isolated projects
 
-Projects need [Lima](https://github.com/lima-vm/lima), which runs the virtual machine. If it is missing, press "Install Lima" in
-the first steps, in "Status" or under the message: the app downloads the official release, checks its fingerprint and puts it
+Projects need [Lima](https://github.com/lima-vm/lima), which runs the virtual machine. "Prepare the Virtual Machine" in the
+first steps installs Lima and creates the virtual machine in one go, before any project exists. Later, press "Install Lima" in
+"Status" or under the message: the app downloads the official release, checks its fingerprint and puts it
 in `Lima` in the [data folder](#data), about 115 MB. This needs macOS 26. On an older one use
 [Homebrew](https://brew.sh): `brew install lima`. A Lima from Homebrew is always used first.
 
-In a new chat, open the menu under the message, choose "New project…", give it a name and keep "Isolated project". The first
-time, choose "Create the virtual machine…" and confirm. The app then installs the rest by itself,
-inside the virtual machine and not on the Mac: Ubuntu, LXD, Workshop and mitmproxy. It takes several
-minutes, only once.
+In a new chat, open the menu under the message, choose "New project…", give it a name and keep "Isolated project". If you
+did not prepare the virtual machine in the first steps, choose "Create the virtual machine…" and confirm. Either way the app
+installs the rest by itself, inside the virtual machine and not on the Mac: Ubuntu, LXD, Workshop and mitmproxy. It takes
+several minutes, only once.
 
 To check it, ask in the project: "Create a file hello.txt and show me what is in it". The command
 appears in the chat and runs in the workshop.
@@ -130,7 +132,8 @@ To delete one project: right click on it, "Delete the project…". Its environme
 keys go for good; a repository on the Internet stays as it is.
 
 To remove everything: delete the two folders and `~/Library/Application Support/Dwarfshell`, then
-`limactl delete --force lab4`. This also deletes the files of the projects.
+`limactl delete --force dwarfshell-linux`. This also deletes the files of the projects. In older versions the
+virtual machine was called `lab4`: if `limactl list` still shows it, delete it the same way.
 
 ## How it starts
 
@@ -221,7 +224,7 @@ flowchart TB
         filter["Site filter, inside the app"]
         doors["Doors, inside the app:<br/>actions of the services you connect"]
     end
-    subgraph vm["Virtual machine lab4"]
+    subgraph vm["Virtual machine dwarfshell-linux"]
         guardian["Site guardian"]
         rules[("Choices for each project,<br/>sites you block,<br/>dangerous sites")]
         room[("Memory, disk and<br/>space for installed programs,<br/>shared by all projects")]
@@ -1039,11 +1042,11 @@ an answer, the errors and what the agent writes on its way always stay in sight.
 Under the message, the name of the project opens the panel on the right, with files, sites, doors,
 programs, versions, repository and keys.
 
-There is a single Lima virtual machine (`lab4`), shared by the whole app. Inside, each project has its
+There is a single Lima virtual machine (`dwarfshell-linux`), shared by the whole app. Inside, each project has its
 own Canonical Workshop, which sees only the folder `~/projects/NAME` of the VM, mounted as `/project`.
 A new project is prepared right away; for the others there is "Prepare the environment", which starts
 what is missing. If the VM itself is missing, the app asks before downloading and creating it (about
-8 GB of disk). Lima is needed: the app can install it. A command never starts anything: if the
+8 GB of disk); the first steps can create it earlier, with no project yet. Lima is needed: the app can install it. A command never starts anything: if the
 environment is off, the app stops and says so. When an update of the app changes the environment, a
 project that was ready updates itself.
 
@@ -1065,9 +1068,9 @@ on the Mac is replaced. If a name already exists in the project, the app asks fi
 Limits: the agent can become root in the workshop and start separate services, which "Stop" does not
 close: for those you need `workshop stop agent` in the VM. It can also change `.workshop` and `.git`: in
 the VM, do not run `workshop refresh` or `git` on an existing project without looking at them first. The
-VM stays on when the app closes: `limactl stop lab4`.
+VM stays on when the app closes: `limactl stop dwarfshell-linux`.
 
-The same steps from the terminal: `workshop/prepare-environment.sh lab4 NAME`.
+The same steps from the terminal: `workshop/prepare-environment.sh dwarfshell-linux NAME`. Without `NAME` it prepares only the VM.
 
 ## Light projects
 

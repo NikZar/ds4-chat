@@ -2077,6 +2077,40 @@
         }
       }
     },
+    "After Lima." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After Lima."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo Lima."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de Lima."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après Lima."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Lima."
+          }
+        }
+      }
+    },
     "After this work" : {
       "localizations" : {
         "it" : {
@@ -4453,6 +4487,40 @@
         }
       }
     },
+    "Downloading and installing Lima…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading and installing Lima…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarico e installo Lima…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando e instalando Lima…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement et installation de Lima…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima wird geladen und installiert …"
+          }
+        }
+      }
+    },
     "Downloading the browser" : {
       "localizations" : {
         "de" : {
@@ -6619,6 +6687,40 @@
         }
       }
     },
+    "Isolated, in a virtual machine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolated, in a virtual machine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolato, in una macchina virtuale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aislado, en una máquina virtual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolé, dans une machine virtuelle"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isoliert, in einer virtuellen Maschine"
+          }
+        }
+      }
+    },
     "It can only cool down. The engine, instead, lights up again whenever it is needed." : {
       "localizations" : {
         "en" : {
@@ -6979,6 +7081,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resta acceso dopo la risposta, finché non lo fermi sul Mac o dopo due ore senza attività."
+          }
+        }
+      }
+    },
+    "It takes several minutes. You can continue meanwhile." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It takes several minutes. You can continue meanwhile."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci vogliono diversi minuti. Intanto puoi continuare."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarda varios minutos. Mientras tanto puedes continuar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela prend plusieurs minutes. Vous pouvez continuer entre-temps."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es dauert einige Minuten. Du kannst inzwischen fortfahren."
           }
         }
       }
@@ -7425,6 +7561,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hell"
+          }
+        }
+      }
+    },
+    "Light, in a folder of the Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light, in a folder of the Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggero, in una cartella del Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligero, en una carpeta del Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Léger, dans un dossier du Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht, in einem Ordner des Mac"
           }
         }
       }
@@ -8679,6 +8849,40 @@
         }
       }
     },
+    "Not prepared. The app offers it again with your first isolated project." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not prepared. The app offers it again with your first isolated project."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non preparata. L'app te lo propone di nuovo con il primo progetto isolato."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin preparar. La app te lo ofrece de nuevo con tu primer proyecto aislado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas préparée. L'app le propose à nouveau avec votre premier projet isolé."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht vorbereitet. Die App bietet es mit deinem ersten isolierten Projekt wieder an."
+          }
+        }
+      }
+    },
     "Not run" : {
       "localizations" : {
         "en" : {
@@ -8743,6 +8947,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nicht gesendet: Im Branch „%@“ gibt es schon andere Arbeit, oder das Repository erlaubt es nicht"
+          }
+        }
+      }
+    },
+    "Nothing to install. macOS keeps the agent inside the folder you choose: it is quicker to start, and a thinner wall." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to install. macOS keeps the agent inside the folder you choose: it is quicker to start, and a thinner wall."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente da installare. macOS tiene l'agente dentro la cartella che scegli: parte prima, ed è un muro più sottile."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que instalar. macOS mantiene al agente dentro de la carpeta que eliges: empieza antes, y es un muro más fino."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à installer. macOS garde l'agent dans le dossier que vous choisissez : il démarre plus vite, et c'est un mur plus mince."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts zu installieren. macOS hält den Agenten in dem Ordner, den du wählst: Es startet schneller und ist eine dünnere Mauer."
           }
         }
       }
@@ -9025,6 +9263,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri “%@”"
+          }
+        }
+      }
+    },
+    "Optional, and you can do it later. In a project the AI becomes an agent: it runs commands, works on files and reads the web. You choose the place for each project." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional, and you can do it later. In a project the AI becomes an agent: it runs commands, works on files and reads the web. You choose the place for each project."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo, e puoi farlo più tardi. In un progetto l'AI diventa un agente: esegue comandi, lavora sui file e legge il web. Scegli il posto per ogni progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional, y puedes hacerlo más tarde. En un proyecto la IA se convierte en un agente: ejecuta comandos, trabaja con archivos y lee la web. Eliges el lugar para cada proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif, et vous pouvez le faire plus tard. Dans un projet, l'IA devient un agent : elle exécute des commandes, travaille sur des fichiers et lit le web. Vous choisissez le lieu pour chaque projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional, und du kannst es später tun. In einem Projekt wird die KI zum Agenten: Sie führt Befehle aus, arbeitet an Dateien und liest das Web. Den Ort wählst du für jedes Projekt."
+          }
+        }
+      }
+    },
+    "Or later: the app offers it again with your first isolated project." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or later: the app offers it again with your first isolated project."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppure più tardi: l'app te lo propone di nuovo con il primo progetto isolato."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O más tarde: la app te lo ofrece de nuevo con tu primer proyecto aislado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou plus tard : l'app le propose à nouveau avec votre premier projet isolé."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oder später: Die App bietet es mit deinem ersten isolierten Projekt wieder an."
           }
         }
       }
@@ -9417,6 +9723,40 @@
         }
       }
     },
+    "Prepare the Virtual Machine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepare the Virtual Machine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepara la macchina virtuale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparar la máquina virtual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparer la machine virtuelle"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virtuelle Maschine vorbereiten"
+          }
+        }
+      }
+    },
     "Preparing" : {
       "localizations" : {
         "de" : {
@@ -9475,6 +9815,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die isolierte Umgebung wird vorbereitet"
+          }
+        }
+      }
+    },
+    "Preparing the virtual machine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing the virtual machine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparo la macchina virtuale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando la máquina virtual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation de la machine virtuelle"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die virtuelle Maschine wird vorbereitet"
           }
         }
       }
@@ -9661,6 +10035,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vom Agenten bei der Arbeit gelesen"
+          }
+        }
+      }
+    },
+    "Ready, for all projects." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready, for all projects."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronta, per tutti i progetti."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista, para todos los proyectos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête, pour tous les projets."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit, für alle Projekte."
           }
         }
       }
@@ -12437,6 +12845,74 @@
         }
       }
     },
+    "Still being prepared. You can start meanwhile." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still being prepared. You can start meanwhile."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È ancora in preparazione. Intanto puoi cominciare."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía se está preparando. Mientras tanto puedes empezar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore en préparation. Vous pouvez commencer entre-temps."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird noch vorbereitet. Du kannst inzwischen anfangen."
+          }
+        }
+      }
+    },
+    "Still missing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still missing."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manca ancora."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía falta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque encore."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlt noch."
+          }
+        }
+      }
+    },
     "Stop" : {
       "localizations" : {
         "en" : {
@@ -13019,6 +13495,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il browser dell'agente: %@"
+          }
+        }
+      }
+    },
+    "The app downloads Lima, which runs it, then Ubuntu and Workshop. It takes about 8 GB of disk and several minutes, only once." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app downloads Lima, which runs it, then Ubuntu and Workshop. It takes about 8 GB of disk and several minutes, only once."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app scarica Lima, che la fa girare, poi Ubuntu e Workshop. Occupa circa 8 GB di disco e ci vogliono diversi minuti, una volta sola."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app descarga Lima, que la hace funcionar, y luego Ubuntu y Workshop. Ocupa unos 8 GB de disco y tarda varios minutos, solo una vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app télécharge Lima, qui la fait tourner, puis Ubuntu et Workshop. Cela prend environ 8 Go de disque et plusieurs minutes, une seule fois."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App lädt Lima, das sie ausführt, dann Ubuntu und Workshop. Das braucht etwa 8 GB Speicherplatz und einige Minuten, nur einmal."
           }
         }
       }
@@ -13787,6 +14297,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Zwergstern"
+          }
+        }
+      }
+    },
+    "The engine is already in the app: only the model is missing, and it is all you need to chat. It is the longest wait, so start it now: you can continue while it downloads." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The engine is already in the app: only the model is missing, and it is all you need to chat. It is the longest wait, so start it now: you can continue while it downloads."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il motore è già nell'app: manca solo il modello, ed è tutto ciò che serve per chattare. È l'attesa più lunga, quindi avvialo ora: puoi continuare mentre si scarica."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El motor ya está en la app: solo falta el modelo, y es todo lo que necesitas para chatear. Es la espera más larga, así que empiézala ahora: puedes continuar mientras se descarga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le moteur est déjà dans l'app : il ne manque que le modèle, et c'est tout ce qu'il faut pour discuter. C'est l'attente la plus longue, alors lancez-la maintenant : vous pouvez continuer pendant le téléchargement."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Motor ist schon in der App: Es fehlt nur das Modell, und mehr brauchst du zum Chatten nicht. Es ist die längste Wartezeit, also starte sie jetzt: Du kannst fortfahren, während es lädt."
           }
         }
       }
@@ -14757,6 +15301,40 @@
         }
       }
     },
+    "The model is still downloading: you can look around, and the first answer comes when it is here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model is still downloading: you can look around, and the first answer comes when it is here."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello si sta ancora scaricando: puoi guardarti intorno, e la prima risposta arriva quando c'è."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo aún se está descargando: puedes echar un vistazo, y la primera respuesta llega cuando esté aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle est encore en téléchargement : vous pouvez regarder autour, et la première réponse arrive quand il est là."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell lädt noch: Du kannst dich umsehen, und die erste Antwort kommt, sobald es da ist."
+          }
+        }
+      }
+    },
     "The monolith" : {
       "localizations" : {
         "en" : {
@@ -15591,6 +16169,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Stern"
+          }
+        }
+      }
+    },
+    "The thickest wall, and the starting choice. The agent never touches the Mac's files, and sees only the copies you give it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The thickest wall, and the starting choice. The agent never touches the Mac's files, and sees only the copies you give it."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il muro più spesso, e la scelta di partenza. L'agente non tocca mai i file del Mac, e vede solo le copie che gli dai."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El muro más grueso, y la opción de partida. El agente nunca toca los archivos del Mac, y solo ve las copias que le das."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mur le plus épais, et le choix de départ. L'agent ne touche jamais aux fichiers du Mac, et ne voit que les copies que vous lui donnez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die dickste Mauer und die Ausgangswahl. Der Agent berührt nie die Dateien des Mac und sieht nur die Kopien, die du ihm gibst."
           }
         }
       }
@@ -17101,6 +17713,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quando l'agente lo riaccende, la pagina compare qui."
+          }
+        }
+      }
+    },
+    "Where the agent works" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where the agent works"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove lavora l'agente"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde trabaja el agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où travaille l'agent"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo der Agent arbeitet"
           }
         }
       }
@@ -28861,40 +29507,6 @@
         }
       }
     },
-    "Already there, for all projects." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Already there, for all projects."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C'è già, per tutti i progetti."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya existe, para todos los proyectos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elle existe déjà, pour tous les projets."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schon vorhanden, für alle Projekte."
-          }
-        }
-      }
-    },
     "Also from an iPhone" : {
       "localizations" : {
         "en" : {
@@ -30965,40 +31577,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Optional"
-          }
-        }
-      }
-    },
-    "Optional, and you can do it later. In a project the AI becomes an agent: it runs commands, works on files and reads the web, inside the closed box." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional, and you can do it later. In a project the AI becomes an agent: it runs commands, works on files and reads the web, inside the closed box."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facoltativi, e puoi farlo dopo. In un progetto l'IA diventa un agente: esegue comandi, lavora sui file e legge il web, dentro la scatola chiusa."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcionales, y puedes hacerlo después. En un proyecto la IA se convierte en un agente: ejecuta comandos, trabaja con archivos y lee la web, dentro de la caja cerrada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facultatifs, et vous pouvez le faire plus tard. Dans un projet, l'IA devient un agent : elle exécute des commandes, travaille sur des fichiers et lit le web, dans la boîte fermée."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional, und du kannst es später machen. In einem Projekt wird die KI zum Agenten: Sie führt Befehle aus, arbeitet an Dateien und liest das Web, in der geschlossenen Box."
           }
         }
       }
@@ -33173,40 +33751,6 @@
         }
       }
     },
-    "It is already in the app: only the model is missing, and it is all you need to chat. You can continue while it downloads." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It is already in the app: only the model is missing, and it is all you need to chat. You can continue while it downloads."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "È già nell'app: manca solo il modello, e per chattare non serve altro. Puoi andare avanti mentre si scarica."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya está en la app: solo falta el modelo, y no necesitas nada más para chatear. Puedes continuar mientras se descarga."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il est déjà dans l'app : il ne manque que le modèle, et c'est tout ce qu'il faut pour discuter. Vous pouvez continuer pendant le téléchargement."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Er ist schon in der App: Es fehlt nur das Modell, mehr brauchst du zum Chatten nicht. Du kannst weitermachen, während es lädt."
-          }
-        }
-      }
-    },
     "It is needed only once, for all projects. It downloads Ubuntu and Workshop, takes about 8 GB of disk and can take several minutes." : {
       "localizations" : {
         "en" : {
@@ -34897,34 +35441,6 @@
         }
       }
     },
-    "A light project works on the Mac, in a folder you choose, and needs nothing of the above. macOS keeps the agent inside the folder: it is quicker to start, and a thinner wall." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un progetto leggero lavora sul Mac, in una cartella che scegli tu, e non ha bisogno di niente di quanto sopra. macOS tiene l'agente dentro la cartella: parte prima, ma il muro è più sottile."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un proyecto ligero trabaja en el Mac, en una carpeta que eliges tú, y no necesita nada de lo anterior. macOS mantiene al agente dentro de la carpeta: arranca antes, pero el muro es más fino."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un projet léger travaille sur le Mac, dans un dossier que vous choisissez, sans rien de ce qui précède. macOS garde l'agent dans le dossier : il démarre plus vite, mais le mur est plus mince."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein leichtes Projekt arbeitet auf dem Mac, in einem Ordner deiner Wahl, und braucht nichts vom Obigen. macOS hält den Agenten im Ordner: Es startet schneller, aber die Wand ist dünner."
-          }
-        }
-      }
-    },
     "A program of the project does not stop" : {
       "localizations" : {
         "it" : {
@@ -35649,34 +36165,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Website nach der anderen"
-          }
-        }
-      }
-    },
-    "Or without a virtual machine" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oppure senza macchina virtuale"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O sin máquina virtual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ou sans machine virtuelle"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oder ohne virtuelle Maschine"
           }
         }
       }

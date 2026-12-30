@@ -48,6 +48,8 @@ final class AppModel {
     private(set) var repositoryProblems: [String: String] = [:]
     /// The first steps take the place of the whole window.
     private(set) var welcomePage: WelcomePage? { didSet { markSeen() } }
+    /// The first steps of a new Mac, not those opened again from the Help menu: the window follows them.
+    private(set) var welcomeIsFirst = false
     private(set) var setupStatus = SetupStatus()
     private var showsChat: Bool { settingsPage == nil && welcomePage == nil }
     /// Set when the user wants a project as soon as the first steps end.
@@ -216,7 +218,7 @@ final class AppModel {
         if let c = engine.conversation(lastChat), !c.messages.isEmpty { selection = c.id } else { newChat() }
         // Who already has chats knows the app: the Help menu shows the first steps again.
         let isNew = defaults.object(forKey: "welcomed") == nil ? listed.isEmpty : !defaults.bool(forKey: "welcomed")
-        if isNew { welcomePage = .why } else if engineFolder == nil || lacksModel { welcomePage = .engine }
+        if isNew { welcomeIsFirst = true; welcomePage = .why } else if engineFolder == nil || lacksModel { welcomePage = .engine }
     }
 
     /// Look for a ds4 checkout next to any folder that contains the app, then where the first steps put it.
@@ -280,6 +282,7 @@ final class AppModel {
     func endWelcome(namingProject: Bool = false) {
         defaults.set(true, forKey: "welcomed")
         welcomePage = nil
+        welcomeIsFirst = false
         namesFirstProject = namingProject
         if notifiesQuestions || notifiesEnd { Task { await Notifier.askPermission() } }
     }
@@ -312,6 +315,20 @@ final class AppModel {
         await checkHealth()
         if setupStatus.hasLima { for p in isolatedProjects { await setup.refresh(p) } }
     }
+
+    /// From the first steps: Lima if it is missing, then the virtual machine, with no project yet.
+    func prepareVM() async {
+        if !setupStatus.hasLima {
+            guard LimaInstaller.isSupported else { return }
+            await lima.install()
+            lookAtSetup()
+            guard setupStatus.hasLima else { return }
+        }
+        let w = workshop
+        setup.prepareVM { try await w.prepareVM(progress: $0) }
+    }
+
+    func hasVM() async -> Bool { let s = await workshop.vmState(); return s == .on || s == .off }
 
     func checkHealth() async { lookAtSetup(); await health.check(isolatedProjects) }
 
