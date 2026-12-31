@@ -27,7 +27,8 @@ extension Conversation {
         let page = " To show the user a page or some HTML you made, serve it on localhost in a session, open it in the browser, save it with browser picture and a name that ends in .png, and show that file with image:."
         let plan = """
              plan: for work that takes several steps, one sentence on what you are about to do, then a line for each step that starts with todo:, doing: or done:. \
-            Write it before the first command, and write the whole block again, alone, before a later command when a step is done: the app shows only the latest. Not for short work. \
+            Write it in the same reply as your first call, before the call, and write the whole block again in the reply of a later call when a step is done: the app shows only the latest. \
+            A reply without a call ends your work, so never send a plan by itself while steps are left. Not for short work. \
 
             """
         let files = """

@@ -21,6 +21,9 @@ want it. If you have written something in the message box, "Decline and Send Wha
 the agent what to do instead.
 
 Working on its own, the agent still stops every 25 commands of the same request to ask whether to go on.
+If it asks for the same thing five times in a row and gets the same answer each time, the app stops it and says so: tell it what to do differently.
+
+Reading a file of the project never asks. A change to a file asks like a command, and shows the lines that go, marked with "-", and those that come, marked with "+".
 The number is in the settings.
 
 ## Correcting the agent while it works

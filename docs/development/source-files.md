@@ -31,6 +31,9 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/Problem.swift` | The error every part of the app throws when something goes wrong: it carries the words for the user |
 | `Sources/DwarfshellCore/ChatHost.swift` | What the engine asks about a project each time it needs it, in one protocol: who keeps the projects answers. And a host of fixed answers for the checks and the tests |
 | `Sources/DwarfshellCore/SystemPrompt.swift`, `Sources/DwarfshellCore/ToolSchemas.swift`, `Sources/DwarfshellCore/ModelNotes.swift`, `Sources/DwarfshellCore/ToolResults.swift` | What the model reads, in English: the system prompt of each kind of chat, the tools, the notes after a message of the user, and what the app answers in place of a command or of a service |
+| `Sources/DwarfshellCore/FileTools.swift` | The three tools for files: what a call asks, the page of a file as the model reads it, the replacement of a passage that must be there once, and the scripts that read and write the file where the commands of the project run |
+| `Sources/DwarfshellCore/LoopDetector.swift` | Finds a thought that goes round in circles. The same call repeated with the same result is counted by `ChatEngine.swift` |
+| `Sources/dwarfshell-check/trial.swift` | The measure of the agent on an exercise of ds4: see [What helps the agent](../architecture/agent-effectiveness.md) |
 | `Sources/DwarfshellCore/Models.swift` | A chat and its messages, as they are saved and as they are sent to the model |
 | `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. And the icons they both draw. The only part that runs on both |
 | `Sources/DwarfshellCore/RemoteHost.swift`, `Sources/DwarfshellCore/RemoteDesk.swift`, `Sources/DwarfshellCore/RemoteStore.swift` | The Mac's side: who comes in, what they see and do, what is remembered |

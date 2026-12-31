@@ -21,6 +21,11 @@ Only one ds4 can run at a time.
 | Freeing the memory | Without use for 5 minutes (the time is in the settings) the server quits and gives back about 36 GB; it starts again when the window comes to the front. On an M3 Max it takes about 1 second if macOS still has the file in memory, about 13 if it must read it all from disk. Chats continue from the cache on disk |
 | Leaving loops | The same check, but on the text instead of the tokens. The agent closes the reasoning and goes on; over HTTP that is not possible, so the request starts again with a note (twice at most) |
 
+| Tools for files | The agent has `read`, `more`, `write`, `edit`, `search` and `list` beside Bash. Here three: `read_file`, `edit_file`, `write_file`, carried out where the commands run. Searching and listing stay with `grep` and `ls`, in a command: see [The tools for files](commands.md#the-tools-for-files) |
+| The same step again and again | The agent compares whole rounds, reasoning included, and only when the reasoning is long. Here the app compares the call and its result alone: a note at the third in a row, the end of the work at the fifth |
+
+What was looked at in other harnesses, what was taken and what was left, with the measures: [What helps the agent](agent-effectiveness.md).
+
 Not needed here: a tool grammar, repeating the instructions every 50,000 tokens (the largest context
 here is 65,536 and compaction puts them back at the top), programming tips.
 

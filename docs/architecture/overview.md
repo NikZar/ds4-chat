@@ -83,6 +83,7 @@ of the VM: its commands run on the Mac, each inside a fence.
 | [Going back, and repositories](versions-and-repository.md) | Copies of the files before each request, and code sent to GitHub |
 | [Space for the projects](space.md) | Memory and disk of the virtual machine, and how they grow |
 | [From an iPhone](iphone.md) | Pairing, what an iPhone can do, and notifications |
+| [What helps the agent](agent-effectiveness.md) | The tools for files, the stop for repeated steps, how they were measured and what was left out |
 | [The engine](engine.md) | How ds4 starts, the techniques taken from ds4-agent, and the advanced settings |
 | [Where the data is](data.md) | Every kind of data, where it is kept, and whether the agent sees it |
 
