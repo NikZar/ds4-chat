@@ -34,12 +34,12 @@ app takes them away and tries again. And when the middle of a long output is lef
 the rest, which the model was not told before.
 
 **A stop for repeated steps.** A model that is stuck asks for the same thing and reads the same answer, again
-and again. ds4 reports a trial, with another model, where its agent did so for 449 rounds. The app counts the calls that are the same as
+and again. ds4 reports a trial, with another model, where its agent went on for 449 rounds and ended repeating the same
+listing of files. The app counts the calls that are the same as
 the one before and give the same result: at the third a note after the result says that nothing changes by
 repeating, at the fifth the work ends and you read why. ds4-agent compares the whole round, reasoning included,
 and only when the reasoning is at least 128 tokens long; here only the call and its result are compared, so a
-model that repeats itself without thinking is caught too. That reading of why its check missed the 449 rounds
-is ours, from its code.
+model that repeats itself without reasoning is caught too.
 
 **A measure.** `dwarfshell-check` has a mode that is a measure and not a check, described below. Without it
 there would be no way to tell a change that helps from one that only looks tidy.
@@ -77,7 +77,8 @@ the tokens. A request has 20 minutes; a pause every 25 commands is answered with
 ## What the measure found
 
 Three runs for each row, Mistral 5 Nano, on 31 December 2026. "Before" is the app without the tools for files
-and without the stop for repeated steps.
+and without the stop for repeated steps. `prefix` was not measured with the tools and without the rule on
+plans, described below.
 
 | Exercise | Version | All checks passed at the end | Earlier requests with full marks | Steps per run | Minutes per run |
 | --- | --- | --- | --- | --- | --- |
@@ -85,7 +86,7 @@ and without the stop for repeated steps.
 | `ledger` (Python) | With the tools for files | 3 of 3 | 6 of 9 | 41 | 16 |
 | `ledger` (Python) | The same, after the rule on plans | 3 of 3 | 7 of 9 | 42 | 19 |
 | `prefix` (C) | Before | 3 of 3 | 9 of 9 | 30 | 16 |
-| `prefix` (C) | With the tools for files | 3 of 3 | 9 of 9 | 64 | 17 |
+| `prefix` (C) | With the tools for files, after the rule on plans | 3 of 3 | 9 of 9 | 64 | 17 |
 
 What this says, plainly:
 
@@ -96,8 +97,8 @@ What this says, plainly:
   corrected, below. The other three are the same mistake in the second request, where the model made its
   program refuse a field that the request had just added, and repaired it in the next request. Three of six
   against none of three can be chance; it is written here so that it is looked at again.
-- **The model uses them, and they work.** With the tools it never wrote a file through a here-document, `sed`
-  or a short program again (10 to 20 times a run before), and of 131 changes to files none was refused for a
+- **The model uses them, and they work.** With the tools it never changed a file of the project through a here-document,
+  `sed` or a short program again (10 to 20 times a run before), and of 131 changes to files none was refused for a
   passage not found or found twice.
 - **The steps double, the time does not.** The model reads files in parts, so there are more steps, each
   shorter. Reading counts towards the pause every 25 commands, which came once in nine runs.
@@ -106,9 +107,9 @@ What this says, plainly:
 
 **What the measure caught.** In two requests the model sent its plan of steps alone, with no step, and a reply
 without a step ends the work. The instructions said to write the plan "alone", and it did. They now say to
-write it in the same reply as a step. In the three runs after the change it did not happen again; before, it
-happened in two requests of twelve with the tools and in none of twelve without, so three runs do not prove
-the correction.
+write it in the same reply as a step. In the six runs after the change, 24 requests, it did not happen again. Before, it
+happened in two requests of twelve with the tools and in none of 24 without, so this is a good sign and not
+a proof.
 
 **So, for now:** the tools for files are kept on because they make each change exact and easy to read in the
 chat, not because they were shown to make the agent better. `givesFileTools` in the engine switches them off.
