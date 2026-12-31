@@ -152,6 +152,18 @@ public enum FileEdit {
             old = old.replacing("\n", with: "\r\n"); new = new.replacing("\r\n", with: "\n").replacing("\n", with: "\r\n")
             found = text.ranges(of: old)
         }
+        // A passage copied from a read with its line numbers: they are not in the file.
+        if found.isEmpty {
+            func bare(_ s: String) -> String? {
+                let l = FilePage.lines(of: s)
+                guard !l.isEmpty, l.allSatisfy({ $0.wholeMatch(of: /\d+\t.*/) != nil }) else { return nil }
+                return l.map { String($0[$0.index(after: $0.firstIndex(of: "\t")!)...]) }.joined(separator: "\n") + (s.hasSuffix("\n") ? "\n" : "")
+            }
+            if let plain = bare(old), !text.ranges(of: plain).isEmpty {
+                old = plain; new = bare(new) ?? new
+                found = text.ranges(of: old)
+            }
+        }
         func line(_ i: String.Index) -> Int { text[..<i].utf8.reduce(1) { $0 + ($1 == 10 ? 1 : 0) } }
         if found.count > 1 {
             let places = found.prefix(8).map { String(line($0.lowerBound)) }.joined(separator: ", ")

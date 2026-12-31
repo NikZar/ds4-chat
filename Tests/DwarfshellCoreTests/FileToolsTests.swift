@@ -62,6 +62,14 @@ private final class FolderRunner: CommandRunner, @unchecked Sendable {
         #expect(same.contains("the same text"))
     }
 
+    @Test func forgivesLineNumbersCopiedFromARead() {
+        #expect(FileEdit.apply(Self.text, old: "4\tdef b():\n5\t    return 1", new: "4\tdef b():\n5\t    return 2") ==
+            .done("def a():\n    return 1\n\ndef b():\n    return 2\n", lines: 4...5))
+        #expect(FileEdit.apply(Self.text, old: "4\tdef b():", new: "def c():") == .done("def a():\n    return 1\n\ndef c():\n    return 1\n", lines: 4...4))
+        // A file whose lines really start with a number and a tab is taken as it is.
+        #expect(FileEdit.apply("1\ta\n2\tb\n", old: "2\tb", new: "2\tc") == .done("1\ta\n2\tc\n", lines: 2...2))
+    }
+
     @Test func keepsTheLineEndsOfWindows() {
         #expect(FileEdit.apply("a\r\nb\r\nc\r\n", old: "a\nb", new: "a\nB\nb") == .done("a\r\nB\r\nb\r\nc\r\n", lines: 1...3))
     }
