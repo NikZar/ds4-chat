@@ -378,6 +378,10 @@ public final class ChatEngine {
         let mark = server.steeringMark
         if !c.messages.isEmpty, (c.steering ?? "") != mark { message.steeringChanged = true }
         update(id) { $0.steering = mark.isEmpty ? nil : mark }
+        if let weights = server.weightsMark {
+            if !c.messages.isEmpty, let before = c.weights, before != weights { message.modelChanged = true }
+            update(id) { $0.weights = weights }
+        }
         let ctx = contextSize
         // From here on the head of the prompt does not change any more.
         if c.messages.isEmpty, let project = c.project, doorKeeper != nil {

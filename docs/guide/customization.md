@@ -50,12 +50,24 @@ the name of the chat, because it appears on the locked screen too.
 
 ![The settings of the model](../images/mac/settings-model.png)
 
+- **Models on this Mac**: the one in use and those that wait. "Use This" changes the model as soon as the agent has
+  finished; a chat that goes on says where, and the new model reads it again from the start. A model you no longer need
+  can be deleted, but not in a ds4 folder of your own: there the app only adds.
+- **Add a model**: what you can download, with the size, whether it fits in the memory of this Mac, and whether it was
+  tested with Dwarfshell. One download at a time; you can pause it and it continues from where it stopped. Only the
+  smallest Mistral 5 Nano was tested so far. If you try another, [tell us how it goes](https://github.com/NikZar/dwarfshell/issues).
+- **Read the model from the disk**: for a model larger than the memory. Part of it stays on the disk, and replies are
+  slower. "Automatic" does it only when it is needed.
 - **The ds4 folder**: the one included in the app, or one of your own.
 - **Context**: how much the model can keep in mind in one chat. More context takes more memory.
+- **Faster generation (MTP)**: the model guesses a few words ahead and then checks them. Not every model can: for the
+  others the option is off.
 - **Freeing the memory**: without use for 5 minutes the model leaves the memory of the Mac, and comes back when
   you return. You can change the time.
 - **Advanced**: steering and power, for the models that ds4 can change this way. See
   [The engine](../architecture/engine.md#advanced-settings-of-the-model).
+
+![The models that can be added](../images/mac/add-model.png)
 
 ## Memory and disk
 

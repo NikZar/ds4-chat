@@ -29209,40 +29209,6 @@
         }
       }
     },
-    "%@, %lld GB" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$lld GB"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$lld GB"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$lld GB"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$lld Go"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$lld GB"
-          }
-        }
-      }
-    },
     "%lld GB of memory, %lld GB of free disk" : {
       "localizations" : {
         "en" : {
@@ -30353,40 +30319,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jedes Projekt hat seine eigene Umgebung in einer virtuellen Maschine. Der Agent rührt die Dateien des Mac nie an und sieht nur die Kopien, die du ihm gibst."
-          }
-        }
-      }
-    },
-    "Enough for the smallest model. Close the programs that use a lot of memory while you use it." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enough for the smallest model. Close the programs that use a lot of memory while you use it."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basta per il modello più piccolo. Mentre lo usi, chiudi i programmi che occupano molta memoria."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suficiente para el modelo más pequeño. Mientras lo usas, cierra los programas que ocupan mucha memoria."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suffisant pour le plus petit modèle. Pendant que vous l'utilisez, fermez les programmes gourmands en mémoire."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genug für das kleinste Modell. Schließe währenddessen Programme, die viel Arbeitsspeicher brauchen."
           }
         }
       }
@@ -31581,40 +31513,6 @@
         }
       }
     },
-    "Read the model's license first" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read the model's license first"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leggi prima la licenza del modello"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lee antes la licencia del modelo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lisez d'abord la licence du modèle"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lies zuerst die Lizenz des Modells"
-          }
-        }
-      }
-    },
     "Running" : {
       "localizations" : {
         "en" : {
@@ -32557,40 +32455,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Website-Kontrolle antwortet nicht, deshalb läuft kein Befehl."
-          }
-        }
-      }
-    },
-    "The smallest model takes about 34 GB of memory: here it may not start. ds4 recommends 64 GB or more." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The smallest model takes about 34 GB of memory: here it may not start. ds4 recommends 64 GB or more."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il modello più piccolo occupa circa 34 GB di memoria: qui potrebbe non partire. ds4 consiglia almeno 64 GB."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El modelo más pequeño ocupa unos 34 GB de memoria: aquí podría no iniciarse. ds4 recomienda 64 GB o más."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le plus petit modèle occupe environ 34 Go de mémoire : ici, il pourrait ne pas démarrer. ds4 recommande 64 Go ou plus."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das kleinste Modell braucht etwa 34 GB Arbeitsspeicher: Hier startet es vielleicht nicht. ds4 empfiehlt 64 GB oder mehr."
           }
         }
       }
@@ -33985,40 +33849,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Führt die virtuelle Maschine aus. Die App lädt die offizielle Version, etwa 50 MB, und bewahrt sie bei ihren eigenen Daten auf."
-          }
-        }
-      }
-    },
-    "Starting this version deletes the unfinished download of the other." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starting this version deletes the unfinished download of the other."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se scarichi questa versione, il download incompleto dell'altra viene eliminato."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si descargas esta versión, se elimina la descarga incompleta de la otra."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Télécharger cette version supprime le téléchargement inachevé de l'autre."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn du diese Version lädst, wird der unfertige Download der anderen gelöscht."
           }
         }
       }
@@ -41187,6 +41017,1066 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Agent hat %lld-mal hintereinander dasselbe verlangt und jedes Mal dieselbe Antwort bekommen, deshalb hat die App ihn angehalten. Sag ihm, was er anders machen soll, oder frag noch einmal."
+          }
+        }
+      }
+    },
+    "%lld GB, all in memory" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB, tutto in memoria"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB, todo en memoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Go, tout en mémoire"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB, ganz im Arbeitsspeicher"
+          }
+        }
+      }
+    },
+    "%lld GB, of which %lld in memory" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld GB, of which %2$lld in memory"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld GB, di cui %2$lld in memoria"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld GB, de los cuales %2$lld en memoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Go, dont %2$lld en mémoire"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld GB, davon %2$lld im Arbeitsspeicher"
+          }
+        }
+      }
+    },
+    "%lld GB, read from the disk" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB, letto dal disco"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB, leído del disco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Go, lu depuis le disque"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB, von der Festplatte gelesen"
+          }
+        }
+      }
+    },
+    "%lld GB. It fits in the memory." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB. Sta tutto in memoria."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB. Cabe en la memoria."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Go. Il tient en mémoire."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB. Passt in den Arbeitsspeicher."
+          }
+        }
+      }
+    },
+    "%lld GB. The disk is too full: free %lld GB more." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld GB. The disk is too full: free %2$lld GB more."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld GB. Il disco è troppo pieno: libera altri %2$lld GB."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld GB. El disco está demasiado lleno: libera otros %2$lld GB."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Go. Le disque est trop plein : libérez encore %2$lld Go."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld GB. Die Festplatte ist zu voll: Gib weitere %2$lld GB frei."
+          }
+        }
+      }
+    },
+    "%lld GB. Too large for the memory: it is read from the disk, and is slower." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB. Troppo grande per la memoria: viene letto dal disco ed è più lento."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB. Demasiado grande para la memoria: se lee del disco y es más lento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Go. Trop grand pour la mémoire : il est lu depuis le disque et plus lent."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GB. Zu groß für den Arbeitsspeicher: Es wird von der Festplatte gelesen und ist langsamer."
+          }
+        }
+      }
+    },
+    "Add a Model…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi un modello…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir un modelo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un modèle…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell hinzufügen …"
+          }
+        }
+      }
+    },
+    "Add a model" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi un modello"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir un modelo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un modèle"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell hinzufügen"
+          }
+        }
+      }
+    },
+    "All the models that the app knows are already here." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i modelli che l’app conosce sono già qui."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los modelos que la app conoce ya están aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les modèles que l’app connaît sont déjà ici."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Modelle, die die App kennt, sind schon hier."
+          }
+        }
+      }
+    },
+    "Always" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sempre"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siempre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immer"
+          }
+        }
+      }
+    },
+    "Arriving" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In arrivo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En camino"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours d’arrivée"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterwegs"
+          }
+        }
+      }
+    },
+    "Automatic" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatica"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automática"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        }
+      }
+    },
+    "Enough for the chosen model. Close the programs that use a lot of memory while you use it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basta per il modello scelto. Mentre lo usi, chiudi i programmi che occupano molta memoria."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basta para el modelo elegido. Mientras lo usas, cierra los programas que ocupan mucha memoria."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suffisant pour le modèle choisi. Fermez les programmes gourmands en mémoire pendant que vous l’utilisez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reicht für das gewählte Modell. Schließe Programme, die viel Arbeitsspeicher brauchen, während du es benutzt."
+          }
+        }
+      }
+    },
+    "For models larger than the memory: part of the model stays on the disk, and replies are slower. Automatic does it only when it is needed." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per i modelli più grandi della memoria: una parte resta sul disco e le risposte sono più lente. In automatico succede solo quando serve."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para los modelos más grandes que la memoria: una parte se queda en el disco y las respuestas son más lentas. En automático solo ocurre cuando hace falta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les modèles plus grands que la mémoire : une partie reste sur le disque et les réponses sont plus lentes. En automatique, seulement quand c’est nécessaire."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Modelle, die größer als der Arbeitsspeicher sind: Ein Teil bleibt auf der Festplatte, und die Antworten sind langsamer. Automatisch geschieht das nur, wenn es nötig ist."
+          }
+        }
+      }
+    },
+    "From here on another model answers. It reads the chat again from the start." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da qui in poi risponde un altro modello. Rilegge la chat da capo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de aquí responde otro modelo. Vuelve a leer el chat desde el principio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À partir d’ici, un autre modèle répond. Il relit la discussion depuis le début."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab hier antwortet ein anderes Modell. Es liest den Chat noch einmal von Anfang an."
+          }
+        }
+      }
+    },
+    "In a ds4 folder of your own the app adds models, and deletes none." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In una tua cartella di ds4 l’app aggiunge modelli e non ne elimina."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En una carpeta de ds4 tuya la app añade modelos y no elimina ninguno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans un dossier ds4 à vous, l’app ajoute des modèles et n’en supprime aucun."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In einem eigenen ds4-Ordner fügt die App Modelle hinzu und löscht keine."
+          }
+        }
+      }
+    },
+    "In use" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In uso"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En uso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Verwendung"
+          }
+        }
+      }
+    },
+    "It frees up to %lld GB. To use this model again you will have to download it again." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera fino a %lld GB. Per usare di nuovo questo modello dovrai riscaricarlo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera hasta %lld GB. Para volver a usar este modelo tendrás que descargarlo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libère jusqu’à %lld Go. Pour réutiliser ce modèle, il faudra le télécharger à nouveau."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt bis zu %lld GB frei. Um dieses Modell wieder zu nutzen, musst du es erneut laden."
+          }
+        }
+      }
+    },
+    "License" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenza"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licence"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lizenz"
+          }
+        }
+      }
+    },
+    "Models on this Mac" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelli su questo Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos en este Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles sur ce Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle auf diesem Mac"
+          }
+        }
+      }
+    },
+    "No model yet" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun modello"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun modèle pour l’instant"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Modell"
+          }
+        }
+      }
+    },
+    "Nobody has tried Dwarfshell with this model yet. Tell us how it goes." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno ha ancora provato Dwarfshell con questo modello. Raccontaci come va."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie ha probado aún Dwarfshell con este modelo. Cuéntanos qué tal va."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne n’a encore essayé Dwarfshell avec ce modèle. Dites-nous comment ça se passe."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch niemand hat Dwarfshell mit diesem Modell ausprobiert. Erzähl uns, wie es läuft."
+          }
+        }
+      }
+    },
+    "Not tested yet" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora testato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin probar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore testé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht getestet"
+          }
+        }
+      }
+    },
+    "One download at a time: this one can start when the other ends or is paused." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un download alla volta: questo può partire quando l’altro finisce o è in pausa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una descarga cada vez: esta puede empezar cuando la otra termine o esté en pausa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un téléchargement à la fois : celui-ci peut commencer quand l’autre se termine ou est en pause."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Download nach dem anderen: Dieser kann starten, wenn der andere fertig oder angehalten ist."
+          }
+        }
+      }
+    },
+    "Other models" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri modelli"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros modelos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres modèles"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Modelle"
+          }
+        }
+      }
+    },
+    "Read the model from the disk" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggi il modello dal disco"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer el modelo del disco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire le modèle depuis le disque"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell von der Festplatte lesen"
+          }
+        }
+      }
+    },
+    "Suggested" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consigliato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recomendado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conseillé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfohlen"
+          }
+        }
+      }
+    },
+    "Tested" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getestet"
+          }
+        }
+      }
+    },
+    "The chosen model does not fit in the memory: part of it is read from the disk, which is slower and not tested yet." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello scelto non sta tutto in memoria: una parte viene letta dal disco, cosa più lenta e non ancora testata."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo elegido no cabe en la memoria: una parte se lee del disco, lo que es más lento y aún no se ha probado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle choisi ne tient pas en mémoire : une partie est lue depuis le disque, ce qui est plus lent et pas encore testé."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das gewählte Modell passt nicht in den Arbeitsspeicher: Ein Teil wird von der Festplatte gelesen, was langsamer und noch nicht getestet ist."
+          }
+        }
+      }
+    },
+    "The engine is already on this Mac: only the model is missing, and it is all you need to chat. It is the longest wait, so start it now: you can continue while it downloads." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The engine is already on this Mac: only the model is missing, and it is all you need to chat. It is the longest wait, so start it now: you can continue while it downloads."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il motore è già su questo Mac: manca solo il modello, ed è tutto ciò che serve per chattare. È l'attesa più lunga, quindi avvialo ora: puoi continuare mentre si scarica."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El motor ya está en este Mac: solo falta el modelo, y es todo lo que necesitas para chatear. Es la espera más larga, así que empiézala ahora: puedes continuar mientras se descarga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le moteur est déjà sur ce Mac : il ne manque que le modèle, et c'est tout ce qu'il faut pour discuter. C'est l'attente la plus longue, alors lancez-la maintenant : vous pouvez continuer pendant le téléchargement."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Motor ist schon auf diesem Mac: Es fehlt nur das Modell, und mehr brauchst du zum Chatten nicht. Es ist die längste Wartezeit, also starte sie jetzt: Du kannst fortfahren, während es lädt."
+          }
+        }
+      }
+    },
+    "The guide of ds4 names it for Macs with %lld GB of memory: here it may not start." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La guida di ds4 lo indica per Mac con %lld GB di memoria: qui potrebbe non avviarsi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La guía de ds4 lo indica para Mac con %lld GB de memoria: aquí podría no arrancar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le guide de ds4 l’indique pour les Mac avec %lld Go de mémoire : ici, il pourrait ne pas démarrer."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anleitung von ds4 nennt es für Macs mit %lld GB Arbeitsspeicher: Hier startet es vielleicht nicht."
+          }
+        }
+      }
+    },
+    "The model in use does not have it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello in uso non la prevede."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo en uso no la tiene."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle utilisé ne la propose pas."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das verwendete Modell bietet das nicht."
+          }
+        }
+      }
+    },
+    "This Mac has %lld GB of memory and %lld GB of free disk." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Mac has %1$lld GB of memory and %2$lld GB of free disk."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Mac ha %1$lld GB di memoria e %2$lld GB liberi sul disco."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac tiene %1$lld GB de memoria y %2$lld GB libres en el disco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac a %1$lld Go de mémoire et %2$lld Go libres sur le disque."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac hat %1$lld GB Arbeitsspeicher und %2$lld GB freien Speicherplatz."
+          }
+        }
+      }
+    },
+    "This model cannot be deleted from here." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo modello non si può eliminare da qui."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo no se puede eliminar desde aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce modèle ne peut pas être supprimé d’ici."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Modell kann hier nicht gelöscht werden."
+          }
+        }
+      }
+    },
+    "This model is not on the Mac any more. Download it again." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo modello non è più sul Mac. Scaricalo di nuovo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este modelo ya no está en el Mac. Descárgalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce modèle n’est plus sur le Mac. Téléchargez-le à nouveau."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Modell ist nicht mehr auf dem Mac. Lade es erneut."
+          }
+        }
+      }
+    },
+    "Use This" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa questo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar este"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser celui-ci"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses verwenden"
+          }
+        }
+      }
+    },
+    "“ds4flash.gguf” in the ds4 folder is a model and not a link. Move it elsewhere, then try again." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«ds4flash.gguf» nella cartella di ds4 è un modello e non un collegamento. Spostalo altrove, poi riprova."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«ds4flash.gguf» en la carpeta de ds4 es un modelo y no un enlace. Muévelo a otro sitio y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« ds4flash.gguf » dans le dossier de ds4 est un modèle et non un lien. Déplacez-le ailleurs, puis réessayez."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„ds4flash.gguf“ im ds4-Ordner ist ein Modell und kein Verweis. Verschiebe es und versuche es dann erneut."
           }
         }
       }

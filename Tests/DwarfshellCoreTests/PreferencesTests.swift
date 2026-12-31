@@ -10,7 +10,7 @@ import Testing
     @Test func aNewMacStartsWithTheUsualValues() {
         defer { forget() }
         let p = Preferences(defaults: defaults, folder: "/somewhere/ds4")
-        #expect(p.folder == "/somewhere/ds4" && !p.hasChosenFolder && p.context == 32_768 && p.mtp && p.tuning == ModelTuning() && p.unloadAfter == 5)
+        #expect(p.folder == "/somewhere/ds4" && !p.hasChosenFolder && p.context == 32_768 && p.mtp && p.diskReading == .automatic && p.tuning == ModelTuning() && p.unloadAfter == 5)
         #expect(p.newEffort == .low && p.newProject == ProjectStart() && p.commandsPerRequest == 25 && p.appearance == .system)
         #expect(p.notifiesQuestions && p.notifiesEnd && p.notifiesPhones && !p.allowsPhones && !p.staysAwake)
         #expect(p.openChat == nil && p.openProject == nil && p.unread.isEmpty && p.showsPanel && p.panelSection.isEmpty && p.welcomed == nil)
@@ -21,13 +21,13 @@ import Testing
     @Test func whatTheUserChoosesIsThereAtTheNextStart() {
         defer { forget() }
         let p = Preferences(defaults: defaults, folder: nil), chat = UUID(), other = UUID()
-        p.folder = "/chosen"; p.context = 65_536; p.mtp = false; p.tuning.power = 60; p.knownModels = ["file 1": "deepseek-v4-flash"]; p.unloadAfter = 0
+        p.folder = "/chosen"; p.context = 65_536; p.mtp = false; p.diskReading = .never; p.tuning.power = 60; p.knownModels = ["file 1": "deepseek-v4-flash"]; p.unloadAfter = 0
         p.newEffort = .max; p.newProject.readsWeb = true; p.newProject.packs = [.design]; p.commandsPerRequest = 40; p.appearance = .dark
         p.notifiesQuestions = false; p.notifiesEnd = false; p.allowsPhones = true; p.notifiesPhones = false; p.staysAwake = true
         p.openChat = chat; p.openProject = "site"; p.unread = [chat, other]; p.showsPanel = false; p.panelSection = "files"; p.welcomed = true
 
         let q = Preferences(defaults: defaults, folder: "/found")
-        #expect(q.folder == "/chosen" && q.hasChosenFolder && q.context == 65_536 && !q.mtp && q.tuning.power == 60 && q.knownModels == ["file 1": "deepseek-v4-flash"] && q.unloadAfter == 0)
+        #expect(q.folder == "/chosen" && q.hasChosenFolder && q.context == 65_536 && !q.mtp && q.diskReading == .never && q.tuning.power == 60 && q.knownModels == ["file 1": "deepseek-v4-flash"] && q.unloadAfter == 0)
         #expect(q.newEffort == .max && q.newProject.readsWeb && q.newProject.packs == [.design] && q.commandsPerRequest == 40 && q.appearance == .dark)
         #expect(!q.notifiesQuestions && !q.notifiesEnd && q.allowsPhones && !q.notifiesPhones && q.staysAwake)
         #expect(q.openChat == chat && q.openProject == "site" && q.unread == [chat, other] && !q.showsPanel && q.panelSection == "files" && q.welcomed == true)

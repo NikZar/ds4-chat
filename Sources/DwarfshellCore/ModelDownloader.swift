@@ -13,21 +13,34 @@ public struct ModelFile: Sendable, Equatable {
         self.name = name; self.bytes = bytes; self.sha256 = sha256; self.url = url
     }
 
-    init(nano name: String, bytes: Int, sha256: String) {
-        let commit = "cd71ee4a9abcc4473ca915fc5acc2e69f90ba2f7"
-        self.init(name: name, bytes: bytes, sha256: sha256, url: URL(string: "https://huggingface.co/antirez/mistral-5-nano-gguf/resolve/\(commit)/\(name)")!)
+    init(_ repository: String, _ commit: String, _ name: String, bytes: Int, sha256: String) {
+        self.init(name: name, bytes: bytes, sha256: sha256, url: URL(string: "https://huggingface.co/antirez/\(repository)/resolve/\(commit)/\(name)")!)
     }
 }
 
 extension ModelVersion {
     public var file: ModelFile {
-        switch self {
-        case .small: ModelFile(nano: "NemoChonk-Nano-95B-A7B-Preview-Q8_0-TQ2-TQ2_5-block.gguf", bytes: 36_251_665_792,
+        let nano = ("mistral-5-nano-gguf", "cd71ee4a9abcc4473ca915fc5acc2e69f90ba2f7")
+        return switch self {
+        case .small: ModelFile(nano.0, nano.1, "NemoChonk-Nano-95B-A7B-Preview-Q8_0-TQ2-TQ2_5-block.gguf", bytes: 36_251_665_792,
                                sha256: "f7a93bd187730be9dc06eb809030b7d6fa70901f02431083f95b95ebf1770101")
-        case .balanced: ModelFile(nano: "NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4-Q2_K.gguf", bytes: 49_023_321_472,
+        case .balanced: ModelFile(nano.0, nano.1, "NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4-Q2_K.gguf", bytes: 49_023_321_472,
                                   sha256: "e935991be58f1984d767266063a83bf953249ddfc07d1a5d473ca23afb7dd42a")
-        case .best: ModelFile(nano: "NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4.gguf", bytes: 58_510_837_120,
+        case .best: ModelFile(nano.0, nano.1, "NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4.gguf", bytes: 58_510_837_120,
                               sha256: "e48b54426894d4eb86e13927a19609d6bfef94aacf197681c86a90a049e66d6b")
+        case .qwen4: ModelFile("qwen4-35b-a3b-gguf", "c62113c65a1619373b5da0e950ad2231e1f8192d", "Qwen4-35B-A3B-Q4_K-Routed-BF16.gguf", bytes: 66_253_568_128,
+                               sha256: "9f4ec1d7a5d00d838ff14ba914076367dd5fa9e58bcb502d0b958de1673ba956")
+        case .deepseek4: ModelFile("deepseek-v4-gguf", "f71f23d552d664e523b422157b2befbf74040380",
+                                   "DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-0731.gguf", bytes: 86_720_111_488,
+                                   sha256: "ca22ae2f838e14077c22bc1c1417b71b45b5e5a3687bd96c2ac6e17fdb6261c0")
+        case .glm: ModelFile("glm-5.3-flash-gguf", "b2fa29d7a6b410db11221c904973967b80b760f5", "GLM-5.3-Flash-Q2.gguf", bytes: 96_505_816_384,
+                             sha256: "e81fd6241c6e55a64e1e14e47a3eab61a173fa8d7e4b5c1d1848827119705b32")
+        case .mistralFlash: ModelFile("mistral-5-flash-gguf", "f3639b3daa3608f55d69946f167ae776253a96f5",
+                                      "NemoChonk-Flash-422B-A24B-Preview-Q8_0-TQ2-TQ2_5-layer.gguf", bytes: 143_609_595_264,
+                                      sha256: "95aef41ac83616e5e6bc51611539b3a4a114448b9f9ac4dbfef3e16db35a45c2")
+        case .deepseek41: ModelFile("deepseek-v4.1-flash-gguf", "4eeb4ecb485cac2d94a0f489d0bb5c19e2ebe422",
+                                    "DeepSeek-V4.1-Flash-1214-TQ2-TQ2_5-layer.gguf", bytes: 365_713_686_528,
+                                    sha256: "a8ce7e7d6ab056009e96484cee428f2c68c8d871e47a31b7bbba447aff1947b4")
         }
     }
 }
@@ -68,7 +81,7 @@ public final class ModelDownloader {
     /// Bytes that a stopped download left here.
     public nonisolated static func partial(_ f: ModelFile, in folder: URL) -> Int { size(part(f, in: folder)) }
 
-    private nonisolated static func size(_ u: URL) -> Int {
+    nonisolated static func size(_ u: URL) -> Int {
         ((try? FileManager.default.attributesOfItem(atPath: u.path))?[.size] as? Int) ?? 0
     }
 
@@ -103,8 +116,6 @@ public final class ModelDownloader {
     private func run(_ f: ModelFile, in folder: URL) async throws {
         let files = FileManager.default, part = Self.part(f, in: folder), place = folder.appending(path: "gguf/\(f.name)")
         try files.createDirectory(at: place.deletingLastPathComponent(), withIntermediateDirectories: true)
-        // Only one unfinished model at a time: they are huge.
-        for other in ModelVersion.allCases.map(\.file) where other.name != f.name { try? files.removeItem(at: Self.part(other, in: folder)) }
 
         if Self.size(place) != f.bytes {
             let missing = f.bytes - Self.size(part), gib = SetupStatus.gib
@@ -127,9 +138,9 @@ public final class ModelDownloader {
             v.isExcludedFromBackup = true
             try? u.setResourceValues(v)
         }
-        let link = folder.appending(path: "ds4flash.gguf")
-        try? files.removeItem(at: link)
-        try files.createSymbolicLink(atPath: link.path, withDestinationPath: "gguf/\(f.name)")
+        // The first model is used at once. Another one waits for the user to choose it.
+        let library = ModelLibrary(folder: folder, isOwn: false)
+        if library.current == nil { try library.use(f) }
     }
 
     /// Insists while something arrives. Gives up after a few empty attempts in a row.

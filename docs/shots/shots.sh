@@ -25,11 +25,24 @@ rm -rf "$app/Contents/Resources/ds4" "$app/Contents/embedded.provisionprofile"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $id" "$app/Contents/Info.plist"
 codesign --force --sign - "$app" 2>/dev/null
 
-# The stand-in for ds4, with a file where the app looks for the model.
+# The stand-in for ds4, with two models where the app looks for them: one in use, one that waits.
 mkdir -p "$work/ds4" "$work/out"
 cp docs/shots/ds4-server docs/shots/replies.json "$work/ds4/"
-# As large as the real one, but empty: it takes no room on the disk.
-dd if=/dev/zero of="$work/ds4/ds4flash.gguf" bs=1 count=0 seek=36507222016 2>/dev/null
+# As large as the real ones, but empty: they take no room on the disk.
+mkdir -p "$work/ds4/gguf"
+nano=NemoChonk-Nano-95B-A7B-Preview-Q8_0
+dd if=/dev/zero of="$work/ds4/gguf/$nano-TQ2-TQ2_5-block.gguf" bs=1 count=0 seek=36251665792 2>/dev/null
+dd if=/dev/zero of="$work/ds4/gguf/$nano-MXFP4-Q2_K.gguf" bs=1 count=0 seek=49023321472 2>/dev/null
+# The head says what the real one says: which model it is, and that it can guess the next words.
+python3 - "$work/ds4/gguf/"*.gguf <<'P'
+import struct, sys
+text = lambda s: struct.pack("<Q", len(s)) + s
+head = b"GGUF" + struct.pack("<IQQ", 3, 0, 2) + text(b"general.architecture") + struct.pack("<I", 8) + text(b"mistral5") \
+    + text(b"mistral5.nextn_predict_layers") + struct.pack("<II", 4, 1)
+for path in sys.argv[1:]:
+    with open(path, "r+b") as f: f.write(head)
+P
+ln -s "gguf/$nano-TQ2-TQ2_5-block.gguf" "$work/ds4/ds4flash.gguf"
 
 # The folder of the light project: five files with the names and the sizes of photos.
 mkdir -p "$demo/Portfolio/photos"

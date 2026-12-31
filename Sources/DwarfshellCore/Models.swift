@@ -96,6 +96,8 @@ public struct Message: Codable, Identifiable, Sendable, Equatable {
     public var note: String?
     /// For a user's message: from here on the model runs with another steering than before in this chat. Never sent to the model.
     public var steeringChanged: Bool?
+    /// From this message on another model answers.
+    public var modelChanged: Bool?
     /// For a user's message: written while the agent worked, and read before its next step.
     /// It belongs to the request that was under way: copies, recaps and limits stay with that one.
     public var correction: Bool?
@@ -178,6 +180,8 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
     public var pendingNote: String?
     /// The steering the model had at the last request, as `ModelTuning.steeringMark`. What was read with it stays as it was.
     public var steering: String?
+    /// The file of the model at the last request.
+    public var weights: String?
     public var contextUsed = 0
 
     public init(systemPrompt: String, effort: Effort) {

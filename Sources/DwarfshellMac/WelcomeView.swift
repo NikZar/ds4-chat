@@ -199,6 +199,7 @@ private struct EnginePage: View {
 
     var body: some View {
         if model.usesIncluded { Heading("The model", "The engine is already in the app: only the model is missing, and it is all you need to chat. It is the longest wait, so start it now: you can continue while it downloads.") }
+        else if model.setupStatus.engine == .ready { Heading("The model", "The engine is already on this Mac: only the model is missing, and it is all you need to chat. It is the longest wait, so start it now: you can continue while it downloads.") }
         else { Heading("The engine", "This is all you need to chat. Copy each command into the Terminal: this page notices by itself when it is done.") }
         EngineSteps()
         if model.setupStatus.engine != .ready { TerminalButton() }

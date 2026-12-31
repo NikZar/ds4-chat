@@ -112,6 +112,7 @@ private struct ModelSettings: View {
     var body: some View {
         @Bindable var model = model
         Form {
+            ModelsSections()
             Section {
                 LabeledContent("ds4 folder") {
                     HStack {
@@ -125,7 +126,14 @@ private struct ModelSettings: View {
                 Picker("Context", selection: $model.context) {
                     ForEach([8192, 16_384, 32_768, 65_536], id: \.self) { Text("\($0) tokens").tag($0) }
                 }
-                Toggle("Faster generation (MTP)", isOn: $model.mtp)
+                if model.guessesAhead || model.library.current == nil { Toggle("Faster generation (MTP)", isOn: $model.mtp) }
+                else {
+                    Toggle(isOn: .constant(false)) {
+                        Text("Faster generation (MTP)")
+                        Text("The model in use does not have it.")
+                    }
+                    .disabled(true)
+                }
                 Text("A larger context uses more memory.").font(.callout).foregroundStyle(.secondary)
             }
             AdvancedModelSettings()
@@ -151,6 +159,7 @@ private struct ModelSettings: View {
             }
         }
         .settingsForm()
+        .task { model.lookAtSetup() }
     }
 }
 

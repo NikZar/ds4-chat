@@ -12,10 +12,14 @@ public struct ServerConfig: Sendable, Equatable {
     public var cacheMB: Int
     /// From `ModelTuning`: only what ds4 does for the model that is there.
     public var tuning: [String]
+    /// The file that the link of ds4 points to: with another one, the model must start again.
+    public var weights: String?
+    /// ds4 reads part of the model from the disk while it works.
+    public var readsDisk: Bool
 
-    public init(folder: URL, engine: URL? = nil, context: Int, mtp: Bool, cache: URL, cacheMB: Int = 4096, tuning: [String] = []) {
+    public init(folder: URL, engine: URL? = nil, context: Int, mtp: Bool, cache: URL, cacheMB: Int = 4096, tuning: [String] = [], weights: String? = nil, readsDisk: Bool = false) {
         self.folder = folder; self.engine = engine ?? folder; self.context = context; self.mtp = mtp
-        self.cache = cache; self.cacheMB = cacheMB; self.tuning = tuning
+        self.cache = cache; self.cacheMB = cacheMB; self.tuning = tuning; self.weights = weights; self.readsDisk = readsDisk
     }
 }
 
@@ -35,6 +39,8 @@ public final class ServerController {
     public private(set) var config: ServerConfig?
     /// The steering the model is running with, or nothing.
     public var steeringMark: String { process == nil ? "" : ModelTuning.steeringMark(config?.tuning ?? []) }
+    /// The file of the model it is running with.
+    public var weightsMark: String? { process == nil ? nil : config?.weights.map { URL(filePath: $0).lastPathComponent } }
     @ObservationIgnored public private(set) var client: ChatClient?
     @ObservationIgnored public var onReady: (@MainActor () -> Void)?
 
@@ -58,6 +64,14 @@ public final class ServerController {
         exit $s
         """
 
+    nonisolated static func arguments(_ c: ServerConfig, port: Int) -> [String] {
+        ["--host", "127.0.0.1", "--port", "\(port)", "--ctx", "\(c.context)",
+         "--kv-disk-dir", c.cache.path, "--kv-disk-space-mb", "\(c.cacheMB)",
+         "--kv-cache-continued-interval-tokens", "4096",
+         // What a smaller version of the model has read is not good for a better one.
+         "--kv-cache-reject-different-quant"] + (c.mtp ? ["--mtp"] : []) + (c.readsDisk ? ["--ssd-streaming"] : []) + c.tuning
+    }
+
     public func start(_ c: ServerConfig) {
         guard process == nil else { return }
         let binary = c.engine.appending(path: "ds4-server")
@@ -79,10 +93,7 @@ public final class ServerController {
         let p = Process(), input = Pipe(), output = Pipe()
         p.executableURL = URL(filePath: "/bin/sh")
         p.currentDirectoryURL = c.folder
-        p.arguments = ["-c", Self.supervisor, "dwarfshell", binary.path,
-                       "--host", "127.0.0.1", "--port", "\(port)", "--ctx", "\(c.context)",
-                       "--kv-disk-dir", c.cache.path, "--kv-disk-space-mb", "\(c.cacheMB)",
-                       "--kv-cache-continued-interval-tokens", "4096"] + (c.mtp ? ["--mtp"] : []) + c.tuning
+        p.arguments = ["-c", Self.supervisor, "dwarfshell", binary.path] + Self.arguments(c, port: port)
         p.standardInput = input
         p.standardOutput = output
         p.standardError = output

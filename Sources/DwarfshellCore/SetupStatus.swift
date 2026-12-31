@@ -44,19 +44,38 @@ public struct SetupStatus: Equatable, Sendable {
     }
 }
 
-/// The versions of Mistral 5 Nano that the guide suggests, with the sizes that ds4 gives.
+/// The models that the app can download, one version of each except Nano. The names are those of the
+/// download script of ds4.
 public enum ModelVersion: String, CaseIterable, Sendable {
     case small = "mistral5-nano-tq2", balanced = "mistral5-nano-balanced", best = "mistral5-nano-best"
+    case qwen4 = "qwen4-35b-q4k", deepseek4 = "ds4f-q2", glm = "glm53-q2", mistralFlash = "mistral5-flash-tq2", deepseek41 = "ds41f-tq2"
 
     /// GiB of the file, rounded up.
-    public var size: Int {
+    public var size: Int { (file.bytes + SetupStatus.gib - 1) / SetupStatus.gib }
+
+    /// Bytes that must be in memory, when nothing more is left on the disk. As `ModelFacts` reads them in the file.
+    public var inMemory: Int {
         switch self {
-        case .small: 34
-        case .balanced: 46
-        case .best: 55
+        case .qwen4: file.bytes - 40_960_917_504
+        case .deepseek41: file.bytes - 202_758_032_400
+        default: file.bytes
         }
     }
 
+    /// GB of memory of the Macs that the guide of ds4 names for it. Nil for the one tried on 48 GB, which has less.
+    public var suitsMemory: Int? {
+        switch self {
+        case .small: nil
+        case .balanced, .qwen4: 64
+        case .deepseek4: 96
+        case .best, .glm, .mistralFlash, .deepseek41: 128
+        }
+    }
+
+    /// Seen at work by who makes the app. Only these, for now.
+    public var isTested: Bool { self == .small }
+
+    /// Always a Nano: the others wait to be tried.
     public static func suggested(memory: Int) -> Self {
         switch memory / SetupStatus.gib {
         case 128...: .best

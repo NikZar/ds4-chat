@@ -33,6 +33,45 @@ The reasoning level is chosen before the first message: it sits at the top of th
 it later would mean reading everything again. There is no "none" because Nano reasons anyway and the
 server puts the reasoning in the reply.
 
+## Which model, and where it is read from
+
+The models are files in `gguf`, inside the folder of ds4 or in the data folder of the app. As ds4 does, a link named
+`ds4flash.gguf` points to the one in use. A finished download never moves that link, unless there was no model:
+only "Use This" does, in one step, and then the model restarts when nothing is under way. A model saved under the
+name of the link is the user's, and is never replaced.
+
+```mermaid
+flowchart LR
+    D["Download, checked"] --> G["A file in gguf"]
+    G -- "Use This" --> L["The link of ds4<br/>points to it"]
+    L --> R{"Is the agent at rest?"}
+    R -- no --> R2["Waits for it to finish"] --> R
+    R -- yes --> F{"Does it leave 15%<br/>of the memory free?"}
+    F -- yes --> M["ds4 keeps it whole in memory"]
+    F -- no --> S["ds4 reads part of it<br/>from the disk"]
+```
+
+Reading from the disk is the [SSD streaming](https://github.com/antirez/ds4/blob/main/docs/SSD_STREAMING.md) of ds4,
+with the budget it chooses by itself. The part of the model that every word needs must still fit in memory: ds4 says
+so, and does not start, when it does not. The 15% is a rule of the app, set so that the models ds4 suggests for a Mac
+stay in memory; "Always" and "Never" in the settings go around it. Tried on a Mac with 48 GB, one run each with the
+smallest Nano: 33 tokens a second from the disk and 54 from memory, with the same answers. No model larger than the
+memory was tried.
+
+The app downloads eight files, each asked for at one commit and checked against its fingerprint. Before a start it reads
+the head of the file in use, also when it is one that the app does not know, for two things:
+
+| What the head says | What the app does |
+| --- | --- |
+| The model can guess the next words, and its family is one where ds4 uses that (Mistral 5, Qwen4, GLM) | Passes `--mtp`. For the others ds4 would refuse to start: the files of DeepSeek name that layer too, but ds4 does not use it there |
+| It has tables that ds4 always leaves on the disk (Qwen4, DeepSeek V4.1) | Does not count them in the 15%: Qwen4 35B is a file of 62 GB, but takes 24 GB of memory |
+
+The heads of the larger models were read from their real files. The models themselves were never started with Dwarfshell:
+the Mac it was built on has 48 GB of memory and no room for them.
+
+What one version of a model has read is not reused by another: the server starts with
+`--kv-cache-reject-different-quant`. A chat that goes on with another model says where it changed.
+
 ## Advanced settings of the model
 
 "Advanced", in the settings of the model, has what ds4 can change in how it runs a model. It holds for

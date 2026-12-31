@@ -26,6 +26,10 @@ struct MessageView: View, Equatable {
 
     private var user: some View {
         VStack(alignment: .trailing, spacing: 6) {
+            if message.modelChanged == true {
+                Text("From here on another model answers. It reads the chat again from the start.")
+                    .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .center).padding(.bottom, 4)
+            }
             if message.steeringChanged == true {
                 Text("From here on the model runs with another steering. What it had already read stays as it was.")
                     .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .center).padding(.bottom, 4)

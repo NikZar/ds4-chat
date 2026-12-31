@@ -41,6 +41,17 @@ enum Shots {
         // The first steps, as a new user sees them.
         m.openWelcome(.why)
         try await shot("welcome")
+        // The choice of the model, as on a Mac that has none yet.
+        try await until(60, "the model") { if case .ready = m.engine.server.state { true } else { false } }
+        let link = m.modelFolder.appending(path: "ds4flash.gguf"), aside = m.modelFolder.appending(path: "aside.gguf")
+        try FileManager.default.moveItem(at: link, to: aside)
+        m.lookAtSetup()
+        m.openWelcome(.engine)
+        m.showsOtherModels = true
+        try await shot("welcome-models")
+        m.showsOtherModels = false
+        try FileManager.default.moveItem(at: aside, to: link)
+        m.lookAtSetup()
         m.openWelcome(.projects)
         try await shot("welcome-projects")
         m.endWelcome()
@@ -81,6 +92,11 @@ enum Shots {
             if page == .health { await m.checkHealth() }
             try await shot("settings-\(name)")
         }
+        m.openSettings(.model)
+        m.addsModel = true
+        try await shot("add-model")
+        m.addsModel = false
+        try await pause(0.6)
         m.closeSettings()
     }
 

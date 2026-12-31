@@ -26,10 +26,10 @@ struct EngineSteps: View {
         let needed = v.size + 8 - ModelDownloader.partial(v.file, in: model.modelFolder) / SetupStatus.gib, fits = s.model > 0 || disk >= needed
         // A Mac with little memory where the model runs has no problem to show.
         let failed = if case .failed = model.engine.server.state { true } else { false }
-        let tight = memory < 48 && (!s.canChat || failed)
+        let short = DiskReading.isNeeded(bytes: v.inMemory, memory: s.memory), tight = short && (!s.canChat || failed)
         return Step(tight || !fits ? .attention : .done, "This Mac", "\(memory) GB of memory, \(disk) GB of free disk") {
-            if memory < 48 { Note("The smallest model takes about 34 GB of memory: here it may not start. ds4 recommends 64 GB or more.") }
-            else if memory < 64 { Note("Enough for the smallest model. Close the programs that use a lot of memory while you use it.") }
+            if tight { Note("The chosen model does not fit in the memory: part of it is read from the disk, which is slower and not tested yet.") }
+            else if memory < 64, !s.canChat { Note("Enough for the chosen model. Close the programs that use a lot of memory while you use it.") }
             if !fits { Note("The model and the projects need about \(needed) GB of free disk.") }
         }
     }
@@ -78,17 +78,25 @@ struct EngineSteps: View {
             let part = ModelDownloader.partial(v.file, in: model.modelFolder)
             Step(.todo, "The model", "A large file: the download can take hours. You can pause it, and it continues from where it stopped.") {
                 if case .failed(let why) = d.state { Label(why, jelly: .warning).font(.callout) }
-                Picker("Version", selection: Binding { v } set: { chosen = $0 }) {
-                    ForEach(ModelVersion.allCases, id: \.self) { Text("\($0.title), \($0.size) GB").tag($0) }
-                }
-                .fixedSize()
-                if v != unfinished, unfinished != nil { Note("Starting this version deletes the unfinished download of the other.") }
+                ModelOffer(version: v)
                 HStack(spacing: 14) {
                     if part > 0 { Button("Continue the Download") { d.start(v.file, in: model.modelFolder) } }
                     else { Button("Download the Model") { d.start(v.file, in: model.modelFolder) } }
                     if part >= SetupStatus.gib { Note("\(part / SetupStatus.gib) of \(v.size) GB are already here.") }
                 }
-                Link("Read the model's license first", destination: URL(string: "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md")!).font(.callout)
+                DisclosureGroup("Other models", isExpanded: Binding { model.showsOtherModels } set: { model.showsOtherModels = $0 }) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(ModelVersion.allCases.filter { $0 != v }, id: \.self) { other in
+                            Divider()
+                            HStack(alignment: .top, spacing: 10) {
+                                ModelOffer(version: other)
+                                Spacer(minLength: 8)
+                                Button("Choose") { chosen = other; model.showsOtherModels = false }
+                            }
+                        }
+                    }
+                    .padding(.top, 8)
+                }
                 if model.usesIncluded { choose }
             }
         }
@@ -150,16 +158,6 @@ struct LimaStep: View {
 struct LimaButton: View {
     @Environment(AppModel.self) private var model
     var body: some View { Button("Install Lima") { Task { await model.installLima() } }.disabled(model.lima.state == .working) }
-}
-
-extension ModelVersion {
-    var title: String {
-        switch self {
-        case .small: String(localized: "Small")
-        case .balanced: String(localized: "Balanced")
-        case .best: String(localized: "Best")
-        }
-    }
 }
 
 struct Note: View {

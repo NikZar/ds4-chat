@@ -5,9 +5,9 @@ From a Mac with nothing installed to the first reply, and then to the first proj
 ## What you need
 
 - A Mac with Apple silicon and macOS 15 or later. Dictation, and Lima installed by the app, need macOS 26.
-- Memory for the model. The smallest file of Mistral 5 Nano takes about 34 GiB: Dwarfshell is developed
-  on a Mac with 48 GB, while ds4 recommends 64 GB or more.
-- About 45 GB of free disk: the model, and about 8 GB for the virtual machine.
+- Memory for the model. Dwarfshell is developed on a Mac with 48 GB, with the smallest file of Mistral 5 Nano, which
+  takes about 34 GB. ds4 recommends 64 GB or more. A model that does not fit is read in part from the disk, and is slower.
+- About 45 GB of free disk for that model and the virtual machine, which takes about 8 GB. Other models are larger.
 
 ## 1. Install the app
 
@@ -23,8 +23,12 @@ The first time it opens, the app says what it does, in four short steps.
 
 ![The first steps: why the app exists](../images/mac/welcome.png)
 
-Right after the welcome it suggests the version of the model that suits the memory of the Mac. Read its license,
+Right after the welcome it suggests the version of Mistral 5 Nano that suits the memory of the Mac. "Other models" lists
+the rest, each with its size, whether it fits in the memory, and whether it was tested with Dwarfshell. Read the license,
 linked there and in [CREDITS.md](../../CREDITS.md), then press "Download the Model".
+Later you can add other models and change the one in use: see [The model](customization.md#the-model).
+
+![The choice of the model](../images/mac/welcome-models.png)
 
 - It can take hours. You can pause it: what has arrived stays, also if you quit.
 - At the end the app checks the file against the fingerprint of the original, and loads it.

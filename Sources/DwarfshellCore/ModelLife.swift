@@ -38,9 +38,14 @@ public final class ModelLife {
     private var config: ServerConfig? {
         let folder = preferences.folder
         guard let engineFolder = folders.engine(folder), !folders.lacksModel(folder) else { return nil }
-        return ServerConfig(folder: folders.model(folder), engine: engineFolder, context: preferences.context, mtp: preferences.mtp,
-                            cache: cache, tuning: preferences.tuning.arguments(for: modelName))
+        let library = ModelLibrary(folder: folders.model(folder), isOwn: false), weights = library.current
+        let readsDisk = preferences.diskReading.isOn(bytes: library.currentInMemory, memory: Int(ProcessInfo.processInfo.physicalMemory))
+        return ServerConfig(folder: folders.model(folder), engine: engineFolder, context: preferences.context, mtp: preferences.mtp && guessesAhead,
+                            cache: cache, tuning: preferences.tuning.arguments(for: modelName), weights: weights?.path, readsDisk: readsDisk)
     }
+
+    /// The model in the folder can guess the next words, which makes it faster.
+    public var guessesAhead: Bool { ModelLibrary(folder: folders.model(preferences.folder), isOwn: false).current.map { ModelFacts.of($0).guessesAhead } ?? false }
 
     /// The file of the model, to remember which model it is.
     private var modelKey: String {

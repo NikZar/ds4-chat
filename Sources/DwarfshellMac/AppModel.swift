@@ -33,6 +33,10 @@ final class AppModel {
     private var showsChat: Bool { settingsPage == nil && welcomePage == nil }
     /// Set when the user wants a project as soon as the first steps end.
     var namesFirstProject = false
+    /// The list of the models to download, over the settings.
+    var addsModel = false
+    /// The first steps list the models besides the chosen one.
+    var showsOtherModels = false
     var selection: UUID? { didSet { preferences.openChat = selection; settingsPage = nil; if welcomePage != nil { endWelcome() } } }
     /// Chats that got an answer while the user was looking elsewhere.
     private(set) var unread: Set<UUID> { didSet { preferences.unread = unread } }
@@ -67,6 +71,9 @@ final class AppModel {
     var folder: String { get { preferences.folder } set { preferences.folder = newValue } }
     var context: Int { get { preferences.context } set { preferences.context = newValue } }
     var mtp: Bool { get { preferences.mtp } set { preferences.mtp = newValue } }
+    /// The model in use can guess the next words.
+    var guessesAhead: Bool { modelLife.guessesAhead }
+    var diskReading: DiskReading { get { preferences.diskReading } set { preferences.diskReading = newValue } }
     /// What ds4 changes in how it runs the model, for every chat. Like the context, it holds from the next start of the model.
     var tuning: ModelTuning { get { preferences.tuning } set { preferences.tuning = newValue } }
     /// How new chats start. The empty chat on screen follows, unless it has a level of its own.
@@ -163,7 +170,8 @@ final class AppModel {
         downloader.onDone = { [weak self] in
             guard let self else { return }
             self.readSetup()
-            if self.setupStatus.canChat { self.start() }
+            // A second model only waits: nothing starts for it.
+            if self.setupStatus.canChat, self.engine.server.state == .stopped, !self.isResting { self.start() }
         }
         // As the user left it. An empty chat is not kept: a new one takes its place.
         let lastChat = preferences.openChat, lastProject = preferences.openProject
@@ -184,6 +192,19 @@ final class AppModel {
     /// Where the model is, or will be. The app itself cannot hold it: an update replaces the app.
     var modelFolder: URL { folders.model(folder) }
     private var lacksModel: Bool { folders.lacksModel(folder) }
+
+    /// The models in that folder.
+    var library: ModelLibrary { ModelLibrary(folder: modelFolder, isOwn: usesIncluded) }
+
+    /// Another model answers, as soon as the agent has finished.
+    func use(_ v: ModelVersion) {
+        do { try library.use(v.file); readSetup(); apply() } catch { alert = error.localizedDescription }
+    }
+
+    func delete(_ v: ModelVersion) {
+        do { try library.delete(v.file) } catch { alert = error.localizedDescription }
+        readSetup()
+    }
 
     func useIncluded() { folder = ""; readSetup(); restart() }
 
@@ -610,7 +631,7 @@ final class AppModel {
     }
 
     /// Bytes of the model in the ds4 folder, or 0.
-    var modelBytes: Int { SetupStatus.modelBytes(in: URL(filePath: folder)) }
+    var modelBytes: Int { library.currentInMemory }
 
     /// Projects whose code is on its way.
     var downloading: Set<String> { projectLife.downloading }

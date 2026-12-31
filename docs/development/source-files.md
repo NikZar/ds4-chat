@@ -12,6 +12,8 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/SetupStatus.swift`, `Sources/DwarfshellMac/WelcomeView.swift`, `Sources/DwarfshellMac/SetupSteps.swift` | The first steps, and the rows they share with the status page |
 | `bundle-ds4.sh`, `DS4_COMMIT` | Builds ds4 and puts it in the app |
 | `Sources/DwarfshellCore/LimaInstaller.swift` | Installs the official Lima for who does not have it |
+| `Sources/DwarfshellCore/ModelLibrary.swift`, `Sources/DwarfshellMac/ModelsView.swift` | The models on the Mac: which one is in use, how another takes its place, which can be deleted, when they are read from the disk. And their part of the settings |
+| `Sources/DwarfshellCore/ModelFacts.swift` | What the head of a model's file says: whether it can guess the next words, and which tables stay on the disk |
 | `Sources/DwarfshellCore/ModelDownloader.swift` | Downloads the model, continues after a stop, checks the file |
 | `Sources/DwarfshellCore/Health.swift`, `Sources/DwarfshellMac/HealthSettings.swift` | The status page: what is broken, what only rests. It only looks |
 | `Sources/DwarfshellCore/ProjectSettings.swift` | What the Mac remembers of a project, and how new ones start |

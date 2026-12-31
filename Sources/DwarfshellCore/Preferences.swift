@@ -29,6 +29,8 @@ public final class Preferences {
     public var hasChosenFolder: Bool { defaults.object(forKey: "folder") != nil }
     public var context: Int { didSet { defaults.set(context, forKey: "context") } }
     public var mtp: Bool { didSet { defaults.set(mtp, forKey: "mtp") } }
+    /// When the model is read from the disk while it works.
+    public var diskReading: DiskReading { didSet { defaults.set(diskReading.rawValue, forKey: "diskReading") } }
     public var tuning: ModelTuning { didSet { defaults.set(try? JSONEncoder().encode(tuning), forKey: "modelTuning") } }
     /// The model that each file turned out to be, once ds4 has loaded it: needed before the next start.
     public var knownModels: [String: String] { didSet { defaults.set(knownModels, forKey: "knownModels") } }
@@ -68,6 +70,7 @@ public final class Preferences {
         folder = defaults.string(forKey: "folder") ?? found() ?? ""
         context = defaults.integer(forKey: "context")
         mtp = defaults.bool(forKey: "mtp")
+        diskReading = DiskReading(rawValue: defaults.string(forKey: "diskReading") ?? "") ?? .automatic
         tuning = defaults.data(forKey: "modelTuning").flatMap { try? JSONDecoder().decode(ModelTuning.self, from: $0) } ?? ModelTuning()
         knownModels = defaults.dictionary(forKey: "knownModels") as? [String: String] ?? [:]
         unloadAfter = defaults.double(forKey: "unloadAfter")

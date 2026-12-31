@@ -5,6 +5,20 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- "AI model" in the settings manages the models: it shows the one in use and those that wait, changes the one in use when the agent has finished, adds others with pause and continue, and deletes those that the app downloaded in its own folder. Each says whether it was tested with Dwarfshell.
+- Five more models to download, besides the three versions of Mistral 5 Nano: Qwen4 35B, DeepSeek V4 Flash, GLM 5.3 Flash, Mistral 5 Flash and DeepSeek V4.1 Flash. None of them was tried with Dwarfshell yet, and the app says so. Each shows its size, its license, whether it fits in the memory of this Mac and which Macs the guide of ds4 names for it.
+- The first steps let you choose among all the models. The suggested one is the first.
+- A model larger than the memory can be read from the disk while it works, with the SSD streaming of ds4. By itself the app does it only when it is needed, and says before the download that replies are slower.
+- A chat that goes on with another model says from where.
+
+### Changed
+- Starting the download of another model no longer deletes the unfinished one, and a finished download no longer changes the model in use.
+
+### Fixed
+- A model without the weights for the faster generation (MTP), such as DeepSeek V4 Flash, did not start until you turned that option off. Now the app reads in the file whether the model has them. `dwarfshell-check` does the same.
+- The warning that little memory is left for the model did not appear with the ds4 included in the app.
+
 ## [0.17.0] - 2026-12-31
 
 ### Added

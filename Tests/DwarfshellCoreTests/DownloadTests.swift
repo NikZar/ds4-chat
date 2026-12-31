@@ -118,8 +118,11 @@ final class FakeSite: URLProtocol, @unchecked Sendable {
 
     @Test func theFilesAreTheOnesOfThePinnedCommit() {
         for v in ModelVersion.allCases {
-            #expect(v.file.sha256.count == 64 && v.file.url.absoluteString.hasPrefix("https://huggingface.co/antirez/mistral-5-nano-gguf/resolve/cd71ee4a"))
-            #expect((v.file.bytes + SetupStatus.gib - 1) / SetupStatus.gib == v.size)
+            // The file is asked for at one commit, never at the latest: it cannot change under the fingerprint.
+            #expect(v.file.sha256.count == 64 && v.file.url.absoluteString.wholeMatch(of: #/https://huggingface\.co/antirez/[a-z0-9.\-]+/resolve/[0-9a-f]{40}/.+\.gguf/#) != nil, "\(v)")
+            #expect(v.file.url.lastPathComponent == v.file.name)
         }
+        #expect(ModelVersion.allCases.map(\.size) == [34, 46, 55, 62, 81, 90, 134, 341])
+        #expect(Set(ModelVersion.allCases.map(\.file.sha256)).count == ModelVersion.allCases.count)
     }
 }

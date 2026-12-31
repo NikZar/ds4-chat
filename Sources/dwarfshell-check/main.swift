@@ -25,8 +25,11 @@ import Foundation
     guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || ["sessions", "browser", "files"].contains(arguments[3]) || arguments[2] == "doors") || (arguments.count >= 5 && arguments.count <= 8 && arguments[2] == "trial")) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
     let tmp = FileManager.default.temporaryDirectory.appending(path: "dwarfshell-check-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }
-    let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count >= 3 ? 32_768 : 4096, mtp: true,
-                              cache: tmp.appending(path: "kv"), cacheMB: 1024)
+    // As the app does: each model only with what ds4 can do for it, and from the disk when it does not fit in memory.
+    let ds4 = URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, library = ModelLibrary(folder: ds4, isOwn: false)
+    let config = ServerConfig(folder: ds4, context: arguments.count >= 3 ? 32_768 : 4096, mtp: library.current.map { ModelFacts.of($0).guessesAhead } ?? false,
+                              cache: tmp.appending(path: "kv"), cacheMB: 1024,
+                              readsDisk: DiskReading.automatic.isOn(bytes: library.currentInMemory, memory: Int(ProcessInfo.processInfo.physicalMemory)))
     let store = try ConversationStore(folder: tmp.appending(path: "chats"))
     var failed = 0
     func check(_ name: String, _ ok: Bool, _ detail: String = "") {
