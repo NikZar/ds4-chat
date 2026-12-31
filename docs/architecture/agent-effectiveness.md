@@ -153,7 +153,8 @@ not the other time, so it can tell a difference in either direction.
 not explain it; the search is switched on only if it solves more, or solves the same with fewer tokens and
 ranges that do not touch. Otherwise it stays off and is taken out of the code.
 
-RESULTS2
+**The result.** Not there yet. The runs were started and then stopped after the first, so that the app could be
+tried by hand; they go on from where they stopped, with the same program, and the numbers are written here.
 
 ## What was left out, and why
 
