@@ -12,6 +12,8 @@
 //        dwarfshell-check /path/to/ds4 show      (only what a reply asks the app to draw, in a light project)
 //        dwarfshell-check /path/to/ds4 doors     (the doors, with a stand-in service; "doors real" also reads a public one,
 //                                                 "doors figma" the Figma that is open on this Mac)
+//        dwarfshell-check /path/to/ds4 trial ledger|prefix NEW_FOLDER [MINUTES] [low|high|max]
+//                                                (a measure, not a check: the four requests of an exercise of ds4, graded by ds4)
 //        dwarfshell-check - PROJECT files        (only the files that come and go, in an isolated project)
 //        dwarfshell-check - PROJECT sessions     (only the sessions of an isolated project; "-" for no model)
 //        dwarfshell-check - git                  (repositories, in the project "test-git")
@@ -20,7 +22,7 @@ import Foundation
 
 @MainActor func run() async throws -> Int32 {
     let arguments = CommandLine.arguments
-    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || ["sessions", "browser", "files"].contains(arguments[3]) || arguments[2] == "doors")) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
+    guard arguments.count == 2 || arguments.count == 3 || (arguments.count == 4 && (arguments[2] == "voice" || ["sessions", "browser", "files"].contains(arguments[3]) || arguments[2] == "doors") || (arguments.count >= 5 && arguments.count <= 7 && arguments[2] == "trial")) else { print("usage: dwarfshell-check DS4_FOLDER [PROJECT]"); return 2 }
     let tmp = FileManager.default.temporaryDirectory.appending(path: "dwarfshell-check-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tmp) }
     let config = ServerConfig(folder: URL(filePath: arguments[1]).absoluteURL.standardizedFileURL, context: arguments.count >= 3 ? 32_768 : 4096, mtp: true,
@@ -49,7 +51,7 @@ import Foundation
         try await servePhone(tmp)
         return 0
     }
-    if arguments.count >= 3, ["light", "sessions", "doors", "show", "correct"].contains(arguments[2]) {
+    if arguments.count >= 3, ["light", "sessions", "doors", "show", "correct", "trial"].contains(arguments[2]) {
         // The parts joined as the app joins them, in folders and settings of their own. No key is read from the Keychain of the app.
         // macOS takes a path as the name of some preferences: so they go away with the trial folder, and none is left among those of the Mac.
         try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
@@ -58,6 +60,11 @@ import Foundation
         let parts = try AppParts(support: tmp.appending(path: "support"), caches: tmp.appending(path: "caches"), limactl: ["/opt/homebrew/bin/limactl"],
                                  scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"), defaults: defaults,
                                  keys: KeyStore(service: "Dwarfshell check"))
+        if arguments[2] == "trial" {
+            await runTrial(parts, config, task: arguments[3], out: URL(filePath: arguments[4]).absoluteURL.standardizedFileURL,
+                           minutes: arguments.count > 5 ? Double(arguments[5]) ?? 20 : 20, effort: arguments.count > 6 ? Effort(rawValue: arguments[6]) ?? .low : .low, check)
+            return failed == 0 ? 0 : 1
+        }
         let folder = tmp.appending(path: "site"), light = parts.light
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("The launch is on 14 March.\n".utf8).write(to: folder.appending(path: "notes.txt"))
