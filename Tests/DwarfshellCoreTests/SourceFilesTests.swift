@@ -11,7 +11,8 @@ import Testing
         let e = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)
         var out: [String] = []
         while let f = e?.nextObject() as? URL {
-            if [".build", "build", ".git", "DerivedData"].contains(f.lastPathComponent) { e?.skipDescendants(); continue }
+            // In a second working copy ".git" is a file: skipping what is inside a file skips the folder that comes next.
+            if [".build", "build", ".git", "DerivedData"].contains(f.lastPathComponent) { if f.hasDirectoryPath { e?.skipDescendants() }; continue }
             out.append(String(f.path.dropFirst(Pinned.root.path.count + 1)))
         }
         return out
