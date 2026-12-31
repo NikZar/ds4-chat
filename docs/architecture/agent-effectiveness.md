@@ -74,7 +74,45 @@ What is kept, in the folder you name: the files after each request, the grades, 
 request the number of calls, how many failed, how many repeated the one before, the summaries, the time and
 the tokens. A request has 20 minutes; a pause every 25 commands is answered with a yes and counted.
 
-RESULTS
+## What the measure found
+
+Three runs for each row, Mistral 5 Nano, on 31 December 2026. "Before" is the app without the tools for files
+and without the stop for repeated steps.
+
+| Exercise | Version | All checks passed at the end | Earlier requests with full marks | Steps per run | Minutes per run |
+| --- | --- | --- | --- | --- | --- |
+| `ledger` (Python) | Before | 3 of 3 | 9 of 9 | 23 | 17 |
+| `ledger` (Python) | With the tools for files | 3 of 3 | 6 of 9 | 41 | 16 |
+| `ledger` (Python) | The same, after the rule on plans | 3 of 3 | 7 of 9 | 42 | 19 |
+| `prefix` (C) | Before | 3 of 3 | 9 of 9 | 30 | 16 |
+| `prefix` (C) | With the tools for files | 3 of 3 | 9 of 9 | 64 | 17 |
+
+What this says, plainly:
+
+- **The tools for files did not raise the grades.** The model already reached full marks without them on both
+  exercises, so these exercises could not show a gain. They are too easy for this model.
+- **They did not lower the final grade either**, in nine runs. On `ledger` some grades on the way were lower:
+  five requests of eighteen, against none of nine before. Two of the five had a cause that was found and
+  corrected, below. The other three are the same mistake in the second request, where the model made its
+  program refuse a field that the request had just added, and repaired it in the next request. Three of six
+  against none of three can be chance; it is written here so that it is looked at again.
+- **The model uses them, and they work.** With the tools it never wrote a file through a here-document, `sed`
+  or a short program again (10 to 20 times a run before), and of 131 changes to files none was refused for a
+  passage not found or found twice.
+- **The steps double, the time does not.** The model reads files in parts, so there are more steps, each
+  shorter. Reading counts towards the pause every 25 commands, which came once in nine runs.
+- **The stop for repeated steps never came into play.** No run had three identical steps in a row. It stays as
+  a guard that costs nothing, and its effect is not measured.
+
+**What the measure caught.** In two requests the model sent its plan of steps alone, with no step, and a reply
+without a step ends the work. The instructions said to write the plan "alone", and it did. They now say to
+write it in the same reply as a step. In the three runs after the change it did not happen again; before, it
+happened in two requests of twelve with the tools and in none of twelve without, so three runs do not prove
+the correction.
+
+**So, for now:** the tools for files are kept on because they make each change exact and easy to read in the
+chat, not because they were shown to make the agent better. `givesFileTools` in the engine switches them off.
+A harder exercise is needed before saying more.
 
 ## What was left out, and why
 
