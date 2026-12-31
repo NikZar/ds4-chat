@@ -231,6 +231,38 @@ private final class FolderRunner: CommandRunner, @unchecked Sendable {
     private static func edit(_ path: String, _ old: String, _ new: String) -> [String] { ["edit_file", json(["path": path, "old": old, "new": new])] }
     private static func write(_ path: String, _ content: String) -> [String] { ["write_file", json(["path": path, "content": content])] }
 
+    /// The search is a tool that a chat has only when the engine gives it: a trial, off unless asked.
+    @Test(.timeLimit(.minutes(2))) func theSearchIsThereOnlyWhenGiven() async throws {
+        let r = try FolderRunner(), e = try engine(r)
+        try r.put("tally/values.py", "def widen(a, b):\n    return a\n")
+        try r.put("tally/table.py", "from . import values\nkind = values.widen(kind, one)\n# it's $(touch pwned) `id`\n")
+        try r.put(".git/packed", "widen\n")
+        try r.put("many.txt", String(repeating: "widen again\n", count: FileScript.mostFound + 5))
+        func search(_ query: String, _ path: String? = nil) -> [String] {
+            var o: [String: Any] = ["query": query]
+            if let path { o["path"] = path }
+            return ["search_files", Self.json(o)]
+        }
+        var all = try await scene("without the search, the call is not a tool of the chat", [search("widen")], on: e)
+        e.givesSearch = true
+        all += try await scene("found in a folder, in a file, nowhere, in what is not there, with signs of the shell, too many, and a call that cannot be carried out",
+                               [search("widen(", "tally"), search("widen", "tally/table.py"), search("Widen"), search("widen", "none"), search("$(touch pwned) `id`"), search("widen"),
+                                ["search_files", "{}"]], on: e)
+        #expect(r.text("pwned") == nil && r.copied == 0, "a search changes nothing and needs no copy of the project")
+        e.scripted.confirmsEverything = { _ in true }
+        all += try await scene("when every command asks, a search does not", [search("def widen")], on: e)
+        let id = e.newConversation(effort: .low)
+        e.setProject("test", for: id)
+        #expect(e.conversation(id)?.hasSearch == true && e.conversation(id)?.systemPrompt.contains("search_files") == true)
+        e.givesSearch = false
+        let other = e.newConversation(effort: .low)
+        e.setProject("test", for: other)
+        #expect(e.conversation(other)?.hasSearch == nil && e.conversation(other)?.systemPrompt.contains("search_files") == false)
+        #expect(e.conversation(id)?.hasSearch == true, "a chat keeps the tools it started with")
+        await e.shutdown()
+        try Pinned.check(all, "engine/search.txt")
+    }
+
     @Test(.timeLimit(.minutes(2))) func everyWayAFileToolEnds() async throws {
         let r = try FolderRunner(), e = try engine(r)
         try r.put("stock.py", "def balances(events):\n    result = {}\n    for event in events:\n        result[event] = 1\n    return result\n")
@@ -255,6 +287,13 @@ private final class FolderRunner: CommandRunner, @unchecked Sendable {
                                [Self.read("pair.txt"), Self.edit("pair.txt", "same\nsame", "one\ntwo"), Self.write("b.txt", "x\n"), Self.read("pair.txt")], [true, false], on: e)
         #expect(r.text("pair.txt") == "one\ntwo\n" && r.text("b.txt") == nil && r.text("stock.py") == before)
         e.scripted.confirmsEverything = { _ in false }
+
+        // Reading is no command: thirty reads do not bring the pause that comes after a few commands.
+        e.commandsPerRequest = 3
+        all += try await scene("many reads, then commands: only the commands count towards the pause",
+                               (1...6).map { Self.read("pair.txt", from: $0 % 2 + 1, lines: 1) } + [["run_in_workshop", #"{"command":"echo 1"}"#], ["run_in_workshop", #"{"command":"echo 2"}"#],
+                                ["run_in_workshop", #"{"command":"echo 3"}"#], Self.read("pair.txt", lines: 1), ["run_in_workshop", #"{"command":"echo 4"}"#]], [true], on: e)
+        e.commandsPerRequest = 25
 
         // A chat from before these tools does not have them, whatever the model calls.
         e.givesFileTools = false

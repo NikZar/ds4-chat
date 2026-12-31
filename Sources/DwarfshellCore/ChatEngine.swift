@@ -39,6 +39,8 @@ public final class ChatEngine {
     @ObservationIgnored public var commandsPerRequest = 25
     /// Whether the new chats of a project get the tools for files. A chat keeps what it started with.
     @ObservationIgnored public var givesFileTools = true
+    /// Whether a chat with the tools for files gets the one that searches too. A trial: see docs/architecture/agent-effectiveness.md.
+    @ObservationIgnored public var givesSearch = false
 
     public struct Queued: Identifiable, Sendable, Equatable {
         public let id = UUID()
@@ -180,7 +182,8 @@ public final class ChatEngine {
             $0.isLight = folder == nil ? nil : true
             $0.hasSessions = name == nil ? nil : true
             $0.hasFileTools = name == nil || !givesFileTools ? nil : true
-            $0.systemPrompt = Conversation.defaultSystemPrompt(project: name, folder: folder, files: givesFileTools)
+            $0.hasSearch = name == nil || !givesFileTools || !givesSearch ? nil : true
+            $0.systemPrompt = Conversation.defaultSystemPrompt(project: name, folder: folder, files: givesFileTools, search: givesFileTools && givesSearch)
         }
     }
 
@@ -589,7 +592,7 @@ public final class ChatEngine {
             proposal = nil
             return r
         }
-        if conversation(id)?.hasFileTools == true, FileUse.names.contains(call.name) {
+        if conversation(id)?.hasFileTools == true, FileUse.names.contains(call.name) || (call.name == FileUse.searchName && conversation(id)?.hasSearch == true) {
             guard let file = call.file else { return CallResult(.notRun, ResultText.invalidFile) }
             guard let runner, let project = conversation(id)?.project else { return CallResult(.notRun, ResultText.noWorkshop, endsTheRest: true) }
             return await start(file.shown, nil, id, project, runner, isLight: isLight, limit: limit, file: file)
@@ -609,7 +612,7 @@ public final class ChatEngine {
         sessions.use(project)
         // Reading or ending what the user has let start changes nothing that needs a yes.
         // Nor does reading a file of the project: what it holds stays where it is.
-        let isFree = (use != nil && use?.action != .start) || file?.action == .read
+        let isFree = (use != nil && use?.action != .start) || file?.action == .read || file?.action == .search
         if let use, use.action == .start {
             do { try sessions.check(use.name, project) } catch {
                 return CallResult(.notRun, ResultText.notExecuted(((error as? Sessions.Refusal)?.text ?? "") + "."))
@@ -642,7 +645,9 @@ public final class ChatEngine {
             }
             request.problem = why
         }
-        if request.commands >= commandsPerRequest {
+        // Reading a file or searching the files changes nothing and is no command: it neither counts towards the pause nor waits for it.
+        let onlyReads = file?.action == .read || file?.action == .search
+        if !onlyReads, request.commands >= commandsPerRequest {
             p.warning = String(localized: "It has already run \(request.commands) commands for this request. If you say yes, it can go on.")
         } else if !isFree, let why = request.problem { p.warning = String(localized: "\(why). You will not be able to go back.") }
         let decided: Decision
@@ -653,7 +658,7 @@ public final class ChatEngine {
             decided = await ask(about: p)
             if decided == .run, request.commands >= commandsPerRequest { request.commands = 0 }
         }
-        request.commands += 1
+        if !onlyReads { request.commands += 1 }
         switch decided {
         case .stop: return CallResult(.notRun, ResultText.stoppedReply)
         case .refuse: return CallResult(.refused, file == nil ? ResultText.refused(use, isLight: isLight) : ResultText.fileChangeRefused, endsTheRest: true)
@@ -692,6 +697,13 @@ public final class ChatEngine {
         func said(_ r: CommandResult) -> String { String(VisibleText.of(r.output).trimmingCharacters(in: .whitespacesAndNewlines).prefix(600)) }
         func no(_ text: String) -> CallResult { CallResult(.finished, text, exit: 1) }
         let path = use.path
+        if use.action == .search {
+            let r = await run(FileScript.search(use.query, in: path), keep: (FileScript.mostFound + 2) * (FileScript.longestFound + 8))
+            if let c = cut(r) { return c }
+            guard r.exitCode == 0 else { return no(r.exitCode == FileScript.Exit.missing.rawValue ? ResultText.fileNotFound(path) : ResultText.fileFailed(path, said(r))) }
+            let found = VisibleText.of(r.output).split(separator: "\n").map { $0.hasPrefix("./") ? String($0.dropFirst(2)) : String($0) }
+            return CallResult(.finished, ResultText.found(use.query, in: path, Array(found.prefix(FileScript.mostFound)), more: found.count > FileScript.mostFound), exit: 0)
+        }
         if use.action == .write {
             let bytes = Data(use.content.utf8)
             guard bytes.count <= FileScript.mostWritten else { return no(ResultText.fileTooLargeToWrite(path, bytes.count)) }
@@ -987,7 +999,7 @@ public final class ChatEngine {
                 r = ReplyReader(escapesLoops: attempt < 2)
                 activity = .reading
                 try await receive(client.stream(c.wireMessages(upTo: c.messages.count - 1),
-                                                effort: c.effort, maxTokens: room, tool: tool, light: c.isLight == true, sessions: c.hasSessions == true, files: c.hasFileTools == true, doors: c.doorTools ?? []),
+                                                effort: c.effort, maxTokens: room, tool: tool, light: c.isLight == true, sessions: c.hasSessions == true, files: c.hasFileTools == true, search: c.hasSearch == true, doors: c.doorTools ?? []),
                                   into: &r, id: id)
                 if !r.looped { break }
                 // The API cannot close a thought from outside, so ask again
@@ -1076,7 +1088,7 @@ public final class ChatEngine {
             guard limit >= 256 else { throw Problem("there is no room left for the summary") }
             var summary = "", finish = ""
             for try await e in client.stream(c.wireMessages(upTo: end) + [ask], effort: c.effort, maxTokens: limit,
-                                           tool: c.project != nil, light: c.isLight == true, sessions: c.hasSessions == true, files: c.hasFileTools == true, doors: c.doorTools ?? []) {
+                                           tool: c.project != nil, light: c.isLight == true, sessions: c.hasSessions == true, files: c.hasFileTools == true, search: c.hasSearch == true, doors: c.doorTools ?? []) {
                 if case .content(let s) = e { summary += s }
                 if case .finish(let s) = e { finish = s }
             }

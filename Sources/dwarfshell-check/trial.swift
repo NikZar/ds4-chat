@@ -5,9 +5,11 @@ import Foundation
 /// A measure of the agent, not a check: the four requests of one exercise of ds4
 /// (`tests/qwen4_agent_qa`), one after the other in the same chat of a light project,
 /// with the real model. The exercise and its grader stay in the folder of ds4 and are
-/// read from there. What is kept, in a new folder `out`: the files after each reply
+/// read from there. `task` can also be the folder of an exercise of ours, like `Tests/Trials/tally`:
+/// `start/` is what the agent finds, `turns.json` the four requests, `grade.py REPO STAGE` the grader.
+/// `tools` says what the agent is given beside commands: "nofiles", "files" or "search". What is kept, in a new folder `out`: the files after each reply
 /// (`stage1`…`stage4`), the grades (`grade1.json`…), the whole chat and `trace.json`.
-@MainActor func runTrial(_ parts: AppParts, _ config: ServerConfig, task: String, out: URL, minutes: Double, effort: Effort,
+@MainActor func runTrial(_ parts: AppParts, _ config: ServerConfig, task: String, out: URL, minutes: Double, effort: Effort, tools: String,
                          _ check: (String, Bool, String) -> Void) async {
     let files = FileManager.default, ds4 = config.folder, qa = ds4.appending(path: "tests/qwen4_agent_qa")
     func wait(_ seconds: Double, _ f: () -> Bool) async -> Bool {
@@ -42,9 +44,19 @@ import Foundation
         try Data("#!/bin/sh\nexit 0\n".utf8).write(to: out.appending(path: "stand-in/ds4-agent"))
         try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: out.appending(path: "stand-in/ds4-agent").path)
     } catch { check("the folder of the trial can be made", false, error.localizedDescription); return }
-    _ = run(python, [qa.appending(path: "campaign.py").path, task, "q4", out.appending(path: "exercise").path],
-            environment: ["QWEN_QA_ENGINE": out.appending(path: "stand-in").path])
     let repo = out.appending(path: "exercise/repo")
+    let ours = files.fileExists(atPath: URL(filePath: task).appending(path: "grade.py").path) ? URL(filePath: task).absoluteURL.standardizedFileURL : nil
+    if let ours {
+        try? files.createDirectory(at: out.appending(path: "exercise"), withIntermediateDirectories: true)
+        try? files.copyItem(at: ours.appending(path: "start"), to: repo)
+        try? files.copyItem(at: ours.appending(path: "turns.json"), to: out.appending(path: "exercise/turns.json"))
+        for arguments in [["init", "-q"], ["add", "-A"], ["-c", "user.name=trial", "-c", "user.email=trial@example.invalid", "commit", "-qm", "Start"]] {
+            _ = run("/usr/bin/git", arguments, in: repo)
+        }
+    } else {
+        _ = run(python, [qa.appending(path: "campaign.py").path, task, "q4", out.appending(path: "exercise").path],
+                environment: ["QWEN_QA_ENGINE": out.appending(path: "stand-in").path])
+    }
     guard let turns = (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appending(path: "exercise/turns.json")))) as? [String], turns.count == 4,
           let real = try? URL(filePath: repo.path).resourceValues(forKeys: [.canonicalPathKey]).canonicalPath else {
         check("ds4 lays the exercise down", false, qa.path); return
@@ -58,6 +70,8 @@ import Foundation
     let up = await wait(120) { if case .ready = e.server.state { true } else { false } }
     check("server ready", up, "\(e.server.state)")
     guard up else { return }
+    e.givesFileTools = tools != "nofiles"
+    e.givesSearch = tools == "search"
     let id = e.newConversation(effort: effort)
     e.setProject("trial", for: id)
 
@@ -73,6 +87,10 @@ import Foundation
         }
         return all
     }
+    // What ran and on what: two runs can be compared only when both are the same.
+    func sum(_ d: Data) -> String { String(SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined().prefix(12)) }
+    let program = (Bundle.main.executableURL.flatMap { try? Data(contentsOf: $0) }).map(sum) ?? ""
+    let exercise = sum(Data((ours.map { hashes($0) } ?? hashes(qa)).sorted { $0.key < $1.key }.map { $0.key + $0.value }.joined().utf8))
     var before = hashes(repo), trace: [[String: Any]] = [], phrase = task == "ledger" ? "amber kettle" : "cobalt meadow"
     phrase = phrase.lowercased()
     for (n, turn) in turns.enumerated() {
@@ -101,8 +119,9 @@ import Foundation
                                    repo.path + "/", stage.path + "/"])
         let now = hashes(repo), changed = Set(now.keys).union(before.keys).filter { now[$0] != before[$0] }.sorted()
         before = now
-        let grade = run("/usr/bin/sandbox-exec", ["-p", "(version 1)(allow default)(deny network*)(deny file-write* (subpath \"/Users\"))", python,
-                                                  qa.appending(path: "grade.py").path, out.path, "\(n + 1)", task], in: files.temporaryDirectory)
+        let grade = run("/usr/bin/sandbox-exec", ["-p", "(version 1)(allow default)(deny network*)(deny file-write* (subpath \"/Users\"))", python] +
+                        (ours.map { [$0.appending(path: "grade.py").path, stage.path, "\(n + 1)"] } ?? [qa.appending(path: "grade.py").path, out.path, "\(n + 1)", task]),
+                        in: files.temporaryDirectory)
         let marks = (try? JSONSerialization.jsonObject(with: grade.output)) as? [String: String] ?? [:]
         try? grade.output.write(to: out.appending(path: "grade\(n + 1).json"))
         let passed = marks.values.filter { $0 == "pass" }.count, last = replies.last
@@ -119,9 +138,9 @@ import Foundation
             "cut": last?.truncated == true, "stopped": last?.interrupted == true, "answer": String((last?.text ?? "").suffix(600)),
         ]
         if let error = last?.error { t["error"] = error }
-        if n == 3 { t["phrase"] = (last?.text ?? "").lowercased().contains(phrase) }
+        if n == 3, ours == nil { t["phrase"] = (last?.text ?? "").lowercased().contains(phrase) }
         trace.append(t)
-        write(["task": task, "effort": effort.rawValue, "context": config.context, "minutes": minutes, "model": e.server.model ?? "", "requests": trace], "trace.json")
+        write(["task": ours?.lastPathComponent ?? task, "tools": tools, "program": program, "exercise": exercise, "effort": effort.rawValue, "context": config.context, "minutes": minutes, "model": e.server.model ?? "", "requests": trace], "trace.json")
         if let c = e.conversation(id), let d = try? JSONEncoder().encode(c) { try? d.write(to: out.appending(path: "chat.json")) }
         print("     request \(n + 1): \(passed)/\(marks.count) checks, \(records.count) calls (\(t["failed"]!) failed, \(same) same as the one before), \(replies.count) replies, " +
               "\(t["seconds"]!) s\(ended ? "" : ", out of time"), changed: \(changed.joined(separator: " "))")

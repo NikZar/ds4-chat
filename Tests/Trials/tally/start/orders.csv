@@ -1,0 +1,9 @@
+id,day,customer,status,item,quantity,price,note
+1,2024-03-01,Ada,open,kettle,2,24.50,
+2,2024-03-01,Brook,shipped,mug,6,8,gift
+3,2024-03-02,Ada,held,teapot,1,120,
+4,2024-03-04,Chidi,open,mug,12,8,
+5,2024-03-04,Dana,shipped,kettle,1,24.50,fragile
+6,2024-03-05,Brook,open,tray,3,,price to be agreed
+7,2024-03-07,Chidi,cancelled,teapot,1,120,
+8,2024-03-08,Ada,shipped,spoon,24,1.75,

@@ -57,6 +57,13 @@ flowchart LR
     S -- "5 in a row" --> E["The work ends,<br/>and you read why"]
 ```
 
+## The rule for keeping a change
+
+A change is kept when it makes the agent do better, and also when the results are the same but the app is
+better to use: easier to read, clearer in what it asks, with fewer fragile steps, faster. It is taken away
+when the results get worse, or when it gives nothing to the user either. The whole rule is in
+[How a change is judged](../development/principles.md).
+
 ## How it is measured
 
 ```sh
@@ -76,17 +83,21 @@ the tokens. A request has 20 minutes; a pause every 25 commands is answered with
 
 ## What the measure found
 
-Three runs for each row, Mistral 5 Nano, on 31 December 2026. "Before" is the app without the tools for files
+Three runs for each row, Mistral 5 Nano, on 31 December 2026, on a MacBook Pro with an M3 Max and 48 GB of
+memory. These runs came before the method of [Measuring a change](../development/measuring.md) was written,
+and do not follow all of it: three runs and not five, in blocks and not in turns. "Before" is the app without the tools for files
 and without the stop for repeated steps. `prefix` was not measured with the tools and without the rule on
 plans, described below.
 
-| Exercise | Version | All checks passed at the end | Earlier requests with full marks | Steps per run | Minutes per run |
+| Exercise | Version | All checks passed at the end | Earlier requests with full marks | Steps per run | Tokens written per run |
 | --- | --- | --- | --- | --- | --- |
-| `ledger` (Python) | Before | 3 of 3 | 9 of 9 | 23 | 17 |
-| `ledger` (Python) | With the tools for files | 3 of 3 | 6 of 9 | 41 | 16 |
-| `ledger` (Python) | The same, after the rule on plans | 3 of 3 | 7 of 9 | 42 | 19 |
-| `prefix` (C) | Before | 3 of 3 | 9 of 9 | 30 | 16 |
-| `prefix` (C) | With the tools for files, after the rule on plans | 3 of 3 | 9 of 9 | 64 | 17 |
+| `ledger` (Python) | Before | 3 of 3 | 9 of 9 | 23 | 38,400 |
+| `ledger` (Python) | With the tools for files | 3 of 3 | 6 of 9 | 41 | 35,800 |
+| `ledger` (Python) | The same, after the rule on plans | 3 of 3 | 7 of 9 | 42 | 39,700 |
+| `prefix` (C) | Before | 3 of 3 | 9 of 9 | 30 | 38,500 |
+| `prefix` (C) | With the tools for files, after the rule on plans | 3 of 3 | 9 of 9 | 64 | 38,600 |
+
+### Counted
 
 What this says, plainly:
 
@@ -100,12 +111,16 @@ What this says, plainly:
 - **The model uses them, and they work.** With the tools it never changed a file of the project through a here-document,
   `sed` or a short program again (10 to 20 times a run before), and of 131 changes to files none was refused for a
   passage not found or found twice.
-- **The steps double, the time does not.** The model reads files in parts, so there are more steps, each
-  shorter. Reading counts towards the pause every 25 commands, which came once in nine runs.
+- **The steps double, the tokens do not.** The model reads files in parts, so there are more steps, each
+  shorter: what it writes to finish the work is the same within a few in a hundred. Speed is counted in
+  tokens and not in minutes, which depend on the Mac. In these runs reading counted towards the pause every 25
+  commands, which so came once in nine runs; since then reading is not counted.
 - **The stop for repeated steps never came into play.** No run had three identical steps in a row. It stays as
   a guard that costs nothing, and its effect is not measured.
 
-**What the measure caught.** In two requests the model sent its plan of steps alone, with no step, and a reply
+### Read in the chats
+
+In two requests the model sent its plan of steps alone, with no step, and a reply
 without a step ends the work. The instructions said to write the plan "alone", and it did. They now say to
 write it in the same reply as a step. In the six runs after the change, 24 requests, it did not happen again. Before, it
 happened in two requests of twelve with the tools and in none of 24 without, so this is a good sign and not
@@ -114,6 +129,31 @@ a proof.
 **So, for now:** the tools for files are kept on because they make each change exact and easy to read in the
 chat, not because they were shown to make the agent better. `givesFileTools` in the engine switches them off.
 A harder exercise is needed before saying more.
+
+## The second experiment: a larger program
+
+Written on 31 December 2026, before the runs, as [Measuring a change](../development/measuring.md) asks.
+
+**The exercise.** `Tests/Trials/tally` is ours: a command line tool for CSV files, 20 files and about 1,500
+lines, with four requests. The first is a mistake to find by reading, the others add things that touch several
+files. Its grader has 46 checks and is proven by `prove.py`. We wrote it after the first experiment, knowing
+what that one could not show. In two runs to try it, without the tools for files, the agent solved it once and
+not the other time, so it can tell a difference in either direction.
+
+**The questions.**
+
+1. Does the agent solve this exercise more often, or less, with the tools for files than without?
+2. Does a fourth tool that searches the files, `search_files`, add anything to the three?
+
+**The conditions**, five runs each, taking turns, from one program: `nofiles` (commands only), `files`
+(the three tools), `search` (the three and the search).
+
+**What is looked at.** First the runs solved; then the tokens written. By the
+[rule](../development/principles.md): the tools for files stay unless they solve fewer runs and chance does
+not explain it; the search is switched on only if it solves more, or solves the same with fewer tokens and
+ranges that do not touch. Otherwise it stays off and is taken out of the code.
+
+RESULTS2
 
 ## What was left out, and why
 

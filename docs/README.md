@@ -25,6 +25,8 @@ the map of the whole system and a link to each part.
 
 | Page | What you find |
 | --- | --- |
+| [How a change is judged](development/principles.md) | When a change is kept: better results, or the same results and an app better to use, speed included |
+| [Measuring a change](development/measuring.md) | The method: one question, a switch, runs that take turns, what is counted and when a difference is chance |
 | [Building](development/building.md) | From the source, the iPhone app, versions and releases |
 | [Tests](development/tests.md) | Unit tests, and checks with the real model |
 | [Languages and translations](development/translations.md) | How texts are written and how to add a language |

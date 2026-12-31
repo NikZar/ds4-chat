@@ -74,7 +74,7 @@ mean nothing to a shell, so nothing the model writes is ever read as a command. 
 | `write_file` | A new file, with its folders | A file that is already there. A text over 80 KB |
 
 A change counts as a command: it asks when the project asks every time, it is copied before, and it counts
-towards the pause every 25 commands. Reading counts towards that pause too. Only new chats have these tools: a
+towards the pause every 25 commands. Reading a file does not count towards that pause. Only new chats have these tools: a
 chat keeps the tools it started with, because they sit at the head of what the model reads.
 
 They cannot stop what a command cannot stop either: in a light project a file of the folder can be read and

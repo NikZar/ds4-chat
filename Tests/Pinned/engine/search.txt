@@ -1,0 +1,101 @@
+## without the search, the call is not a tool of the chat
+user
+call: search_files widen
+  notRun
+  | Not executed: invalid call. Use run_in_workshop with one non-empty string, "command".
+
+## found in a folder, in a file, nowhere, in what is not there, with signs of the shell, too many, and a call that cannot be carried out
+user
+call: search_files widen( in tally
+  finished exit 0 timed
+  | tally/values.py:1:def widen(a, b):
+  | tally/table.py:2:kind = values.widen(kind, one)
+  | [These are all the lines with it.]
+call: search_files widen in tally/table.py
+  finished exit 0 timed
+  | tally/table.py:2:kind = values.widen(kind, one)
+  | [These are all the lines with it.]
+call: search_files Widen
+  finished exit 0 timed
+  | Nothing in the project holds "Widen". The search looks for the text exactly as written, capitals included.
+call: search_files widen in none
+  finished exit 1 timed
+  | Not done: none is not there. Paths start from the folder of the project: list it with a command if you are not sure of the name.
+call: search_files $(touch pwned) `id`
+  finished exit 0 timed
+  | tally/table.py:3:# it's $(touch pwned) `id`
+  | [These are all the lines with it.]
+call: search_files widen
+  finished exit 0 timed
+  | many.txt:1:widen again
+  | many.txt:2:widen again
+  | many.txt:3:widen again
+  | many.txt:4:widen again
+  | many.txt:5:widen again
+  | many.txt:6:widen again
+  | many.txt:7:widen again
+  | many.txt:8:widen again
+  | many.txt:9:widen again
+  | many.txt:10:widen again
+  | many.txt:11:widen again
+  | many.txt:12:widen again
+  | many.txt:13:widen again
+  | many.txt:14:widen again
+  | many.txt:15:widen again
+  | many.txt:16:widen again
+  | many.txt:17:widen again
+  | many.txt:18:widen again
+  | many.txt:19:widen again
+  | many.txt:20:widen again
+  | many.txt:21:widen again
+  | many.txt:22:widen again
+  | many.txt:23:widen again
+  | many.txt:24:widen again
+  | many.txt:25:widen again
+  | many.txt:26:widen again
+  | many.txt:27:widen again
+  | many.txt:28:widen again
+  | many.txt:29:widen again
+  | many.txt:30:widen again
+  | many.txt:31:widen again
+  | many.txt:32:widen again
+  | many.txt:33:widen again
+  | many.txt:34:widen again
+  | many.txt:35:widen again
+  | many.txt:36:widen again
+  | many.txt:37:widen again
+  | many.txt:38:widen again
+  | many.txt:39:widen again
+  | many.txt:40:widen again
+  | many.txt:41:widen again
+  | many.txt:42:widen again
+  | many.txt:43:widen again
+  | many.txt:44:widen again
+  | many.txt:45:widen again
+  | many.txt:46:widen again
+  | many.txt:47:widen again
+  | many.txt:48:widen again
+  | many.txt:49:widen again
+  | many.txt:50:widen again
+  | many.txt:51:widen again
+  | many.txt:52:widen again
+  | many.txt:53:widen again
+  | many.txt:54:widen again
+  | many.txt:55:widen again
+  | many.txt:56:widen again
+  | many.txt:57:widen again
+  | many.txt:58:widen again
+  | many.txt:59:widen again
+  | many.txt:60:widen again
+  | [There are more than 60 lines with it. Search a longer text, or in one folder or file with "path".]
+call: search_files {}
+  notRun
+  | Not executed: invalid call. read_file needs "path"; edit_file needs "path", a non-empty "old" and "new"; write_file needs "path" and "content". All are strings, and the path is one line.
+
+## when every command asks, a search does not
+user
+call: search_files def widen
+  finished exit 0 timed
+  | tally/values.py:1:def widen(a, b):
+  | [These are all the lines with it.]
+

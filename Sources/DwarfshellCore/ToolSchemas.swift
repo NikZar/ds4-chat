@@ -5,8 +5,8 @@ import Foundation
 extension ToolCall {
     /// Chats older than sessions keep the only tool they know.
     /// Nor do those older than the tools for files get them.
-    static func schemas(light: Bool, sessions: Bool, files: Bool = false, doors: [DoorTool] = []) -> [[String: Any]] {
-        [schema(light: light)] + (sessions ? [sessionSchema(light: light)] : []) + (files ? fileSchemas : []) + doors.map(\.json)
+    static func schemas(light: Bool, sessions: Bool, files: Bool = false, search: Bool = false, doors: [DoorTool] = []) -> [[String: Any]] {
+        [schema(light: light)] + (sessions ? [sessionSchema(light: light)] : []) + (files ? fileSchemas + (search ? [searchSchema] : []) : []) + doors.map(\.json)
     }
 
     private static var fileSchemas: [[String: Any]] {
@@ -31,6 +31,17 @@ extension ToolCall {
                 "content": ["type": "string", "description": "The whole text of the file."],
             ]),
         ]
+    }
+
+    private static var searchSchema: [String: Any] {
+        ["type": "function", "function": [
+            "name": FileUse.searchName,
+            "description": "Find a text in the files of the project. Returns each line that holds it as file:number:line, at most \(FileScript.mostFound) of them. The text is looked for exactly as written, capitals included; it is not a pattern.",
+            "parameters": ["type": "object", "required": ["query"], "properties": [
+                "query": ["type": "string", "description": "The text to look for, on one line."],
+                "path": ["type": "string", "description": "A folder or a file of the project to look in. The whole project if left out."],
+            ] as [String: Any]] as [String: Any],
+        ] as [String: Any]]
     }
 
     private static func sessionSchema(light: Bool) -> [String: Any] {

@@ -503,5 +503,161 @@
       },
       "type" : "function"
     }
+  ],
+  "8 project with sessions, files and the search" : [
+    {
+      "function" : {
+        "description" : "Run a Bash command in the isolated Ubuntu workshop, in /project. Returns the exit code and the output.",
+        "name" : "run_in_workshop",
+        "parameters" : {
+          "properties" : {
+            "command" : {
+              "description" : "The exact Bash command to run.",
+              "type" : "string"
+            }
+          },
+          "required" : [
+            "command"
+          ],
+          "type" : "object"
+        }
+      },
+      "type" : "function"
+    },
+    {
+      "function" : {
+        "description" : "Start, read or stop a program that stays on after the reply, such as a development server or a watcher. Starting and reading return what is new in its output.",
+        "name" : "session",
+        "parameters" : {
+          "properties" : {
+            "action" : {
+              "enum" : [
+                "start",
+                "read",
+                "stop"
+              ],
+              "type" : "string"
+            },
+            "command" : {
+              "description" : "Only for start: the exact Bash command, which must not go to the background.",
+              "type" : "string"
+            },
+            "name" : {
+              "description" : "A short name for the session, such as \"web\".",
+              "type" : "string"
+            }
+          },
+          "required" : [
+            "action",
+            "name"
+          ],
+          "type" : "object"
+        }
+      },
+      "type" : "function"
+    },
+    {
+      "function" : {
+        "description" : "Read a text file of the project, 120 lines at a time. Each line comes after its number and a tab, which are not in the file.",
+        "name" : "read_file",
+        "parameters" : {
+          "properties" : {
+            "from" : {
+              "description" : "The first line to read. 1 if left out.",
+              "type" : "integer"
+            },
+            "lines" : {
+              "description" : "How many lines, at most 400.",
+              "type" : "integer"
+            },
+            "path" : {
+              "description" : "The file, from the folder of the project.",
+              "type" : "string"
+            }
+          },
+          "required" : [
+            "path"
+          ],
+          "type" : "object"
+        }
+      },
+      "type" : "function"
+    },
+    {
+      "function" : {
+        "description" : "Change a text file of the project: replace the passage \"old\" with \"new\". \"old\" must be in the file exactly once, copied exactly, without the line numbers. Returns the lines as they are afterwards.",
+        "name" : "edit_file",
+        "parameters" : {
+          "properties" : {
+            "new" : {
+              "description" : "What takes their place. Empty to delete them.",
+              "type" : "string"
+            },
+            "old" : {
+              "description" : "The lines to replace, exactly as they are in the file, with enough of them to be there only once.",
+              "type" : "string"
+            },
+            "path" : {
+              "description" : "The file, from the folder of the project.",
+              "type" : "string"
+            }
+          },
+          "required" : [
+            "path",
+            "old",
+            "new"
+          ],
+          "type" : "object"
+        }
+      },
+      "type" : "function"
+    },
+    {
+      "function" : {
+        "description" : "Make a new text file in the project, with its folders. It does not replace a file that is already there: for that use edit_file.",
+        "name" : "write_file",
+        "parameters" : {
+          "properties" : {
+            "content" : {
+              "description" : "The whole text of the file.",
+              "type" : "string"
+            },
+            "path" : {
+              "description" : "The file, from the folder of the project.",
+              "type" : "string"
+            }
+          },
+          "required" : [
+            "path",
+            "content"
+          ],
+          "type" : "object"
+        }
+      },
+      "type" : "function"
+    },
+    {
+      "function" : {
+        "description" : "Find a text in the files of the project. Returns each line that holds it as file:number:line, at most 60 of them. The text is looked for exactly as written, capitals included; it is not a pattern.",
+        "name" : "search_files",
+        "parameters" : {
+          "properties" : {
+            "path" : {
+              "description" : "A folder or a file of the project to look in. The whole project if left out.",
+              "type" : "string"
+            },
+            "query" : {
+              "description" : "The text to look for, on one line.",
+              "type" : "string"
+            }
+          },
+          "required" : [
+            "query"
+          ],
+          "type" : "object"
+        }
+      },
+      "type" : "function"
+    }
   ]
 }

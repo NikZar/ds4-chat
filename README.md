@@ -109,7 +109,7 @@ A few things worth knowing, each with its own page:
 - **The model runs nothing.** It proposes text; the app decides what runs, and where. → [A command, from proposal to result](docs/architecture/commands.md)
 - **The agent never sees your keys.** A command gets a placeholder, replaced only on the way to the right site. → [Keys](docs/architecture/keys.md)
 - **Services ask before every action.** Notion, Figma and other MCP services are used through doors that you open. → [Doors](docs/architecture/doors.md)
-- **The agent has tools made for a small model.** It reads and changes files with tools that answer exactly, and the app stops it when it repeats itself. → [What helps the agent](docs/architecture/agent-effectiveness.md)
+- **The agent has tools made for a small model.** It reads and changes files with tools that answer exactly, and the app stops it when it repeats itself. → [What helps the agent](docs/architecture/agent-effectiveness.md). Measured on one Mac so far: [runs from yours are welcome](docs/development/measuring.md#where-it-was-measured-and-sending-your-runs)
 - **Every request can be undone**, and code goes to GitHub only when you send it. → [Going back, and repositories](docs/architecture/versions-and-repository.md)
 - **An iPhone can allow, never widen.** Each yes is signed for one exact question. → [From an iPhone](docs/architecture/iphone.md)
 - **Your data stays on the Mac.** → [Where the data is](docs/architecture/data.md) and [Privacy](PRIVACY.md)

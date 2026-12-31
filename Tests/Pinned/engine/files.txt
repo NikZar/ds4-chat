@@ -121,6 +121,69 @@ call: read_file pair.txt
   notRun
   | Not executed, because an earlier command of the same reply was not completed.
 
+## many reads, then commands: only the commands count towards the pause
+question: echo 4 -> yes
+user
+call: read_file pair.txt from line 2
+  finished exit 0 timed
+  | pair.txt, lines 2-2 of 2:
+  | 2	two
+  | [This is the end of the file.]
+call: read_file pair.txt
+  finished exit 0 timed
+  | pair.txt, lines 1-1 of 2:
+  | 1	one
+  | [There is more. To go on: read_file with "from": 2.]
+call: read_file pair.txt from line 2
+  finished exit 0 timed
+  | pair.txt, lines 2-2 of 2:
+  | 2	two
+  | [This is the end of the file.]
+call: read_file pair.txt
+  finished exit 0 timed
+  | pair.txt, lines 1-1 of 2:
+  | 1	one
+  | [There is more. To go on: read_file with "from": 2.]
+call: read_file pair.txt from line 2
+  finished exit 0 timed
+  | pair.txt, lines 2-2 of 2:
+  | 2	two
+  | [This is the end of the file.]
+call: read_file pair.txt
+  finished exit 0 timed
+  | pair.txt, lines 1-1 of 2:
+  | 1	one
+  | [There is more. To go on: read_file with "from": 2.]
+call: echo 1
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | 1
+  | 
+call: echo 2
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | 2
+  | 
+call: echo 3
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | 3
+  | 
+call: read_file pair.txt
+  finished exit 0 timed
+  | pair.txt, lines 1-1 of 2:
+  | 1	one
+  | [There is more. To go on: read_file with "from": 2.]
+call: echo 4
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | 4
+  | 
+
 ## a chat without the tools for files
 user
 call: read_file stock.py
