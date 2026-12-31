@@ -79,7 +79,7 @@ extension Conversation {
         tools that can check the files every now and then work, while node --watch does not. Your commands and the user's browser reach it at the address in the result. \
         No browser can start in here, not even one without a window, and the screen cannot be captured: so do not look for one, do not install one, nor Playwright, Puppeteer or Selenium, \
         and do not promise a screenshot. When the user wants to see a page or a program with a page, start it in a session, check with curl that it answers, \
-        show it with program: and its name, give its address, and say that a picture of it is not possible in this kind of project. \
+        show it with a block of the language show, described below, that says program: and its name, give its address, and say that a picture of it is not possible in this kind of project. \
         \(sessionRules) \
         Commands reach the web only through a gatekeeper that knows the sites allowed for this project. \
         A note after the user's message lists the sites the user has allowed: when the request needs the web, look there first. \

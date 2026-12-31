@@ -5635,36 +5635,36 @@
         }
       }
     },
-    "Everything stays on this Mac. You can drag text files and images here." : {
+    "Everything stays on this Mac. You can drag text files, PDFs and images here." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything stays on this Mac. You can drag text files and images here."
+            "value" : "Everything stays on this Mac. You can drag text files, PDFs and images here."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutto resta su questo Mac. Puoi trascinare qui testi e immagini."
+            "value" : "Tutto resta su questo Mac. Puoi trascinare qui testi, PDF e immagini."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo se queda en este Mac. Puedes arrastrar aquí textos e imágenes."
+            "value" : "Todo se queda en este Mac. Puedes arrastrar aquí textos, PDF e imágenes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout reste sur ce Mac. Vous pouvez glisser ici des textes et des images."
+            "value" : "Tout reste sur ce Mac. Vous pouvez glisser ici des textes, des PDF et des images."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alles bleibt auf diesem Mac. Du kannst Texte und Bilder hierher ziehen."
+            "value" : "Alles bleibt auf diesem Mac. Du kannst Texte, PDFs und Bilder hierher ziehen."
           }
         }
       }

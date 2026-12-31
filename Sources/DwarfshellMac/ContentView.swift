@@ -189,7 +189,7 @@ private struct Transcript: View {
             .onChange(of: c.id) { shown = Self.page; position = ScrollPosition(edge: .bottom) }
         } else {
             ContentUnavailableView("What shall we talk about?", jelly: .thread,
-                                   description: Text("Everything stays on this Mac. You can drag text files and images here."))
+                                   description: Text("Everything stays on this Mac. You can drag text files, PDFs and images here."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
