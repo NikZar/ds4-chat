@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-31
+
 ### Added
 - "AI model" in the settings manages the models: it shows the one in use and those that wait, changes the one in use when the agent has finished, adds others with pause and continue, and deletes those that the app downloaded in its own folder. Each says whether it was tested with Dwarfshell.
 - Five more models to download, besides the three versions of Mistral 5 Nano: Qwen4 35B, DeepSeek V4 Flash, GLM 5.3 Flash, Mistral 5 Flash and DeepSeek V4.1 Flash. None of them was tried with Dwarfshell yet, and the app says so. Each shows its size, its license, whether it fits in the memory of this Mac and which Macs the guide of ds4 names for it.
