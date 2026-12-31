@@ -150,6 +150,8 @@ private final class NamedRunner: CommandRunner, @unchecked Sendable {
         e.commandsPerRequest = 2
         all += try await scene("after the chosen number of commands the app asks", Self.run("ok", "ok", "ok", "ok", "ok"), [.yes, .no], on: e)
         e.commandsPerRequest = 25
+        all += try await scene("the same call with the same result: told at the third, stopped at the fifth", Self.run("ok", "ok", "ok", "ok", "ok", "ok"), on: e)
+        all += try await scene("another call in between starts the count again", Self.run("ok", "ok", "exit3", "ok", "ok", "exit3", "exit3"), on: e)
         // Nothing ran that the transcript does not show.
         #expect(r.ran.count == all.components(separatedBy: " ran timed\n").count - 1 - 1, "\(r.ran)")
         await e.shutdown()

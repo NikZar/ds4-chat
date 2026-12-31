@@ -41162,6 +41162,34 @@
           }
         }
       }
+    },
+    "The agent asked for the same thing %lld times in a row and got the same answer each time, so the app stopped it. Tell it what to do differently, or ask again." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente ha chiesto la stessa cosa %lld volte di fila e ha avuto ogni volta la stessa risposta, quindi l'app lo ha fermato. Digli cosa fare di diverso, oppure chiedi di nuovo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente pidió lo mismo %lld veces seguidas y recibió cada vez la misma respuesta, así que la app lo detuvo. Dile qué hacer de otra manera, o vuelve a preguntar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent a demandé la même chose %lld fois de suite et a reçu chaque fois la même réponse, l'app l'a donc arrêté. Dites-lui quoi faire autrement, ou demandez à nouveau."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent hat %lld-mal hintereinander dasselbe verlangt und jedes Mal dieselbe Antwort bekommen, deshalb hat die App ihn angehalten. Sag ihm, was er anders machen soll, oder frag noch einmal."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

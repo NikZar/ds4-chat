@@ -25,6 +25,13 @@ enum ResultText {
         """
     }
 
+    // MARK: The same call again and again
+
+    /// After the result, the third time in a row that the same call gives the same result.
+    static let sameAgain = "\n[Note from the app: this is the third time in a row that you make this same call and get this same result. Nothing changes by repeating it. Do something else: read the result again, try another way, or tell the user what stops you.]"
+    /// After the result, when the app ends the work.
+    static let sameTooOften = "\n[Note from the app: you made this same call five times in a row with the same result. The app has stopped the work and told the user.]"
+
     // MARK: The browser that a project does not have yet
 
     static let browserOnItsWay = "Not executed: the user stopped the reply. The browser may still be on its way."

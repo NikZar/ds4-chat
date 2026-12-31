@@ -29,8 +29,12 @@ public final class ChatEngine {
         var problem: String?
         /// Asked once: after a no, the agent goes on without it.
         var refusedBrowser = false
+        /// The last call that was carried out and what it answered, and how many times in a row.
+        var lastCall: String?, lastResult: String?, sameInARow = 0
     }
     static let sitesPerRequest = 10
+    /// The same call with the same result, one right after the other: at the first number the model is told, at the second the work stops.
+    static let sameCallsNoted = 3, sameCallsAllowed = 5
     /// After these many commands the app asks whether to go on.
     @ObservationIgnored public var commandsPerRequest = 25
 
@@ -533,14 +537,26 @@ public final class ChatEngine {
     private func handle(_ calls: [ToolCall], _ id: UUID) async -> Bool {
         defer { proposal = nil }
         let isLight = conversation(id)?.project.flatMap(lightFolder) != nil
-        var skip = false, problem: String?
+        var skip = false, problem: String?, repeated = false
         for call in calls {
             var r: CallResult
             if Task.isCancelled { r = CallResult(.notRun, ResultText.stoppedReply) }
             else if skip { r = CallResult(.notRun, ResultText.earlierNotCompleted) }
             // Written before this command started: the agent reads it first. One that waits for a yes, or runs, is not touched.
             else if hasCorrection(id) { r = CallResult(.notRun, ResultText.skippedForCorrection); r.corrected = true }
-            else { r = await carryOut(call, id, isLight: isLight, limit: min(9000, contextSize * 3 / 8) / calls.count) }
+            else {
+                r = await carryOut(call, id, isLight: isLight, limit: min(9000, contextSize * 3 / 8) / calls.count)
+                // A model that is stuck asks for the same thing and reads the same answer, again and again.
+                // Reading a program that stays on is not that: waiting for it looks the same.
+                if call.session?.action != .read {
+                    let asked = call.name + "\n" + call.arguments
+                    if asked == request.lastCall, r.text == request.lastResult { request.sameInARow += 1 } else {
+                        request.lastCall = asked; request.lastResult = r.text; request.sameInARow = 1
+                    }
+                    if request.sameInARow == Self.sameCallsNoted { r.text += ResultText.sameAgain }
+                    if request.sameInARow >= Self.sameCallsAllowed { r.text += ResultText.sameTooOften; r.endsTheRest = true; repeated = true }
+                }
+            }
             var m = Message(role: .tool, text: r.text)
             m.record = CommandRecord(callID: call.id, command: r.door?.shown ?? call.command ?? call.session?.command ?? call.shown, outcome: r.outcome, exitCode: r.exit,
                                      startedAt: r.started ?? Date(), seconds: r.started.map { Date().timeIntervalSince($0) }, runID: r.runID,
@@ -554,6 +570,10 @@ public final class ChatEngine {
         if let problem {
             fail(id, isLight ? String(localized: "The command was not run. \(problem). When this is solved, ask again.")
                 : String(localized: "The command was not run, neither in the project nor on the Mac. \(problem). When this is solved, ask again."))
+            return false
+        }
+        if repeated {
+            fail(id, String(localized: "The agent asked for the same thing \(Self.sameCallsAllowed) times in a row and got the same answer each time, so the app stopped it. Tell it what to do differently, or ask again."))
             return false
         }
         return true

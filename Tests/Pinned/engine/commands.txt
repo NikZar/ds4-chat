@@ -230,6 +230,7 @@ call: ok
   | exit code: 0
   | output:
   | ok
+  | [Note from the app: this is the third time in a row that you make this same call and get this same result. Nothing changes by repeating it. Do something else: read the result again, try another way, or tell the user what stops you.]
 call: ok
   finished exit 0 ran timed
   | exit code: 0
@@ -238,6 +239,78 @@ call: ok
 call: ok
   refused
   | The user refused this command. It was not executed and nothing changed. Do not try it again in another form and do not suggest running it on the Mac. Ask the user what they prefer.
+
+## the same call with the same result: told at the third, stopped at the fifth
+user
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+  | [Note from the app: this is the third time in a row that you make this same call and get this same result. Nothing changes by repeating it. Do something else: read the result again, try another way, or tell the user what stops you.]
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+  | [Note from the app: you made this same call five times in a row with the same result. The app has stopped the work and told the user.]
+call: ok
+  notRun
+  | Not executed, because an earlier command of the same reply was not completed.
+reply: error: The agent asked for the same thing 5 times in a row and got the same answer each time, so the app stopped it. Tell it what to do differently, or ask again.
+
+## another call in between starts the count again
+user
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: exit3
+  finished exit 3 ran timed
+  | exit code: 3
+  | output:
+  | bad
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: ok
+  finished exit 0 ran timed
+  | exit code: 0
+  | output:
+  | ok
+call: exit3
+  finished exit 3 ran timed
+  | exit code: 3
+  | output:
+  | bad
+call: exit3
+  finished exit 3 ran timed
+  | exit code: 3
+  | output:
+  | bad
 
 ## a chat whose project has no place
 user
