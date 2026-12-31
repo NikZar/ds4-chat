@@ -36,7 +36,12 @@ LOCAL = (".local", ".localhost", ".internal", ".lan", ".home", ".wp", ".arpa", "
 READ_LIMIT = 4096   # address and headers together, so that a GET cannot carry much out
 WAIT = 300
 KEY_HEADER = re.compile(r"auth|key|token|secret", re.I)
-LIST = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.medium-onlydomains.txt"
+# The places where its author publishes the list, tried in order: one can disappear, as GitHub did in December 2026.
+LISTS = (
+    "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/wildcard/tif.medium-onlydomains.txt",
+    "https://hagezi-mirror.dnsbunker.org/wildcard/tif.medium-onlydomains.txt",
+    "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.medium-onlydomains.txt",
+)
 LIST_AGE = 8 * 3600
 BROWSER = "+browser"
 PAGES_LAST = 2 * 3600   # without the browser asking anything
@@ -109,9 +114,12 @@ class Guardian:
         except (OSError, ValueError): pass
 
     def download(self):
-        with urllib.request.urlopen(LIST, timeout=60) as r: text = r.read(40 << 20).decode()
-        if not lines(text): raise ValueError("not a list")
-        self.write(self.listpath, text)
+        for place in LISTS:
+            try:
+                with urllib.request.urlopen(place, timeout=60) as r: text = r.read(40 << 20).decode()
+            except Exception: continue
+            if lines(text): return self.write(self.listpath, text)
+        raise ValueError("no list")
 
     async def keep_list(self):
         """An old list is better than none: a failure changes nothing."""

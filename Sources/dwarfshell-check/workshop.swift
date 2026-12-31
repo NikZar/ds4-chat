@@ -159,7 +159,7 @@ private actor Questions {
         // Blocked sites stay blocked even with the open web. None of them is contacted.
         var rules = try await w.web(in: project)
         for _ in 0..<60 where rules.dangerous == 0 { try await Task.sleep(for: .seconds(1)); rules = try await w.web(in: project) }
-        let list = try await URLSession.shared.data(from: URL(string: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.medium-onlydomains.txt")!).0
+        let list = try await URLSession.shared.data(from: URL(string: "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/wildcard/tif.medium-onlydomains.txt")!).0
         let bad = String(decoding: list, as: UTF8.self).split(separator: "\n").first { !$0.hasPrefix("#") && Site.host(from: String($0)) == String($0) }.map(String.init) ?? ""
         let danger = await ask(sub(bad) + "; echo; " + sub("a.\(bad)"), w, .always)
         check("dangerous sites are blocked, subsites too", rules.dangerous > 100_000 && danger.0.output == "403\n403" && danger.1.isEmpty, "\(rules.dangerous) \(bad) \(danger.0.output)")

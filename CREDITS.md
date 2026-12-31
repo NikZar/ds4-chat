@@ -15,6 +15,6 @@ Dwarfshell is by Niko Zarzani, under the MIT License. It stands on the work of o
 - [Workshop](https://github.com/canonical/workshop) by Canonical, GPL 3.0. One isolated environment for each project
 - [LXD](https://github.com/canonical/lxd) by Canonical, AGPL 3.0. The containers under Workshop
 - [mitmproxy](https://github.com/mitmproxy/mitmproxy), MIT. The base of the guardian that controls the sites
-- [HaGeZi's Threat Intelligence Feeds](https://github.com/hagezi/dns-blocklists), GPL 3.0. The list of dangerous sites, downloaded by the virtual machine
+- [HaGeZi's Threat Intelligence Feeds](https://gitlab.com/hagezi/mirror), GPL 3.0. The list of dangerous sites, downloaded by the virtual machine
 
 Names and trademarks belong to their owners. None of these projects endorses Dwarfshell.

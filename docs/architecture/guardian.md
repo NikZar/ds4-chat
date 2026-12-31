@@ -60,9 +60,10 @@ once, so an insisting agent cannot build a habit. Sending is never suggested; "N
 Two lists come before everything else, in every project and with every choice:
 
 - **Sites you block**, from the question ("Always block") or from the "Sites" tab. Their subsites are blocked too.
-- **Dangerous sites**, about scams and malware, from [HaGeZi](https://github.com/hagezi/dns-blocklists) (the
-  medium threat list). The guardian downloads it about every 8 hours and looks names up on its own, so the
-  sites visited are told to nobody. Without a connection it keeps the last one. The "Sites" tab shows its
+- **Dangerous sites**, about scams and malware, from [HaGeZi](https://gitlab.com/hagezi/mirror) (the
+  medium threat list). The guardian downloads it about every 8 hours, from the first that answers of the
+  places where its author publishes it, and looks names up on its own, so the sites visited are told to nobody.
+  Without a connection it keeps the last one. The "Sites" tab shows its
   age, and lets you allow a site in one project although it is on the list. The package sites are never
   blocked by it.
 

@@ -52,6 +52,7 @@ one for new features, the first for changes that break something you rely on. Th
 - The settings are in three groups, "General", "Agent" and "Support", with simpler names: "AI model", "Chats and projects", "Memory and disk" (it was "Project space") and "App status". "Isolation" had one choice, now in "Chats and projects".
 
 ### Fixed
+- The list of dangerous sites is downloaded again. The account of its author on GitHub was suspended, so a new virtual machine started without the list: now the guardian tries the author's other addresses too. A virtual machine you already have gets the fix the next time you use a project.
 - A reply no longer stops in the middle because the chat is long: the older messages are summarized before the room for a reply gets short. "Regenerate" no longer counts the reply it replaces.
 - While a reply arrives, its text no longer shows the signs of Markdown before they take effect, tables grow by whole rows, and the lines about the reasoning no longer appear and disappear.
 - The window flickers less while the model works. The model takes most of the graphics memory, and when it runs out macOS throws frames away: now only the line that says what the agent is doing is drawn again, once a second, and no wheel turns. The reasoning follows the model only when it is open.

@@ -176,7 +176,7 @@ private struct PartsPage: View {
         }
         part("The guarded way out", "It comes with the virtual machine.") {
             Project("mitmproxy", "https://github.com/mitmproxy/mitmproxy", nil, "Lets through only the sites you choose.")
-            Project("Threat Intelligence Feeds", "https://github.com/hagezi/dns-blocklists", "HaGeZi", "The list of dangerous sites, always blocked.")
+            Project("Threat Intelligence Feeds", "https://gitlab.com/hagezi/mirror", "HaGeZi", "The list of dangerous sites, always blocked.")
         }
         Note("Licenses and thanks are in “About Dwarfshell”.")
     }

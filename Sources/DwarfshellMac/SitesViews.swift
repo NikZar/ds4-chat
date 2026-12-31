@@ -155,7 +155,7 @@ struct DangerousList: View {
                     Text("\(rules.dangerous) dangerous sites are always blocked. List updated \(d.formatted(.relative(presentation: .named))).")
                 } else { Text("The list of dangerous sites has not been downloaded yet. The app keeps trying.") }
             }
-            Link(destination: URL(string: "https://github.com/hagezi/dns-blocklists")!) { Text(verbatim: "HaGeZi") }
+            Link(destination: URL(string: "https://gitlab.com/hagezi/mirror")!) { Text(verbatim: "HaGeZi") }
         }
         .font(.caption).foregroundStyle(.secondary)
     }
