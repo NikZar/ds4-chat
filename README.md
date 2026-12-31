@@ -12,7 +12,7 @@ the rest of your Mac.
   <img src="docs/images/mac/hero.png" alt="A project in Dwarfshell: the chat with a chart drawn by the app, and the panel with what the agent did">
 </picture>
 
-**[Download Dwarfshell](https://github.com/NikZar/dwarfshell/releases/latest/download/Dwarfshell.dmg)** · [Getting started](docs/guide/getting-started.md) · [User guide](docs/README.md) · [Architecture](docs/architecture/overview.md)
+**[Download Dwarfshell](https://github.com/NikZar/dwarfshell/releases/latest/download/Dwarfshell.dmg)** · [iPhone beta](https://testflight.apple.com/join/nwP9z3yB) · [Getting started](docs/guide/getting-started.md) · [User guide](docs/README.md) · [Architecture](docs/architecture/overview.md)
 
 ## What you can do
 
@@ -45,7 +45,7 @@ right shows the commands that ran, the sites they reached and the files that cha
 ### Follow it from an iPhone
 
 A paired iPhone reads the chats, writes to the agent and answers its questions with Face ID. The two talk
-directly, without a server.
+directly, without a server. The app is a [beta on TestFlight](https://testflight.apple.com/join/nwP9z3yB), open to anyone.
 
 <p>
   <img src="docs/images/iphone/home.png" alt="The chats of the Mac, on the iPhone" width="230">

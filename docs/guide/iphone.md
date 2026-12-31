@@ -8,8 +8,12 @@ server or an account.
 
 ## Getting the app
 
-The app for the iPhone is not in the App Store yet. For now you install it from Xcode:
-see [Building](../development/building.md#the-iphone-app).
+The app is a beta, open to anyone, and needs iOS 18 or later. On the iPhone, open
+**[Dwarfshell on TestFlight](https://testflight.apple.com/join/nwP9z3yB)**: Apple's app TestFlight installs it and keeps it
+up to date. It is not in the App Store yet.
+
+The beta does not notify you while it is closed. For that, or to change the app, you build it yourself: see
+[Building](../development/building.md#the-iphone-app).
 
 **Without a Mac**, "Try Without a Mac" opens a demo: an invented Mac, with chats, a command to allow and the
 settings of a project. No model answers there, and nothing leaves the iPhone.

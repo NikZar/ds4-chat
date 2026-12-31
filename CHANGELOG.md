@@ -25,6 +25,7 @@ one for new features, the first for changes that break something you rely on. Th
 - Light projects: the agent works on the Mac, in a folder you choose, without a virtual machine and with nothing to install. macOS keeps each command inside that folder, the web goes through a filter in the app that asks for every new site, and the folder is copied before each request. It is a thinner wall than the virtual machine, so isolated projects stay the starting choice. "Light projects" in the README says what it cannot stop.
 - "Try Without a Mac" in the iPhone app: a demo with an invented Mac, to see the app before installing anything. No model answers there.
 - A page about privacy, also in the settings of the iPhone app.
+- The iPhone app is a public beta on TestFlight: the link is in the README and in the guide.
 - "Info" in the settings of the Mac: the version, and the projects Dwarfshell stands on, with their authors, licenses and links.
 - The icons of the sidebar, in the chats and in the settings, move when the pointer arrives. With "Reduce motion" they stay still.
 - In the sidebar only the icon of what is open has colours: the chat, the page of the settings, the pinned project. The others are gray, and so are the menu of the open project and its pin, when it is not pinned, until the pointer is over them.

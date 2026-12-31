@@ -24,8 +24,9 @@ The app has no package dependencies; what it works with is listed in [CREDITS.md
 
 ## The iPhone app
 
-The app for the iPhone is in this repository and is not in the App Store: you install it from Xcode, with
-your Apple Account. With a free account it stops opening after 7 days, until you install it again.
+To only use the app, install the [beta from TestFlight](https://testflight.apple.com/join/nwP9z3yB). To build it yourself,
+you install it from Xcode, with your Apple Account. With a free account it stops opening after 7 days, until you
+install it again. It takes the place of the beta on that iPhone, and the other way round, if the bundle identifier is the same.
 
 1. Open `iphone/Dwarfshell.xcodeproj`, connect the iPhone and choose it at the top.
 2. In "Signing & Capabilities" choose your team and, if Xcode asks, another bundle identifier. To keep them out
