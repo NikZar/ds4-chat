@@ -50,6 +50,7 @@ one for new features, the first for changes that break something you rely on. Th
 - The window flickers less while the model works. The model takes most of the graphics memory, and when it runs out macOS throws frames away: now only the line that says what the agent is doing is drawn again, once a second, and no wheel turns. The reasoning follows the model only when it is open.
 - The tops of the chat, of the activity panel and of the settings have the same height, with the title in the middle.
 - The messages no longer show through the title of the chat while they scroll.
+- A command no longer waits to start when many others are running at the same moment: each could be left without its input until a time limit ended the wait.
 
 ## [0.16.0] - 2026-12-30
 
