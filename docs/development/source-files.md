@@ -28,6 +28,7 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/RecapQueue.swift` | The recaps the window asked for: one at a time, when nothing else needs the model, giving way to a message of the user |
 | `Sources/DwarfshellCore/GuardianMessages.swift` | What the app and `control.py` say to each other, one line of JSON each way: the requests, the answer about the web of a project, what the guardian asks while a command runs |
 | `Sources/DwarfshellCore/AgentScripts.swift` | The small shell programs the app writes itself and runs inside a workshop, each with a name: listing, copying and reading files, the repository, the browser |
+| `Sources/DwarfshellCore/Problem.swift` | The error every part of the app throws when something goes wrong: it carries the words for the user |
 | `Sources/DwarfshellCore/ChatHost.swift` | What the engine asks about a project each time it needs it, in one protocol: who keeps the projects answers. And a host of fixed answers for the checks and the tests |
 | `Sources/DwarfshellCore/SystemPrompt.swift`, `Sources/DwarfshellCore/ToolSchemas.swift`, `Sources/DwarfshellCore/ModelNotes.swift`, `Sources/DwarfshellCore/ToolResults.swift` | What the model reads, in English: the system prompt of each kind of chat, the tools, the notes after a message of the user, and what the app answers in place of a command or of a service |
 | `Sources/DwarfshellCore/Models.swift` | A chat and its messages, as they are saved and as they are sent to the model |

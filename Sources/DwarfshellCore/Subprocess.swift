@@ -48,7 +48,9 @@ final class Subprocess: @unchecked Sendable {
         }
         let w = stdin.fileHandleForWriting
         _ = fcntl(w.fileDescriptor, F_SETNOSIGPIPE, 1)
-        DispatchQueue.global().async { try? w.write(contentsOf: input); if !keepsInputOpen { try? w.close() } }
+        // On a thread of its own: the shared ones can all be busy waiting for programs like this one,
+        // which would then wait for an input that nobody is free to give.
+        Thread.detachNewThread { try? w.write(contentsOf: input); if !keepsInputOpen { try? w.close() } }
     }
 
     func closeInput() { try? stdin.fileHandleForWriting.close() }
