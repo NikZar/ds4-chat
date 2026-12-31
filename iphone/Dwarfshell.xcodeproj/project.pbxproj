@@ -45,7 +45,7 @@
 		E453CA13FD10C6FDBEACF2E2 /* PhoneNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneNotifier.swift; sourceTree = "<group>"; };
 		E4EF3C822D256C0FA1E0B8FA /* Dwarfshell.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Dwarfshell.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EE635EAA984AF8C92F244F42 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
-		"TEMP_98977FD7-3680-485B-A416-EF1F1CE6DACF" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		"TEMP_7CA731CA-C116-4FA4-9026-D1C34E3DEBBE" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,10 +133,10 @@
 			path = App;
 			sourceTree = "<group>";
 		};
-		"TEMP_666A4115-8223-4B6F-A829-BDB733CC8ECF" /* iphone */ = {
+		"TEMP_4E90D35E-6501-4C95-ABE9-60762BE26D7C" /* iphone */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_98977FD7-3680-485B-A416-EF1F1CE6DACF" /* Signing.xcconfig */,
+				"TEMP_7CA731CA-C116-4FA4-9026-D1C34E3DEBBE" /* Signing.xcconfig */,
 			);
 			path = iphone;
 			sourceTree = "<group>";
@@ -248,7 +248,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
@@ -258,7 +258,7 @@
 		};
 		4740EDA658680A0BD219138A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_98977FD7-3680-485B-A416-EF1F1CE6DACF" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_7CA731CA-C116-4FA4-9026-D1C34E3DEBBE" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -324,7 +324,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
@@ -334,7 +334,7 @@
 		};
 		DF68DA06DF12A298EBFF2667 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_98977FD7-3680-485B-A416-EF1F1CE6DACF" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_7CA731CA-C116-4FA4-9026-D1C34E3DEBBE" /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
