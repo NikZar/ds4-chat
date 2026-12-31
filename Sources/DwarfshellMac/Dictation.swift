@@ -1,5 +1,5 @@
 import AVFoundation
-import DwarfshellCore
+import DS4Link
 import SwiftUI
 
 /// Writes what the user says in the message. Sending stays theirs.
@@ -7,10 +7,7 @@ import SwiftUI
 final class Dictation {
     enum State: Equatable { case idle, starting, downloading(Double), listening, finishing }
     /// Those of the app, each with its most common country: it_IT, en_US…
-    static let languages = AppLanguage.all.map { l in
-        let r = Locale.Language(identifier: Locale.Language(identifier: l).maximalIdentifier).region?.identifier
-        return (r.map { "\(l)_\($0)" } ?? l, AppLanguage.name(l))
-    }
+    static let languages = AppLanguage.all.map { (Voice.locale(of: $0), AppLanguage.name($0)) }
 
     private(set) var state = State.idle
     /// How loud each moment was, the latest at the end.
@@ -74,17 +71,12 @@ final class Dictation {
             finish = { try? await session.finish() }
             abandon = { await session.cancel() }
             state = .listening
-            var before = model.draft, written = model.draft, skipped = 0
+            var dictated = Dictated(after: model.draft)
             do {
                 try await session.listen { h in
                     await MainActor.run {
                         guard mine == self.turn else { return }
-                        // The user has typed meanwhile: go on from there.
-                        if model.draft != written { before = model.draft; skipped = h.settled.count }
-                        var rest = h
-                        rest.settled = String(h.settled.dropFirst(skipped))
-                        written = rest.added(to: before)
-                        model.draft = written
+                        model.draft = dictated.text(h, draft: model.draft)
                     }
                 }
             } catch { if mine == turn { problem = String(localized: "Dictation stopped: \(error.localizedDescription)") } }
@@ -157,25 +149,8 @@ struct DictationButton: View {
     }
 }
 
-/// The voice as it goes by: a bar for each moment, a dot for silence. New ones
-/// enter from the right.
-struct VoiceWave: View {
+/// Alone, because it changes many times a second.
+struct DictationWave: View {
     @Environment(AppModel.self) private var model
-    static let most = 200
-    private static let step = 7.0, thin = 2.5
-
-    var body: some View {
-        let levels = model.dictation.levels
-        Canvas { c, size in
-            for i in 0..<Int(size.width / Self.step) {
-                let level = i < levels.count ? levels[levels.count - 1 - i] : 0
-                // The noise of a quiet room stays a dot.
-                let height = Self.thin + (size.height - Self.thin) * max(0, (level - 0.2) / 0.8)
-                let bar = CGRect(x: size.width - Double(i) * Self.step - Self.thin, y: (size.height - height) / 2, width: Self.thin, height: height)
-                c.fill(Path(roundedRect: bar, cornerRadius: Self.thin / 2), with: .style(.secondary))
-            }
-        }
-        .frame(height: 20)
-        .accessibilityElement().accessibilityLabel("Listening…")
-    }
+    var body: some View { VoiceWave(model.dictation.levels) }
 }

@@ -11,6 +11,8 @@ struct ChatView: View {
     @State private var showsSettings = false
     /// What is being written. Here, because a no to a command can take it along.
     @State private var text = ""
+    @State private var dictation = Dictation()
+    @Environment(\.scenePhase) private var phase
 
     private var chat: UUID? { if case .chat(let id) = place { id } else { nil } }
     private var project: String? {
@@ -22,11 +24,14 @@ struct ChatView: View {
         Transcript(chat: chat)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 10) {
-                    if let q = mac.state.question, q.chat == chat { QuestionCard(question: q, project: mac.state.projects.first { $0.id == q.project }?.title ?? q.project, written: $text).id(q.id) }
-                    Composer(chat: chat, project: project, reasoning: reasoning, started: started, text: $text)
+                    if let q = mac.state.question, q.chat == chat { QuestionCard(question: q, project: mac.state.projects.first { $0.id == q.project }?.title ?? q.project, written: $text, dictation: dictation).id(q.id) }
+                    Composer(chat: chat, project: project, reasoning: reasoning, started: started, text: $text, dictation: dictation)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8).background(.bar)
             }
+            // The microphone never stays on behind another screen or another app.
+            .onDisappear { dictation.leave(closing: true) }
+            .onChange(of: phase) { _, p in if p == .background { dictation.leave(closing: false) } }
             .navigationTitle(title.map { Text(verbatim: $0) } ?? Text("New chat")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if let new = mac.state.newReasoning {
@@ -189,6 +194,7 @@ private struct QuestionCard: View {
     let project: String
     /// What the user is writing below.
     @Binding var written: String
+    let dictation: Dictation
     @State private var answering = false
     @State private var problem: String?
     @State private var seen = false
@@ -227,6 +233,7 @@ private struct QuestionCard: View {
 
     private func answer(_ yes: Bool, correction: String? = nil) {
         answering = true; problem = nil
+        if correction != nil { dictation.cancel() }
         Task {
             do {
                 try await mac.answer(question, allows: yes, correction: correction)
@@ -269,6 +276,7 @@ private struct Composer: View {
     let reasoning: Reasoning?
     let started: (UUID) -> Void
     @Binding var text: String
+    let dictation: Dictation
     @State private var sending = false
     @State private var failed = false
     /// Kept when sending fails, so that trying again cannot ask twice.
@@ -278,9 +286,17 @@ private struct Composer: View {
         VStack(alignment: .leading, spacing: 6) {
             if failed { Text("The Mac did not confirm. Your message is still here: try again.").font(.footnote).foregroundStyle(.waiting) }
             if mac.status != .connected { Text("Not connected to the Mac").font(.footnote).foregroundStyle(.secondary) }
+            DictationProblem(dictation: dictation)
             HStack(alignment: .bottom, spacing: 8) {
-                TextField(corrects ? "Correct it while it works" : "Message", text: $text, axis: .vertical).lineLimit(1...6)
-                    .padding(.horizontal, 14).padding(.vertical, 9).background(.fill.tertiary, in: .rect(cornerRadius: 20))
+                HStack(alignment: .bottom, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        TextField(corrects ? "Correct it while it works" : "Message", text: $text, axis: .vertical).lineLimit(1...6).padding(.vertical, 9)
+                        if dictation.isOpen { DictationWave(dictation: dictation).padding(.bottom, 10) }
+                    }
+                    .padding(.leading, 14).padding(.trailing, Dictation.isOffered ? 0 : 14)
+                    if Dictation.isOffered { DictationButton(dictation: dictation, text: $text) }
+                }
+                .background(.fill.tertiary, in: .rect(cornerRadius: 20))
                 if let chat, mac.state.active == chat {
                     Button("Stop", systemImage: "stop.circle.fill") { mac.stopReply(chat) }.foregroundStyle(.red).font(.system(size: 32))
                 }
@@ -305,6 +321,7 @@ private struct Composer: View {
     private var corrects: Bool { chat != nil && mac.state.active == chat && mac.state.corrects == true }
 
     private func send(later: Bool = false) async {
+        dictation.cancel()
         sending = true; failed = false
         defer { sending = false }
         var a = PhoneRequest.Ask(chat: chat, project: chat == nil ? project : nil, text: text, reasoning: chat == nil ? reasoning : nil, later: later && corrects ? true : nil)

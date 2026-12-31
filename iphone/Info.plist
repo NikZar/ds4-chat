@@ -42,6 +42,8 @@
 	<string>To allow a command on your Mac.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>To talk to Dwarfshell on your Mac.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>To dictate messages. The audio stays on this iPhone and is not saved.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

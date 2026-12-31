@@ -1,5 +1,5 @@
 import AVFoundation
-import DwarfshellCore
+import DS4Link
 import Foundation
 
 /// macOS reads a sentence aloud into a file, and the dictation listens to it:

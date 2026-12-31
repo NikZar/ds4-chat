@@ -15,7 +15,8 @@ To paste in App Store Connect, in the TestFlight page of the app. The build come
 
 > Try the demo, or pair your Mac: on the Mac open the settings, "iPhone", then "Pair an iPhone…". Tell me what is
 > unclear, above all when the agent asks for permission. Notifications arrive only for about half a minute after you
-> leave the app.
+> leave the app. With iOS 26, try to dictate a message too: does it stop when it should, also with headphones or when a
+> call comes in?
 
 **Notes for the review** (sign-in is not required)
 
@@ -31,3 +32,4 @@ To paste in App Store Connect, in the TestFlight page of the app. The build come
 >
 > The commands of the demo are invented: the iPhone never runs code. With a real Mac, commands run in a virtual machine
 > on that Mac. The camera is used only to read the pairing code, and the local network only to reach the user's Mac.
+> The microphone is used only to dictate a message, with the on-device speech model of iOS: the audio is not saved or sent.

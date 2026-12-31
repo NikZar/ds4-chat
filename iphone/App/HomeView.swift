@@ -217,6 +217,7 @@ struct PhoneSettingsView: View {
                     } else { Text("They arrive for about half a minute after you leave the app. Then iOS closes the connection to the Mac.") }
                 }
                 .task(id: [notifiesQuestions, notifiesEnd]) { await PhoneNotifier.askPermission(); phone.updateNotices(); isDenied = await PhoneNotifier.isDenied() } }
+                if Dictation.isOffered { Section { DictationLanguage() } footer: { Text("Dictation happens on this iPhone. The audio is not saved and does not leave it.") } }
                 Section {
                     Link("Privacy", destination: URL(string: "https://github.com/NikZar/dwarfshell/blob/main/PRIVACY.md")!)
                     NavigationLink("Credits") { CreditsView() }

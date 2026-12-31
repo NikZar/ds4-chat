@@ -40,6 +40,18 @@ connections, allow them for Dwarfshell.
 
 The commands of a light project are approved only on the Mac.
 
+## Dictation
+
+<img src="../images/iphone/dictate.png" alt="A message being dictated on the iPhone" width="260">
+
+The microphone in the message box writes what you say; sending stays yours. It needs iOS 26 or later: with an earlier
+version, use the microphone of the keyboard. The transcription is made on the iPhone: the audio is not saved and does not
+leave it, and only the text you send goes to the Mac. The first time, the app asks to use the microphone and, if it is
+missing, to download the language from Apple.
+
+To change the language, touch and hold the microphone, or open the settings of the app: at first it is the app's.
+Dictation ends when you touch the square, send the message, leave the chat or the app, or a call comes in.
+
 ## Good to know
 
 - The Mac must be awake with Dwarfshell open. "Keep the Mac awake" helps, but not with the lid closed.

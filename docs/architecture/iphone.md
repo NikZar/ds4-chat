@@ -56,6 +56,19 @@ iPhone can do that without Face ID. "Asks every time" asks for each command.
 | A change of the settings that the user did not make | It is signed too, for that project and that value, and can never be taken from a yes to a command |
 | A lost iPhone | "Remove" on the Mac closes its connection and forgets it. Until then the passcode of the iPhone protects it |
 
+**Dictation.** The iPhone transcribes by itself, with the model of iOS (from version 26), which runs on it. The Mac takes no
+part and does not know whether a message was spoken or typed. An iPhone that cannot run the newer model of Apple uses the one of
+the keyboard's dictation, also on the device. The microphone is open only while the wave is on screen: it closes with the
+message, the chat or the app.
+
+```mermaid
+flowchart LR
+    voice["Your voice"] --> model["Speech model of iOS,<br/>on the iPhone"]
+    model --> box["Message box"]
+    box -->|"only when you send it"| mac["Dwarfshell on the Mac"]
+    apple["Apple"] -.->|"the language, once"| model
+```
+
 **VPN.** If your VPN lets the iPhone reach the Mac, it works from anywhere. The addresses the Mac has while the
 code is shown, and at every connection, are remembered, the VPN's too. Otherwise write the Mac's address in the
 settings of the iPhone app; the port is 47474. Do not open that port on the router.

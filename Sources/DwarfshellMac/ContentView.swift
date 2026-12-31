@@ -396,7 +396,7 @@ private struct Composer: View {
                     Button("Attach files", jelly: .attach, plain: true, size: 18) { model.chooseFiles() }
                         .labelStyle(.iconOnly).buttonStyle(.jelly).frame(width: 28, height: 28)
                         .help("Attach text or images")
-                    if speaking { VoiceWave().padding(.horizontal, 4) } else { Spacer(minLength: 0) }
+                    if speaking { DictationWave().padding(.horizontal, 4) } else { Spacer(minLength: 0) }
                     DictationButton()
                     // One stop at a time: ⌘. still stops the reply.
                     if busyHere, !speaking {

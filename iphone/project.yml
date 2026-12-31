@@ -39,6 +39,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSCameraUsageDescription: To frame the code on your Mac's screen.
+        NSMicrophoneUsageDescription: To dictate messages. The audio stays on this iPhone and is not saved.
         NSFaceIDUsageDescription: To allow a command on your Mac.
         NSLocalNetworkUsageDescription: To talk to Dwarfshell on your Mac.
         NSBonjourServices: [_dwarfshell._tcp]

@@ -1,7 +1,7 @@
 # Privacy
 
 Dwarfshell has no accounts, no ads, no analytics and no server of its own. Its author receives nothing from
-the apps, except what you choose to send. Last change: 30 December 2026.
+the apps, except what you choose to send. Last change: 31 December 2026.
 
 ## The iPhone app
 
@@ -9,6 +9,8 @@ the apps, except what you choose to send. Last change: 30 December 2026.
 - **On the iPhone** it keeps the pairing with your Mac, in the Keychain, and your choices about notifications. The
   chats are read from the Mac each time and are not saved.
 - **The camera** only reads the code that pairs the two devices. No picture is kept.
+- **The microphone** is used only while you dictate. The iPhone writes the text itself: the audio is not saved and does not
+  leave it. iOS downloads the language from Apple the first time, if it is missing.
 - **Face ID** is handled by iOS: the app learns only whether it was you.
 - **The demo** is invented and sends nothing.
 - "Unpair This Mac" deletes the pairing from the iPhone. "Remove", in the settings of the Mac, deletes it there.

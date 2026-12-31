@@ -23,7 +23,7 @@ everything again. The value for new chats is in the settings, "Chats and project
 The microphone (⇧⌘D) writes what you say into the message; sending stays yours. The transcription uses
 the speech model of macOS (from version 26), which runs on the Mac: the audio is not saved and does not
 leave. The first time, the app asks to download the language. Right-click the microphone to choose the
-language: at first it is the app's.
+language: at first it is the app's. The iPhone app has its own: see [From an iPhone](iphone.md#dictation).
 
 ## What a reply shows
 

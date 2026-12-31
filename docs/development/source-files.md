@@ -37,7 +37,7 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/LoopDetector.swift` | Finds a thought that goes round in circles. The same call repeated with the same result is counted by `ChatEngine.swift` |
 | `Sources/dwarfshell-check/trial.swift` | The measure of the agent on an exercise of ds4: see [What helps the agent](../architecture/agent-effectiveness.md) |
 | `Sources/DwarfshellCore/Models.swift` | A chat and its messages, as they are saved and as they are sent to the model |
-| `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. And the icons they both draw. The only part that runs on both |
+| `Sources/DS4Link` | What the Mac and the iPhone say to each other: messages, keys and signatures, connection. And what they both have: the icons, the dictation. The only part that runs on both |
 | `Sources/DwarfshellCore/RemoteHost.swift`, `Sources/DwarfshellCore/RemoteDesk.swift`, `Sources/DwarfshellCore/RemoteStore.swift` | The Mac's side: who comes in, what they see and do, what is remembered |
 | `Sources/DwarfshellMac/Remote.swift` | Settings of the iPhones, the code, the sign that one is connected |
 | `Sources/DS4Link/JellyIcons.swift`, `Sources/DS4Link/JellyColor.swift` | The [Jelly](https://madeofjelly.com) icons, and the colour the user gives to one. Here because the Mac and the iPhone show the same ones |
@@ -78,7 +78,7 @@ Where each part of Dwarfshell is in the code.
 | `translations/*.xcstrings`, `Sources/DwarfshellMac/AppLanguage.swift` | Texts in the various languages and choice of the language |
 | `Sources/DwarfshellCore/ScriptText.swift` | Translates the sentences that come from the VM's scripts |
 | `Sources/DwarfshellMac/Notifier.swift` | Notifications: only the chat's name, because they show on the locked screen too. Commands are approved only in the window, where they are seen in full |
-| `Sources/DwarfshellCore/Voice.swift`, `Sources/DwarfshellMac/Dictation.swift` | Dictation |
+| `Sources/DS4Link/Voice.swift`, `Sources/DS4Link/VoiceWave.swift`, `Sources/DwarfshellMac/Dictation.swift`, `iphone/App/Dictation.swift` | Dictation: the model that listens, the microphone, the text that grows in the message and the drawing of the voice, the same on the Mac and on the iPhone. Then the button of each app |
 | `Sources/DwarfshellMac/About.swift`, `VERSION`, `CREDITS.md`, `licenses/` | Version and credits |
 | `workshop/prepare-*.sh` | Prepare VM, network rules and workshop |
 | `workshop/migrate.sh` | Updates a VM prepared by version 0.1 |
