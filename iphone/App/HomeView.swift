@@ -41,8 +41,8 @@ struct HomeView: View {
             }
             .navigationTitle(Text(verbatim: mac.paired.name))
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Settings", systemImage: "gearshape") { showsSettings = true } }
-                ToolbarItem(placement: .topBarTrailing) { NewChatMenu { path.append(.new(project: $0)) } }
+                ToolbarItem(placement: .topBarLeading) { Button("Settings", systemImage: "gearshape") { showsSettings = true }.tint(.primary) }
+                ToolbarItem(placement: .topBarTrailing) { NewChatMenu { path.append(.new(project: $0)) }.tint(.primary) }
             }
             .overlay {
                 if mac.status == .connected, mac.state.chats.isEmpty, mac.state.projects.isEmpty {

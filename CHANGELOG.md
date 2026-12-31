@@ -8,6 +8,9 @@ one for new features, the first for changes that break something you rely on. Th
 ### Added
 - Dictation in the iPhone app, from iOS 26: the microphone in the message box writes what you say and shows your voice as it goes by. The transcription is made on the iPhone, so only the text you send reaches the Mac. The language is in the settings of the app, or under a long touch of the microphone.
 
+### Changed
+- In the iPhone app the icons of the buttons at the top are black, or white in the dark look, instead of blue. The icon of a project keeps its color.
+
 ## [0.18.0] - 2026-12-31
 
 ### Added

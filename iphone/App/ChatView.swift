@@ -39,7 +39,7 @@ struct ChatView: View {
                         Button { showsSettings = true } label: {
                             if let p = mac.state.projects.first(where: { $0.id == project }) { ProjectMark(project: p) } else { Image(systemName: "slider.horizontal.3") }
                         }
-                        .accessibilityLabel("Chat settings")
+                        .tint(.primary).accessibilityLabel("Chat settings")
                         .sheet(isPresented: $showsSettings) {
                             ChatSettingsView(chat: chat, project: project, reasoning: chat == nil ? Binding { reasoning ?? new } set: { reasoning = $0 } : nil)
                         }

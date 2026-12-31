@@ -66,8 +66,8 @@ struct ProjectView: View {
         .navigationTitle(Text(verbatim: p?.title ?? project))
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button("Project settings", systemImage: "slider.horizontal.3") { showsSettings = true }.disabled(mac.state.newReasoning == nil)
-                NavigationLink(value: Place.new(project: project)) { Label("New chat", systemImage: "square.and.pencil") }.disabled(mac.status != .connected)
+                Button("Project settings", systemImage: "slider.horizontal.3") { showsSettings = true }.disabled(mac.state.newReasoning == nil).tint(.primary)
+                NavigationLink(value: Place.new(project: project)) { Label("New chat", systemImage: "square.and.pencil") }.disabled(mac.status != .connected).tint(.primary)
             }
         }
         .sheet(isPresented: $showsSettings) { ChatSettingsView(chat: nil, project: project, reasoning: nil) }
