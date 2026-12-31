@@ -7,9 +7,12 @@ one for new features, the first for changes that break something you rely on. Th
 
 ### Added
 - Dictation in the iPhone app, from iOS 26: the microphone in the message box writes what you say and shows your voice as it goes by. The transcription is made on the iPhone, so only the text you send reaches the Mac. The language is in the settings of the app, or under a long touch of the microphone.
+- PDFs can be attached: the model reads their text, and the limit is on the text, not on the size of the file. A scan goes as pictures of its first pages.
 
 ### Changed
 - In the iPhone app the icons of the buttons at the top are black, or white in the dark look, instead of blue. The icon of a project keeps its color.
+- In the new chats of a light project the agent knows that no browser can start there: asked for a picture of a page, it starts the program and gives you its address, instead of downloading a browser that the fence then stops.
+- When a file cannot be attached, the reason is above the message box instead of in a window to close.
 
 ## [0.18.0] - 2026-12-31
 

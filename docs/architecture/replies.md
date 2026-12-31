@@ -46,5 +46,5 @@ flowchart LR
   is at work. It is the agent's word, not a count of the app: "Activity" says what really ran.
 - **A page as a picture.** In an isolated project the agent can show a page it made, or some HTML: it serves it on localhost, opens it in its browser, and `browser picture page.png` saves what its browser draws, from the
   top of the page and at most 2000 points down, and the reply shows that file like any other picture. The page is drawn in the workshop, by the agent's browser:
-  the app has no web view, and nothing of the page runs on the Mac. A light project has no browser, so it has no such pictures.
+  the app has no web view, and nothing of the page runs on the Mac. A light project has no browser, so it has no such pictures: the agent is told so, and shows the running program with its address instead.
 - Only new chats know these forms.

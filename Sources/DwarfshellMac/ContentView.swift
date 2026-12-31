@@ -367,6 +367,14 @@ private struct Composer: View {
                 }
                 .scrollIndicators(.never)
             }
+            if let p = model.attachmentProblem {
+                HStack {
+                    Label(p, jelly: .warning).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("Dismiss", jelly: .close, plain: true, size: 12) { model.attachmentProblem = nil }.labelStyle(.iconOnly).buttonStyle(.jelly)
+                }
+                .barCard(.iconWaiting)
+            }
             if let p = model.dictation.problem {
                 HStack {
                     Label(p, jelly: .warning).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
@@ -395,7 +403,7 @@ private struct Composer: View {
                 HStack(spacing: 6) {
                     Button("Attach files", jelly: .attach, plain: true, size: 18) { model.chooseFiles() }
                         .labelStyle(.iconOnly).buttonStyle(.jelly).frame(width: 28, height: 28)
-                        .help("Attach text or images")
+                        .help("Attach text, PDFs or images")
                     if speaking { DictationWave().padding(.horizontal, 4) } else { Spacer(minLength: 0) }
                     DictationButton()
                     // One stop at a time: ⌘. still stops the reply.
@@ -427,7 +435,7 @@ private struct Composer: View {
         .onChange(of: engine.activity) { _, a in if a == .idle, let project { Task { await model.setup.refresh(project) } } }
         .padding(.horizontal, WindowLayout.chatMargin).padding(.top, 10).padding(.bottom, 10)
         .onAppear { focused = true }
-        .onChange(of: model.selection) { focused = true; model.dictation.stop() }
+        .onChange(of: model.selection) { focused = true; model.dictation.stop(); model.attachmentProblem = nil }
         .onChange(of: model.proposals) { focused = true }
         .onChange(of: model.settingsPage == nil) { _, back in focused = back }
     }

@@ -24,7 +24,7 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/Preferences.swift`, `Sources/DwarfshellMac/AppearanceLook.swift` | What the user chose for the whole app and what the window was showing, under the names they have always had in the preferences of macOS. The second says what macOS calls the light and the dark look |
 | `Sources/DwarfshellCore/ModelLife.swift`, `Sources/DwarfshellCore/EngineFolders.swift` | The model in memory: with what it starts, when it starts again, when it rests and comes back. And where ds4 and its model are on the Mac |
 | `Sources/DwarfshellCore/SitesWork.swift`, `Sources/DwarfshellMac/BrowserMirrorWork.swift` | The work behind the views of the web of a project, apart from them: the sites and what the user changes in them, the site packs, the list of the visited sites. The second keeps the picture of the agent's browser, which only the Mac app draws |
-| `Sources/DwarfshellMac/AttachedFile.swift` | Reads a file to send with a message: the text whole, an image made small enough |
+| `Sources/DwarfshellMac/AttachedFile.swift` | Reads a file to send with a message: the text whole, the text of a PDF or the pictures of its pages, an image made small enough |
 | `Sources/DwarfshellCore/ChatEngine.swift` | Turns, confirmations, questions about sites |
 | `Sources/DwarfshellCore/ReplyReader.swift` | Puts one reply of the model together from the pieces the server sends: thought, text, calls, tokens, and the thought that goes round in circles |
 | `Sources/DwarfshellCore/RecapQueue.swift` | The recaps the window asked for: one at a time, when nothing else needs the model, giving way to a message of the user |

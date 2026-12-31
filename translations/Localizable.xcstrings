@@ -2755,40 +2755,6 @@
         }
       }
     },
-    "Attach text or images" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attach text or images"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allega testi o immagini"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjuntar textos o imágenes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Joindre des textes ou des images"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texte oder Bilder anhängen"
-          }
-        }
-      }
-    },
     "Attachment" : {
       "localizations" : {
         "en" : {
@@ -18747,40 +18713,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ungültiger Name"
-          }
-        }
-      }
-    },
-    "it is neither a UTF-8 text file nor an image" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "it is neither a UTF-8 text file nor an image"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "non è un file di testo UTF-8 né un'immagine"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "no es un archivo de texto UTF-8 ni una imagen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ce n'est ni un fichier texte UTF-8 ni une image"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "weder eine UTF-8-Textdatei noch ein Bild"
           }
         }
       }
@@ -42077,6 +42009,210 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„ds4flash.gguf“ im ds4-Ordner ist ein Modell und kein Verweis. Verschiebe es und versuche es dann erneut."
+          }
+        }
+      }
+    },
+    "Attach text, PDFs or images" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach text, PDFs or images"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allega testi, PDF o immagini"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjuntar textos, PDF o imágenes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joindre des textes, des PDF ou des images"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texte, PDFs oder Bilder anhängen"
+          }
+        }
+      }
+    },
+    "it is not a text file, a PDF or an image" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "it is not a text file, a PDF or an image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non è un file di testo, un PDF o un'immagine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no es un archivo de texto, un PDF ni una imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ce n'est ni un fichier texte, ni un PDF, ni une image"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es ist keine Textdatei, kein PDF und kein Bild"
+          }
+        }
+      }
+    },
+    "the PDF cannot be read" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the PDF cannot be read"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non riesco a leggere il PDF"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no se puede leer el PDF"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le PDF est illisible"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "das PDF kann nicht gelesen werden"
+          }
+        }
+      }
+    },
+    "the PDF is protected by a password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the PDF is protected by a password"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il PDF è protetto da una password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el PDF está protegido con contraseña"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le PDF est protégé par un mot de passe"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "das PDF ist mit einem Passwort geschützt"
+          }
+        }
+      }
+    },
+    "the text of the PDF is too long: with this context the maximum is %lld KB. Attach only the pages you need." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the text of the PDF is too long: with this context the maximum is %lld KB. Attach only the pages you need."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il testo del PDF è troppo lungo: con questo contesto il massimo è %lld KB. Allega solo le pagine che ti servono."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el texto del PDF es demasiado largo: con este contexto el máximo es %lld KB. Adjunta solo las páginas que necesites."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le texte du PDF est trop long : avec ce contexte, le maximum est de %lld Ko. Joins seulement les pages utiles."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "der Text des PDFs ist zu lang: Mit diesem Kontext sind höchstens %lld KB möglich. Hänge nur die Seiten an, die du brauchst."
+          }
+        }
+      }
+    },
+    "the PDF has no text, only pictures: %lld of its %lld pages are attached, from the first" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the PDF has no text, only pictures: %lld of its %lld pages are attached, from the first"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il PDF non ha testo, solo immagini: ho allegato %lld delle sue %lld pagine, dalla prima"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el PDF no tiene texto, solo imágenes: se han adjuntado %lld de sus %lld páginas, desde la primera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le PDF n'a pas de texte, seulement des images : %lld de ses %lld pages sont jointes, à partir de la première"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "das PDF hat keinen Text, nur Bilder: %lld seiner %lld Seiten sind angehängt, ab der ersten"
           }
         }
       }

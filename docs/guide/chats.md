@@ -9,7 +9,8 @@ waits, and leaves when the reply has ended.
 
 - **New chat**: ⌘N, or the button at the bottom of the sidebar.
 - **Stop the reply**: ⌘. or the "Stop" button.
-- **Attach a file**: drag a text file or an image onto the window.
+- **Attach a file**: drag a text file, a PDF or an image onto the window. Of a PDF the model reads the text; a scan, which has none,
+  goes as pictures of its first pages, ten at most. When a file cannot be attached, the reason is above the message box.
 - **Previous and next chat**: ⌥⌘↑ and ⌥⌘↓.
 
 ## How much it reasons

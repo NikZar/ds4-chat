@@ -67,6 +67,8 @@ final class AppModel {
     /// The project whose chats fill the sidebar.
     var openProject: String? { didSet { preferences.openProject = openProject } }
     var attachments: [Attachment] = []
+    /// Why a file was not attached, or not all of it. It stays above the message until the next file.
+    var attachmentProblem: String?
 
     var folder: String { get { preferences.folder } set { preferences.folder = newValue } }
     var context: Int { get { preferences.context } set { preferences.context = newValue } }
@@ -645,6 +647,7 @@ final class AppModel {
         engine.send(draft, attachments: attachments, to: selection, later: later)
         draft = ""
         attachments = []
+        attachmentProblem = nil
     }
 
     /// Something is written that could go with a no.
@@ -657,6 +660,7 @@ final class AppModel {
         engine.refuse(p.id, correcting: draft, attachments: attachments)
         draft = ""
         attachments = []
+        attachmentProblem = nil
     }
 
     func editQueued(_ id: UUID) {
@@ -674,9 +678,14 @@ final class AppModel {
     }
 
     func attach(_ urls: [URL]) {
+        var problems: [String] = []
         for u in urls {
-            do { attachments.append(try AttachedFile.load(u, context: context)) }
-            catch { alert = "\(u.lastPathComponent): \(error.localizedDescription)" }
+            do {
+                let l = try AttachedFile.load(u, context: context)
+                attachments += l.attachments
+                if let n = l.notice { problems.append("\(u.lastPathComponent): \(n)") }
+            } catch { problems.append("\(u.lastPathComponent): \(error.localizedDescription)") }
         }
+        attachmentProblem = problems.isEmpty ? nil : problems.joined(separator: "\n")
     }
 }
