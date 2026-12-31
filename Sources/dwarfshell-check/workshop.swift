@@ -348,3 +348,34 @@ private actor Questions {
     let followed = await w.run("test -f ./-*'\(tag)'* && ! test -L ./-*'\(tag)'*", in: project, limit: 300)
     check("a planted link is replaced, not followed", followed.exitCode == 0, followed.output)
 }
+
+/// The scripts of the tools for files, where the commands of an isolated project run.
+@MainActor func checkFileTools(_ w: Workshop, _ project: String, _ check: (String, Bool, String) -> Void) async {
+    func run(_ s: String, keep: Int = 4000) async -> CommandResult { await w.run(s, in: project, limit: keep) }
+    let dir = "file-tools-\(Int.random(in: 1000...9999))", name = dir + "/it's $(touch pwned) `id` \"q\".txt", text = "è '\"$HOME`ls`\\n\n$(touch pwned2)\n\ttab\r\n"
+    var r = await run(FileScript.write(name, Data(text.utf8), new: true))
+    check("a tool makes a new file, with its folder", r.exitCode == 0, "\(r)")
+    r = await run(FileScript.read(name), keep: FileScript.mostRead * 5 / 2)
+    check("and reads it back as it was written", r.exitCode == 0 && FileScript.bytes(in: r.output) == Data(text.utf8), "\(r.exitCode ?? -1) \(r.output.prefix(200))")
+    r = await run("ls -A \(dir) | wc -l; ls pwned pwned2 2>&1 | grep -c 'No such'")
+    check("nothing in a name or a text was run", r.output == "1\n2\n", r.output)
+    r = await run(FileScript.write(name, Data("other".utf8), new: true))
+    check("a new file never replaces one", r.exitCode == FileScript.Exit.exists.rawValue, "\(r)")
+    r = await run(FileScript.read(dir + "/none"))
+    check("a file that is not there is told apart", r.exitCode == FileScript.Exit.missing.rawValue, "\(r)")
+    r = await run(FileScript.read(dir))
+    check("so is a folder", r.exitCode == FileScript.Exit.notAFile.rawValue, "\(r)")
+    let most = Data((0..<FileScript.mostWritten).map { UInt8(truncatingIfNeeded: 32 + $0 % 90) })
+    r = await run(FileScript.write(dir + "/most", most, new: false))
+    check("the largest file a tool writes fits in a command", r.exitCode == 0, "\(r)")
+    r = await run(FileScript.read(dir + "/most"), keep: FileScript.mostRead * 5 / 2)
+    check("and comes back whole", FileScript.bytes(in: r.output) == most, "\(r.exitCode ?? -1) \(r.output.count)")
+    r = await run("head -c \(FileScript.mostRead) /dev/zero | tr '\\0' a > \(dir)/half; head -c \(FileScript.mostRead + 1) /dev/zero > \(dir)/big")
+    r = await run(FileScript.read(dir + "/half"), keep: FileScript.mostRead * 5 / 2)
+    check("the largest file a tool reads comes whole", FileScript.bytes(in: r.output)?.count == FileScript.mostRead, "\(r.exitCode ?? -1) \(r.output.count)")
+    r = await run(FileScript.read(dir + "/big"))
+    check("a larger one is refused with its size", r.exitCode == FileScript.Exit.tooLarge.rawValue && r.output.filter(\.isNumber) == "\(FileScript.mostRead + 1)", "\(r)")
+    r = await run(FileScript.write("/etc/dwarfshell-file-test", Data("x".utf8), new: true))
+    check("outside the project the workshop decides, as for a command", r.exitCode == FileScript.Exit.notWritten.rawValue, "\(r)")
+    _ = await run("rm -rf \(dir)")
+}

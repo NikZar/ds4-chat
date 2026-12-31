@@ -12,6 +12,7 @@ enum ResultText {
     static let skippedForCorrection = "Not executed: the user wrote a correction before this command started. Read it, then decide what to do."
     static let invalidSession = "Not executed: invalid call. Use \(ToolCall.sessionName) with \"action\" (start, read or stop), a short \"name\" and, to start, \"command\"."
     static let invalidCommand = "Not executed: invalid call. Use \(ToolCall.name) with one non-empty string, \"command\"."
+    static let invalidFile = "Not executed: invalid call. \(FileUse.Action.read.rawValue) needs \"path\"; \(FileUse.Action.edit.rawValue) needs \"path\", a non-empty \"old\" and \"new\"; \(FileUse.Action.write.rawValue) needs \"path\" and \"content\". All are strings, and the path is one line."
     static let noWorkshop = "Not executed: this chat has no workshop."
     static let workshopNotAvailable = "Not executed: the workshop is not available."
     static let settingsNotApplied = "Not executed: the settings of the project could not be applied."
@@ -53,6 +54,32 @@ enum ResultText {
     static func finished(_ r: CommandResult, _ output: String) -> String { "exit code: \(r.exitCode ?? -1)\n\(output)" }
     static func timedOut(_ doubt: String, _ output: String) -> String { "Stopped because it took too long.\(doubt)\n\(output)" }
     static func stopped(_ doubt: String, _ output: String) -> String { "Stopped by the user before it finished.\(doubt)\n\(output)" }
+
+    /// The middle of a long output is left out. `files` is whether the chat has the tools for files.
+    static func cut(_ output: String, files: Bool) -> String {
+        guard output.contains(/\n\[\.\.\. \d+ bytes omitted \.\.\.\]\n/) else { return "" }
+        return "\n[Note from the app: the output was too long and its middle is left out. To see it all, run the command again with its output in a file, "
+            + (files ? "then read the file in parts with \(FileUse.Action.read.rawValue), or look for what you need with grep.]" : "then read the file in parts, with sed -n or grep.]")
+    }
+
+    // MARK: A file
+
+    static let fileChangeRefused = "The user refused this change. The file is as it was. Do not try it again in another form. Ask the user what they prefer."
+    static let fileStopped = "Stopped by the user before it finished. The file was not changed."
+    static let fileLate = "Stopped because it took too long. Look at the file before relying on it."
+    static func fileNotFound(_ p: String) -> String { "Not done: \(p) is not there. Paths start from the folder of the project: list it with a command if you are not sure of the name." }
+    static func fileNotPlain(_ p: String) -> String { "Not done: \(p) is a folder or something else, not a plain file. List it with a command." }
+    static func fileTooLarge(_ p: String, _ size: String) -> String { "Not done: \(p) is too large to read here (\(size) bytes). Read the part you need with a command, such as sed -n '1,120p' or grep -n." }
+    static func fileNotText(_ p: String) -> String { "Not done: \(p) is not a text file in UTF-8. Use a command to look at it." }
+    static func fileExists(_ p: String) -> String { "Not done: \(p) is already there, and nothing was changed. To change it, read it and use \(FileUse.Action.edit.rawValue). To replace it whole, delete it first with a command." }
+    static func fileTooLargeToWrite(_ p: String, _ size: Int) -> String { "Not done: \(size) bytes are too many for this tool. Write \(p) in parts, or with a command." }
+    /// With what the place said, which may be nothing.
+    static func fileFailed(_ p: String, _ said: String) -> String { "Not done: \(p) could not be \(said.isEmpty ? "reached." : "reached. The answer was:\n" + said)" }
+    static func fileNotWritten(_ p: String, _ said: String) -> String { "Not done: \(p) could not be written, and may be damaged: read it again.\(said.isEmpty ? "" : " The answer was:\n" + said)" }
+    static func fileRefused(_ why: String) -> String { "Not done: \(why)" }
+    static func fileWritten(_ p: String, lines: Int) -> String { "Done: \(p) is new, with \(lines) \(lines == 1 ? "line" : "lines")." }
+    /// `page` is the changed lines and those around them, as a read shows them.
+    static func fileEdited(_ page: String) -> String { "Done. " + page }
 
     // MARK: A session
 

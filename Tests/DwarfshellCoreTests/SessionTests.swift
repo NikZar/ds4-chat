@@ -296,7 +296,7 @@ private final class SessionRunner: CommandRunner, @unchecked Sendable {
         try await until { idle() }
         #expect(e.sessions.on("test").count == 1 && r.all[0].job.keys.isEmpty)
         let first = e.conversation(id)!.messages
-        #expect(first[2].record?.session?.action == .start && first[2].record?.failed == false && first.last?.text.hasPrefix("tools 2") == true)
+        #expect(first[2].record?.session?.action == .start && first[2].record?.failed == false && first.last?.text.hasPrefix("tools 5") == true)
         // Reading asks nothing and makes no copy.
         e.send(#"{"action":"read","name":"web"}"#, to: id)
         try await until { idle() }

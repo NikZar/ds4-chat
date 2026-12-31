@@ -189,7 +189,7 @@ import Foundation
         }
         do { try await w.check(arguments[2]) } catch is OutdatedEnvironment { try await w.prepare(arguments[2]) { print("     \($0)") } }
         if arguments.count == 4 {
-            if arguments[3] == "files" { await checkImages(w, arguments[2], check); await checkFiles(w, arguments[2], check); return failed == 0 ? 0 : 1 }
+            if arguments[3] == "files" { await checkImages(w, arguments[2], check); await checkFiles(w, arguments[2], check); await checkFileTools(w, arguments[2], check); return failed == 0 ? 0 : 1 }
             if arguments[3] == "browser" { await checkBrowser(w, arguments[2], check) } else { await checkSessions(w, arguments[2], check) }
             if arguments[1] != "-" {
                 let e = ChatEngine(store: store, runner: w)
@@ -206,6 +206,7 @@ import Foundation
         await checkSnapshots(w, arguments[2], check)
         await checkSessions(w, arguments[2], check)
         await checkFiles(w, arguments[2], check)
+        await checkFileTools(w, arguments[2], check)
         if arguments[1] != "-" {
             let e = ChatEngine(store: store, runner: w)
             e.server.start(config)

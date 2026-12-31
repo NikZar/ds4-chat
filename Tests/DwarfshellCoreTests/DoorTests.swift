@@ -363,7 +363,7 @@ private final class WebRunner: CommandRunner, @unchecked Sendable {
         }
         #expect(last().text.contains(#"add.note: {"title": "b"}"#) && last().record?.failed == false)
         #expect(try await s.calls() == 2)
-        #expect(e.conversation(id)!.messages.last!.text.hasPrefix("tools 7"))
+        #expect(e.conversation(id)!.messages.last!.text.hasPrefix("tools 10"))
 
         // Always is for that action alone, until the service changes it.
         e.send(#"notes__find {"text":"c"}"#, to: id)
@@ -429,7 +429,7 @@ private final class WebRunner: CommandRunner, @unchecked Sendable {
         all = []
         let two = e.newConversation(effort: .low)
         e.setProject("test", for: two); e.send("hi", to: two); try await until { idle() }
-        #expect(e.conversation(two)!.doorTools == nil && e.conversation(two)!.messages.last!.text.hasPrefix("tools 2"))
+        #expect(e.conversation(two)!.doorTools == nil && e.conversation(two)!.messages.last!.text.hasPrefix("tools 5"))
         await e.shutdown()
     }
 }

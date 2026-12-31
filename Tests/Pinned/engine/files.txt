@@ -1,0 +1,129 @@
+## reading: a whole file, a part, past the end, what is not there, a folder, what is not text
+user
+call: read_file stock.py
+  finished exit 0 timed
+  | stock.py, lines 1-5 of 5:
+  | 1	def balances(events):
+  | 2	    result = {}
+  | 3	    for event in events:
+  | 4	        result[event] = 1
+  | 5	    return result
+  | [This is the end of the file.]
+call: read_file stock.py from line 2
+  finished exit 0 timed
+  | stock.py, lines 2-3 of 5:
+  | 2	    result = {}
+  | 3	    for event in events:
+  | [There is more. To go on: read_file with "from": 4.]
+call: read_file stock.py from line 9
+  finished exit 0 timed
+  | stock.py has only 5 lines.
+call: read_file none.py
+  finished exit 1 timed
+  | Not done: none.py is not there. Paths start from the folder of the project: list it with a command if you are not sure of the name.
+call: read_file .
+  finished exit 1 timed
+  | Not done: . is a folder or something else, not a plain file. List it with a command.
+call: read_file picture.bin
+  finished exit 1 timed
+  | Not done: picture.bin is not a text file in UTF-8. Use a command to look at it.
+
+## an edit, and the lines it leaves
+user
+call: edit_file stock.py
+-         result[event] = 1
++         item = event["item"]
++         result[item] = 1
+  finished exit 0 timed
+  | Done. stock.py, lines 1-6 of 6:
+  | 1	def balances(events):
+  | 2	    result = {}
+  | 3	    for event in events:
+  | 4	        item = event["item"]
+  | 5	        result[item] = 1
+  | 6	    return result
+  | [This is the end of the file.]
+
+## edits that change nothing: not there, there twice, not there but close, a file that is missing
+user
+call: edit_file stock.py
+- nothing like this
++ x
+  finished exit 1 timed
+  | Not done: "old" is not in the file as you wrote it. Nothing was changed. Read the file again and copy the lines exactly, with their spaces.
+call: edit_file pair.txt
+- same
++ other
+  finished exit 1 timed
+  | Not done: "old" is in the file 2 times, at lines 1, 2. It must be there only once: add the lines before or after it, copied exactly, until it is.
+call: edit_file stock.py
+-   for event in events:
+-   pass
++ x
+  finished exit 1 timed
+  | Not done: "old" is not in the file as you wrote it. Nothing was changed. Its first line looks like line 3 of the file, but what follows is different, or the spaces are. Read from there and copy the lines exactly.
+call: edit_file none.py
+- a
++ b
+  finished exit 1 timed
+  | Not done: none.py is not there. Paths start from the folder of the project: list it with a command if you are not sure of the name.
+
+## a new file with its folders, then the same again
+user
+call: write_file docs/notes/a.md
++ # Notes
++ 
++ One.
+  finished exit 0 timed
+  | Done: docs/notes/a.md is new, with 3 lines.
+call: write_file docs/notes/a.md
++ other
+  finished exit 1 timed
+  | Not done: docs/notes/a.md is already there, and nothing was changed. To change it, read it and use edit_file. To replace it whole, delete it first with a command.
+
+## calls that cannot be carried out
+user
+call: read_file {}
+  notRun
+  | Not executed: invalid call. read_file needs "path"; edit_file needs "path", a non-empty "old" and "new"; write_file needs "path" and "content". All are strings, and the path is one line.
+call: edit_file {"path":"stock.py","old":"","new":"x"}
+  notRun
+  | Not executed: invalid call. read_file needs "path"; edit_file needs "path", a non-empty "old" and "new"; write_file needs "path" and "content". All are strings, and the path is one line.
+call: write_file {"path":"a\nb","content":"x"}
+  notRun
+  | Not executed: invalid call. read_file needs "path"; edit_file needs "path", a non-empty "old" and "new"; write_file needs "path" and "content". All are strings, and the path is one line.
+
+## when every command asks: reading does not, a change does, and a no holds
+question: edit_file pair.txt ⏎ - same ⏎ - same ⏎ + one ⏎ + two -> yes
+question: write_file b.txt ⏎ + x -> no
+user
+call: read_file pair.txt
+  finished exit 0 timed
+  | pair.txt, lines 1-2 of 2:
+  | 1	same
+  | 2	same
+  | [This is the end of the file.]
+call: edit_file pair.txt
+- same
+- same
++ one
++ two
+  finished exit 0 timed
+  | Done. pair.txt, lines 1-2 of 2:
+  | 1	one
+  | 2	two
+  | [This is the end of the file.]
+call: write_file b.txt
++ x
+  refused
+  | The user refused this change. The file is as it was. Do not try it again in another form. Ask the user what they prefer.
+call: read_file pair.txt
+  notRun
+  | Not executed, because an earlier command of the same reply was not completed.
+
+## a chat without the tools for files
+user
+call: read_file stock.py
+  notRun
+  | Not executed: invalid call. Use run_in_workshop with one non-empty string, "command".
+

@@ -4,7 +4,34 @@ import Foundation
 /// what it has already read only while they stay the same, byte for byte.
 extension ToolCall {
     /// Chats older than sessions keep the only tool they know.
-    static func schemas(light: Bool, sessions: Bool, doors: [DoorTool] = []) -> [[String: Any]] { [schema(light: light)] + (sessions ? [sessionSchema(light: light)] : []) + doors.map(\.json) }
+    /// Nor do those older than the tools for files get them.
+    static func schemas(light: Bool, sessions: Bool, files: Bool = false, doors: [DoorTool] = []) -> [[String: Any]] {
+        [schema(light: light)] + (sessions ? [sessionSchema(light: light)] : []) + (files ? fileSchemas : []) + doors.map(\.json)
+    }
+
+    private static var fileSchemas: [[String: Any]] {
+        func tool(_ name: FileUse.Action, _ description: String, _ required: [String], _ properties: [String: Any]) -> [String: Any] {
+            ["type": "function", "function": ["name": name.rawValue, "description": description,
+                                              "parameters": ["type": "object", "required": required, "properties": properties] as [String: Any]] as [String: Any]]
+        }
+        let path: [String: Any] = ["type": "string", "description": "The file, from the folder of the project."]
+        return [
+            tool(.read, "Read a text file of the project, \(FilePage.usual) lines at a time. Each line comes after its number and a tab, which are not in the file.", ["path"], [
+                "path": path,
+                "from": ["type": "integer", "description": "The first line to read. 1 if left out."],
+                "lines": ["type": "integer", "description": "How many lines, at most \(FilePage.most)."],
+            ]),
+            tool(.edit, "Change a text file of the project: replace the passage \"old\" with \"new\". \"old\" must be in the file exactly once, copied exactly, without the line numbers. Returns the lines as they are afterwards.", ["path", "old", "new"], [
+                "path": path,
+                "old": ["type": "string", "description": "The lines to replace, exactly as they are in the file, with enough of them to be there only once."],
+                "new": ["type": "string", "description": "What takes their place. Empty to delete them."],
+            ]),
+            tool(.write, "Make a new text file in the project, with its folders. It does not replace a file that is already there: for that use \(FileUse.Action.edit.rawValue).", ["path", "content"], [
+                "path": path,
+                "content": ["type": "string", "description": "The whole text of the file."],
+            ]),
+        ]
+    }
 
     private static func sessionSchema(light: Bool) -> [String: Any] {
         ["type": "function", "function": [

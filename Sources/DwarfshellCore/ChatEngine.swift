@@ -37,6 +37,8 @@ public final class ChatEngine {
     static let sameCallsNoted = 3, sameCallsAllowed = 5
     /// After these many commands the app asks whether to go on.
     @ObservationIgnored public var commandsPerRequest = 25
+    /// Whether the new chats of a project get the tools for files. A chat keeps what it started with.
+    @ObservationIgnored public var givesFileTools = true
 
     public struct Queued: Identifiable, Sendable, Equatable {
         public let id = UUID()
@@ -177,7 +179,8 @@ public final class ChatEngine {
             $0.project = name
             $0.isLight = folder == nil ? nil : true
             $0.hasSessions = name == nil ? nil : true
-            $0.systemPrompt = Conversation.defaultSystemPrompt(project: name, folder: folder)
+            $0.hasFileTools = name == nil || !givesFileTools ? nil : true
+            $0.systemPrompt = Conversation.defaultSystemPrompt(project: name, folder: folder, files: givesFileTools)
         }
     }
 
@@ -586,6 +589,11 @@ public final class ChatEngine {
             proposal = nil
             return r
         }
+        if conversation(id)?.hasFileTools == true, FileUse.names.contains(call.name) {
+            guard let file = call.file else { return CallResult(.notRun, ResultText.invalidFile) }
+            guard let runner, let project = conversation(id)?.project else { return CallResult(.notRun, ResultText.noWorkshop, endsTheRest: true) }
+            return await start(file.shown, nil, id, project, runner, isLight: isLight, limit: limit, file: file)
+        }
         let use = conversation(id)?.hasSessions == true ? call.session : nil
         guard let command = call.command ?? use.map({ $0.command ?? $0.shown }) else {
             return CallResult(.notRun, call.name == ToolCall.sessionName && conversation(id)?.hasSessions == true ? ResultText.invalidSession : ResultText.invalidCommand)
@@ -596,11 +604,12 @@ public final class ChatEngine {
 
     /// What a command and a session have in common before they start: the browser to add, the copy
     /// of the project, the yes of the user and the settings of the project. Then each goes its way.
-    private func start(_ command: String, _ use: SessionUse?, _ id: UUID, _ project: String, _ runner: any CommandRunner, isLight: Bool, limit: Int) async -> CallResult {
+    private func start(_ command: String, _ use: SessionUse?, _ id: UUID, _ project: String, _ runner: any CommandRunner, isLight: Bool, limit: Int, file: FileUse? = nil) async -> CallResult {
         var p = Proposal(conversation: id, project: project, command: command, session: use)
         sessions.use(project)
         // Reading or ending what the user has let start changes nothing that needs a yes.
-        let isFree = use != nil && use?.action != .start
+        // Nor does reading a file of the project: what it holds stays where it is.
+        let isFree = (use != nil && use?.action != .start) || file?.action == .read
         if let use, use.action == .start {
             do { try sessions.check(use.name, project) } catch {
                 return CallResult(.notRun, ResultText.notExecuted(((error as? Sessions.Refusal)?.text ?? "") + "."))
@@ -647,7 +656,7 @@ public final class ChatEngine {
         request.commands += 1
         switch decided {
         case .stop: return CallResult(.notRun, ResultText.stoppedReply)
-        case .refuse: return CallResult(.refused, ResultText.refused(use, isLight: isLight), endsTheRest: true)
+        case .refuse: return CallResult(.refused, file == nil ? ResultText.refused(use, isLight: isLight) : ResultText.fileChangeRefused, endsTheRest: true)
         case .run, .always: break
         }
         activity = .running
@@ -658,7 +667,67 @@ public final class ChatEngine {
             return CallResult(.notRun, ResultText.settingsNotApplied, started: started, endsTheRest: true, problem: error.localizedDescription)
         }
         if let use { return await session(use, job, started, limit: limit) }
-        return await execute(job, started, runner, isLight: isLight)
+        if let file {
+            var r = await work(on: file, in: project, runner, limit: limit)
+            r.started = started
+            proposal = nil
+            return r
+        }
+        return await execute(job, started, runner, isLight: isLight, files: conversation(id)?.hasFileTools == true)
+    }
+
+    /// Reads a part of a file, replaces a passage of it or makes a new one. The app counts and matches;
+    /// the file is read and written where the commands of the project run, so the same fence holds.
+    private func work(on use: FileUse, in project: String, _ runner: any CommandRunner, limit: Int) async -> CallResult {
+        func run(_ script: String, keep: Int) async -> CommandResult { await runner.run(CommandJob(script, in: project, limit: keep), question: nil) }
+        /// A script that did not get to its end.
+        func cut(_ r: CommandResult) -> CallResult? {
+            switch r.outcome {
+            case .finished: nil
+            case .timedOut: CallResult(.timedOut, ResultText.fileLate, endsTheRest: true)
+            case .stopped: CallResult(.stopped, ResultText.fileStopped)
+            case .notRun, .refused: CallResult(.notRun, ResultText.workshopNotAvailable, endsTheRest: true, problem: r.output)
+            }
+        }
+        func said(_ r: CommandResult) -> String { String(VisibleText.of(r.output).trimmingCharacters(in: .whitespacesAndNewlines).prefix(600)) }
+        func no(_ text: String) -> CallResult { CallResult(.finished, text, exit: 1) }
+        let path = use.path
+        if use.action == .write {
+            let bytes = Data(use.content.utf8)
+            guard bytes.count <= FileScript.mostWritten else { return no(ResultText.fileTooLargeToWrite(path, bytes.count)) }
+            let r = await run(FileScript.write(path, bytes, new: true), keep: 2000)
+            if let c = cut(r) { return c }
+            switch r.exitCode {
+            case 0: return CallResult(.finished, ResultText.fileWritten(path, lines: FilePage.lines(of: use.content).count), exit: 0)
+            case FileScript.Exit.exists.rawValue: return no(ResultText.fileExists(path))
+            default: return no(ResultText.fileFailed(path, said(r)))
+            }
+        }
+        let r = await run(FileScript.read(path), keep: FileScript.mostRead * 5 / 2)
+        if let c = cut(r) { return c }
+        switch r.exitCode {
+        case 0: break
+        case FileScript.Exit.missing.rawValue: return no(ResultText.fileNotFound(path))
+        case FileScript.Exit.notAFile.rawValue: return no(ResultText.fileNotPlain(path))
+        case FileScript.Exit.tooLarge.rawValue: return no(ResultText.fileTooLarge(path, r.output.filter(\.isNumber)))
+        default: return no(ResultText.fileFailed(path, said(r)))
+        }
+        guard let bytes = FileScript.bytes(in: r.output) else { return no(ResultText.fileFailed(path, "")) }
+        guard !bytes.contains(0), let text = String(data: bytes, encoding: .utf8) else { return no(ResultText.fileNotText(path)) }
+        if use.action == .read {
+            return CallResult(.finished, FilePage.text(text, path: path, from: use.from, lines: use.lines, room: limit), exit: 0)
+        }
+        switch FileEdit.apply(text, old: use.old, new: use.new) {
+        case .refused(let why): return no(ResultText.fileRefused(why))
+        case .done(let changed, let lines):
+            let new = Data(changed.utf8)
+            guard new.count <= FileScript.mostWritten else { return no(ResultText.fileTooLargeToWrite(path, new.count)) }
+            let w = await run(FileScript.write(path, new, new: false), keep: 2000)
+            if let c = cut(w) { return c }
+            guard w.exitCode == 0 else { return no(ResultText.fileNotWritten(path, said(w))) }
+            let page = FilePage.text(changed, path: path, from: max(lines.lowerBound - 3, 1), lines: min(lines.count + 6, 80), room: limit)
+            return CallResult(.finished, ResultText.fileEdited(page), exit: 0)
+        }
     }
 
     /// Starts, reads or ends a program that stays on.
@@ -689,7 +758,7 @@ public final class ChatEngine {
     }
 
     /// Runs a command to its end, answering the questions about sites that come up meanwhile.
-    private func execute(_ job: CommandJob, _ started: Date, _ runner: any CommandRunner, isLight: Bool) async -> CallResult {
+    private func execute(_ job: CommandJob, _ started: Date, _ runner: any CommandRunner, isLight: Bool, files: Bool) async -> CallResult {
         var job = job
         job.browserIsOn = sessions.on(job.project).contains(where: \.isBrowser)
         request.asking = []
@@ -698,7 +767,7 @@ public final class ChatEngine {
         }
         proposal = nil
         let late = r.outcome == .finished || r.outcome == .timedOut ? request.asking : []
-        let output = ResultText.output(r.output, late: late), doubt = ResultText.doubt(r)
+        let output = ResultText.output(r.output, late: late) + ResultText.cut(r.output, files: files), doubt = ResultText.doubt(r)
         var result: CallResult
         switch r.outcome {
         // ssh reports a lost connection as 255.
@@ -918,7 +987,7 @@ public final class ChatEngine {
                 r = ReplyReader(escapesLoops: attempt < 2)
                 activity = .reading
                 try await receive(client.stream(c.wireMessages(upTo: c.messages.count - 1),
-                                                effort: c.effort, maxTokens: room, tool: tool, light: c.isLight == true, sessions: c.hasSessions == true, doors: c.doorTools ?? []),
+                                                effort: c.effort, maxTokens: room, tool: tool, light: c.isLight == true, sessions: c.hasSessions == true, files: c.hasFileTools == true, doors: c.doorTools ?? []),
                                   into: &r, id: id)
                 if !r.looped { break }
                 // The API cannot close a thought from outside, so ask again
@@ -1007,7 +1076,7 @@ public final class ChatEngine {
             guard limit >= 256 else { throw Problem("there is no room left for the summary") }
             var summary = "", finish = ""
             for try await e in client.stream(c.wireMessages(upTo: end) + [ask], effort: c.effort, maxTokens: limit,
-                                           tool: c.project != nil, light: c.isLight == true, sessions: c.hasSessions == true, doors: c.doorTools ?? []) {
+                                           tool: c.project != nil, light: c.isLight == true, sessions: c.hasSessions == true, files: c.hasFileTools == true, doors: c.doorTools ?? []) {
                 if case .content(let s) = e { summary += s }
                 if case .finish(let s) = e { finish = s }
             }
