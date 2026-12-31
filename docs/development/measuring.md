@@ -29,14 +29,15 @@ went wrong, the chats say what.
 3. **A switch, not a second program.** The change is in the code behind a switch, and the conditions differ
    only by it. All the runs are made by one copy of the program, from one commit.
 4. **An exercise that can tell.** Tried first without the change: if the agent already solves it every time,
-   or never, the exercise cannot show a difference, and another is needed. About half the runs solved is best.
+   or never, the exercise cannot show a difference, and another is needed. About half the runs solved is best,
+   and two runs are too few to know: `tally` was solved once in two trial runs, and then in 14 runs of 15.
 5. **A grader that was proven.** `prove.py` in the folder of the exercise shows that a right solution passes
    each check and that the starting files do not. The grader and the solution are never where the agent works.
 
 ## Running
 
 ```sh
-Tests/Trials/run.sh ../ds4 Tests/Trials/tally ~/trials/search-1 5 nofiles files search
+Tests/Trials/run.sh ../ds4 Tests/Trials/tally ~/trials/files-1 5 nofiles files
 ```
 
 - **At least five runs for each condition.** The model does not give the same answer twice: fewer runs find
@@ -86,7 +87,7 @@ something the program counts, and measured.
 ## Reading the result
 
 ```sh
-python3 Tests/Trials/summary.py ~/trials/search-1
+python3 Tests/Trials/summary.py ~/trials/files-1
 ```
 
 - **Every run is shown**, then the middle value of each condition with the least and the most. No average

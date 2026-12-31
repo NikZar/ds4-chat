@@ -128,7 +128,7 @@ a proof.
 
 **So, for now:** the tools for files are kept on because they make each change exact and easy to read in the
 chat, not because they were shown to make the agent better. `givesFileTools` in the engine switches them off.
-A harder exercise is needed before saying more.
+The second experiment, below, asked again on a larger program.
 
 ## The second experiment: a larger program
 
@@ -153,8 +153,51 @@ not the other time, so it can tell a difference in either direction.
 not explain it; the search is switched on only if it solves more, or solves the same with fewer tokens and
 ranges that do not touch. Otherwise it stays off and is taken out of the code.
 
-**The result.** Not there yet. The runs were started and then stopped after the first, so that the app could be
-tried by hand; they go on from where they stopped, with the same program, and the numbers are written here.
+**The runs.** Fifteen, on 31 December 2026, all from one program (commit `48f09b8`), with Mistral 5 Nano on the
+same Mac as above. The experiment was stopped three times so that the Mac could be used, and went on from where
+it was; the two runs that a stop had cut short were done again from the start.
+
+### The second experiment: counted
+
+| Condition | Solved | Tokens written: middle (least to most) | Steps | Reads of files | Summaries |
+| --- | --- | --- | --- | --- | --- |
+| `nofiles` | 5 of 5 | 39,008 (33,797 to 44,501) | 63 (39 to 79) | by command | 8 (5 to 8) |
+| `files` | 4 of 5 | 48,828 (34,718 to 62,339) | 168 (122 to 243) | 102 (81 to 166) | 10 (6 to 15) |
+| `search` | 5 of 5 | 34,194 (31,392 to 43,351) | 128 (118 to 147) | 65 (60 to 90) | 6 (5 to 8) |
+
+The summaries are the times the chat was shortened to make room. The program wrote down only whether a request
+had one, so here they were counted afterwards, from the drops in the size of what the model was sent; it now
+counts each.
+
+- **Solved: no difference shown.** Fourteen runs of fifteen were solved. The one that was not, `files-3`, ran out
+  of time with 45 checks of 46. A split of 4 and 5 is what chance gives. The two trial runs had promised an
+  exercise solved half the time, and it is not: it is too easy to answer the first question.
+- **Tokens: no difference shown**, by the rule written before. The ranges touch in every pair.
+- **The steps with the tools for files are more than without**, and here the ranges do not touch.
+
+### The second experiment: read in the chats
+
+- **What makes a run long is reading again after a summary.** In the last request of `files-3` the chat was
+  shortened eleven times. After most of them the agent opened the same files again, one after the other
+  (`aggregate.py`, `evaluate.py`, `parser.py`, `table.py`, `cli.py`, `test_cli.py`, `README.md`), and that
+  filled the room for the next summary. The first change to a file came after the fifth. `files-4` went the same way, with
+  nine in the last request, and was solved. The summaries say well what was done and what is left; what is lost is
+  the text of the files.
+- **With the search the agent looked for names** (`order_key`, `Summary(`, `def round`), 6 to 11 times a run, and
+  almost never used `grep`.
+
+### The second experiment: what was decided
+
+- **The tools for files stay on.** They did not solve fewer runs beyond chance, and they make each change exact
+  and easy to read. What they may cost is written here too: the middle run wrote a quarter more than without them,
+  with ranges that touch.
+- **The search is taken out of the code**, as the rule says: it did not solve more, and the ranges of the tokens
+  touch.
+- **The next question.** The search had the lowest middle value of the three, and 23 of the 25 pairs of one `search`
+  run and one `files` run favor it; by chance that happens about 3 times in 100. This was looked at after seeing the
+  numbers, among several things that could have been looked at, so it is a reason to ask again and not an answer.
+  Asking again means a new experiment with that question alone, on an exercise the search has not seen. The code
+  is in commit `48f09b8`. The other question is how to keep the agent from reading everything again after a summary.
 
 ## What was left out, and why
 
@@ -166,10 +209,10 @@ tried by hand; they go on from where they stopped, with the same program, and th
 | A check of the syntax after every edit, as SWE-agent does | It needs to know the language of each file and to have its tools in the workshop. Worth trying next, with this measure |
 | A limit on the reasoning of each step | The API of `ds4-server` has one limit for reasoning and reply together |
 | A check by the app before the agent says it is done | It costs a second pass of the model on every request. Worth trying next |
-| A tool to search, as in ds4-agent | `grep` in a command does it, and every tool takes room at the head of each chat |
+| A tool to search, as in ds4-agent | Tried in the second experiment, above, and taken out: `grep` in a command does it, and a gain was not shown. Worth asking again |
 
 ## What this does not tell
 
-The measure uses two exercises, a few runs of each, and one model. It says nothing about work of another kind,
+The measure uses three exercises, a few runs of each, and one model. It says nothing about work of another kind,
 such as a site with a browser, or about isolated projects, where the same tools run but were not measured.
 The same exercise can go well or badly from one run to the next, so a small difference means nothing.

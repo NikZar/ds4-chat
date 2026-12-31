@@ -76,11 +76,6 @@ enum ResultText {
     /// With what the place said, which may be nothing.
     static func fileFailed(_ p: String, _ said: String) -> String { "Not done: \(p) could not be \(said.isEmpty ? "reached." : "reached. The answer was:\n" + said)" }
     static func fileNotWritten(_ p: String, _ said: String) -> String { "Not done: \(p) could not be written, and may be damaged: read it again.\(said.isEmpty ? "" : " The answer was:\n" + said)" }
-    static func found(_ query: String, in path: String, _ lines: [String], more: Bool) -> String {
-        let place = path == "." ? "the project" : path
-        guard !lines.isEmpty else { return "Nothing in \(place) holds \"\(query)\". The search looks for the text exactly as written, capitals included." }
-        return lines.joined(separator: "\n") + (more ? "\n[There are more than \(lines.count) lines with it. Search a longer text, or in one folder or file with \"path\".]" : "\n[These are all the lines with it.]")
-    }
     static func fileRefused(_ why: String) -> String { "Not done: \(why)" }
     static func fileWritten(_ p: String, lines: Int) -> String { "Done: \(p) is new, with \(lines) \(lines == 1 ? "line" : "lines")." }
     /// `page` is the changed lines and those around them, as a read shows them.

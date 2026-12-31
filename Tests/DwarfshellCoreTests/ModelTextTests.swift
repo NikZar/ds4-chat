@@ -23,7 +23,6 @@ import Testing
         // The chats that have the tools for files: the others keep the text above.
         try Pinned.check(Self.undated(Conversation.defaultSystemPrompt(project: "site", files: true, now: Self.start)) + "\n", "model/system-project-files.txt")
         try Pinned.check(Self.undated(Conversation.defaultSystemPrompt(project: "notes", folder: "/Users/someone/Notes", files: true, now: Self.start)) + "\n", "model/system-light-files.txt")
-        try Pinned.check(Self.undated(Conversation.defaultSystemPrompt(project: "notes", folder: "/Users/someone/Notes", files: true, search: true, now: Self.start)) + "\n", "model/system-light-search.txt")
     }
 
     /// The chats of a light project whose folder moves find it in their prompt by the words around it.
@@ -44,7 +43,6 @@ import Testing
             "5 project with sessions and a service": ToolCall.schemas(light: false, sessions: true, doors: doors),
             "6 project with sessions and files": ToolCall.schemas(light: false, sessions: true, files: true),
             "7 light project with sessions, files and a service": ToolCall.schemas(light: true, sessions: true, files: true, doors: doors),
-            "8 project with sessions, files and the search": ToolCall.schemas(light: false, sessions: true, files: true, search: true),
         ]), "model/tools.json")
     }
 

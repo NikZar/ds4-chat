@@ -51,7 +51,7 @@ public struct ToolCall: Codable, Sendable, Equatable {
     }
 
     /// To be read by a person, whatever the call is.
-    public var shown: String { command ?? session?.shown ?? file?.shown ?? (name.contains("__") || FileUse.names.contains(name) || name == FileUse.searchName ? name + " " : "") + arguments }
+    public var shown: String { command ?? session?.shown ?? file?.shown ?? (name.contains("__") || FileUse.names.contains(name) ? name + " " : "") + arguments }
 
     private var values: [String: Any]? { try? JSONSerialization.jsonObject(with: Data(arguments.utf8)) as? [String: Any] }
 
@@ -170,8 +170,6 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
     public var hasSessions: Bool?
     /// The chat has the three tools for files too. Fixed with the project: older chats never heard of them.
     public var hasFileTools: Bool?
-    /// The chat has the tool that searches the files too.
-    public var hasSearch: Bool?
     /// The actions of services that the chat has as tools. Fixed by the first message.
     public var doorTools: [DoorTool]?
     public var messages: [Message] = []

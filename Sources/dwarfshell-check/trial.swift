@@ -7,7 +7,7 @@ import Foundation
 /// with the real model. The exercise and its grader stay in the folder of ds4 and are
 /// read from there. `task` can also be the folder of an exercise of ours, like `Tests/Trials/tally`:
 /// `start/` is what the agent finds, `turns.json` the four requests, `grade.py REPO STAGE` the grader.
-/// `tools` says what the agent is given beside commands: "nofiles", "files" or "search". What is kept, in a new folder `out`: the files after each reply
+/// `tools` says what the agent is given beside commands: "nofiles" or "files". What is kept, in a new folder `out`: the files after each reply
 /// (`stage1`…`stage4`), the grades (`grade1.json`…), the whole chat and `trace.json`.
 @MainActor func runTrial(_ parts: AppParts, _ config: ServerConfig, task: String, out: URL, minutes: Double, effort: Effort, tools: String,
                          _ check: (String, Bool, String) -> Void) async {
@@ -71,7 +71,6 @@ import Foundation
     check("server ready", up, "\(e.server.state)")
     guard up else { return }
     e.givesFileTools = tools != "nofiles"
-    e.givesSearch = tools == "search"
     let id = e.newConversation(effort: effort)
     e.setProject("trial", for: id)
 
@@ -94,10 +93,12 @@ import Foundation
     var before = hashes(repo), trace: [[String: Any]] = [], phrase = task == "ledger" ? "amber kettle" : "cobalt meadow"
     phrase = phrase.lowercased()
     for (n, turn) in turns.enumerated() {
-        let from = e.conversation(id)!.messages.count, start = Date(), summaries = e.conversation(id)!.compaction?.date
-        var pauses = 0, sites = 0, answered: UUID?
+        let from = e.conversation(id)!.messages.count, start = Date()
+        var pauses = 0, sites = 0, summaries = 0, summary = e.conversation(id)!.compaction?.date, answered: UUID?
         e.send(turn, to: id)
         let ended = await wait(minutes * 60) {
+            // Each one, not only whether there was one: a request can go through many.
+            if let d = e.conversation(id)!.compaction?.date, d != summary { summaries += 1; summary = d }
             if let r = e.siteRequests.first { sites += 1; e.answer(r.id, .no) }
             if e.activity == .confirming, let p = e.proposal, p.id != answered { pauses += 1; answered = p.id; e.approve(p.id) }
             return e.activity == .idle && e.queue.isEmpty
@@ -131,7 +132,7 @@ import Foundation
             "replies": replies.count, "calls": records.count, "tools": tools,
             "failed": records.filter { $0.record?.failed == true }.count, "notRun": records.filter { $0.record?.outcome == .notRun }.count,
             "sameAsBefore": same, "longestRow": records.isEmpty ? 0 : longest, "pauses": pauses, "sites": sites,
-            "summaries": e.conversation(id)!.compaction?.date != summaries ? 1 : 0,
+            "summaries": summaries,
             "tokens": replies.reduce(0) { $0 + ($1.stats?.completionTokens ?? 0) }, "context": e.conversation(id)!.contextUsed,
             "tokensPerSecond": speeds.isEmpty ? 0 : Int(speeds.reduce(0, +) / Double(speeds.count)),
             "changed": changed, "passed": passed, "checks": marks.count, "graded": !marks.isEmpty,

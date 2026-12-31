@@ -6,7 +6,7 @@ import Foundation
 /// matching itself; the file is read and written where the commands of the project
 /// run, by a fixed script, so that the fence or the workshop decides what can be reached.
 public struct FileUse: Sendable, Equatable {
-    public enum Action: String, Sendable { case read = "read_file", edit = "edit_file", write = "write_file", search = "search_files" }
+    public enum Action: String, Sendable { case read = "read_file", edit = "edit_file", write = "write_file" }
     public var action: Action
     public var path: String
     /// For a read: the first line, from 1, and how many.
@@ -15,16 +15,12 @@ public struct FileUse: Sendable, Equatable {
     public var old = "", new = ""
     /// For a new file.
     public var content = ""
-    /// For a search: the text to look for, as it is written. The path is then where to look, a folder or a file.
-    public var query = ""
 
     static let names = Set([Action.read, .edit, .write].map(\.rawValue))
-    /// The tool that only some chats have: a search of a text in the files.
-    public static let searchName = Action.search.rawValue
 
     /// Nil when the call cannot be carried out as it is.
     init?(name: String, values o: [String: Any]) {
-        guard let a = Action(rawValue: name), let p = o["path"] as? String ?? (a == .search ? "." : nil) else { return nil }
+        guard let a = Action(rawValue: name), let p = o["path"] as? String else { return nil }
         let path = p.trimmingCharacters(in: .whitespaces)
         guard !path.isEmpty, path.utf8.count <= 1024, !path.contains("\0"), !path.contains(where: \.isNewline), path == VisibleText.of(path) else { return nil }
         action = a; self.path = path
@@ -39,9 +35,6 @@ public struct FileUse: Sendable, Equatable {
         case .write:
             guard let c = o["content"] as? String, !c.contains("\0") else { return nil }
             content = c
-        case .search:
-            guard let q = o["query"] as? String, !q.isEmpty, q.utf8.count <= 400, !q.contains("\0"), !q.contains(where: \.isNewline) else { return nil }
-            query = q
         }
     }
 
@@ -54,7 +47,6 @@ public struct FileUse: Sendable, Equatable {
         case .read: return "\(action.rawValue) \(path)" + (from > 1 ? " from line \(from)" : "")
         case .edit: return "\(action.rawValue) \(path)\n" + marked("-", old) + "\n" + marked("+", new)
         case .write: return "\(action.rawValue) \(path)" + (content.isEmpty ? "" : "\n" + marked("+", content))
-        case .search: return "\(action.rawValue) \(query)" + (path == "." ? "" : " in \(path)")
         }
     }
 }
@@ -62,7 +54,7 @@ public struct FileUse: Sendable, Equatable {
 extension ToolCall {
     /// What it asks of a file. Nil when it is another tool or a call that cannot be carried out.
     public var file: FileUse? {
-        guard FileUse.names.contains(name) || name == FileUse.searchName, let o = try? JSONSerialization.jsonObject(with: Data(arguments.utf8)) as? [String: Any] else { return nil }
+        guard FileUse.names.contains(name), let o = try? JSONSerialization.jsonObject(with: Data(arguments.utf8)) as? [String: Any] else { return nil }
         return FileUse(name: name, values: o)
     }
 }
@@ -101,19 +93,6 @@ public enum FileScript {
 
             """ : "") + """
             printf %s '\(content.base64EncodedString())' | base64 -d > "$p" || exit \(Exit.notWritten.rawValue)
-            """
-    }
-
-    /// The most lines a search gives back, and the most bytes of each.
-    public static let mostFound = 60, longestFound = 240
-
-    /// Prints the lines that hold the text, each as path:number:line, without the files of Git and those that are not text.
-    public static func search(_ query: String, in p: String) -> String {
-        path(p) + """
-            q=$(printf %s '\(Data(query.utf8).base64EncodedString())' | base64 -d) || exit \(Exit.badPath.rawValue)
-            [ -e "$p" ] || exit \(Exit.missing.rawValue)
-            grep -rnIF --exclude-dir=.git --exclude-dir=__pycache__ --exclude-dir=node_modules -e "$q" -- "$p" 2>/dev/null | cut -c1-\(longestFound) | head -n \(mostFound + 1)
-            exit 0
             """
     }
 

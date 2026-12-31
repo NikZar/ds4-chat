@@ -12,7 +12,7 @@
 //        dwarfshell-check /path/to/ds4 show      (only what a reply asks the app to draw, in a light project)
 //        dwarfshell-check /path/to/ds4 doors     (the doors, with a stand-in service; "doors real" also reads a public one,
 //                                                 "doors figma" the Figma that is open on this Mac)
-//        dwarfshell-check /path/to/ds4 trial ledger|prefix|EXERCISE_FOLDER NEW_FOLDER [MINUTES] [low|high|max] [nofiles|files|search]
+//        dwarfshell-check /path/to/ds4 trial ledger|prefix|EXERCISE_FOLDER NEW_FOLDER [MINUTES] [low|high|max] [nofiles|files]
 //                                                (a measure, not a check: the four requests of an exercise of ds4, graded by ds4)
 //        dwarfshell-check - PROJECT files        (only the files that come and go, in an isolated project)
 //        dwarfshell-check - PROJECT sessions     (only the sessions of an isolated project; "-" for no model)

@@ -4,7 +4,7 @@
 # falls on one condition alone. Every run is done by one frozen copy of dwarfshell-check.
 #
 #   Tests/Trials/run.sh DS4_FOLDER EXERCISE OUT_FOLDER RUNS CONDITION...
-#   Tests/Trials/run.sh ../ds4 Tests/Trials/tally ~/trials/search-1 5 nofiles files search
+#   Tests/Trials/run.sh ../ds4 Tests/Trials/tally ~/trials/files-1 5 nofiles files
 #
 # EXERCISE is ledger, prefix or the folder of an exercise of ours; "all" is the whole suite,
 # each exercise in a folder of its own inside OUT_FOLDER. The model is the one the folder of
@@ -14,7 +14,7 @@
 # An experiment that was stopped goes on where it was when OUT_FOLDER is the same and the
 # other arguments too: it uses the copy of the program it started with, keeps the runs that
 # ended, and puts a run that was cut short in OUT_FOLDER/stopped before doing it again. A CONDITION is what the
-# agent is given: nofiles, files or search. Run it from the folder of the project, with the
+# agent is given: nofiles or files. Run it from the folder of the project, with the
 # Dwarfshell app closed: ds4 serves one program at a time.
 set -u
 [ $# -ge 5 ] || { sed -n 2,18p "$0"; exit 2; }

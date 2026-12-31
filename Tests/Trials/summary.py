@@ -96,7 +96,7 @@ def main(folder):
         ms = table[condition]
         print(f"  {condition}: {len(ms)} runs, solved {sum(m['solved'] for m in ms)} of {len(ms)}, "
               f"requests with full marks {sum(m['full requests'] for m in ms)} of {4 * len(ms)}")
-        for key in ("tokens", "steps", "failed steps", "pauses", "context"):
+        for key in ("tokens", "steps", "failed steps", "pauses", "summaries", "context"):
             print(f"      {key:<13} {spread([m[key] for m in ms])}")
     print()
     base = names[0]
