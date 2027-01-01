@@ -74,6 +74,7 @@ import Testing
             ("The same with the files used last, which only an experiment adds", Compactor.wrap("- the notes", files: FilePage.text("one\n", path: "a.txt", from: 1, lines: 1, room: .max), request: "Add a chart to the page.")),
             ("The notes with the files used last, which only an experiment adds", Compactor.wrap("- the notes", files: FilePage.text("one\ntwo\n", path: "a.txt", from: 1, lines: 2, room: .max))),
             ("After a reply that went in circles", LoopDetector.note),
+            ("After a reply that came out empty", ReplyReader.emptyNote),
             ("To the model that tells the user what a request has led to", Recapper.instructions),
             ("What that model is given", Recapper.material(c, request: request, budget: 10_000) ?? "<nothing>"),
             ("The same with little room", Recapper.material(c, request: request, budget: 60) ?? "<nothing>"),

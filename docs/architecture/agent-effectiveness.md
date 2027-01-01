@@ -308,6 +308,26 @@ it. It is tried with five new runs of `files`, by the same rules, which do not c
 solved, the experiment is run on it, with the questions, the conditions and the rules written above. If none is, it is
 not made easier a third time without asking first whether this experiment can be done with this model.
 
+**What the five runs of the shorter exercise found**, on 1 January 2027, with commit `0268be3`, the same Mac and model.
+
+| Run | Request 1 | Request 2 | How it ended | Tokens |
+| --- | --- | --- | --- | --- |
+| 1 | 17 of 17 | 32 of 33 | by itself, with an empty reply; a test it had written fails | 65,618 |
+| 2 | 17 of 17 | 32 of 33 | out of time; the README was still to write | 64,107 |
+| 3 | 17 of 17 | 17 of 33 | out of time | 68,634 |
+| 4 | 17 of 17 | 17 of 33 | out of time, without a change | 49,713 |
+| 5 | 17 of 17 | 26 of 33 | out of time | 63,074 |
+
+*Counted.* None of five was solved, so by the rule above nothing goes on without asking first. Files were opened again
+132 to 184 times a run, and the chat was shortened 13 to 15 times.
+
+*Read in the chats.* Run 1 did not run out of time. Its last reply holds only the thought "Now run full tests.", with no words and no
+call, but the server counts 30 tokens for it. Dwarfshell took the empty reply for the end of the work. The same thing
+ended request 3 of run 2 of the longer exercise, and is in none of the 15 runs of the second experiment. What the missing tokens were is not known: a
+call the server could not read is the likely answer, and it was not seen. Whatever they were, an empty reply
+is not a finished one: now the app asks for it again, once, and says so when it comes out empty twice. Whether this makes runs end
+better was not measured. It changes the program, in both conditions.
+
 **After it.** The search on its own against the three tools, on an exercise it has not seen, as asked above. It
 comes second because it has to be asked of the app as this experiment leaves it.
 

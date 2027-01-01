@@ -215,10 +215,10 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
             open = []
         }
         for (i, m) in messages[start..<end].enumerated() {
-            // A question that failed without any reply never reached the model.
+            // A question that failed without any reply never reached the model. With an empty one it did.
             let next = start + i + 1
             if m.role != .tool { close() }
-            if m.failed || (m.role == .user && next < messages.count && messages[next].failed) { continue }
+            if m.failed || (m.role == .user && next < messages.count && messages[next].failed && messages[next].stats == nil) { continue }
             let images = m.attachments.filter { $0.kind == .image }.compactMap { a in
                 a.data.map { "data:\(a.mime ?? "image/png");base64,\($0.base64EncodedString())" }
             }

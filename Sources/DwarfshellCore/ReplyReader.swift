@@ -46,6 +46,12 @@ struct ReplyReader {
     /// The calls the model asked for, in its order. One cut short by the token limit must not reach the user.
     var calls: [ToolCall] { finish == "tool_calls" ? parts.sorted { $0.key < $1.key }.map(\.value) : [] }
 
+    /// It ended by itself with nothing for the user and nothing to do: a thought at most. Seen
+    /// with tokens counted and never sent, perhaps a call ds4-server could not read. It is not the end of the work.
+    var cameOutEmpty: Bool {
+        !looped && finish != "length" && calls.isEmpty && content.allSatisfy(\.isWhitespace)
+    }
+
     /// How long the window may wait before it shows what has arrived. The model leaves little of the
     /// graphics memory: when it runs out, macOS throws frames away, so the fewer the better. Seven a second
     /// are enough to follow a reply, two for a thought. A long text takes longer to lay out.

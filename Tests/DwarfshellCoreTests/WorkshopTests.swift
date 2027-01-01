@@ -312,6 +312,7 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
                     try:
                         while True: d(reasoning_content="Wait, let me start over. ")
                     except OSError: return
+                elif "nothing" in last["content"] and "came out empty" not in last["content"]: pass
                 else: d(content="read: " + last["content"])
                 out({"choices": [{"delta": {}, "finish_reason": fin}]})
                 used = 28000 if "full" in last["content"] else 50
@@ -565,6 +566,18 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         let (e, id, _) = try start(r, "truncate")
         try await until { idle(e) && e.conversation(id)!.messages.count == 2 }
         #expect(e.proposal == nil && e.conversation(id)!.messages[1].toolCalls == nil && e.conversation(id)!.messages[1].truncated)
+        await e.shutdown()
+    }
+
+    @Test(.timeLimit(.minutes(1))) func anEmptyReplyAfterACommandIsAskedAgain() async throws {
+        let r = FakeRunner(CommandResult(outcome: .finished, exitCode: 0, output: "nothing"))
+        let (e, id, _) = try start(r, "go")
+        try await until { e.proposal != nil }
+        e.approve(e.proposal!.id)
+        try await until { idle(e) }
+        let m = e.conversation(id)!.messages
+        #expect(r.commands == ["cmd0"] && m.count == 4 && m[2].note == ReplyReader.emptyNote)
+        #expect(m[3].error == nil && m[3].text.hasPrefix("read:"))
         await e.shutdown()
     }
 

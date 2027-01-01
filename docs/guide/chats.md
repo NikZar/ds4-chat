@@ -32,6 +32,9 @@ All that the agent does before a reply is one line, such as "16 commands, 3 fail
 opens the steps, another one the reasoning, the exact command and the result of a step. What asks for
 an answer, the errors and what the agent writes on its way always stay in sight.
 
+Now and then the model sends an empty reply. The app asks it again by itself, once. If it is empty again, the chat
+says that the work may not be finished: write a message, such as "go on", and the agent continues.
+
 A reply can also hold a few things that the app draws: a note, a plan with its steps, a chart, a card
 for a link, a file or a running program, a picture, and buttons with the next things you may ask.
 

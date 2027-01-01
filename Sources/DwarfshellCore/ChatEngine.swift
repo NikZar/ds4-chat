@@ -1002,7 +1002,7 @@ public final class ChatEngine {
             $0.messages.append(m)
         }
 
-        var r = ReplyReader(escapesLoops: true), calls: [ToolCall] = []
+        var r = ReplyReader(escapesLoops: true), calls: [ToolCall] = [], empties = 0
         do {
             for attempt in 0..<3 {
                 guard let c = conversation(id) else { return [] }
@@ -1011,13 +1011,16 @@ public final class ChatEngine {
                 try await receive(client.stream(c.wireMessages(upTo: c.messages.count - 1),
                                                 effort: c.effort, maxTokens: room, tool: tool, light: c.isLight == true, sessions: c.hasSessions == true, files: c.hasFileTools == true, doors: c.doorTools ?? []),
                                   into: &r, id: id)
-                if !r.looped { break }
-                // The API cannot close a thought from outside, so ask again
-                // with a note. It becomes part of the fixed history.
+                if r.cameOutEmpty { empties += 1 }
+                guard r.looped || (r.cameOutEmpty && empties == 1 && attempt < 2) else { break }
+                // The API cannot close a thought from outside, nor say what it could not read, so ask
+                // again with a note. It becomes part of the fixed history.
+                let note = r.looped ? LoopDetector.note : ReplyReader.emptyNote
                 update(id) {
                     let i = $0.messages.count - 2
-                    $0.messages[i].note = [$0.messages[i].note, LoopDetector.note].compactMap { $0 }.joined(separator: "\n\n")
+                    $0.messages[i].note = [$0.messages[i].note, note].compactMap { $0 }.joined(separator: "\n\n")
                     $0.messages[$0.messages.count - 1].reasoning = ""
+                    $0.messages[$0.messages.count - 1].text = ""
                 }
             }
             if tool { calls = r.calls }
@@ -1026,6 +1029,10 @@ public final class ChatEngine {
                 if !calls.isEmpty { $0.messages[i].toolCalls = calls }
                 $0.messages[i].truncated = r.finish == "length"
                 $0.messages[i].stats = r.stats
+                if r.cameOutEmpty {
+                    $0.messages[i].text = ""
+                    $0.messages[i].error = String(localized: "The model stopped without an answer, twice in a row. The work may not be finished: write to it to go on.")
+                }
                 $0.contextUsed = r.stats.promptTokens + r.stats.completionTokens
             }
         } catch {

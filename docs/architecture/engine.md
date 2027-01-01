@@ -20,6 +20,7 @@ Only one ds4 can run at a time.
 | Reading progress | Taken from the server's log, because the API does not expose it |
 | Freeing the memory | Without use for 5 minutes (the time is in the settings) the server quits and gives back about 36 GB; it starts again when the window comes to the front. On an M3 Max it takes about 1 second if macOS still has the file in memory, about 13 if it must read it all from disk. Chats continue from the cache on disk |
 | Leaving loops | The same check, but on the text instead of the tokens. The agent closes the reasoning and goes on; over HTTP that is not possible, so the request starts again with a note (twice at most) |
+| Empty replies | `ds4-server` can end a reply with a thought and nothing else, perhaps because it cannot read the call the model wrote. Taken as it is, that looks like finished work. The request starts again with a note, once; if it comes out empty again the turn ends with an error that says so, and the request stays in the history |
 
 | Tools for files | The agent has `read`, `more`, `write`, `edit`, `search` and `list` beside Bash. Here three: `read_file`, `edit_file`, `write_file`, carried out where the commands run. Searching and listing stay with `grep` and `ls`, in a command: see [The tools for files](commands.md#the-tools-for-files) |
 | The same step again and again | The agent compares whole rounds, reasoning included, and only when the reasoning is long. Here the app compares the call and its result alone: a note at the third in a row, the end of the work at the fifth |

@@ -41867,6 +41867,40 @@
         }
       }
     },
+    "The model stopped without an answer, twice in a row. The work may not be finished: write to it to go on." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model stopped without an answer, twice in a row. The work may not be finished: write to it to go on."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello si è fermato senza rispondere, due volte di fila. Il lavoro potrebbe non essere finito: scrivigli per farlo continuare."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo se ha detenido sin responder, dos veces seguidas. Puede que el trabajo no esté terminado: escríbele para que continúe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle s'est arrêté sans répondre, deux fois de suite. Le travail n'est peut-être pas terminé : écrivez-lui pour qu'il continue."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell hat zweimal hintereinander ohne Antwort aufgehört. Die Arbeit ist vielleicht nicht fertig: Schreib ihm, damit es weitermacht."
+          }
+        }
+      }
+    },
     "This Mac has %lld GB of memory and %lld GB of free disk." : {
       "localizations" : {
         "en" : {

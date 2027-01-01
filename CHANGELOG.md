@@ -8,6 +8,9 @@ one for new features, the first for changes that break something you rely on. Th
 ### Changed
 - When a long request fills the chat and its first part becomes a summary, the agent keeps your request word for word, with what you added while it worked, and not only the summary of it. A very long one keeps its start and its end.
 
+### Fixed
+- The agent could stop in the middle of its work without a word, when the model sent an empty reply. Now it is asked again, once, and if the reply is empty again the chat says that the work may not be finished.
+
 ## [0.19.0] - 2026-12-31
 
 ### Added

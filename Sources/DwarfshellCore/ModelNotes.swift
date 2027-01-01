@@ -11,6 +11,14 @@ extension ChatEngine {
     static let filesPutBackNote = "[The user has put the files of the project back to an earlier copy. Look at them again before relying on earlier results.]"
 }
 
+extension ReplyReader {
+    /// Before asking again for a reply that came out empty.
+    static let emptyNote = """
+        [Note: a previous attempt at this reply came out empty, with no text and no tool call that could be read. \
+        If you meant to call a tool, call it now. If everything is done, say so in a few words.]
+        """
+}
+
 extension LoopDetector {
     static let note = """
         [Note: a previous attempt at this reply got stuck repeating the same \
