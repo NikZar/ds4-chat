@@ -40,6 +40,9 @@ went wrong, the chats say what.
 Tests/Trials/run.sh ../ds4 Tests/Trials/tally ~/trials/files-1 5 nofiles files
 ```
 
+The conditions are `nofiles` (commands only), `files` (the tools for files too, as in the app) and `carry` (also
+the files used last, put back after each summary). The first one named is the one the others are held against.
+
 - **At least five runs for each condition.** The model does not give the same answer twice: fewer runs find
   mistakes in the experiment, and nothing more.
 - **The conditions take turns**, one run each, so that what changes during the hours of an experiment, such as
@@ -63,10 +66,12 @@ The same for every run, with no person in between.
 | --- | --- |
 | **Solved**: runs where every check passes after the last request | The main one. Whether the work was done |
 | Requests with full marks | Where on the way it went wrong |
-| **Tokens written** by the model in the whole run | The speed. Tokens and not seconds, which depend on the Mac |
+| **Tokens written** by the model in the whole run, summaries included | The speed. Tokens and not seconds, which depend on the Mac |
 | Steps, and steps that failed | How the agent worked; not good or bad in themselves |
 | Pauses | How many times a person would have had to step in |
-| Context used, summaries | Whether the chat ran out of room |
+| Context used, summaries and the tokens they take | Whether the chat ran out of room |
+| Files opened again after a summary, files carried over | What a summary costs afterwards. Files opened with a command are not seen |
+| Tokens read anew | What the model had to read and ds4 did not still have in memory |
 | Requests out of time, repeated steps | That something got stuck |
 
 ### Read by a person
@@ -94,7 +99,12 @@ python3 Tests/Trials/summary.py ~/trials/files-1
   without its spread.
 - **Solved**: the summary says how often a split like the one found comes by chance alone (Fisher's exact
   test). Above 5 in 100 it is written as "could be chance", and nothing is claimed.
-- **Tokens**: a difference is shown only when the ranges of the two conditions do not touch.
+- **Tokens, and the other counts**: the summary says how often values set apart this much come by chance (the
+  rank-sum test of Mann and Whitney, on every way to split the runs). Above 5 in 100, no difference is shown.
+  Until the second experiment the rule was that the two ranges must not touch. It was changed before the third,
+  because with more runs one odd run is enough to make ranges touch. What the older rule decided stays decided.
+  For the tokens a run that was not solved is ranked after every solved one: it may have written less only because
+  it did less. The middle value of the solved runs alone is printed too.
 - **"No difference shown" is a result**, and it is not "no difference": with five runs only a large effect can
   be seen. The log says how many runs there were.
 
@@ -126,7 +136,8 @@ Tests/Trials/run.sh ../ds4 all ~/trials/suite-1 5 nofiles files
 
 It runs the model that the folder of ds4 is set up with, whichever that is, and each run writes its name
 down: nothing in the suite is made for one model. Here it is always run with Mistral 5 Nano, the only one
-this Mac holds. Five runs of the three exercises under two conditions take about ten hours with it.
+this Mac holds. Five runs of `ledger`, `prefix` and `tally` under two conditions take about ten hours with it;
+`folio` comes on top, and how long it takes is not known yet.
 
 Runs from other Macs would help, and most of all runs with the larger models, which this Mac cannot hold or
 runs too slowly to measure. What helps a small model may do nothing for a large one, or get in its way: a

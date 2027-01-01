@@ -12,7 +12,7 @@
 //        dwarfshell-check /path/to/ds4 show      (only what a reply asks the app to draw, in a light project)
 //        dwarfshell-check /path/to/ds4 doors     (the doors, with a stand-in service; "doors real" also reads a public one,
 //                                                 "doors figma" the Figma that is open on this Mac)
-//        dwarfshell-check /path/to/ds4 trial ledger|prefix|EXERCISE_FOLDER NEW_FOLDER [MINUTES] [low|high|max] [nofiles|files]
+//        dwarfshell-check /path/to/ds4 trial ledger|prefix|EXERCISE_FOLDER NEW_FOLDER [MINUTES] [low|high|max] [nofiles|files|carry]
 //                                                (a measure, not a check: the four requests of an exercise of ds4, graded by ds4)
 //        dwarfshell-check - PROJECT files        (only the files that come and go, in an isolated project)
 //        dwarfshell-check - PROJECT sessions     (only the sessions of an isolated project; "-" for no model)
@@ -64,9 +64,11 @@ import Foundation
                                  scripts: URL(filePath: FileManager.default.currentDirectoryPath).appending(path: "workshop"), defaults: defaults,
                                  keys: KeyStore(service: "Dwarfshell check"))
         if arguments[2] == "trial" {
+            // A name written wrong must not run as another condition.
+            guard let condition = TrialCondition(rawValue: arguments.count > 7 ? arguments[7] : "files") else { print("no such condition: \(arguments[7])"); return 2 }
             await runTrial(parts, config, task: arguments[3], out: URL(filePath: arguments[4]).absoluteURL.standardizedFileURL,
                            minutes: arguments.count > 5 ? Double(arguments[5]) ?? 20 : 20, effort: arguments.count > 6 ? Effort(rawValue: arguments[6]) ?? .low : .low,
-                           tools: arguments.count > 7 ? arguments[7] : "files", check)
+                           condition: condition, check)
             return failed == 0 ? 0 : 1
         }
         let folder = tmp.appending(path: "site"), light = parts.light

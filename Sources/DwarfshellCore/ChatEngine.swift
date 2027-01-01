@@ -39,6 +39,22 @@ public final class ChatEngine {
     @ObservationIgnored public var commandsPerRequest = 25
     /// Whether the new chats of a project get the tools for files. A chat keeps what it started with.
     @ObservationIgnored public var givesFileTools = true
+    /// After a summary, puts the files used last back in front of the model. Off: an experiment asks whether it helps.
+    @ObservationIgnored public var carriesFiles = false
+    /// What the summaries took since the app started, for the experiments. Nothing of it is saved.
+    public struct SummaryUse: Sendable {
+        /// How many messages the chat had.
+        public let at: Int
+        /// Written by the model, reasoning included.
+        public let tokens: Int
+        /// Estimated, of the files carried over.
+        public let carried: Int
+        /// Their paths.
+        public let files: [String]
+    }
+    @ObservationIgnored public private(set) var summaries: [SummaryUse] = []
+    /// Written for the summaries, also those that came to nothing.
+    @ObservationIgnored public private(set) var summaryTokens = 0
 
     public struct Queued: Identifiable, Sendable, Equatable {
         public let id = UUID()
@@ -1080,19 +1096,23 @@ public final class ChatEngine {
         let limit = min(room, Compactor.summaryBudget(ctx) + Compactor.thinkingTokens)
         do {
             guard limit >= 256 else { throw Problem("there is no room left for the summary") }
-            var summary = "", finish = ""
+            var summary = "", finish = "", written = 0
             for try await e in client.stream(c.wireMessages(upTo: end) + [ask], effort: c.effort, maxTokens: limit,
                                            tool: c.project != nil, light: c.isLight == true, sessions: c.hasSessions == true, files: c.hasFileTools == true, doors: c.doorTools ?? []) {
                 if case .content(let s) = e { summary += s }
                 if case .finish(let s) = e { finish = s }
+                if case .usage(_, _, let n) = e { summaryTokens += n - written; written = n }
             }
             try Task.checkCancellation()
             summary = summary.trimmingCharacters(in: .whitespacesAndNewlines)
             guard finish == "stop", !summary.isEmpty else { throw Problem("incomplete summary") }
             let start = Compactor.tailStart(Array(c.messages[..<end]), from: c.compaction?.tailStart ?? 0, ctx: ctx)
+            let (files, paths) = carriesFiles ? await filesToCarry(c, upTo: end, budget: Compactor.filesBudget(ctx)) : (nil, [])
+            try Task.checkCancellation()
+            summaries.append(SummaryUse(at: end, tokens: written, carried: Tokens.estimate(files ?? ""), files: paths))
             update(id) {
-                $0.compaction = Compaction(summary: summary, tailStart: start, date: Date())
-                $0.contextUsed = Tokens.estimate($0.systemPrompt) + Tokens.estimate(Compactor.wrap(summary)) +
+                $0.compaction = Compaction(summary: summary, tailStart: start, date: Date(), files: files)
+                $0.contextUsed = Tokens.estimate($0.systemPrompt) + Tokens.estimate(Compactor.wrap(summary, files: files)) +
                     $0.messages[start..<end].reduce(0) { $0 + $1.estimatedTokens }
             }
             save(id)
@@ -1100,6 +1120,24 @@ public final class ChatEngine {
             if !Task.isCancelled { alert = String(localized: "Compaction failed: \(error.localizedDescription)") }
         }
         activity = .reading
+    }
+
+    /// The files used last, as they are now and as a read gives them, until the room ends. One that
+    /// does not fit whole is left out, and so is one that cannot be read. They are read where the
+    /// commands of the project run, like any read: the same fence holds.
+    private func filesToCarry(_ c: Conversation, upTo end: Int, budget: Int) async -> (String?, [String]) {
+        guard c.hasFileTools == true, let runner, let project = c.project else { return (nil, []) }
+        var left = budget, pages: [String] = [], paths: [String] = []
+        for path in Compactor.filesUsed(c.messages[..<end]) {
+            // Less than this holds no file worth carrying.
+            guard left > 200, !Task.isCancelled else { break }
+            let r = await runner.run(CommandJob(FileScript.read(path), in: project, limit: FileScript.mostRead * 5 / 2), question: nil)
+            guard r.outcome == .finished, r.exitCode == 0, let bytes = FileScript.bytes(in: r.output), bytes.count <= left * 3, !bytes.contains(0),
+                  let text = String(data: bytes, encoding: .utf8) else { continue }
+            let page = FilePage.text(text, path: path, from: 1, lines: max(FilePage.lines(of: text).count, 1), room: .max), size = Tokens.estimate(page) + 1
+            if size <= left { pages.append(page); paths.append(path); left -= size }
+        }
+        return (pages.isEmpty ? nil : pages.joined(separator: "\n\n"), paths)
     }
 }
 

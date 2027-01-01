@@ -151,6 +151,9 @@ public struct Compaction: Codable, Sendable, Equatable {
     public var tailStart: Int
     /// Missing in chats summarized before version 0.6.
     public var date: Date?
+    /// The files carried over with the notes, as the model reads them. Written once: a later change of the
+    /// files does not touch it. Only an experiment writes it, so far: see `ChatEngine.carriesFiles`.
+    public var files: String?
 }
 
 public struct Conversation: Codable, Identifiable, Sendable, Equatable {
@@ -196,7 +199,7 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
         var out = [WireMessage(role: "system", text: systemPrompt)]
         var start = 0
         if let compaction {
-            out.append(WireMessage(role: "user", text: Compactor.wrap(compaction.summary)))
+            out.append(WireMessage(role: "user", text: Compactor.wrap(compaction.summary, files: compaction.files)))
             start = compaction.tailStart
         }
         let end = end ?? messages.count

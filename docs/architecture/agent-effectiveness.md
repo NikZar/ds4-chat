@@ -167,7 +167,8 @@ it was; the two runs that a stop had cut short were done again from the start.
 
 The summaries are the times the chat was shortened to make room. The program wrote down only whether a request
 had one, so here they were counted afterwards, from the drops in the size of what the model was sent; it now
-counts each.
+counts each. The tokens leave out what the model wrote for the summaries themselves, which was not counted
+then and is now: `files` had the most summaries, so the real distance from the others is a little larger.
 
 - **Solved: no difference shown.** Fourteen runs of fifteen were solved. The one that was not, `files-3`, ran out
   of time with 45 checks of 46. A split of 4 and 5 is what chance gives. The two trial runs had promised an
@@ -199,6 +200,70 @@ counts each.
   Asking again means a new experiment with that question alone, on an exercise the search has not seen. The code
   is in commit `48f09b8`. The other question is how to keep the agent from reading everything again after a summary.
 
+## The third experiment: the files after a summary
+
+Written on 1 January 2027, before the runs. **Not run yet.**
+
+**Where the question comes from.** The chats of the second experiment, read again and counted. Most summaries fall
+in the middle of a long request, and after them the model goes on from its instructions and the notes alone:
+about 2,650 tokens of the 32,768 it has. The app means to keep the latest messages too, but it starts them only
+at a message of the user, and in a long request the last one is too far back: this was so in 45 summaries of 54
+with the tools for files. Then the agent opens the same files again.
+
+**The idea.** When the chat is shortened, the app itself puts back the files used last, as they are on the disk in
+that moment, whole, until a fifth of the context is full (about 6,500 tokens).
+Keeping the latest steps instead was tried on paper, on the saved chats: with the room the app gives them today
+they would have held 22 of the 401 files opened again, and the files themselves, in twice that room, 166 of 478
+reads (the second count is stricter and takes each read). On paper the model never opens a file it already has
+in front of it; only a run says whether that is true.
+
+**The question.** Does the agent finish the work with fewer tokens when the files used last come back after a summary?
+
+**The conditions**, eight runs each, taking turns, from one program: `files` (the app as it is) and `carry` (the
+same, with `carriesFiles` on).
+
+**The exercise.** `Tests/Trials/folio`, ours and new: a builder of static sites, 34 files and about 2,300 lines,
+with four requests and 67 checks, proven by `prove.py`. Neither the idea nor its size was tuned on it. It is meant to
+be harder than `tally`: a mistake whose cause is four files away from where it shows, and requests that have to
+agree with what the earlier ones added. How hard it really is for this model is not known, so first it is tried
+with five runs of `files`, which do not count in the experiment:
+
+- Every check that fails in them is read, to see whether the request had asked for it in plain words.
+- If requests run out of time, the 20 minutes are raised for every run of the experiment (`MINUTES`).
+- If no run is solved, it is made easier, under a new name, and tried again. From one to five of five, it is used.
+
+Its weak points, known before: the requests are long, 955 to 1,208 letters against 530 to 844 in `tally`; and three
+checks rest on the README or on what the program already did, and not on the request: the index of a site with nothing
+to show, the clash between a page and a further file of a list, and a link counted once by `folio links`.
+
+**What is looked at, and what it decides.**
+
+1. *Solved.* If `carry` solves fewer runs and chance does not explain it, it is taken out.
+2. *Tokens written, summaries included.* A run that is not solved is ranked after every solved one: it wrote less
+   because it did less, or because the clock stopped it. The solved runs alone are shown beside. If `carry` writes fewer and chance does not explain it, it is switched on.
+   If it writes more and chance does not explain it, it is taken out.
+3. *If the tokens show no difference*, it is switched on only when the files opened again are fewer, chance does not
+   explain it, and the middle value of the tokens is not higher: the same results, with a chat that does not show
+   the same files opened over and over. Otherwise it is taken out.
+
+**What can be expected.** Reading files took from 9,000 to 27,000 of the tokens of a `files` run, first reads
+included. If a third of it goes, a run is some 5 to 15 in 100 shorter, and runs of the same kind already differ by
+more than that: eight runs may well not show it. That is why the third point is written here, before.
+
+**What could go wrong, and is counted.** The files take room, so the next summary comes sooner: the summaries and
+what the model writes for them are counted. The model also has more to read after each one: that is counted as
+tokens read anew. The files that came back are written down at each summary, and those
+opened again all the same are counted apart: if the tokens do not change, this tells whether the room was too little or
+the model did not use what it had in front of it.
+
+**One run to try the switch**, on `tally`, on 1 January 2027; it does not count in the experiment. It was solved, in
+48,086 tokens, 9,312 of them written for ten summaries. At each summary between 6,000 and 6,500 tokens of files came back,
+and the chat went on from about 8,000 to 12,000 tokens and not from 2,650. Files were still opened again 35 times. One
+run says that the switch and the counts work, and nothing about whether it helps.
+
+**After it.** The search on its own against the three tools, on an exercise it has not seen, as asked above. It
+comes second because it has to be asked of the app as this experiment leaves it.
+
 ## What was left out, and why
 
 | Idea | Why not, for now |
@@ -213,6 +278,6 @@ counts each.
 
 ## What this does not tell
 
-The measure uses three exercises, a few runs of each, and one model. It says nothing about work of another kind,
+What was measured so far uses three exercises, a few runs of each, and one model. It says nothing about work of another kind,
 such as a site with a browser, or about isolated projects, where the same tools run but were not measured.
 The same exercise can go well or badly from one run to the next, so a small difference means nothing.

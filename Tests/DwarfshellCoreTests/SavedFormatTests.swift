@@ -36,7 +36,8 @@ import Testing
         #expect(Pinned.unset(c.messages.flatMap(\.attachments)) == [])
         #expect(Pinned.unset(records.compactMap(\.session)) == [])
         #expect(Pinned.unset(c.messages.compactMap(\.changes)) == [])
-        #expect(Pinned.unset(c.compaction.map { [$0] } ?? []) == [])
+        // The files carried over are written only in an experiment: no chat of the app has them yet.
+        #expect(Pinned.unset(c.compaction.map { [$0] } ?? []) == ["files"])
     }
 
     @Test func projectSettingsSavedTodayStillOpen() throws {

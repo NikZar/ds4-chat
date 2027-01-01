@@ -272,6 +272,58 @@ private final class FolderRunner: CommandRunner, @unchecked Sendable {
         try Pinned.check(all, "engine/files.txt")
     }
 
+    /// Off, as in the app, a summary carries nothing. On, the files come back as they are on the disk, the last used first.
+    @Test(.timeLimit(.minutes(2))) func aSummaryCanCarryTheFilesUsedLast() async throws {
+        let r = try FolderRunner(), e = try engine(r), budget = Compactor.filesBudget(32_768)
+        try r.put("a.txt", "one\ntwo\n")
+        try r.put("b.txt", "three\n")
+        try r.put("large.txt", String(repeating: "a line of a large file\n", count: budget / 7))
+        try r.put("gone.txt", "x\n")
+        func chat() async throws -> UUID {
+            let id = e.newConversation(effort: .low)
+            e.setProject("test", for: id)
+            for calls in [[Self.read("a.txt"), Self.read("b.txt"), Self.read("none.txt")], [Self.read("large.txt", lines: 3), Self.read("gone.txt"), Self.edit("a.txt", "two", "2")]] {
+                e.send(String(decoding: try JSONSerialization.data(withJSONObject: calls, options: [.withoutEscapingSlashes]), as: UTF8.self), to: id)
+                try await until { e.queue.isEmpty && e.activity == .idle }
+            }
+            // Changed by someone else, and taken away, after the agent saw them.
+            try r.put("b.txt", "THREE\n")
+            try FileManager.default.removeItem(at: r.folder.appending(path: "gone.txt"))
+            e.compactNow(id)
+            try await until { e.activity == .idle }
+            return id
+        }
+        let plain = try #require(e.conversation(try await chat()))
+        #expect(plain.compaction?.summary == "done" && plain.compaction?.files == nil && e.summaries.map(\.carried) == [0])
+        #expect(e.summaryTokens == 5 && e.summaries.map(\.tokens) == [5] && e.summaries.first?.at == plain.messages.count)
+        #expect(String(decoding: try JSONEncoder().encode(plain), as: UTF8.self).contains("\"files\"") == false)
+
+        try r.put("a.txt", "one\ntwo\n"); try r.put("gone.txt", "x\n")
+        e.carriesFiles = true
+        let id = try await chat(), c = try #require(e.conversation(id))
+        #expect(c.compaction?.files == "a.txt, lines 1-2 of 2:\n1\tone\n2\t2\n[This is the end of the file.]\n\nb.txt, lines 1-1 of 1:\n1\tTHREE\n[This is the end of the file.]")
+        #expect(c.compaction?.summary == "done", "what the user reads is the notes alone")
+        #expect(e.summaries.map(\.files) == [[], ["a.txt", "b.txt"]])
+        #expect(e.summaries.count == 2 && (1...budget).contains(e.summaries[1].carried) && e.summaryTokens == 10)
+        // What was sent once stays as it was, whatever becomes of the files, also after the chat is opened again.
+        let sent = c.wireMessages()
+        try r.put("a.txt", "other\n")
+        #expect(e.conversation(id)?.wireMessages() == sent && sent[1].text.contains("2\t2\n") && sent[1].role == "user")
+        #expect(try JSONDecoder().decode(Conversation.self, from: JSONEncoder().encode(c)).wireMessages() == sent)
+        #expect(c.contextUsed >= plain.contextUsed + e.summaries[1].carried)
+
+        // A chat without the tools for files has nothing to carry.
+        e.givesFileTools = false
+        let old = e.newConversation(effort: .low)
+        e.setProject("test", for: old)
+        e.send("hello", to: old)
+        try await until { e.queue.isEmpty && e.activity == .idle }
+        e.compactNow(old)
+        try await until { e.activity == .idle }
+        #expect(e.conversation(old)?.compaction != nil && e.conversation(old)?.compaction?.files == nil)
+        await e.shutdown()
+    }
+
     @Test func aChatKeepsTheToolsItStartedWith() throws {
         let e = ChatEngine(store: try ConversationStore(folder: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)))
         let new = e.newConversation(effort: .low)

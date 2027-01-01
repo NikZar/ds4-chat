@@ -14,16 +14,19 @@
 # An experiment that was stopped goes on where it was when OUT_FOLDER is the same and the
 # other arguments too: it uses the copy of the program it started with, keeps the runs that
 # ended, and puts a run that was cut short in OUT_FOLDER/stopped before doing it again. A CONDITION is what the
-# agent is given: nofiles or files. Run it from the folder of the project, with the
-# Dwarfshell app closed: ds4 serves one program at a time.
+# agent is given: nofiles (commands only), files (the tools for files too, as in the app) or
+# carry (also the files used last, put back after each summary). Run it from the folder of the project, with the
+# Dwarfshell app closed: ds4 serves one program at a time. A request has 20 minutes, or MINUTES.
 set -u
-[ $# -ge 5 ] || { sed -n 2,18p "$0"; exit 2; }
+[ $# -ge 5 ] || { sed -n 2,19p "$0"; exit 2; }
 ds4=$1; exercise=$2; out=$3; runs=$4; shift 4
+minutes=${MINUTES:-20}
 resumed=
 if [ -e "$out" ] && [ "$exercise" != all ]; then
     [ -x "$out/dwarfshell-check" ] && grep -qx "conditions: $*" "$out/experiment.txt" 2>/dev/null && grep -qx "runs: $runs" "$out/experiment.txt" \
         || { echo "$out is already there, and is not this experiment stopped half way: an experiment gets a new folder"; exit 2; }
     resumed=1
+    minutes=$(sed -n "s/^minutes: //p" "$out/experiment.txt"); minutes=${minutes:-20}
 fi
 if [ "$exercise" = all ]; then
     [ -e "$out" ] && { echo "$out is already there: an experiment gets a new folder"; exit 2; }
@@ -43,7 +46,7 @@ if [ -n "$resumed" ]; then
 else
 swift build --product dwarfshell-check > /dev/null || exit 1
 mkdir -p "$out" && cp .build/debug/dwarfshell-check "$out/dwarfshell-check" || exit 1
-{ echo "commit: $(git rev-parse HEAD 2>/dev/null)"; echo "started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "exercise: $exercise"; echo "runs: $runs"; echo "conditions: $*";
+{ echo "commit: $(git rev-parse HEAD 2>/dev/null)"; echo "started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "exercise: $exercise"; echo "runs: $runs"; echo "conditions: $*"; echo "minutes: $minutes";
   echo "mac: $(sysctl -n machdep.cpu.brand_string 2>/dev/null), $(( $(sysctl -n hw.memsize 2>/dev/null) / 1073741824 )) GB, macOS $(sw_vers -productVersion 2>/dev/null)"; } > "$out/experiment.txt"
 fi
 for i in $(seq 1 "$runs"); do
@@ -52,7 +55,7 @@ for i in $(seq 1 "$runs"); do
             python3 -c 'import json,sys; sys.exit(0 if len(json.load(open(sys.argv[1]))["requests"]) == 4 else 1)' "$out/$c-$i/trace.json" 2>/dev/null && continue
             mkdir -p "$out/stopped" && mv "$out/$c-$i" "$out/$c-$i.log" "$out/stopped/" && echo "cut short and done again: $c-$i" >> "$out/experiment.txt"
         fi
-        "$out/dwarfshell-check" "$ds4" trial "$exercise" "$out/$c-$i" 20 low "$c" > "$out/$c-$i.log" 2>&1
+        "$out/dwarfshell-check" "$ds4" trial "$exercise" "$out/$c-$i" "$minutes" low "$c" > "$out/$c-$i.log" 2>&1
         echo "$c-$i: $(grep -c '^ok ' "$out/$c-$i.log") ok, $(grep -c '^FAIL' "$out/$c-$i.log") failed"
     done
 done
