@@ -70,6 +70,21 @@ along a line stands halfway. A dash runs around the edge of a part in one line, 
 The colour of a part still means the pointer or the open section, so the work is told by a dashed line and
 not by a colour: the line has the colours of the app's icon for the model, a command and a question.
 
+Two things were learned the hard way, with a model at work on the same Mac. While the model holds the graphics memory, a picture
+of the window that the system has to put together again can come out broken: the whole panel in magenta, or in stripes, for one frame.
+
+- **The shadow of a card is cast by a plain shape behind it** (`card()` in `WindowLayout.swift`), not by the card. A shadow on the
+  card is worked out from all that is in it: the panel was one layer with a shadow and 107 layers inside, put together again each
+  time one of them changed. With something that moves in it, that is many times a second. Measured on the same request, with
+  the pointer moving over the panel: 8 broken pictures of 263 with the shadow on the card, none of 344 with the shadow behind it,
+  apart from one black picture that may have been the taking of the picture itself. The card of the chat had the same shadow and
+  was never seen broken, so the shadow is what the measure points at, not a proof of why.
+- **Nothing in the panel is drawn again by the app many times a second.** The first form of these lines was, thirty times a second;
+  it was moved to layers of the system first, which alone did not cure it.
+
+To look for such a thing again: the layers of the window can be listed from `contentView`, with their shadows, masks and number of
+layers inside, and the app can take pictures of its own window while the agent works. That is how these were found; neither is kept.
+
 One layer above the drawing knows which part is under the pointer: the parts are a list of outlines, the ones in front first, and the
 same list serves the note and the click. `note(of:)` writes the note of a part from the status alone: what the part is, in a sentence taken
 from these pages, and what the app knows of it. A place that is not ready says why in the words of the place itself. A part is grey at

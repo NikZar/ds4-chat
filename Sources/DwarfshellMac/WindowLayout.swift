@@ -43,10 +43,13 @@ struct TallTitleBar: NSViewRepresentable {
 extension View {
     func card() -> some View {
         let shape = RoundedRectangle(cornerRadius: WindowLayout.radius, style: .continuous)
+        // The shadow is cast by a plain shape behind the card, not by the card. A shadow on the card makes the system put
+        // all that is in it together again each time one thing in it changes, many times a second while something moves;
+        // while a model holds the graphics memory of the Mac, some of those pictures came out broken.
         return background(Color(nsColor: .textBackgroundColor), in: shape)
             .clipShape(shape)
             .overlay { shape.strokeBorder(.separator.opacity(0.6), lineWidth: 0.5) }
-            .shadow(color: .black.opacity(0.14), radius: 5, y: 1)
+            .background { shape.fill(Color(nsColor: .textBackgroundColor)).shadow(color: .black.opacity(0.14), radius: 5, y: 1) }
     }
 }
 

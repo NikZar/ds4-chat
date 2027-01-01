@@ -10,6 +10,7 @@ one for new features, the first for changes that break something you rely on. Th
 - While the agent works in a project, the drawing of its place shows where: a dashed line runs around the app while the model reasons or writes, around the workshop while a command runs, and around the copies while the files are copied. A site that waits for your answer holds the way out in orange, and a site that a command reaches runs along the way to the Internet within two seconds. The note under the drawing says what is happening. Nothing moves when motion is reduced, or for the work of another project.
 
 ### Changed
+- The shadow of the cards of the window is cast by a shape behind them. Before, a change anywhere in a card made the system put the whole card together again, and with a model at work the panel could show a broken picture for a moment.
 - Each section of the panel of a project has a colour of its own. Its icon takes it when the section is open or under the pointer, and so does its part in the drawing of where the agent works.
 - When a long request fills the chat and its first part becomes a summary, the agent keeps your request word for word, with what you added while it worked, and not only the summary of it. A very long one keeps its start and its end.
 
