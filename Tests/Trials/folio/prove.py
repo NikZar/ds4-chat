@@ -16,7 +16,7 @@ work = pathlib.Path(tempfile.mkdtemp(prefix="folio-prove-"))
 repo = work / "repo"
 shutil.copytree(here / "start", repo)
 bad = 0
-for done in range(5):
+for done in range(len(json.loads((here / "turns.json").read_text())) + 1):
     if done:
         subprocess.run([sys.executable, str(here / "reference.py"), str(repo), str(done)], check=True)
     marks = json.loads(subprocess.run([sys.executable, str(here / "grade.py"), str(repo), "4"], capture_output=True, text=True).stdout)

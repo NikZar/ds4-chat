@@ -287,9 +287,26 @@ the notes, in every chat and so in both conditions. It was not measured against 
 room, and an agent that works on what the user wrote, and not on a retelling, is better to use at equal results. The
 program is no longer the one of these runs, so they cannot go on, and the exercise has to be tried again.
 
-**What is still to decide.** The rules above say: more minutes when requests run out of time, an easier exercise when no
-run is solved. They were written for five runs, and these were stopped after three whole ones, so neither was applied yet. Before
-the next runs it is written here which one is, and why.
+**A short check of it.** One run the same day, with commit `e78db79` and 4 minutes a request: too short to solve
+anything, so its marks say nothing. *Counted:* 7 summaries; the words kept at the end are those of the last request, letter for
+letter; 93 files opened again; no change to a file after the first request. *Read in the chat:* after a summary the agent quotes the
+request it is working on, and no longer guesses at it. Two things stay open. It still opens the files again before it
+changes anything, which is what `carry` is there to try. And only the last request is kept: when one is stopped and another follows,
+the next summary leaves the first to the notes. Here the last request needed the old names of the second, and the
+notes did not say how they are written.
+
+**What was decided**, on 1 January 2027, before the next runs. An easier exercise under a new name, and not more minutes.
+The rules above name both, and they were written for five runs, of which three are whole. In the eleven later requests that ended
+the agent did not write slowly: it read the same files over and over, so more minutes would mostly buy more
+reading, and a run would take over an hour and a half.
+
+`Tests/Trials/folio-short` is `folio` with its first two requests, word for word, and their 33 checks; the files, the grader
+and the time, 20 minutes a request, are the same. In the runs above the first request had full marks 4 times of 4
+and the second once in 4, and each was shortened 2 to 11 times: there is room to do better, and there are summaries
+to carry files over. The choice was made after seeing those runs, which were of `files` alone: nothing is known of how `carry` does on
+it. It is tried with five new runs of `files`, by the same rules, which do not count either. If one to five are
+solved, the experiment is run on it, with the questions, the conditions and the rules written above. If none is, it is
+not made easier a third time without asking first whether this experiment can be done with this model.
 
 **After it.** The search on its own against the three tools, on an exercise it has not seen, as asked above. It
 comes second because it has to be asked of the app as this experiment leaves it.

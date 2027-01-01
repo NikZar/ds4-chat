@@ -137,7 +137,8 @@ Tests/Trials/run.sh ../ds4 all ~/trials/suite-1 5 nofiles files
 It runs the model that the folder of ds4 is set up with, whichever that is, and each run writes its name
 down: nothing in the suite is made for one model. Here it is always run with Mistral 5 Nano, the only one
 this Mac holds. Five runs of `ledger`, `prefix` and `tally` under two conditions take about ten hours with it;
-`folio` comes on top, and how long it takes is not known yet.
+`folio` comes on top, up to an hour and twenty minutes a run,
+and `folio-short`, its first two requests, up to forty minutes.
 
 Runs from other Macs would help, and most of all runs with the larger models, which this Mac cannot hold or
 runs too slowly to measure. What helps a small model may do nothing for a large one, or get in its way: a

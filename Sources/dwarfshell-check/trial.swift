@@ -10,7 +10,7 @@ enum TrialCondition: String { case nofiles, files, carry }
 /// (`tests/qwen4_agent_qa`), one after the other in the same chat of a light project,
 /// with the real model. The exercise and its grader stay in the folder of ds4 and are
 /// read from there. `task` can also be the folder of an exercise of ours, like `Tests/Trials/tally`:
-/// `start/` is what the agent finds, `turns.json` the four requests, `grade.py REPO STAGE` the grader.
+/// `start/` is what the agent finds, `turns.json` the requests, `grade.py REPO STAGE` the grader.
 /// What is kept, in a new folder `out`: the files after each reply
 /// (`stage1`…`stage4`), the grades (`grade1.json`…), the whole chat and `trace.json`.
 @MainActor func runTrial(_ parts: AppParts, _ config: ServerConfig, task: String, out: URL, minutes: Double, effort: Effort, condition: TrialCondition,
@@ -52,7 +52,7 @@ enum TrialCondition: String { case nofiles, files, carry }
     let ours = files.fileExists(atPath: URL(filePath: task).appending(path: "grade.py").path) ? URL(filePath: task).absoluteURL.standardizedFileURL : nil
     if let ours {
         try? files.createDirectory(at: out.appending(path: "exercise"), withIntermediateDirectories: true)
-        try? files.copyItem(at: ours.appending(path: "start"), to: repo)
+        try? files.copyItem(at: ours.appending(path: "start").resolvingSymlinksInPath(), to: repo)
         try? files.copyItem(at: ours.appending(path: "turns.json"), to: out.appending(path: "exercise/turns.json"))
         for arguments in [["init", "-q"], ["add", "-A"], ["-c", "user.name=trial", "-c", "user.email=trial@example.invalid", "commit", "-qm", "Start"]] {
             _ = run("/usr/bin/git", arguments, in: repo)
@@ -61,7 +61,7 @@ enum TrialCondition: String { case nofiles, files, carry }
         _ = run(python, [qa.appending(path: "campaign.py").path, task, "q4", out.appending(path: "exercise").path],
                 environment: ["QWEN_QA_ENGINE": out.appending(path: "stand-in").path])
     }
-    guard let turns = (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appending(path: "exercise/turns.json")))) as? [String], turns.count == 4,
+    guard let turns = (try? JSONSerialization.jsonObject(with: Data(contentsOf: out.appending(path: "exercise/turns.json")))) as? [String], !turns.isEmpty,
           let real = try? URL(filePath: repo.path).resourceValues(forKeys: [.canonicalPathKey]).canonicalPath else {
         check("ds4 lays the exercise down", false, qa.path); return
     }
@@ -91,10 +91,21 @@ enum TrialCondition: String { case nofiles, files, carry }
         }
         return all
     }
+    // An exercise can share files with another by links, as folio-short does with folio: what they lead to is part of it.
+    func ownFiles(_ folder: URL) -> [String: String] {
+        var all = hashes(folder)
+        for name in (try? files.contentsOfDirectory(atPath: folder.path)) ?? [] {
+            let u = folder.appending(path: name), real = u.resolvingSymlinksInPath()
+            guard (try? files.destinationOfSymbolicLink(atPath: u.path)) != nil else { continue }
+            if let d = try? Data(contentsOf: real) { all[name] = SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }
+            else { for (path, hash) in hashes(real) { all[name + "/" + path] = hash } }
+        }
+        return all
+    }
     // What ran and on what: two runs can be compared only when both are the same.
     func sum(_ d: Data) -> String { String(SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined().prefix(12)) }
     let program = (Bundle.main.executableURL.flatMap { try? Data(contentsOf: $0) }).map(sum) ?? ""
-    let exercise = sum(Data((ours.map { hashes($0) } ?? hashes(qa)).sorted { $0.key < $1.key }.map { $0.key + $0.value }.joined().utf8))
+    let exercise = sum(Data((ours.map { ownFiles($0) } ?? hashes(qa)).sorted { $0.key < $1.key }.map { $0.key + $0.value }.joined().utf8))
     var before = hashes(repo), trace: [[String: Any]] = [], phrase = task == "ledger" ? "amber kettle" : "cobalt meadow"
     phrase = phrase.lowercased()
     for (n, turn) in turns.enumerated() {

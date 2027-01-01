@@ -22,17 +22,19 @@ def load(folder):
             continue
         t = json.loads(trace.read_text())
         t["name"] = trace.parent.name
+        turns = trace.parent / "exercise" / "turns.json"
+        t["asked"] = len(json.loads(turns.read_text())) if turns.exists() else 4
         found.setdefault(m.group(1), []).append(t)
     return found
 
 
 def measures(t):
-    """The measures of one run. `whole` says whether all four requests were done and graded."""
+    """The measures of one run. `whole` says whether all the requests were done and graded."""
     rs = t["requests"]
     last = rs[-1]
     return {
-        "whole": len(rs) == 4 and all(r.get("graded") for r in rs),
-        "solved": len(rs) == 4 and last["checks"] > 0 and last["passed"] == last["checks"],
+        "whole": len(rs) == t["asked"] and all(r.get("graded") for r in rs),
+        "solved": len(rs) == t["asked"] and last["checks"] > 0 and last["passed"] == last["checks"],
         "checks": sum(r["passed"] for r in rs) / max(sum(r["checks"] for r in rs), 1),
         "full requests": sum(1 for r in rs if r["checks"] and r["passed"] == r["checks"]),
         # What is written for the summaries counts too. Runs made before it was kept do not have it.
@@ -125,7 +127,7 @@ def main(folder):
     for condition in names:
         ms = table[condition]
         print(f"  {condition}: {len(ms)} runs, solved {sum(m['solved'] for m in ms)} of {len(ms)}, "
-              f"requests with full marks {sum(m['full requests'] for m in ms)} of {4 * len(ms)}")
+              f"requests with full marks {sum(m['full requests'] for m in ms)} of {sum(t['asked'] for t in runs[condition])}")
         for key in ("tokens", "of summaries", "summaries", "opened again", "though carried", "carried", "read anew", "steps", "failed steps", "pauses", "context"):
             if key in unknown:
                 continue

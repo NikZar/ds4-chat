@@ -52,7 +52,7 @@ fi
 for i in $(seq 1 "$runs"); do
     for c in "$@"; do
         if [ -e "$out/$c-$i" ]; then
-            python3 -c 'import json,sys; sys.exit(0 if len(json.load(open(sys.argv[1]))["requests"]) == 4 else 1)' "$out/$c-$i/trace.json" 2>/dev/null && continue
+            python3 -c 'import json,sys; sys.exit(0 if len(json.load(open(sys.argv[1]))["requests"]) == len(json.load(open(sys.argv[2]))) else 1)' "$out/$c-$i/trace.json" "$out/$c-$i/exercise/turns.json" 2>/dev/null && continue
             mkdir -p "$out/stopped" && mv "$out/$c-$i" "$out/$c-$i.log" "$out/stopped/" && echo "cut short and done again: $c-$i" >> "$out/experiment.txt"
         fi
         "$out/dwarfshell-check" "$ds4" trial "$exercise" "$out/$c-$i" "$minutes" low "$c" > "$out/$c-$i.log" 2>&1
