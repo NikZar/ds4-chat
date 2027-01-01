@@ -305,14 +305,17 @@ struct MovingIcon: View {
     let jelly: Jelly
     var plain = false
     var color: ProjectColor?
+    /// A colour that is not one of those of the projects.
+    var hex: String?
     var size = 16.0
     let plays: Int
     /// Needed by the icons that stay on.
     var isOver = false
 
     var body: some View {
-        if still { Image(jelly: jelly, plain: plain, color: color, size: size) }
-        else { FilmIcon(jelly: jelly, plain: plain, color: color, size: size, plays: plays, isOver: isOver) }
+        let ink = hex ?? color?.hex
+        if still { Image(jelly: jelly, plain: plain, hex: ink, size: size) }
+        else { FilmIcon(jelly: jelly, plain: plain, color: ink, size: size, plays: plays, isOver: isOver) }
     }
 }
 
@@ -321,7 +324,7 @@ private struct FilmIcon: View {
     @Environment(\.isJellyPressed) private var isPressed
     let jelly: Jelly
     let plain: Bool
-    let color: ProjectColor?
+    let color: String?
     let size: Double
     let plays: Int
     let isOver: Bool
@@ -331,22 +334,22 @@ private struct FilmIcon: View {
 
     /// Lives as long as one movement.
     @MainActor private final class Stage {
-        private var reel: JellyReel, look: (ProjectColor?, Bool)
+        private var reel: JellyReel, look: (String?, Bool)
         var player: JellyPlayer
-        init?(_ jelly: Jelly, _ color: ProjectColor?, _ plain: Bool) {
-            guard let r = JellyReel(jelly, color: color?.hex, plain: plain) else { return nil }
+        init?(_ jelly: Jelly, _ color: String?, _ plain: Bool) {
+            guard let r = JellyReel(jelly, color: color, plain: plain) else { return nil }
             reel = r; look = (color, plain); player = JellyPlayer(r.film)
         }
         /// A click may select the icon, and give it back its colours, while it moves.
-        func drawing(at now: Double, _ color: ProjectColor?, _ plain: Bool) -> String {
-            if look != (color, plain), let r = JellyReel(reel.jelly, color: color?.hex, plain: plain) { reel = r; look = (color, plain) }
+        func drawing(at now: Double, _ color: String?, _ plain: Bool) -> String {
+            if look != (color, plain), let r = JellyReel(reel.jelly, color: color, plain: plain) { reel = r; look = (color, plain) }
             player.advance(to: now)
             return reel.drawing(player)
         }
     }
 
     var body: some View {
-        Image(jelly: jelly, plain: plain, color: color, size: size)
+        Image(jelly: jelly, plain: plain, hex: color, size: size)
             .opacity(stage == nil ? 1 : 0)
             .overlay {
                 if let stage {

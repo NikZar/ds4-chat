@@ -19,14 +19,15 @@ extension Jelly {
 
     var tint: Color? { mainColor.flatMap(Color.init(hex:)) }
 
-    private struct Key: Hashable { let icon: Jelly; let plain: Bool; let color: ProjectColor?; let size: Double }
+    private struct Key: Hashable { let icon: Jelly; let plain: Bool; let color: String?; let size: Double }
     private static var made: [Key: NSImage] = [:]
 
     /// Made once per size: menus and system buttons need a real image.
-    func image(size: Double, plain: Bool, color: ProjectColor? = nil) -> NSImage {
-        let key = Key(icon: self, plain: plain, color: color, size: size)
+    /// `hex` is a colour that is not one of those of the projects, like the one of a section of the panel.
+    func image(size: Double, plain: Bool, color: ProjectColor? = nil, hex: String? = nil) -> NSImage {
+        let key = Key(icon: self, plain: plain, color: hex ?? color?.hex, size: size)
         if let i = Self.made[key] { return i }
-        let image = (plain ? shape() : nil) ?? drawing(drawing(color: color?.hex))
+        let image = (plain ? shape() : nil) ?? drawing(drawing(color: key.color))
         image.size = NSSize(width: size, height: size)
         image.isTemplate = plain
         Self.made[key] = image
@@ -59,7 +60,9 @@ extension Jelly {
 }
 
 extension Image {
-    @MainActor init(jelly: Jelly, plain: Bool = false, color: ProjectColor? = nil, size: Double = 16) { self.init(nsImage: jelly.image(size: size, plain: plain, color: color)) }
+    @MainActor init(jelly: Jelly, plain: Bool = false, color: ProjectColor? = nil, hex: String? = nil, size: Double = 16) {
+        self.init(nsImage: jelly.image(size: size, plain: plain, color: color, hex: hex))
+    }
 }
 
 // Each comes twice: words of the app, which are translated, and text that is

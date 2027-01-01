@@ -9,7 +9,8 @@ struct ActivityView: View {
     let project: String
     let chat: UUID?
     @AppStorage("activityWholeProject") private var whole = false
-    @State private var visited = VisitedSites()
+    /// The panel reads it, for the drawing of the place too.
+    let visited: VisitedSites
 
     var body: some View {
         let web = visited.web, problem = visited.problem
@@ -44,9 +45,6 @@ struct ActivityView: View {
                 }
                 .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 16)
             }
-        }
-        .task(id: [project, "\(ready)"]) {
-            await visited.watch(project, in: model.places) { .seconds(model.engine.activity == .running ? 2 : 10) }
         }
     }
 

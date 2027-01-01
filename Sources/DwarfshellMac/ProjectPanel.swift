@@ -38,8 +38,28 @@ enum ProjectSection: String, CaseIterable, Identifiable {
         case .keys: .key
         }
     }
+    /// Its own colour, unlike that of every other section: the icon takes it when the section is open or under the pointer,
+    /// and so does its part in the drawing of where the agent works. No orange, which says that something needs a look.
+    var tint: String {
+        switch self {
+        case .activity: "FF6F9F"
+        case .programs: "339CFF"
+        case .browser: "17C3D6"
+        case .files: "6470FF"
+        case .versions: "93D24A"
+        case .repository: "A86BFF"
+        case .sites: "22CA91"
+        case .keys: "FFC544"
+        case .doors: "E667E0"
+        }
+    }
+    var color: Color { Color(hex: tint) ?? .accentColor }
+    /// For its icon: nothing to change where the icon already has that colour, so that it keeps the colours of its own movement.
+    var ink: String? { icon.mainColor == tint ? nil : tint }
     /// They need the environment. The code's address, the keys and the doors stay on the Mac and can change at any time.
     var needsEnvironment: Bool { [.files, .versions, .sites].contains(self) }
+    /// They say themselves that the environment is not ready.
+    var showsEnvironmentCard: Bool { needsEnvironment || self == .browser }
 }
 
 extension EnvironmentValues {
@@ -52,9 +72,14 @@ struct ProjectPanel: View {
     @Environment(AppModel.self) private var model
     let project: String
     let chat: UUID?
+    /// The sites the project went to: one list for "Activity" and for the drawing of the place.
+    @State private var visited = VisitedSites()
+    @AppStorage("showsIsolation") private var showsDrawing = true
 
     var body: some View {
         let section = model.section(of: project)
+        let ready = [.ready, .unknown].contains(model.setup.state(project)), worksHere = model.live(of: project).work != nil
+        let runs = model.engine.activity == .running
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 ProjectIcon(project: project, size: 16)
@@ -65,10 +90,15 @@ struct ProjectPanel: View {
             }
             .padding(.leading, 16).padding(.trailing, 10)
             .cardBar()
+            IsolationLine(project: project, visited: visited)
+            // Once in every section: those that need the environment show the card in place of what they hold.
+            if !section.showsEnvironmentCard, ![.ready, .unknown].contains(model.setup.state(project)) {
+                EnvironmentCard(project: project).padding(.horizontal, 12).padding(.top, 10)
+            }
             SectionBar(project: project, selected: section)
             Text(section.title).font(.title3.weight(.semibold)).padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
                 .accessibilityAddTraits(.isHeader)
-            if section == .activity { ActivityView(project: project, chat: chat) } else {
+            if section == .activity { ActivityView(project: project, chat: chat, visited: visited) } else {
                 GeometryReader { g in
                     // Lists take the room there is. In a low window all of it scrolls.
                     ScrollView {
@@ -81,6 +111,12 @@ struct ProjectPanel: View {
         }
         .environment(\.isNarrow, true)
         .task { await model.setup.refresh(project) }
+        // Read while "Activity" shows it, and while the agent works here under the drawing: otherwise nobody looks and little changes.
+        // It starts anew when a command starts and when it ends, so that what a command reached is read then, not a pause later.
+        .task(id: [project, "\(ready)", "\(worksHere)", "\(showsDrawing)", "\(section == .activity)", "\(runs)"]) {
+            await visited.watch(project, in: model.places) { model.section(of: project) == .activity || (showsDrawing && worksHere) }
+                pause: { .seconds(model.engine.activity == .running ? 2 : 10) }
+        }
     }
 
     @ViewBuilder private func content(_ section: ProjectSection) -> some View {
@@ -100,7 +136,7 @@ struct ProjectPanel: View {
     }
 }
 
-/// Only the icon of what is open has colours.
+/// The icon of what is open has its colour, and so has the one under the pointer. Each section has its own.
 private struct SectionBar: View {
     @Environment(AppModel.self) private var model
     let project: String
@@ -150,7 +186,7 @@ private struct SectionButton: View {
 
     var body: some View {
         Button(action: action) {
-            MovingIcon(jelly: section.icon, plain: !isSelected, size: 18, plays: plays, isOver: isOver)
+            MovingIcon(jelly: section.icon, plain: !isSelected && !isOver, hex: section.ink, size: 18, plays: plays, isOver: isOver)
                 .overlay(alignment: .topTrailing) { if let mark { Circle().fill(mark.color).frame(width: 6, height: 6).offset(x: 5, y: -2) } }
                 .frame(maxWidth: .infinity).frame(height: 28)
                 .background {

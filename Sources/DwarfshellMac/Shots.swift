@@ -73,6 +73,10 @@ enum Shots {
         m.show(.activity)
         try await ask(m, "Make a page that shows my photos in a grid.", stops: ["command": 0, "site": 0, "program": 4])
         try await shot("project")
+        // The drawing under the project's name, with the note of the part under the pointer.
+        Pictured.shared.piece = .place
+        try await shot("panel-status")
+        Pictured.shared.piece = nil
         for s in [ProjectSection.files, .versions, .programs] {
             m.show(s)
             try await shot("panel-\(s.rawValue)")
@@ -118,7 +122,12 @@ enum Shots {
         try await until(1500, "the isolated project") { m.setup.state(name) == .ready }
         m.show(.activity)
         try await ask(m, "What is the weather usually like in Lisbon in May? Save a few notes.", stops: ["site-isolated": 0])
+        // The space of the virtual machine is measured when the drawing shows.
+        try await pause(4)
         try await shot("isolated")
+        Pictured.shared.piece = .way
+        try await shot("isolated-status")
+        Pictured.shared.piece = nil
         for s in [ProjectSection.sites, .keys] {
             m.show(s)
             try await shot("isolated-\(s.rawValue)")

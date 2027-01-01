@@ -47,8 +47,59 @@ The name of the project under the message opens it on "Files". The panel never c
 | What the project is made of | Files, Versions, Repository |
 | What it may do | Sites, Keys, Doors |
 
+Each section has a colour of its own: its icon takes it when the section is open, or under the pointer.
 A green dot means that something is on, an orange one that something needs a look. A light project has no
 Browser, Repository or Keys.
+
+### Where the agent works
+
+Under the name of the project a line says which kind of project it is and the state of its place.
+
+| The line says | It means |
+| --- | --- |
+| Ready | The place is there: the agent can work |
+| Checking… | The app has not looked yet |
+| In line, Preparing… | The environment is being prepared, after another one or now |
+| Off | The environment must be prepared, or the folder of a light project is not found |
+| No virtual machine | The virtual machine does not exist yet |
+
+On the right of the line are the programs that are on, the keys and the doors of the project: a click opens
+their section. In a narrow panel the keys and the doors give way to what is on. When the place is not ready,
+the card to put it right is just below, in every section.
+
+Under the line is a drawing of the place. A click on the line closes it, and opens it again.
+
+![The drawing of an isolated project](../images/mac/isolated-status.png)
+
+For an isolated project it shows your Mac with the app on it, the virtual machine, and in it the workshop of
+the project with its files and what is on. The copies of the files stand outside the workshop, where the agent
+cannot reach them. The tower in the wall is the only way to the Internet, and the keys stay there; it is green,
+or orange when the web is open. The doors start from the app, not from the workshop. What is off or missing is
+a dashed outline.
+
+![The drawing of a light project](../images/mac/panel-status.png)
+
+A light project has no virtual machine: the folder is on the Mac itself, with the fence of macOS drawn as a
+dashed line around it and the filter of the app beside it. It is a weaker separation, and the drawing shows it.
+
+Point at a part, or at its name: under the drawing a note says what it is and what the app knows of it, such
+as how the project reaches the web or how full the virtual machine is. A click opens its section. The parts
+are grey; a part takes the colour of its section under the pointer, and keeps it while that section is open,
+so the drawing also says where you are. The open web stays orange whatever you point at.
+
+While the agent works in the project, the drawing also shows where the work is. A dashed line runs around the
+part that is busy: Dwarfshell while the model reads, reasons or writes, the workshop while a command runs, a
+program while the agent starts or reads it, the copies while the files are copied or put back. A short stretch
+runs from Dwarfshell to the Internet while a door is used, and from the way out to the Internet when a site is
+reached; a site that is refused lights the way out in orange for a moment. A dashed line that stands still, in
+orange, waits for you: around Dwarfshell for a command, around the way out for a site. With nothing under the
+pointer, the note under the drawing says what is happening, in the words of the chat. The work of another
+project does not move this drawing.
+
+What the app does itself shows at once. The sites reached show a little late, because their list is read
+again and again: a site that a command reaches shows within two seconds, and one that a program left on
+reaches while the model thinks, within ten. All of them stay in "Activity". With "Reduce motion" on in the
+settings of the Mac nothing runs: the lines stand still.
 
 ### Activity
 

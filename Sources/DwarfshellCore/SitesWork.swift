@@ -120,12 +120,24 @@ public final class VisitedSites {
 
     public private(set) var web: [WebAccess] = []
     public private(set) var problem: String?
+    /// The latest access that came after the first reading of a project: what was there before is the past, not news.
+    public private(set) var fresh: WebAccess?
+    @ObservationIgnored private var project: String?
+    /// The time of the latest access already seen, by the clock of the log. Nil until the first reading.
+    @ObservationIgnored private var seen: Double?
+    /// Nobody asked for the list for a while: what it holds at the next reading is the past again.
+    @ObservationIgnored private var rested = false
 
     /// Until the task ends. `pause` is asked each time: the list changes faster while the agent works.
-    public func watch(_ project: String, in places: Places, pause: @MainActor () -> Duration) async {
-        web = []; problem = nil
+    /// `wanted` too: while nobody looks at the list and nothing can change it, it is not read.
+    public func watch(_ project: String, in places: Places, wanted: @MainActor () -> Bool = { true }, pause: @MainActor () -> Duration) async {
+        // The same project again keeps its list: the watch only starts anew.
+        if project != self.project { web = []; problem = nil; fresh = nil; seen = nil; self.project = project }
         while !Task.isCancelled {
-            await read(project, in: places)
+            if wanted() {
+                if rested { seen = nil; rested = false }
+                await read(project, in: places)
+            } else { rested = true }
             try? await Task.sleep(for: pause())
         }
     }
@@ -134,9 +146,18 @@ public final class VisitedSites {
         do {
             // The same list again must not draw the panel again.
             let new = try await places.accesses(in: project)
-            if new != web { web = new }
+            guard project == self.project || self.project == nil else { return }
+            take(new)
             if problem != nil { problem = nil }
         }
-        catch { problem = String(localized: "The list of visited sites cannot be read right now") }
+        // A reading that was stopped to start anew has not failed.
+        catch { if !Task.isCancelled { problem = String(localized: "The list of visited sites cannot be read right now") } }
+    }
+
+    func take(_ new: [WebAccess]) {
+        if new != web { web = new }
+        let latest = new.max { $0.t < $1.t }
+        if let seen, let latest, latest.t > seen { fresh = latest }
+        seen = max(seen ?? 0, latest?.t ?? 0)
     }
 }

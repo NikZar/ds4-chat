@@ -5,7 +5,12 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- The panel of a project says where the agent works. A line under the name of the project tells whether it is isolated or light and the state of its place, with the programs that are on, the keys and the doors. Under it is a drawing of the place, which a click on the line closes: your Mac, the virtual machine, the workshop of the project, the copies of the files outside it and the only way to the Internet, each leading to its section. Pointing at a part says what it is and what the app knows of it. What is off or missing is a dashed outline, and a light project is drawn with its weaker fence.
+- While the agent works in a project, the drawing of its place shows where: a dashed line runs around the app while the model reasons or writes, around the workshop while a command runs, and around the copies while the files are copied. A site that waits for your answer holds the way out in orange, and a site that a command reaches runs along the way to the Internet within two seconds. The note under the drawing says what is happening. Nothing moves when motion is reduced, or for the work of another project.
+
 ### Changed
+- Each section of the panel of a project has a colour of its own. Its icon takes it when the section is open or under the pointer, and so does its part in the drawing of where the agent works.
 - When a long request fills the chat and its first part becomes a summary, the agent keeps your request word for word, with what you added while it worked, and not only the summary of it. A very long one keeps its start and its end.
 
 ### Fixed

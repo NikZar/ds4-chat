@@ -11,11 +11,74 @@ that is open has its colours, and the panel never changes section by itself.
 | What the project is made of | Files, Versions, Repository |
 | What it may do | Sites, Keys, Doors |
 
-A green dot means that something is on, an orange one that something needs a look. A light project has no Browser, Repository or Keys.
+Each section has its own colour (`ProjectSection.tint`), none of them orange, which says that something needs a look. Its icon takes it when
+the section is open or under the pointer. A green dot means that something is on, an orange one that something needs a look. A light project has no Browser, Repository or Keys.
 The name of the project under the message opens the panel on "Files". What you start there, like a copy, a sign-in or a message for the repository,
 goes on while you look at another section.
 
 "Open in a window", in "Browser", moves the agent's page to a window of its own, also on another screen. Closing it brings the page back to the panel.
+
+## Where the agent works
+
+Under the name of the project, `IsolationLine` says the kind of project and the state of its place, above a drawing of it that a click
+on the line closes.
+Both are drawn from one value, `IsolationStatus`, which `AppModel.isolation(of:)` builds from what the app already holds.
+Nothing is asked of the virtual machine to draw them: when the drawing appears, and each time the agent comes to rest, it asks
+once for the state of the environment and, with the agent at rest, for the space of the virtual machine.
+
+| What is shown | Where it comes from |
+| --- | --- |
+| The state of the place | `WorkshopSetup`, the same that the card of the environment reads |
+| "Ready" | Only when the environment is ready and the virtual machine was not found off at the last measure |
+| The web | The choice read from the guardian; until it has answered, the tower says only "Sites" |
+| Programs and browser | The running sessions of the project |
+| Keys and doors | The settings of the project; a door that needs access has an orange dot |
+| Versions, and how full the virtual machine is | The last measure of the space, so only with the virtual machine on |
+
+The number of allowed sites is not shown: the app does not hold it outside "Sites". The line has no button to prepare the
+environment: the card of the environment is below it, once, in the sections that do not show it themselves.
+A state that is not known is grey, never green.
+
+### What happens now
+
+While the agent works in the project, the drawing shows where. `AppModel.live(of:)` builds an `IsolationLive` from what the engine
+holds: its activity, the project of the chat it works in, the command it asks about or runs, and the sites that wait for an answer.
+It never reads what the model is writing, which changes at every word. The work of another project gives nothing.
+
+| What the engine holds | What moves |
+| --- | --- |
+| Reading, reasoning, answering, summarizing | A dashed line runs around the app: the model runs on the Mac |
+| Waiting for a yes to a command | The same line, still and orange |
+| A command runs | The line runs around the workshop, or the folder of a light project |
+| A program is started, read or stopped | Around its cube |
+| A door is used | A stretch runs from the app to the Internet, never from the workshop |
+| The files are copied or put back | Around the copies or the place, with a stretch between the two |
+| A site waits for an answer | A still orange line around the way out, and its name in the note |
+| A site was reached or refused | A stretch runs once from the way out to the Internet, or the way out lights in orange |
+
+The last row is the only one that is late. The sites come from the list of the guardian, or of the filter of a light project,
+which `VisitedSites` reads again and again. The panel owns one such list for "Activity" and for the drawing. It is read while
+"Activity" shows, and while the agent works in the project with the drawing open: when a command starts, every two seconds
+while it runs, when it ends, and every ten seconds otherwise. What the list holds at its first reading is the past: only an access later than those, by the clock of the list,
+runs in the drawing.
+
+What moves is not drawn by the app at every moment. `IsolationDrawing.pulses` says which lines there are, as a list of `Pulse`, and
+`PulseLayers` (`IsolationPulses.swift`) puts each on a layer of its own that the system animates by itself: the dash that runs, the
+stretch along a line, the access that passes once. A line that goes on keeps its layer when the others change, so it keeps its pace.
+At rest there are no such layers. A line that waits for the user has no animation; with reduced motion none has, and what would run
+along a line stands halfway. A dash runs around the edge of a part in one line, so no side is drawn twice.
+The colour of a part still means the pointer or the open section, so the work is told by a dashed line and
+not by a colour: the line has the colours of the app's icon for the model, a command and a question.
+
+One layer above the drawing knows which part is under the pointer: the parts are a list of outlines, the ones in front first, and the
+same list serves the note and the click. `note(of:)` writes the note of a part from the status alone: what the part is, in a sentence taken
+from these pages, and what the app knows of it. A place that is not ready says why in the words of the place itself. A part is grey at
+rest and takes the colour of its section under the pointer or while that section is open; the open web is orange whatever is lit.
+The names above the drawing carry the same note as a hint for VoiceOver, since pointing needs a pointer.
+
+The drawing follows the architecture and not the other way round: one virtual machine for all the projects, one workshop for each,
+the copies of the files outside the workshop, the keys at the way out and not inside, the doors from the app. A light project is
+drawn without a virtual machine, with a dashed fence, because its separation is weaker. If one of these changes, the drawing changes with it.
 
 ## Activity
 

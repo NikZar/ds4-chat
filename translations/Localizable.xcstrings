@@ -1463,6 +1463,34 @@
         }
       }
     },
+    "A command reaches only the sites you allowed, through the filter of the app, and only at public addresses." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un comando raggiunge solo i siti che hai permesso, attraverso il filtro dell'app, e solo a indirizzi pubblici."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un comando solo llega a los sitios que has permitido, a través del filtro de la app, y solo a direcciones públicas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une commande n'atteint que les sites que vous avez autorisés, par le filtre de l'app, et seulement à des adresses publiques."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Befehl erreicht nur die Websites, die du erlaubt hast, über den Filter der App und nur unter öffentlichen Adressen."
+          }
+        }
+      }
+    },
     "A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB. They do not include programs installed in the system." : {
       "localizations" : {
         "en" : {
@@ -1497,6 +1525,34 @@
         }
       }
     },
+    "A copy of the files before each request, kept outside the workshop: the agent cannot reach it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia dei file prima di ogni richiesta, tenuta fuori dal workshop: l'agente non può raggiungerla."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia de los archivos antes de cada petición, guardada fuera del workshop: el agente no puede alcanzarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une copie des fichiers avant chaque demande, gardée hors du workshop : l'agent ne peut pas l'atteindre."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Kopie der Dateien vor jeder Anfrage, außerhalb des Workshops aufbewahrt: Der Agent kann sie nicht erreichen."
+          }
+        }
+      }
+    },
     "A file of directions tones down or accentuates a trait of the model, such as how much it writes. Each file is made for one model." : {
       "localizations" : {
         "it" : {
@@ -1521,6 +1577,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Richtungsdatei schwächt eine Eigenschaft des Modells ab oder verstärkt sie, zum Beispiel wie viel es schreibt. Jede Datei ist für genau ein Modell gemacht."
+          }
+        }
+      }
+    },
+    "A filter in the app is the only way out. It asks you for every new site, and a yes covers both reading and sending." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un filtro nell'app è l'unica uscita. Ti chiede per ogni sito nuovo, e un sì vale sia per leggere sia per inviare."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un filtro en la app es la única salida. Te pregunta por cada sitio nuevo, y un sí vale tanto para leer como para enviar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un filtre dans l'app est la seule sortie. Il vous demande pour chaque nouveau site, et un oui vaut pour lire comme pour envoyer."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Filter in der App ist der einzige Ausgang. Er fragt dich bei jeder neuen Website, und ein Ja gilt für Lesen und Senden."
           }
         }
       }
@@ -3345,6 +3429,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Isolierung wird geprüft"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllo…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird geprüft…"
           }
         }
       }
@@ -5449,6 +5561,34 @@
         }
       }
     },
+    "Each isolated project has its own workshop in the same virtual machine. From one, the others cannot be reached." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni progetto isolato ha il suo workshop nella stessa macchina virtuale. Da uno non si raggiungono gli altri."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada proyecto aislado tiene su propio workshop en la misma máquina virtual. Desde uno no se puede llegar a los demás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque projet isolé a son propre workshop dans la même machine virtuelle. Depuis l'un, on ne peut pas atteindre les autres."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes isolierte Projekt hat seinen eigenen Workshop in derselben virtuellen Maschine. Von einem aus sind die anderen nicht erreichbar."
+          }
+        }
+      }
+    },
     "Earlier messages have been summarized for the model" : {
       "localizations" : {
         "en" : {
@@ -5997,6 +6137,34 @@
         }
       }
     },
+    "From the workshop nothing reaches it directly, nor the Mac, the local network or the other projects: everything passes through the one way out." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dal workshop nulla arriva a Internet direttamente, né al Mac, alla rete locale o agli altri progetti: tutto passa dall'unica uscita."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde el workshop nada llega a Internet directamente, ni al Mac, a la red local o a los demás proyectos: todo pasa por la única salida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis le workshop, rien n'atteint Internet directement, ni le Mac, le réseau local ou les autres projets : tout passe par l'unique sortie."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Workshop erreicht nichts das Internet direkt, auch nicht den Mac, das lokale Netzwerk oder die anderen Projekte: Alles läuft durch den einzigen Ausgang."
+          }
+        }
+      }
+    },
     "Gem" : {
       "localizations" : {
         "en" : {
@@ -6197,6 +6365,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seitenleiste ausblenden"
+          }
+        }
+      }
+    },
+    "Hide the drawing" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nascondi il disegno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar el dibujo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer le dessin"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnung ausblenden"
           }
         }
       }
@@ -8697,6 +8893,34 @@
         }
       }
     },
+    "No virtual machine" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna macchina virtuale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin máquina virtual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de machine virtuelle"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine virtuelle Maschine"
+          }
+        }
+      }
+    },
     "Not active: the strength is at zero." : {
       "localizations" : {
         "it" : {
@@ -9593,6 +9817,34 @@
         }
       }
     },
+    "Point at a part of the drawing to see what it is." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passa il puntatore su una parte del disegno per vedere cos'è."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasa el puntero por una parte del dibujo para ver qué es."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pointez une partie du dessin pour voir ce que c'est."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeige auf einen Teil der Zeichnung, um zu sehen, was er ist."
+          }
+        }
+      }
+    },
     "Power" : {
       "localizations" : {
         "it" : {
@@ -9849,6 +10101,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Workshop des Projekts %@ wird vorbereitet"
+          }
+        }
+      }
+    },
+    "Preparing…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparazione…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird vorbereitet…"
           }
         }
       }
@@ -13465,6 +13745,34 @@
         }
       }
     },
+    "The agent's browser: a Chromium without a window, in the workshop. It is never your browser." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il browser dell'agente: un Chromium senza finestra, nel workshop. Non è mai il tuo browser."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El navegador del agente: un Chromium sin ventana, en el workshop. Nunca es tu navegador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le navigateur de l'agent : un Chromium sans fenêtre, dans le workshop. Ce n'est jamais votre navigateur."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Browser des Agenten: ein Chromium ohne Fenster, im Workshop. Es ist nie dein Browser."
+          }
+        }
+      }
+    },
     "The app downloads Lima, which runs it, then Ubuntu and Workshop. It takes about 8 GB of disk and several minutes, only once." : {
       "localizations" : {
         "en" : {
@@ -13495,6 +13803,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die App lädt Lima, das sie ausführt, dann Ubuntu und Workshop. Das braucht etwa 8 GB Speicherplatz und einige Minuten, nur einmal."
+          }
+        }
+      }
+    },
+    "The app is looking at the environment of the project." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app sta controllando l'ambiente del progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app está comprobando el entorno del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app vérifie l'environnement du projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App prüft die Umgebung des Projekts."
           }
         }
       }
@@ -14805,6 +15141,34 @@
         }
       }
     },
+    "The keys stay in the keychain of the Mac. Each joins a request only on its way out, towards its site: the agent uses it without seeing it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le chiavi restano nel Portachiavi del Mac. Ognuna entra in una richiesta solo all'uscita, verso il suo sito: l'agente la usa senza vederla."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las claves se quedan en el llavero del Mac. Cada una entra en una petición solo al salir, hacia su sitio: el agente la usa sin verla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les clés restent dans le trousseau du Mac. Chacune rejoint une requête seulement à la sortie, vers son site : l'agent l'utilise sans la voir."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schlüssel bleiben im Schlüsselbund des Mac. Jeder kommt erst am Ausgang in eine Anfrage, zu seiner Website: Der Agent nutzt ihn, ohne ihn zu sehen."
+          }
+        }
+      }
+    },
     "The language changes the next time the app opens." : {
       "localizations" : {
         "en" : {
@@ -15365,6 +15729,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Name besteht aus Großbuchstaben, Ziffern und _ und darf keiner des Systems sein"
+          }
+        }
+      }
+    },
+    "The only way from the workshop to the Internet." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'unica via dal workshop a Internet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El único camino del workshop a Internet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le seul chemin du workshop vers Internet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der einzige Weg vom Workshop ins Internet."
           }
         }
       }
@@ -16479,6 +16871,34 @@
         }
       }
     },
+    "The workshop of the project. The agent's commands run only here, and see only the folder of the project." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il workshop del progetto. I comandi dell'agente girano solo qui, e vedono solo la cartella del progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El workshop del proyecto. Los comandos del agente se ejecutan solo aquí, y solo ven la carpeta del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le workshop du projet. Les commandes de l'agent s'exécutent seulement ici, et ne voient que le dossier du projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Workshop des Projekts. Die Befehle des Agenten laufen nur hier und sehen nur den Ordner des Projekts."
+          }
+        }
+      }
+    },
     "Theme" : {
       "localizations" : {
         "en" : {
@@ -17357,6 +17777,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versionen"
+          }
+        }
+      }
+    },
+    "Virtual machine" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macchina virtuale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máquina virtual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Machine virtuelle"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virtuelle Maschine"
           }
         }
       }
@@ -21295,6 +21743,34 @@
         }
       }
     },
+    "Internet" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet"
+          }
+        }
+      }
+    },
     "Its folder and its branch keep the name “%@”." : {
       "localizations" : {
         "en" : {
@@ -21971,6 +22447,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projekt wird gelöscht…"
+          }
+        }
+      }
+    },
+    "Deleting…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminazione…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gelöscht…"
           }
         }
       }
@@ -24827,6 +25331,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Agent kann alles, was er im Projekt findet, an jede Website senden, ohne zu fragen. Eine gelesene Seite könnte ihn dazu verleiten. Nutze das nur für Projekte ohne private Daten."
+          }
+        }
+      }
+    },
+    "The agent works here, with the tools of the Mac. Only the rules of macOS hold it: for code you do not trust, use an isolated project." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente lavora qui, con gli strumenti del Mac. Lo trattengono solo le regole di macOS: per codice di cui non ti fidi, usa un progetto isolato."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente trabaja aquí, con las herramientas del Mac. Solo lo contienen las reglas de macOS: para código en el que no confías, usa un proyecto aislado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent travaille ici, avec les outils du Mac. Seules les règles de macOS le retiennent : pour du code auquel vous ne faites pas confiance, utilisez un projet isolé."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent arbeitet hier, mit den Werkzeugen des Mac. Nur die Regeln von macOS halten ihn: Nutze für Code, dem du nicht traust, ein isoliertes Projekt."
           }
         }
       }
@@ -28995,6 +29527,34 @@
         }
       }
     },
+    "Now" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenant"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt"
+          }
+        }
+      }
+    },
     "Only from the iPhones you pair, on the same network as this Mac or through your VPN. The two talk directly, without a server." : {
       "localizations" : {
         "it" : {
@@ -33071,6 +33631,34 @@
         }
       }
     },
+    "Your Mac" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Mac"
+          }
+        }
+      }
+    },
     "%lld of %lld GB are already here." : {
       "localizations" : {
         "en" : {
@@ -34605,6 +35193,34 @@
         }
       }
     },
+    "Writing the reply…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sto scrivendo la risposta…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribiendo la respuesta…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'écris la réponse…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich schreibe die Antwort …"
+          }
+        }
+      }
+    },
     "Waiting" : {
       "localizations" : {
         "it" : {
@@ -35091,6 +35707,34 @@
         }
       }
     },
+    "Another computer inside the Mac, one for all the isolated projects. Each project has its own workshop in it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un altro computer dentro il Mac, uno solo per tutti i progetti isolati. Ogni progetto vi ha il suo workshop."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro ordenador dentro del Mac, uno solo para todos los proyectos aislados. Cada proyecto tiene en él su propio workshop."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre ordinateur dans le Mac, un seul pour tous les projets isolés. Chaque projet y a son propre workshop."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein weiterer Computer im Mac, einer für alle isolierten Projekte. Jedes Projekt hat darin seinen eigenen Workshop."
+          }
+        }
+      }
+    },
     "Kept for the reply and the summary" : {
       "localizations" : {
         "it" : {
@@ -35175,6 +35819,62 @@
         }
       }
     },
+    "A copy of the folder before each request, kept in the app's own data: the agent cannot reach it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia della cartella prima di ogni richiesta, tenuta tra i dati dell'app: l'agente non può raggiungerla."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia de la carpeta antes de cada petición, guardada entre los datos de la app: el agente no puede alcanzarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une copie du dossier avant chaque demande, gardée dans les données de l'app : l'agent ne peut pas l'atteindre."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Kopie des Ordners vor jeder Anfrage, in den Daten der App aufbewahrt: Der Agent kann sie nicht erreichen."
+          }
+        }
+      }
+    },
+    "A door lets the agent use a service such as Notion or Figma. The call starts from the app, which asks you first for the actions you have not unlocked." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una porta permette all'agente di usare un servizio come Notion o Figma. La chiamata parte dall'app, che prima ti chiede per le azioni che non hai sbloccato."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una puerta permite al agente usar un servicio como Notion o Figma. La llamada sale de la app, que antes te pregunta por las acciones que no has desbloqueado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une porte permet à l'agent d'utiliser un service comme Notion ou Figma. L'appel part de l'app, qui vous demande d'abord pour les actions que vous n'avez pas déverrouillées."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Tür lässt den Agenten einen Dienst wie Notion oder Figma nutzen. Der Aufruf geht von der App aus, die dich bei nicht freigegebenen Aktionen vorher fragt."
+          }
+        }
+      }
+    },
     "A file changed by the agent is outside the fence once you open or run it yourself. Look at the changes before you do." : {
       "localizations" : {
         "it" : {
@@ -35227,6 +35927,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein Programm des Projekts lässt sich nicht beenden"
+          }
+        }
+      }
+    },
+    "A program stays on between one request and the next, until it ends or is stopped. What it writes is in “Programs”." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programma resta acceso tra una richiesta e l'altra, finché termina o viene fermato. Ciò che scrive è in “Programmi”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programa sigue encendido entre una petición y la siguiente, hasta que termina o se detiene. Lo que escribe está en “Programas”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programme reste allumé entre deux demandes, jusqu'à ce qu'il se termine ou soit arrêté. Ce qu'il écrit est dans « Programmes »."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Programm bleibt zwischen zwei Anfragen an, bis es endet oder gestoppt wird. Was es schreibt, steht unter „Programme“."
           }
         }
       }
@@ -36379,6 +37107,34 @@
         }
       }
     },
+    "The folder you chose, on the Mac. Each command runs in a fence of macOS: it changes only this folder and its caches, and reads only macOS besides." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cartella che hai scelto, sul Mac. Ogni comando gira in un recinto di macOS: modifica solo questa cartella e le sue cache, e del resto legge solo macOS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carpeta que has elegido, en el Mac. Cada comando se ejecuta en un recinto de macOS: solo cambia esta carpeta y sus cachés, y del resto solo lee macOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dossier que vous avez choisi, sur le Mac. Chaque commande s'exécute dans un enclos de macOS : elle ne modifie que ce dossier et ses caches, et ne lit du reste que macOS."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der von dir gewählte Ordner, auf dem Mac. Jeder Befehl läuft in einem Zaun von macOS: Er ändert nur diesen Ordner und seine Caches und liest sonst nur macOS."
+          }
+        }
+      }
+    },
     "The permission is only for this exact name. You can take it back in the project's “Sites” tab." : {
       "localizations" : {
         "it" : {
@@ -36963,6 +37719,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kein Ordner gewählt"
+          }
+        }
+      }
+    },
+    "No folder of the Mac is shared with the virtual machine. Only you can copy files between the two." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna cartella del Mac è condivisa con la macchina virtuale. Solo tu puoi copiare file tra i due."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna carpeta del Mac se comparte con la máquina virtual. Solo tú puedes copiar archivos entre los dos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun dossier du Mac n'est partagé avec la machine virtuelle. Vous seul pouvez copier des fichiers entre les deux."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Ordner des Mac wird mit der virtuellen Maschine geteilt. Nur du kannst Dateien zwischen beiden kopieren."
           }
         }
       }
@@ -38615,6 +39399,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonst wird nichts gesendet."
+          }
+        }
+      }
+    },
+    "It shows you every command, and asks when the project says so. The doors to other services start from here, not from where the agent works." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti mostra ogni comando, e chiede quando il progetto lo prevede. Le porte verso altri servizi partono da qui, non da dove lavora l'agente."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te muestra cada comando, y pregunta cuando el proyecto lo indica. Las puertas a otros servicios salen de aquí, no de donde trabaja el agente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle vous montre chaque commande, et demande quand le projet le prévoit. Les portes vers d'autres services partent d'ici, pas de là où travaille l'agent."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie zeigt dir jeden Befehl und fragt, wenn das Projekt es vorsieht. Die Türen zu anderen Diensten gehen von hier aus, nicht von dort, wo der Agent arbeitet."
           }
         }
       }
@@ -40813,6 +41625,34 @@
         }
       }
     },
+    "Show the drawing" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra il disegno"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el dibujo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le dessin"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnung einblenden"
+          }
+        }
+      }
+    },
     "Show the program" : {
       "localizations" : {
         "de" : {
@@ -42043,6 +42883,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„ds4flash.gguf“ im ds4-Ordner ist ein Modell und kein Verweis. Verschiebe es und versuche es dann erneut."
+          }
+        }
+      }
+    },
+    "%@ full" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "piena al %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "llena al %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pleine à %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zu %@ voll"
           }
         }
       }

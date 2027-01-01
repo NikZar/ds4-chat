@@ -26,6 +26,7 @@ mac pinned
 mac projectSettings
 mac projects
 mac showsActivity
+mac showsIsolation
 mac showsOtherProjects
 mac showsSidebar
 mac sidebarWidth

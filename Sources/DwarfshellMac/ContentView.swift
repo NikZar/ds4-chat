@@ -229,7 +229,7 @@ struct ActivityLine: View {
         }
     }
 
-    private static func words(_ engine: ChatEngine) -> String? {
+    static func words(_ engine: ChatEngine) -> String? {
         switch engine.activity {
         case .idle, .answering, .confirming, .running: nil
         case .saving: String(localized: "Saving a copy of the project…")
