@@ -8,7 +8,7 @@ reach. So every request can be undone.
 ![The versions of a project](../images/mac/panel-versions.png)
 
 - "Go back to before this request", under your message, puts the files back as they were.
-- "Versions", in the panel on the right, lists the copies.
+- "Versions", in the panel on the right, lists the copies, while the agent works too. "Restore…" waits for the agent to finish.
 - Restoring can be undone too.
 - The latest 20 copies are kept. In an isolated project they take 4 GB at most, and a project over 1 GB is
   not copied.

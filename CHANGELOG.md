@@ -11,6 +11,7 @@ one for new features, the first for changes that break something you rely on. Th
 
 ### Changed
 - The shadow of the cards of the window is cast by a shape behind them. Before, a change anywhere in a card made the system put the whole card together again, and with a model at work the panel could show a broken picture for a moment.
+- "Versions" lists the copies while the agent works too, and shows the new copy as soon as the agent has made it. Before, it showed only a wheel until the agent had finished. "Restore…" still waits for the agent.
 - Each section of the panel of a project has a colour of its own. Its icon takes it when the section is open or under the pointer, and so does its part in the drawing of where the agent works.
 - When a long request fills the chat and its first part becomes a summary, the agent keeps your request word for word, with what you added while it worked, and not only the summary of it. A very long one keeps its start and its end.
 

@@ -128,9 +128,10 @@ struct VersionsView: View {
             }
             if let problem { Label(problem, jelly: .warning).foregroundStyle(.red) }
         }
-        .task(id: busy) {
-            guard !busy else { return }
-            do { all = try await model.places.snapshots(of: project); problem = nil } catch { problem = error.localizedDescription }
+        // Read while the agent works too: the list is only read, and it waits by itself for a copy that is being made.
+        // Again when the agent has made its copy, and when it has finished.
+        .task(id: [busy, model.engine.activity == .saving]) {
+            do { all = try await model.places.snapshots(of: project); problem = nil } catch { if !Task.isCancelled { problem = error.localizedDescription } }
         }
         .restoreDialog($chosen, project: project)
     }
