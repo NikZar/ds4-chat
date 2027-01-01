@@ -1109,10 +1109,13 @@ public final class ChatEngine {
             let start = Compactor.tailStart(Array(c.messages[..<end]), from: c.compaction?.tailStart ?? 0, ctx: ctx)
             let (files, paths) = carriesFiles ? await filesToCarry(c, upTo: end, budget: Compactor.filesBudget(ctx)) : (nil, [])
             try Task.checkCancellation()
+            // A correction just read, or about to be, goes on with the request even after a whole reply.
+            let goesOn = hasCorrection(id) || (c.messages.indices.contains(end) && c.messages[end].correction == true)
+            let request = Compactor.request(c.messages[..<end], before: start, goesOn: goesOn, ctx: ctx)
             summaries.append(SummaryUse(at: end, tokens: written, carried: Tokens.estimate(files ?? ""), files: paths))
             update(id) {
-                $0.compaction = Compaction(summary: summary, tailStart: start, date: Date(), files: files)
-                $0.contextUsed = Tokens.estimate($0.systemPrompt) + Tokens.estimate(Compactor.wrap(summary, files: files)) +
+                $0.compaction = Compaction(summary: summary, tailStart: start, date: Date(), files: files, request: request)
+                $0.contextUsed = Tokens.estimate($0.systemPrompt) + Tokens.estimate(Compactor.wrap(summary, files: files, request: request)) +
                     $0.messages[start..<end].reduce(0) { $0 + $1.estimatedTokens }
             }
             save(id)

@@ -5,6 +5,9 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Changed
+- When a long request fills the chat and its first part becomes a summary, the agent keeps your request word for word, with what you added while it worked, and not only the summary of it. A very long one keeps its start and its end.
+
 ## [0.19.0] - 2026-12-31
 
 ### Added

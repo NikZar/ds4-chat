@@ -44,7 +44,8 @@ A choice only writes its text in the message box: you send it. Why each of these
 
 The small bar under the message box, on the right, shows how full the memory of the chat is; a click shows what fills it. When it is nearly full, the app
 writes a summary of the older part by itself and goes on. You lose nothing in the window: the model
-simply reads the summary in place of the old messages.
+simply reads the summary in place of the old messages. If that happens in the middle of a request, the model also keeps
+the request in your own words, with what you added while it worked; of a very long one, the start and the end.
 
 ## The sidebar
 

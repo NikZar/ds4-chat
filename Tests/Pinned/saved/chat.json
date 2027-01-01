@@ -1,6 +1,7 @@
 {
   "compaction" : {
     "date" : 820000100,
+    "request" : "Make a page with the sales of the year.",
     "summary" : "- The user wants a page with the sales of the year.\n- index.html exists and shows a table.\n- complete",
     "tailStart" : 7
   },

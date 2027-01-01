@@ -70,6 +70,8 @@ import Testing
         let texts: [(String, String)] = [
             ("Asking for the notes that take the place of old messages", Compactor.prompt),
             ("The notes, as the model finds them", Compactor.wrap("- the notes")),
+            ("The notes in the middle of a request", Compactor.wrap("- the notes", request: "Add a chart to the page.")),
+            ("The same with the files used last, which only an experiment adds", Compactor.wrap("- the notes", files: FilePage.text("one\n", path: "a.txt", from: 1, lines: 1, room: .max), request: "Add a chart to the page.")),
             ("The notes with the files used last, which only an experiment adds", Compactor.wrap("- the notes", files: FilePage.text("one\ntwo\n", path: "a.txt", from: 1, lines: 2, room: .max))),
             ("After a reply that went in circles", LoopDetector.note),
             ("To the model that tells the user what a request has led to", Recapper.instructions),

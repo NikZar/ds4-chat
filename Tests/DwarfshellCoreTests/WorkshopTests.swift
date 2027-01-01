@@ -592,4 +592,47 @@ private final class FakeRunner: CommandRunner, @unchecked Sendable {
         #expect(try store.load().conversations.first?.compaction == c.compaction)
         await e.shutdown()
     }
+
+    /// A request that was stopped, then a new one that no longer fits: the old one comes back as not finished, the new one as it is.
+    @Test(.timeLimit(.minutes(1))) func aStoppedRequestDoesNotTakeThePlaceOfTheNext() async throws {
+        let r = FakeRunner()
+        let (e, id, _) = try start(r, "The full list. " + String(repeating: "word ", count: 4200))
+        try await until { e.proposal != nil }
+        e.stop()
+        try await until { idle(e) }
+        #expect(e.conversation(id)?.compaction == nil)
+        e.send("Something else", to: id)
+        try await until { e.proposal != nil }
+        let c = e.conversation(id)!, sent = c.wireMessages(), k = try #require(c.compaction)
+        #expect(k.request?.hasPrefix("The full list. word") == true)
+        #expect(sent[1].text.contains("was not finished yet") && sent[1].text.contains("If the user asks for something else after it, that comes first."))
+        #expect(sent[2].role == "user" && sent[2].text.hasPrefix("Something else"))
+        e.stop()
+        try await until { idle(e) }
+        await e.shutdown()
+    }
+
+    /// To "full" the model answers that the chat is nearly full, so a summary follows each command, and the request has to last through all of them.
+    @Test(.timeLimit(.minutes(1))) func aLongRequestKeepsItsWordsThroughEverySummary() async throws {
+        let r = FakeRunner()
+        // Too long to stay among the latest messages, so what comes back is its start and its end.
+        let asked = "The full list: 5 a page, not 6. " + String(repeating: "word ", count: 4200) + "And in Italian."
+        let (e, id, store) = try start(r, asked)
+        var dates: Set<Date> = []
+        for _ in 0..<2 {
+            try await until { e.proposal != nil }
+            let p = try #require(e.proposal?.id)
+            e.approve(p)
+            try await until { e.proposal != nil && e.proposal?.id != p }
+            let c = e.conversation(id)!, k = try #require(c.compaction)
+            dates.insert(try #require(k.date))
+            #expect(k.request?.hasPrefix("The full list: 5 a page, not 6. word") == true && k.request?.hasSuffix("word And in Italian.") == true && k.summary == "SUMMARY" && k.tailStart > 0)
+            #expect(c.wireMessages()[1].text == Compactor.wrap("SUMMARY", request: k.request))
+            #expect(try store.load().conversations.first?.compaction == k)
+        }
+        #expect(dates.count == 2 && e.alert == nil)
+        e.stop()
+        try await until { idle(e) }
+        await e.shutdown()
+    }
 }

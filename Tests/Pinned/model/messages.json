@@ -4,7 +4,7 @@
     "role" : "system"
   },
   {
-    "content" : "[To save space, the first part of this chat was replaced by these notes.]\n- The user wants a page with the sales of the year.\n- index.html exists and shows a table.\n- complete\n[End of the notes. The latest messages follow in full.]",
+    "content" : "[To save space, the first part of this chat was replaced by these notes.]\n- The user wants a page with the sales of the year.\n- index.html exists and shows a table.\n- complete\n[End of the notes. This request of the user was not finished yet when the notes were written. Here it is in their own words: where the notes say it differently, these words count. The notes say what is already done: go on from there. If the user asks for something else after it, that comes first.]\nMake a page with the sales of the year.\n[End of the request. The latest messages follow in full.]",
     "role" : "user"
   },
   {

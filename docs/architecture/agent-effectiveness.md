@@ -202,7 +202,8 @@ then and is now: `files` had the most summaries, so the real distance from the o
 
 ## The third experiment: the files after a summary
 
-Written on 1 January 2027, before the runs. **Not run yet.**
+Written on 1 January 2027, before the runs. **Not run yet**: the runs to try the exercise found something to fix
+first, told [below](#what-the-first-runs-to-try-the-exercise-found).
 
 **Where the question comes from.** The chats of the second experiment, read again and counted. Most summaries fall
 in the middle of a long request, and after them the model goes on from its instructions and the notes alone:
@@ -260,6 +261,35 @@ the model did not use what it had in front of it.
 48,086 tokens, 9,312 of them written for ten summaries. At each summary between 6,000 and 6,500 tokens of files came back,
 and the chat went on from about 8,000 to 12,000 tokens and not from 2,650. Files were still opened again 35 times. One
 run says that the switch and the counts work, and nothing about whether it helps.
+
+### What the first runs to try the exercise found
+
+On 1 January 2027, with commit `74669da`, on a Mac with M3 Max and 48 GB, with Mistral 5 Nano and 20 minutes a
+request. Of the five runs three are whole; the fourth was stopped during its last request, and the fifth was not started.
+
+| Run | Request 1 | Request 2 | Request 3 | Request 4 | Checks at the end |
+| --- | --- | --- | --- | --- | --- |
+| 1 | done | out of time, 32 of 33 | out of time | out of time | 32 of 67 |
+| 2 | done | out of time | ended without a change | out of time | 17 of 67 |
+| 3 | done | done | out of time | out of time | 33 of 67 |
+| 4 | done | out of time | out of time | stopped | not whole |
+
+*Counted.* No run was solved. In requests 3 and 4 the agent read files between 52 and 231 times each and the chat was
+shortened 4 to 15 times, with one change to a file in all.
+
+*Read in the chats.* The agent opens ten or twenty files, the chat fills before the first change, the summary takes the
+files away, and it opens them again. And after a summary it no longer had the request, only the notes about it:
+in its reasoning it says so once in plain words, and elsewhere guesses what was asked. That this made a run fail is
+not shown.
+
+**What changed because of it.** When a summary falls in the middle of a request, the words of the user now come back beside
+the notes, in every chat and so in both conditions. It was not measured against the app without it: it costs little
+room, and an agent that works on what the user wrote, and not on a retelling, is better to use at equal results. The
+program is no longer the one of these runs, so they cannot go on, and the exercise has to be tried again.
+
+**What is still to decide.** The rules above say: more minutes when requests run out of time, an easier exercise when no
+run is solved. They were written for five runs, and these were stopped after three whole ones, so neither was applied yet. Before
+the next runs it is written here which one is, and why.
 
 **After it.** The search on its own against the three tools, on an exercise it has not seen, as asked above. It
 comes second because it has to be asked of the app as this experiment leaves it.

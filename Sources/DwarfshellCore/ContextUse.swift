@@ -32,7 +32,7 @@ public struct ContextUse: Sendable, Equatable {
         func add(_ k: Kind, _ tokens: Int) { n[k, default: 0] += tokens }
         add(.instructions, Tokens.estimate(c.systemPrompt))
         if c.project != nil, let d = try? JSONSerialization.data(withJSONObject: ToolCall.schemas(light: c.isLight == true, sessions: c.hasSessions == true, files: c.hasFileTools == true, doors: c.doorTools ?? [])) { add(.instructions, (d.count + 2) / 3) }
-        if let s = c.compaction { add(.summary, Tokens.estimate(Compactor.wrap(s.summary))); add(.results, Tokens.estimate(s.files ?? "")) }
+        if let s = c.compaction { add(.summary, Tokens.estimate(Compactor.wrap(s.summary))); add(.results, Tokens.estimate(s.files ?? "")); add(.user, Tokens.estimate(s.request ?? "")) }
         let start = c.compaction?.tailStart ?? 0
         for (i, m) in c.messages.enumerated().dropFirst(start) {
             // A question that failed without any reply never reached the model.

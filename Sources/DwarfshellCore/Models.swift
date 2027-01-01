@@ -154,6 +154,8 @@ public struct Compaction: Codable, Sendable, Equatable {
     /// The files carried over with the notes, as the model reads them. Written once: a later change of the
     /// files does not touch it. Only an experiment writes it, so far: see `ChatEngine.carriesFiles`.
     public var files: String?
+    /// The request under way, in the user's own words, when its message gave way to the notes. Written once.
+    public var request: String?
 }
 
 public struct Conversation: Codable, Identifiable, Sendable, Equatable {
@@ -199,7 +201,7 @@ public struct Conversation: Codable, Identifiable, Sendable, Equatable {
         var out = [WireMessage(role: "system", text: systemPrompt)]
         var start = 0
         if let compaction {
-            out.append(WireMessage(role: "user", text: Compactor.wrap(compaction.summary, files: compaction.files)))
+            out.append(WireMessage(role: "user", text: Compactor.wrap(compaction.summary, files: compaction.files, request: compaction.request)))
             start = compaction.tailStart
         }
         let end = end ?? messages.count

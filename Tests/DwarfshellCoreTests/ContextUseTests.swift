@@ -28,6 +28,8 @@ struct ContextUseTests {
         c.compaction = Compaction(summary: "Notes", tailStart: 3)
         let kinds = Set(ContextUse(c, size: 32_768).parts.map(\.kind))
         #expect(kinds == [.instructions, .summary, .replies])
+        c.compaction?.request = "the words of the user"
+        #expect(ContextUse.estimate(c)[.user] == Tokens.estimate("the words of the user"))
     }
 
     @Test func plainChatsDoNotCountTheReasoning() {
