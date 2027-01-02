@@ -42,6 +42,11 @@ flowchart LR
 - **A link names its site.** The title is the model's words, so the card always shows the site and the whole address, read from the address itself. Only `https`, in plain letters,
   with no name before the site; an address of this Mac only in a light project, where your browser reaches it. The app fetches no title and no preview: nothing leaves until you click,
   and then the address goes to your browser as it is, with whatever the model wrote in it. Read it first.
+- **A link inside the text shows its address too.** Markdown lets the model write words that lead somewhere else. The text shows
+  the address after the words, in brackets, unless the words are the address; letters that look like others appear in their `xn--` form.
+  It opens on a click only if it is `https`, in plain letters and with no name before the site: no `mailto`, no plain `http`,
+  and no address of this Mac, which only a card of a light project opens.
+  Open: the iPhone app still opens the links of the web as the model wrote them, without showing the address.
 - **The plan** is written again by the agent as it goes on. Of each request the chat shows only the latest, and the step in progress turns only while the agent
   is at work. It is the agent's word, not a count of the app: "Activity" says what really ran.
 - **A page as a picture.** In an isolated project the agent can show a page it made, or some HTML: it serves it on localhost, opens it in its browser, and `browser picture page.png` saves what its browser draws, from the

@@ -19,14 +19,23 @@ if [ -z "$(ls -A)" ]; then
     mkdir .workshop
     echo "$definition" > .workshop/agent.yaml
 fi
+# The definition is in the folder where the agent writes, and the agent can turn its own workshop off.
+# Ours and nothing else, as plain files: never a link, which would lead the tool somewhere else.
+ours() {
+    [ -d .workshop ] && [ ! -L .workshop ] && [ "$(ls -A .workshop 2>/dev/null)" = agent.yaml ] &&
+    [ -f .workshop/agent.yaml ] && [ ! -L .workshop/agent.yaml ] && [ "$(cat .workshop/agent.yaml)" = "$definition" ] &&
+    { [ ! -e .workshop.lock ] && [ ! -L .workshop.lock ] || { [ -f .workshop.lock ] && [ ! -L .workshop.lock ]; }; }
+}
 case $(state) in
     Ready) ;;
     Off)
         # Never launch a definition that the agent could have changed. Ours is
         # fine, even when an earlier preparation was interrupted.
-        [ "$(ls .workshop 2>/dev/null)" = agent.yaml ] && [ "$(cat .workshop/agent.yaml)" = "$definition" ] || { echo "The folder already exists but its workshop does not: it must be checked by hand" >&2; exit 5; }
+        ours || { echo "The folder already exists but its workshop does not: it must be checked by hand" >&2; exit 5; }
         "$ws" -p "$dir" launch agent </dev/null ;;
-    Stopped) "$ws" -p "$dir" start agent </dev/null ;;
+    Stopped)
+        ours || { echo "The definition of the workshop was changed from inside: it must be checked by hand" >&2; exit 4; }
+        "$ws" -p "$dir" start agent </dev/null ;;
     *) echo "The workshop is in an unexpected state: $(state)" >&2; exit 4 ;;
 esac
 [ "$(state)" = Ready ] || { echo "The workshop is not ready: $(state)" >&2; exit 4; }

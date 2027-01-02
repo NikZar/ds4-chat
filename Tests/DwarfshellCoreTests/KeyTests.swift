@@ -10,6 +10,18 @@ import Testing
         for bad in ["short", "with a space", "line\nnew1234", "èèèèèèèè"] { #expect(!ProjectKey.isValidValue(bad), "\(bad)") }
     }
 
+    /// A key goes in one header, chosen with it. The ones saved before that went in "Authorization", and are read and written as they were.
+    @Test func aKeyHasItsHeader() throws {
+        let old = try JSONDecoder().decode(ProjectKey.self, from: Data(#"{"name":"A_TOKEN","host":"a.com"}"#.utf8))
+        #expect(old.header == "Authorization" && old == ProjectKey(name: "A_TOKEN", host: "a.com"))
+        let e = JSONEncoder(); e.outputFormatting = .sortedKeys
+        #expect(String(decoding: try e.encode(old), as: UTF8.self) == #"{"host":"a.com","name":"A_TOKEN"}"#)
+        let mine = ProjectKey(name: "A_TOKEN", host: "a.com", header: "X-Api-Key")
+        #expect(try JSONDecoder().decode(ProjectKey.self, from: e.encode(mine)) == mine)
+        for good in ["Authorization", "X-Api-Key", "api-key", "PRIVATE-TOKEN"] { #expect(ProjectKey.isValidHeader(good), "\(good)") }
+        for bad in ["", "Host", "cookie", "Content-Length", "Proxy-Authorization", "Sec-Fetch-Site", "X Api Key", "X-Api-Key:", "Idempotency\nKey", "1abc"] { #expect(!ProjectKey.isValidHeader(bad), "\(bad)") }
+    }
+
     /// The value must not reach the arguments of any process, nor the settings.
     @Test func theValueStaysOut() throws {
         var j = CommandJob("ls", in: "p", limit: 1)

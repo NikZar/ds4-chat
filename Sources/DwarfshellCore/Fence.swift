@@ -25,6 +25,9 @@ struct Fence: Sendable {
         (version 1)
         (deny default)
         (import "system.sb")
+        ; system.sb lets a program ask macOS for any helper service by name, its own too: a helper is started
+        ; by macOS and not by the program, so it would be born outside the fence.
+        (deny mach-lookup (xpc-service-name-prefix ""))
         (allow process-fork)
         (allow process-exec)
         (allow signal (target same-sandbox))

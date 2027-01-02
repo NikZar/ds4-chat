@@ -73,7 +73,8 @@ the page. [How the guardian decides](../architecture/guardian.md) explains what 
 
 Some services want a key, such as a token for an API. In "Keys", in an isolated project, you add one for one
 site. The agent never sees it: its commands get a placeholder, and the guardian puts the real key in its
-place only towards that site, in an authentication header: this is how API tokens travel, while a key that goes
+place only towards that site, in one header of the request: `Authorization`, or the one you write in "Header" if the
+site wants another, such as `X-Api-Key`. This is how API tokens travel, while a key that goes
 in an address, or the password of a database, does not work this way. See [Keys](../architecture/keys.md) for the limits.
 
 ![The keys of a project](../images/mac/isolated-keys.png)

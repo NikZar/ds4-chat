@@ -128,7 +128,7 @@ extension Workshop {
 
         init(_ w: Workshop, _ job: CommandJob, _ question: @escaping SiteQuestion) throws {
             workshop = w; project = job.project; self.question = question
-            let keys = job.keys.map { GuardianRequest.Key(host: $0.key.host, placeholder: job.placeholder($0.key), value: $0.value) }
+            let keys = job.keys.map { GuardianRequest.Key(host: $0.key.host, placeholder: job.placeholder($0.key), value: $0.value, header: $0.key.header) }
             let input = try GuardianRequest.listen(command: job.id, browser: job.browserIsOn, keys: keys).line(for: job.project)
             let p = Subprocess(w.limactl, w.inVM + Workshop.control, input: input, keepsInputOpen: true) { [weak self] in self?.receive($0) }
             lock.withLock { process = p }

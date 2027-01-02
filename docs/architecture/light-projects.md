@@ -29,7 +29,8 @@ flowchart TD
 **The fence.** `sandbox-exec`, which is part of macOS, starts each command with everything forbidden except what
 is listed in `Fence.swift`. The command does not see your other files, the names in your home folder, your Keychain, the other
 programs that are running or the environment of the app. It cannot open programs, control other apps, use `sudo`, start by itself later, listen on a
-port (only a program that stays on can, on one) or look up names on the network. Apple calls `sandbox-exec` deprecated, though macOS itself still relies on
+port (only a program that stays on can, on one), look up names on the network or ask macOS to start a helper service by name: a helper
+is started by macOS, so it would be outside the fence. Apple calls `sandbox-exec` deprecated, though macOS itself still relies on
 the same mechanism. So at each launch, before any command, the app tries to read, write and connect outside a fence: if
 anything passes, light projects stop working instead of working without it.
 

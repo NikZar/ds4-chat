@@ -35,7 +35,7 @@ HOST = re.compile(r"(?=.{4,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9])?\.)+[a-z][
 LOCAL = (".local", ".localhost", ".internal", ".lan", ".home", ".wp", ".arpa", ".test", ".onion")
 READ_LIMIT = 4096   # address and headers together, so that a GET cannot carry much out
 WAIT = 300
-KEY_HEADER = re.compile(r"auth|key|token|secret", re.I)
+REFUSALS_A_MINUTE = 60
 # The places where its author publishes the list, tried in order: one can disappear, as GitHub did in December 2026.
 LISTS = (
     "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/wildcard/tif.medium-onlydomains.txt",
@@ -94,6 +94,7 @@ class Guardian:
         self.who, self.passed, self.browsers = {}, {}, set()
         # Sites whose pages the user opened: until the browser goes off, or for one command.
         self.opened, self.now, self.used, self.parts = {}, {}, {}, {}
+        self.refusals = {}
         self.on = set()   # projects whose browser is on, as the app says and not the workshop
         self.once, self.no, self.waiting, self.listeners, self.asked, self.commands, self.keys = {}, {}, {}, {}, {}, {}, {}
 
@@ -252,6 +253,16 @@ class Guardian:
             # Sending is a wider permission, so the size matters only without it.
             elif not self.allowed(project, host, "send") and len(r.path) + sum(len(k) + len(v) for k, v in r.headers.fields) > READ_LIMIT:
                 why = "address too long for a read"
+        if not why: why, keyed = self.fill(flow), True
+        else: keyed = False
+        if why and keyed:
+            flow.metadata["why"] = why
+            flow.response = http.Response.make(403, (
+                f"Blocked by Dwarfshell ({why}): {r.method} {host}. This key goes only in the header \"{flow.metadata.get('key_header', 'Authorization')}\", "
+                "as its whole value or after one word such as Bearer. The user chose that header in the app. Do not look for a way around it.\n").encode(),
+                {"Content-Type": "text/plain; charset=utf-8", "Connection": "close", "Ds4-Blocked": "1"})
+            self.log(flow)
+            return
         if why:
             flow.metadata["why"] = why
             never = host and self.blocked(project, host)
@@ -268,7 +279,6 @@ class Guardian:
             if why != "part of a page" or (host, level) not in seen: self.log(flow)
             if why == "part of a page": seen.add((host, level))
             return
-        self.fill(flow)
         self.passed.setdefault(flow.client_conn.id, set()).add((host, r.port))
         r.stream = level == "send"
 
@@ -279,28 +289,42 @@ class Guardian:
 
     def fill(self, flow):
         """Puts the real keys in place of what stands for them: only in the
-        headers made for that, encrypted, and to the site of each key."""
+        headers made for that, encrypted, and to the site of each key.
+        Returns why the request must not leave, if a key would go where it can be kept."""
         m, r, used = flow.metadata, flow.request, []
-        for k in self.keys.get(m["project"], []) if r.scheme == "https" else []:
-            if k["host"] != m["host"]: continue
-            fake, real = k["placeholder"].encode(), k["value"].encode()
-            fields = []
-            for name, value in r.headers.fields:
-                if KEY_HEADER.search(name.decode("latin1")):
-                    if fake in value: value = value.replace(fake, real); used.append(real)
-                    elif value[:6].lower() == b"basic ":
-                        try: plain = b64decode(value[6:])
-                        except ValueError: plain = b""
-                        if fake in plain:
-                            coded = b64encode(plain.replace(fake, real))
-                            value = b"Basic " + coded; used += [real, coded]
-                fields.append((name, value))
-            r.headers.fields = tuple(fields)
+        keys = [(k["placeholder"].encode(), k["value"].encode(), k.get("header", "Authorization").lower().encode())
+                for k in self.keys.get(m["project"], []) if k["host"] == m["host"]] if r.scheme == "https" else []
+        if not keys: return None
+        def basic(value):
+            if value[:6].lower() != b"basic ": return None
+            try: return b64decode(value[6:])
+            except ValueError: return b""
+        fields = []
+        for name, value in r.headers.fields:
+            plain = basic(value)
+            # Only in the header the user chose for the key. Anywhere else the request stops, and says which header it is:
+            # a site may keep what it finds in another one, and the agent learns where the key goes.
+            held = [(f, v, h) for f, v, h in keys if f in (value if plain is None else plain)]
+            for f, v, h in held:
+                if h != name.lower(): m["key_header"] = h.decode(); return "a key outside its header"
+            mine = [(f, v) for f, v, h in held]
+            if mine and plain is not None:
+                for f, v in mine: plain = plain.replace(f, v); used.append(v)
+                coded = b64encode(plain); value = b"Basic " + coded; used.append(coded)
+            elif mine:
+                # The whole credential, or a word and the credential: never a piece of a longer text.
+                f, v = mine[0]
+                if len(mine) > 1 or value.count(f) != 1 or not re.fullmatch(rb"(?:[A-Za-z][\w-]* )?" + re.escape(f), value.strip()):
+                    m["key_header"] = name.decode("latin1"); return "a key inside a longer value"
+                value = value.replace(f, v); used.append(v)
+            fields.append((name, value))
+        r.headers.fields = tuple(fields)
         if used:
             # A compressed or partial answer could carry the key unrecognized.
             r.headers["accept-encoding"] = "identity"
             for h in ("range", "if-range"): r.headers.pop(h, None)
             m["used"] = sorted(set(used), key=len, reverse=True)
+        return None
 
     def mask(self, used):
         """Hides keys that a site repeats in its answer. Same length, so that
@@ -350,12 +374,20 @@ class Guardian:
     def log(self, flow, status=None):
         m = flow.metadata
         if "project" not in m: return
+        why = m.get("why", "allowed")
+        if why != "allowed":
+            # A refusal costs nothing to who asks: a stream of them would push out of the log what did leave.
+            now = time.time(); start, count = self.refusals.get(m["project"], (now, 0))
+            if now - start >= 60: start, count = now, 0
+            self.refusals[m["project"]] = (start, count + 1)
+            if count > REFUSALS_A_MINUTE: return
+            if count == REFUSALS_A_MINUTE: why = "many refused requests"
         p = os.path.join(HOME, "log", m["project"] + ".jsonl")
         os.makedirs(os.path.dirname(p), mode=0o700, exist_ok=True)
         if os.path.exists(p) and os.path.getsize(p) > 5 << 20: os.replace(p, p + ".1")
         with open(p, "a") as f:
             f.write(json.dumps({"t": round(time.time(), 1), "host": m["host"], "method": flow.request.method, "path": m["path"][:500],
-                                "outcome": m.get("why", "allowed"), "status": status, "command": m["command"]}) + "\n")
+                                "outcome": why, "status": status, "command": m["command"]}) + "\n")
 
     def recent(self, name, most=400):
         try:
@@ -363,11 +395,14 @@ class Guardian:
                 f.seek(max(0, os.path.getsize(f.name) - (1 << 20)))
                 rows = f.read().split(b"\n")
         except FileNotFoundError: return []
-        out = []
-        for r in rows[-most - 1:]:
-            try: out.append(json.loads(r))
-            except ValueError: pass
-        return out
+        # What left and what was refused are counted apart, so that refusals cannot hide what left.
+        out, left = [], {True: most, False: most // 2}
+        for r in reversed(rows):
+            try: o = json.loads(r)
+            except ValueError: continue
+            went = o.get("outcome") == "allowed"
+            if left[went]: left[went] -= 1; out.append(o)
+        return out[::-1]
 
     # The app, through a socket that only root can open
 
@@ -458,7 +493,8 @@ class Guardian:
         self.listeners[name] = writer
         self.asked[name] = 0
         self.commands[name] = str(o.get("command", ""))[:64]
-        self.keys[name] = [k for k in o.get("keys", []) if clean(k["host"]) == k["host"] and len(k["placeholder"]) > 30 and re.fullmatch(r"[!-~]{8,4096}", k["value"])]
+        self.keys[name] = [k for k in o.get("keys", []) if clean(k["host"]) == k["host"] and len(k["placeholder"]) > 30 and re.fullmatch(r"[!-~]{8,4096}", k["value"])
+                           and re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{0,63}", k.get("header", "Authorization"))]
         self.forget(name)
         if o.get("browser") is True: self.on.add(name)
         else: self.on.discard(name); self.opened.pop(name, None)

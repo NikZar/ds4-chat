@@ -1659,6 +1659,62 @@
         }
       }
     },
+    "a key inside a longer value" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una chiave dentro un valore più lungo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una clave dentro de un valor más largo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "une clé à l'intérieur d'une valeur plus longue"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ein Schlüssel innerhalb eines längeren Werts"
+          }
+        }
+      }
+    },
+    "a key outside its header" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una chiave fuori dalla sua intestazione"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una clave fuera de su cabecera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "une clé hors de son en-tête"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ein Schlüssel außerhalb seines Headers"
+          }
+        }
+      }
+    },
     "A larger context uses more memory." : {
       "localizations" : {
         "it" : {
@@ -1683,6 +1739,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein größerer Kontext braucht mehr Speicher."
+          }
+        }
+      }
+    },
+    "A long command: scroll to read all of it" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un comando lungo: scorri per leggerlo tutto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un comando largo: desplázate para leerlo entero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une commande longue : faites défiler pour la lire en entier"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein langer Befehl: scrollen, um ihn ganz zu lesen"
           }
         }
       }
@@ -6465,6 +6549,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wachstum"
+          }
+        }
+      }
+    },
+    "Header" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intestazione"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabecera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En-tête"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header"
           }
         }
       }
@@ -19687,40 +19799,6 @@
         }
       }
     },
-    "only for %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "only for %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "solo per %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "solo para %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "uniquement pour %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nur für %@"
-          }
-        }
-      }
-    },
     "port not allowed" : {
       "localizations" : {
         "en" : {
@@ -19921,6 +19999,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "die Kopie ist fehlgeschlagen"
+          }
+        }
+      }
+    },
+    "The definition of the workshop was changed from inside: it must be checked by hand" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La definizione del workshop è stata cambiata dall'interno: va controllata a mano"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La definición del workshop se cambió desde dentro: hay que revisarla a mano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La définition du workshop a été modifiée de l'intérieur : elle doit être vérifiée à la main"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Definition des Workshops wurde von innen geändert: Sie muss von Hand geprüft werden"
           }
         }
       }
@@ -25301,6 +25407,34 @@
         }
       }
     },
+    "only for %@, in the header %@" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo per %1$@, nell'intestazione %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo para %1$@, en la cabecera %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uniquement pour %1$@, dans l'en-tête %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nur für %1$@, im Header %2$@"
+          }
+        }
+      }
+    },
     "Open the web" : {
       "localizations" : {
         "en" : {
@@ -27569,6 +27703,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwalten"
+          }
+        }
+      }
+    },
+    "many refused requests" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "molte richieste rifiutate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "muchas solicitudes rechazadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de nombreuses requêtes refusées"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "viele abgelehnte Anfragen"
           }
         }
       }
@@ -35539,6 +35701,34 @@
         }
       }
     },
+    "Write the header like Authorization or X-Api-Key" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi l'intestazione come Authorization o X-Api-Key"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe la cabecera como Authorization o X-Api-Key"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrivez l'en-tête comme Authorization ou X-Api-Key"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibe den Header wie Authorization oder X-Api-Key"
+          }
+        }
+      }
+    },
     "Write the request to the agent" : {
       "localizations" : {
         "it" : {
@@ -43217,6 +43407,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Anleitung von ds4 nennt es für Macs mit %lld GB Arbeitsspeicher: Hier startet es vielleicht nicht."
+          }
+        }
+      }
+    },
+    "The header of a request where the site wants the key, such as Authorization or X-Api-Key. The key is put only there." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'intestazione della richiesta in cui il sito vuole la chiave, come Authorization o X-Api-Key. La chiave viene messa solo lì."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cabecera de la solicitud donde el sitio quiere la clave, como Authorization o X-Api-Key. La clave se pone solo ahí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'en-tête de la requête où le site attend la clé, comme Authorization ou X-Api-Key. La clé n'est mise que là."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Header der Anfrage, in dem die Website den Schlüssel erwartet, etwa Authorization oder X-Api-Key. Der Schlüssel wird nur dort eingesetzt."
           }
         }
       }

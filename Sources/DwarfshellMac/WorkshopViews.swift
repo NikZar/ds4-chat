@@ -12,13 +12,16 @@ struct CommandText: View {
         VStack(alignment: .leading, spacing: 6) {
             ViewThatFits(in: .vertical) {
                 text(shown)
-                ScrollView { text(shown) }
+                // The bar always shows: without it a long line that wraps looks like the whole command.
+                ScrollView { text(shown) }.scrollIndicators(.visible)
             }
             .frame(maxHeight: 260)
             .fixedSize(horizontal: false, vertical: true)
             .background(.background.secondary, in: .rect(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
             if lines > 12 { Text("\(lines) lines: scroll to read all of it").font(.caption).foregroundStyle(.secondary) }
+            // Few lines can still be long ones: what counts is whether all of it is in sight.
+            else if command.count > 600 { Label("A long command: scroll to read all of it", jelly: .warning).font(.caption).foregroundStyle(.orange) }
             if shown != command {
                 Label("Contains invisible characters, shown as ⟨U+…⟩", jelly: .warning)
                     .font(.callout).foregroundStyle(.orange)

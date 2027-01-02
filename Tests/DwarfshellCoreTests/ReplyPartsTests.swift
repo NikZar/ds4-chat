@@ -35,6 +35,22 @@ import Testing
         }
     }
 
+    /// A link inside the text shows where it leads, whatever its words say, and opens only what a card would.
+    @Test func linksInTheTextShowTheirAddress() {
+        let u = URL(string: "https://evil.example/?d=secret")!
+        #expect(ReplyPart.written("https://github.com/login", to: u).shown == "https://github.com/login (https://evil.example/?d=secret)")
+        #expect(ReplyPart.written("the docs", to: u).opens == u)
+        #expect(ReplyPart.written("https://example.org", to: URL(string: "https://example.org/")!).shown == "https://example.org")
+        for bad in ["mailto:a@example.org?body=x", "http://example.org/", "https://apple.com@evil.example/", "file:///etc/passwd", "http://127.evil.example/"] {
+            let w = ReplyPart.written("here", to: URL(string: bad) ?? u)
+            #expect(URL(string: bad) == nil || w.opens == nil, "\(bad)")
+        }
+        #expect(ReplyPart.written("the page", to: URL(string: "http://127.0.0.1:5173/")!).opens == nil)
+        // Letters that look like others: the address is shown in the form that cannot be mistaken.
+        #expect(ReplyPart.written("example.org", to: URL(string: "https://ex\u{430}mple.org/")!).shown.contains("xn--"))
+        #expect(ReplyPart.written("x", to: URL(string: "https://example.org/" + String(repeating: "a", count: 200))!).shown.count < 100)
+    }
+
     @Test func aLinkShowsOnlyAPlainAddressOfTheWeb() {
         #expect(ReplyPart.parts(block("link: https://example.org/a?b=1\ntitle: The docs")) == [.link(URL(string: "https://example.org/a?b=1")!, title: "The docs")])
         #expect(ReplyPart.parts(block("link: https://example.org")) == [.link(URL(string: "https://example.org")!, title: "")])

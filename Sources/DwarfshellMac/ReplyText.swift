@@ -117,9 +117,9 @@ final class ReplyTextView: NSTextView, NSTextViewDelegate {
         if all.indices.contains(b.tag) { DwarfshellMac.copy(all[b.tag]) }
     }
 
-    /// The model writes the links: open only the web and mail, never a file.
+    /// The model writes the links: open only what a link card would, and the text already shows where it leads.
     func textView(_: NSTextView, clickedOnLink link: Any, at _: Int) -> Bool {
-        guard let u = link as? URL, ["http", "https", "mailto"].contains(u.scheme?.lowercased() ?? "") else { return true }
+        guard let u = link as? URL, ReplyPart.address(u.absoluteString, local: false) != nil else { return true }
         NSWorkspace.shared.open(u)
         return true
     }
@@ -300,8 +300,13 @@ final class LineBlock: BoxBlock {
             if intent.contains(.emphasized) { f = NSFontManager.shared.convert(f, toHaveTrait: .italicFontMask) }
             var a: [NSAttributedString.Key: Any] = [.font: f, .foregroundColor: NSColor.labelColor]
             if intent.contains(.strikethrough) { a[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
-            if let u = run.link { a[.link] = u }
-            out.append(NSAttributedString(string: String(parsed[run.range].characters), attributes: a))
+            var words = String(parsed[run.range].characters)
+            if let u = run.link {
+                let w = ReplyPart.written(words, to: u)
+                words = w.shown
+                if let o = w.opens { a[.link] = o }
+            }
+            out.append(NSAttributedString(string: words, attributes: a))
         }
         return out
     }

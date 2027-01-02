@@ -229,15 +229,28 @@ private actor Questions {
         j.keys = [KeyGrant(key: ProjectKey(name: "TEST_KEY", host: site), value: value)]
         return await w.run(j) { _ in .once }.output
     }
-    async let a = run("echo \"$TEST_KEY\"; curl -s -m 30 -H \"Authorization: Bearer $TEST_KEY\" -H \"X-Other: $TEST_KEY\" https://\(site)/headers")
+    async let a = run("echo \"$TEST_KEY\"; curl -s -m 30 -H \"Authorization: Bearer $TEST_KEY\" https://\(site)/headers")
     let first = await a
     check("the command sees only a stand-in", first.hasPrefix("ds4key_TEST_KEY_") && !first.contains(value), first)
     check("the site gets the key, its answer is masked", first.contains("Bearer \(stars)"), first)
-    check("only in headers made for keys", first.contains("\"X-Other\": \"ds4key_"), "")
     let basic = await run("curl -s -m 30 --compressed -u \"io:$TEST_KEY\" https://\(site)/headers")
     check("also as a password", basic.contains("Basic ****") && !basic.contains(Data("io:\(value)".utf8).base64EncodedString()), basic)
     let elsewhere = await run("curl -s -m 30 -H \"Authorization: Bearer $TEST_KEY\" https://\(other)/headers; curl -s -m 30 -H \"Authorization: Bearer $TEST_KEY\" http://\(site)/headers")
     check("not to another site, nor unencrypted", elsewhere.components(separatedBy: "Bearer ds4key_").count == 3 && !elsewhere.contains(stars), elsewhere)
+    // A key goes only in the header the user chose, alone and whole: a site keeps some headers, and shows them to whoever owns the account in use.
+    let kept = await run("curl -s -m 30 -H \"Authorization: Bearer $TEST_KEY\" -H \"Idempotency-Key: $TEST_KEY\" https://\(site)/headers")
+    check("not in another header, and the refusal names the right one", kept.contains("Blocked by Dwarfshell") && kept.contains("\"authorization\"") && !kept.contains(stars), kept)
+    let inside = await run("curl -s -m 30 -H \"Authorization: note=$TEST_KEY;x\" https://\(site)/headers")
+    check("not inside a longer value", inside.contains("Blocked by Dwarfshell") && !inside.contains(stars), inside)
+    func named(_ s: String) async -> String {
+        var j = CommandJob(s, in: project, limit: 6000)
+        j.keys = [KeyGrant(key: ProjectKey(name: "TEST_KEY", host: site, header: "X-Api-Key"), value: value)]
+        return await w.run(j) { _ in .once }.output
+    }
+    let own = await named("curl -s -m 30 -H 'Authorization: Bearer somebody-else' -H \"X-Api-Key: $TEST_KEY\" -H 'Idempotency-Key: abc' https://\(site)/headers")
+    check("in the header chosen for it, beside others", own.contains("\"X-Api-Key\": \"\(stars)\"") && own.contains("Bearer somebody-else"), own)
+    let wrong = await named("curl -s -m 30 -H \"Authorization: Bearer $TEST_KEY\" https://\(site)/headers")
+    check("and then not in the usual one", wrong.contains("Blocked by Dwarfshell") && wrong.contains("\"x-api-key\"") && !wrong.contains(stars), wrong)
     // This site compresses its answer even when asked not to.
     let packed = await run("for p in gzip deflate brotli; do curl -s -m 30 --compressed -H \"Authorization: Bearer $TEST_KEY\" https://\(site)/$p | tr -d '\\n' | cut -c1-300; echo; done")
     check("not in a compressed answer either", !packed.contains(value) && packed.components(separatedBy: "compressed answer").count == 4, packed)

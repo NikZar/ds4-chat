@@ -18,6 +18,12 @@ final class LightPlace {
 }
 
 @Suite struct FenceTests {
+    /// The rules of macOS that the fence starts from let a program ask for any helper service by name.
+    /// A helper is started by macOS, outside the fence: the refusal must come after those rules, or they win.
+    @Test func refusesHelperServices() throws {
+        let p = Fence.profile, base = try #require(p.range(of: "(import \"system.sb\")")), no = try #require(p.range(of: "(deny mach-lookup (xpc-service-name-prefix \"\"))"))
+        #expect(base.upperBound <= no.lowerBound)
+    }
     @Test func passesItsOwnTest() { #expect(Fence.test(in: FileManager.default.temporaryDirectory)) }
 
     @Test func worksInTheFolder() async throws {

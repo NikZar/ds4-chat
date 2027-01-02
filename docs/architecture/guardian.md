@@ -86,3 +86,5 @@ the proxy, have no network.
 guardian limits address and headers of each read to 4 KB, but not the number of reads: an allowed site
 must be considered a possible way out. If the guardian or the VM had a flaw, the box would no longer
 be closed.
+
+**The log.** Every request that leaves is written down when its answer ends, and every refusal when it is refused. A refusal costs nothing to who asks, so a project gets sixty lines of them a minute and then one that says there were many; the app asks for the latest 400 requests that left and the latest 200 that did not, counted apart. The file keeps one older generation of 5 MB.

@@ -172,11 +172,22 @@ public enum ReplyPart: Equatable, Sendable {
 
     /// An address the user may open in their own browser. Plain letters only, so that its site reads as it is, and
     /// no name before the site, which would read as one. An address of this Mac only where the user's browser reaches it.
-    static func address(_ s: String, local: Bool) -> URL? {
+    public static func address(_ s: String, local: Bool) -> URL? {
         guard s.count <= longestAddress, s.unicodeScalars.allSatisfy({ $0.value > 32 && $0.value < 127 }), let u = URL(string: s), let c = URLComponents(string: s),
               let scheme = c.scheme?.lowercased(), let host = c.host?.lowercased(), !host.isEmpty, c.user == nil, c.password == nil else { return nil }
-        let isLocal = host == "localhost" || host.hasSuffix(".localhost") || host == "::1" || host == "[::1]" || host.hasPrefix("127.")
+        let isLocal = host == "localhost" || host.hasSuffix(".localhost") || host == "::1" || host == "[::1]" || host == "127.0.0.1"
         return (isLocal ? local && scheme == "http" : scheme == "https" && host.contains(".")) ? u : nil
+    }
+
+    /// A link the model wrote inside its text: the words are its own, and so is where they lead. What is shown
+    /// always has the address, so the words cannot stand for another place; an address that a card would not
+    /// open is not a link here either, only text. An address of this Mac never opens from the text: the text does not
+    /// know whether your browser reaches it, as a card of a light project does.
+    public static func written(_ words: String, to target: URL) -> (shown: String, opens: URL?) {
+        let whole = target.absoluteString, opens = address(whole, local: false)
+        let said = words.trimmingCharacters(in: .whitespaces)
+        if said == whole || said + "/" == whole { return (words, opens) }
+        return ("\(words) (\(whole.count > 90 ? whole.prefix(89) + "…" : whole))", opens)
     }
 
     /// "chart:" and a title, perhaps "kind:" and "unit:", then a line for each number: its label, a colon, the number.

@@ -19,7 +19,7 @@ enum GuardianRequest {
     /// Stays open while a command runs: the guardian asks through it. Each key travels with what the command sees in its place.
     case listen(command: String, browser: Bool, keys: [Key])
 
-    struct Key: Encodable { var host, placeholder, value: String }
+    struct Key: Encodable { var host, placeholder, value, header: String }
 
     private enum Name: String, CodingKey { case op, project, host, on, level, subsites, trust, web, choice, page, command, browser, keys }
 

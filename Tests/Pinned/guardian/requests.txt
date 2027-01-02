@@ -19,5 +19,5 @@
 {"op":"web","project":"site","web":"chosen"}
 {"op":"web","project":"site","web":"open"}
 {"op":"log","project":"site"}
-{"browser":true,"command":"0000-aaaa","keys":[{"host":"api.example.com","placeholder":"ds4key_TOKEN_0000aaaa","value":"secret"}],"op":"listen","project":"site"}
+{"browser":true,"command":"0000-aaaa","keys":[{"header":"Authorization","host":"api.example.com","placeholder":"ds4key_TOKEN_0000aaaa","value":"secret"}],"op":"listen","project":"site"}
 {"browser":false,"command":"0000-aaaa","keys":[],"op":"listen","project":"site"}

@@ -29,7 +29,8 @@ on the Mac is replaced. If a name already exists in the project, the app asks fi
 
 Limits: the agent can become root in the workshop and start separate services, which "Stop" does not
 close: for those you need `workshop stop agent` in the VM. It can also change `.workshop` and `.git`: in
-the VM, do not run `workshop refresh` or `git` on an existing project without looking at them first. The
+the VM, do not run `workshop refresh` or `git` on an existing project without looking at them first. The app itself
+starts a workshop, new or turned off, only if `.workshop` holds the definition it wrote and nothing else, as plain files. The
 VM stays on when the app closes: `limactl stop dwarfshell-linux`.
 
 The same steps from the terminal: `workshop/prepare-environment.sh dwarfshell-linux NAME`. Without `NAME` it prepares only the VM.

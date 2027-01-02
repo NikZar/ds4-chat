@@ -5,6 +5,15 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Security
+- In a light project, a program can no longer ask macOS to start a helper service by name. macOS starts a helper by itself, so one made by the agent could have been born outside the fence. Whether that could be done was not tried; the way is closed.
+- A key goes in one header, which you choose with it in "Keys": `Authorization` unless you write another. The guardian refuses a request that carries the placeholder in any other header or inside a longer value, and tells the agent which header is the right one. Before, the agent chose the header, and a command could have left your key where somebody else's account on the same service would show it. Keys you already have keep working in `Authorization`.
+- A link inside the text of a reply shows its address after its words, and opens only an `https` address: no `mailto`, no plain `http`, no address of this Mac. Before, the words could name one site and lead to another, with data in the address.
+- A stream of refused requests can no longer empty the log of the sites: refusals are limited to sixty lines a minute for each project, and "Activity" counts what left apart from what was refused.
+- A workshop that was turned off starts again only with the definition the app wrote. Before, this was checked only for a new one.
+- The card that asks to run a command always shows its scroll bar, and warns when a command of few lines is a long one.
+- An address that only starts with `127.` is no longer taken for this Mac.
+
 ## [0.21.0] - 2027-01-02
 
 ### Added

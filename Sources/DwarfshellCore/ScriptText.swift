@@ -32,6 +32,9 @@ public enum ScriptText {
         case "not encrypted": String(localized: "not encrypted")
         case "no answer": String(localized: "no answer")
         case "too many questions": String(localized: "too many questions")
+        case "a key inside a longer value": String(localized: "a key inside a longer value")
+        case "a key outside its header": String(localized: "a key outside its header")
+        case "many refused requests": String(localized: "many refused requests")
         // add-browser.sh
         case "Downloading the browser": String(localized: "Downloading the browser")
         case "Adding the libraries it needs": String(localized: "Adding the libraries it needs")
@@ -48,6 +51,7 @@ public enum ScriptText {
         case "The workshop does not answer": String(localized: "The workshop does not answer")
         case "The site control does not start": String(localized: "The site control does not start")
         case "The folder already exists but its workshop does not: it must be checked by hand": String(localized: "The folder already exists but its workshop does not: it must be checked by hand")
+        case "The definition of the workshop was changed from inside: it must be checked by hand": String(localized: "The definition of the workshop was changed from inside: it must be checked by hand")
         case "The network is not isolated: run prepare-vm.sh": String(localized: "The rules that isolate the network are not active")
         default: withName(s)
         }
