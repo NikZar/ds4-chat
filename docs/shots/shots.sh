@@ -66,9 +66,14 @@ defaults delete "$id" >/dev/null 2>&1 || true
 grep -q "SHOTS done" "$root/log" || { rm -rf "$demo"; echo "The pictures were not made: see $root/log"; exit 1; }
 
 mkdir -p docs/images/mac
+rm -rf "$root/checks"
 for f in "$work"/out/*.png; do
-  # Half the points of a Retina screen are enough on a page, and a third of the bytes.
-  sips -Z 1800 "$f" --out "docs/images/mac/$(basename "$f")" >/dev/null
+  case "$(basename "$f")" in
+    # Asked with DWARFSHELL_SHOTS_CHECKS=1: pictures to look at after a change, not for the guide. That run makes only these.
+    check-*) mkdir -p "$root/checks"; cp "$f" "$root/checks/" ;;
+    # Half the points of a Retina screen are enough on a page, and a third of the bytes.
+    *) [ -n "${DWARFSHELL_SHOTS_CHECKS:-}" ] || sips -Z 1800 "$f" --out "docs/images/mac/$(basename "$f")" >/dev/null ;;
+  esac
 done
 rm -rf "$demo"
 ls docs/images/mac

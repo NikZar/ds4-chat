@@ -82,6 +82,30 @@ enum Shots {
             try await shot("panel-\(s.rawValue)")
         }
         m.show(.activity)
+        // Not for the guide: how the panel stands in lower windows, to look at after a change of its layout. Then nothing else is made.
+        if env["DWARFSHELL_SHOTS_CHECKS"] != nil {
+            try await check("check-activity")
+            window?.setFrame(NSRect(origin: NSPoint(x: 60, y: 60), size: size), display: true)
+            // With the screen locked the window comes here wider than asked. After this one jump a reply was seen one line short,
+            // and whole after the next change of size: look at it here.
+            try await check("check-activity-narrower")
+            for height in [720.0, 640, 480] {
+                window?.setFrame(NSRect(origin: NSPoint(x: 60, y: 60), size: NSSize(width: size.width, height: height)), display: true)
+                try await check("check-low-\(Int(height))")
+            }
+            m.show(.programs)
+            try await check("check-low-programs")
+            // The window of a section, opened as its button does.
+            window?.setFrame(NSRect(origin: NSPoint(x: 60, y: 60), size: size), display: true)
+            Pictured.shared.opens = true
+            try await until(20, "the window of the section") { other != nil }
+            try await check("check-window-programs", of: other)
+            other?.close()
+            // A site that was blocked, handed over from "Activity" to the field of "Sites".
+            m.showSites(adding: "example.org")
+            try await check("check-sites-handed")
+            return
+        }
         try await ask(m, "How big is each photo?")
         try await shot("hero")
         m.appearance = .dark
@@ -162,6 +186,7 @@ enum Shots {
 
     // MARK: The picture
 
+    private static var other: NSWindow? { NSApp.windows.first { $0.identifier?.rawValue.hasPrefix(SectionWindow.id) == true && $0.isVisible } }
     private static var window: NSWindow? { NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("main") == true && $0.isVisible } }
 
     private typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
@@ -171,6 +196,17 @@ enum Shots {
 
     private static func image(of w: NSWindow, shadow: Bool) -> CGImage? {
         capture?(.null, 1 << 3, UInt32(w.windowNumber), shadow ? 0 : 1)?.takeRetainedValue()
+    }
+
+    /// What the window holds, drawn by the app itself and not taken from the screen: plainer than a picture of the window, with no
+    /// shadow and no see-through parts, but it comes out also with the screen locked.
+    private static func check(_ name: String, of w: NSWindow? = nil) async throws {
+        try await pause(1.2)
+        guard let view = (w ?? window)?.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { throw Failure("no view for \(name)") }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        guard let png = rep.representation(using: .png, properties: [:]) else { throw Failure("no file for \(name)") }
+        try png.write(to: out.appending(path: "\(name).png"))
+        print("SHOTS \(name) \(rep.pixelsWide)x\(rep.pixelsHigh)")
     }
 
     /// Saves the window as it is now, with a sheet over it if there is one.
