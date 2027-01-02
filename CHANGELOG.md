@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.24.0] - 2027-01-02
+
 ### Added
 - Drag the drawing of a project to the side to turn it, all the way around. It stays as you leave it, the names find their place, and an arrow takes it back to the first view. The workshop is now a box of glass, so what is in it shows from every side.
 

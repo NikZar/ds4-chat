@@ -242,7 +242,8 @@ private final class SessionRunner: CommandRunner, @unchecked Sendable {
         try FileManager.default.createDirectory(atPath: p.folder + "/m", withIntermediateDirectories: true)
         for n in ["fsevents", "other"] { try Data(n.utf8).write(to: URL(filePath: p.folder + "/m/\(n).node")) }
         let s = try await m.startSession(CommandJob(c, in: "test", limit: 1000)) { log.append($0) }
-        #expect(await until { s.ended })
+        // The last line can come a moment after the end.
+        #expect(await until { s.ended && log.latest(1000).hasSuffix("other1\n") })
         #expect(log.latest(1000).contains("not permitted") && log.latest(1000).hasSuffix("other1\n"), "\(log.latest(1000))")
         _ = await s.stop()
         #expect(await m.run(CommandJob(c, in: "test", limit: 1000), question: nil).output == "fseventsother\n")
