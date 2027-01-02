@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.21.0] - 2027-01-02
+
 ### Added
 - The rows of "Activity" lead somewhere. A command opens on what it answered, as the model read it. A site opens "Sites", and one that was blocked is written in the field there, for you to allow or not. A changed file is chosen in "Files".
 - "Programs" finds the lines with the words you write, and "Save…" writes what a program wrote in a text file. Under a program of an isolated project it says why your browser cannot open it, with a button that writes the request for the agent.
