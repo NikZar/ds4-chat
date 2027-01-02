@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.22.0] - 2027-01-02
+
 ### Security
 - In a light project, a program can no longer ask macOS to start a helper service by name. macOS starts a helper by itself, so one made by the agent could have been born outside the fence. Whether that could be done was not tried; the way is closed.
 - A key goes in one header, which you choose with it in "Keys": `Authorization` unless you write another. The guardian refuses a request that carries the placeholder in any other header or inside a longer value, and tells the agent which header is the right one. Before, the agent chose the header, and a command could have left your key where somebody else's account on the same service would show it. Keys you already have keep working in `Authorization`.
