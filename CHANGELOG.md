@@ -5,6 +5,8 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+## [0.23.0] - 2027-01-02
+
 ### Changed
 - In the sidebar an icon takes its colours under the pointer too, not only when what it stands for is open: the chats, the projects, the pinned ones, the pages of the settings, and the button of the settings.
 - The pages of the settings are made of one kind of row: a title, a line that says what it does, one command on the right. Every group has a title, notes and warnings have one form each, and "App status" has the same rows as the others.
