@@ -13,7 +13,7 @@ struct HealthSettings: View {
             Section { summary }
             Section("Chat") {
                 VStack(alignment: .leading, spacing: 18) {
-                    EngineSteps()
+                    EngineSteps(tellsLimits: true)
                     if model.setupStatus.engine != .ready { TerminalButton() }
                 }
                 .padding(.vertical, 6)

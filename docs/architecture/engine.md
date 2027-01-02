@@ -7,6 +7,27 @@ The app uses the ds4 folder chosen in the settings, or one with its model in a `
 a model the first steps open again. It starts the server on a free local port and closes it when it quits, even after a crash.
 Only one ds4 can run at a time.
 
+## Who can use the model
+
+`ds4-server` listens on `127.0.0.1`, which every program of the Mac reaches, and a page open in a browser too. They cannot
+read the chats, which are not there, but they can use the model or keep it busy. Nothing put in front of the server closes
+that: its own port stays open behind. So the closing is asked of `ds4-server` itself, with an option proposed to ds4,
+`--api-key-file`: with it the server answers only the requests that carry the key of the file.
+
+| Step | How |
+| --- | --- |
+| Does this ds4 have the option? | `ServerKey.isKnown` looks for its name among the bytes of the program. Nothing is run to find out |
+| The key | 32 random bytes, new at each start of the model, in a file of the temporary folder that only the user reads. Not among the arguments, which every user of the Mac can list |
+| The file | Deleted as soon as the server says it listens: ds4 reads it once, before that |
+| The requests | `ChatClient` sends the key with each one, in `Authorization: Bearer` and in `x-api-key`: the option is a proposal, and the ds4 that arrives may read only one of the two |
+| A key that is refused | The model does not start, and the reason says that `ds4-server` refused the key it was started with |
+| Is it closed? | Before saying so, `ServerController` sends a request without the key and sees it refused: `isKeyed` |
+| A ds4 without the option | The model starts as before, and the status page says under "Ready" that other programs can use it; the first steps do not, since there is nothing to do about it there. `dwarfshell-check` says it too |
+| A key that cannot be written | The model does not start: a ds4 that could be closed is never started open |
+
+The key stops web pages, apps that macOS keeps in a sandbox and the other users of the Mac. It does not stop a program that
+runs as the same user: that one can read the memory and the files of the app, chats included.
+
 ## The techniques of ds4-agent
 
 | Technique | Here |

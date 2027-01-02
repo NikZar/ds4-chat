@@ -17,6 +17,7 @@ Open "Help", "Check the Status": it shows what is missing and what to do.
 | No command runs in a light project | The app tests the fence of macOS at each launch: if the test fails, nothing runs, and the chat says so. Quit the app and open it again |
 | A program says that its port is in use | In a light project a running program can listen only on the port in `PORT`: Vite needs `--strictPort` |
 | The iPhone does not find the Mac | Allow the local network on both, and keep the Mac awake with Dwarfshell open |
+| In the status page, under "Ready": "Other programs on this Mac can use the model too" | Nothing is broken. The ds4 in use cannot ask who calls it for a key, so a program on your Mac, or a page open in your browser, could use the model or keep it busy; they cannot read your chats. With a ds4 that has the option `--api-key-file` the app closes this by itself, and the line goes away |
 
 Problems while building from the source are in [Building](../development/building.md).
 

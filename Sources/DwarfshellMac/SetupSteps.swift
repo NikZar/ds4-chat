@@ -8,6 +8,9 @@ struct EngineSteps: View {
     @Environment(AppModel.self) private var model
     /// Nil until the user prefers another.
     @State private var chosen: ModelVersion?
+    /// The status page also says what is not wrong but is good to know, such as who else can use the model.
+    /// The first steps do not: there is nothing to do about it there.
+    var tellsLimits = false
 
     var body: some View {
         let s = model.setupStatus, version = chosen ?? unfinished ?? .suggested(memory: s.memory)
@@ -106,7 +109,10 @@ struct EngineSteps: View {
 
     @ViewBuilder private var state: some View {
         switch model.engine.server.state {
-        case .ready: Step(.done, "Ready", "The model is in memory, waiting for a message.") {}
+        case .ready:
+            Step(.done, "Ready", "The model is in memory, waiting for a message.") {
+                if tellsLimits, !model.engine.server.isKeyed { Note("Other programs on this Mac can use the model too: this ds4 cannot ask them for a key.") }
+            }
         case .starting: Step(.working, "Loading the model…", "You can continue meanwhile.") {}
         case .stopping: Step(.working, "Closing the model…", nil) {}
         case .stopped: Step(.later, model.isResting ? "The model is resting" : "The model is off", nil) { Button("Start") { model.start() } }

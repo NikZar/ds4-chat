@@ -5,6 +5,9 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Security
+- With a ds4 that can ask for a key, the model answers this app only. The app writes a new key at each start of the model, in a file only you can read, and sends it with its requests; other programs of the Mac and pages open in a browser are refused. The option is one proposed to ds4 (`--api-key-file`): with a ds4 that does not have it, the one inside the app included, the model starts as before and the status page says that other programs on the Mac can use it.
+
 ## [0.21.0] - 2027-01-02
 
 ### Added

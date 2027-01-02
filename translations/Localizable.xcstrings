@@ -34401,6 +34401,34 @@
         }
       }
     },
+    "ds4-server refused the key it was started with" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4-server ha rifiutato la chiave con cui è stato avviato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4-server rechazó la clave con la que se inició"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4-server a refusé la clé avec laquelle il a été démarré"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ds4-server hat den Schlüssel abgelehnt, mit dem es gestartet wurde"
+          }
+        }
+      }
+    },
     "Dwarfshell creates it with your first project, after your yes. It takes about 8 GB of disk and several minutes, only once." : {
       "localizations" : {
         "en" : {
@@ -42023,6 +42051,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri nel tuo browser"
+          }
+        }
+      }
+    },
+    "Other programs on this Mac can use the model too: this ds4 cannot ask them for a key." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche altri programmi di questo Mac possono usare il modello: questo ds4 non può chiedere loro una chiave."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros programas de este Mac también pueden usar el modelo: este ds4 no puede pedirles una clave."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'autres programmes de ce Mac peuvent aussi utiliser le modèle : ce ds4 ne peut pas leur demander de clé."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch andere Programme auf diesem Mac können das Modell nutzen: Dieses ds4 kann von ihnen keinen Schlüssel verlangen."
           }
         }
       }

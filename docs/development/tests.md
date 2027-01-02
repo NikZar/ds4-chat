@@ -34,6 +34,7 @@ The tests that need preferences of their own take them from `TestDefaults.swift`
 The measure `trial` is described in [What helps the agent](../architecture/agent-effectiveness.md): it needs the folder of ds4 with its tests, Python and Git, and it writes its results in a new folder that you name.
 `ReplyReaderTests.swift` gives the reader of a reply its pieces by hand: calls that arrive in parts, a reply cut short, a thought that repeats itself.
 `SourceFilesTests.swift` fails when [the list of the source files](source-files.md) names a file that is not there, or when `ScriptText.swift` translates a sentence that no script says any longer.
+`ServerKeyTests.swift` starts a stand-in `ds4-server` that asks for the key of `--api-key-file` as the option proposed to ds4 does, and one without the option: the first must serve the app only, the second must start as before.
 `DoorTests.swift` talks to `service.py`, a stand-in for the services behind a door, with sign-in, renewals and deceptions.
 `LightTests.swift` tries to get out of the fence and around the filter, with real commands on this Mac.
 

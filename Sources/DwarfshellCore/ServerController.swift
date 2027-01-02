@@ -41,12 +41,16 @@ public final class ServerController {
     public var steeringMark: String { process == nil ? "" : ModelTuning.steeringMark(config?.tuning ?? []) }
     /// The file of the model it is running with.
     public var weightsMark: String? { process == nil ? nil : config?.weights.map { URL(filePath: $0).lastPathComponent } }
+    /// Whether the server that is running serves this app only: it was started with a key, and it was seen to refuse a
+    /// request without one. False with a ds4 that has no such option: then any program of the Mac can use the model.
+    public private(set) var isKeyed = false
     @ObservationIgnored public private(set) var client: ChatClient?
     @ObservationIgnored public var onReady: (@MainActor () -> Void)?
 
     @ObservationIgnored private var process: Process?
     @ObservationIgnored private var lifeline: Pipe?
     @ObservationIgnored private var generation = 0
+    @ObservationIgnored private(set) var key: (text: String, file: URL)?
 
     public init() {}
 
@@ -64,7 +68,8 @@ public final class ServerController {
         exit $s
         """
 
-    nonisolated static func arguments(_ c: ServerConfig, port: Int) -> [String] {
+    nonisolated static func arguments(_ c: ServerConfig, port: Int, keyFile: URL? = nil) -> [String] {
+        (keyFile.map { [ServerKey.option, $0.path] } ?? []) +
         ["--host", "127.0.0.1", "--port", "\(port)", "--ctx", "\(c.context)",
          "--kv-disk-dir", c.cache.path, "--kv-disk-space-mb", "\(c.cacheMB)",
          "--kv-cache-continued-interval-tokens", "4096",
@@ -83,17 +88,27 @@ public final class ServerController {
             state = .failed(String(localized: "No free local port"))
             return
         }
+        // A new key at each start, for a ds4 that can ask for one. With an older ds4 the model starts as before;
+        // a ds4 that could be closed is never started open because the key could not be written.
+        key = nil
+        if ServerKey.isKnown(to: binary) {
+            do { key = try ServerKey.make() } catch {
+                state = .failed(error.localizedDescription)
+                return
+            }
+        }
         generation += 1
         let run = generation
         config = c
         log = []
         prefill = nil
         state = .starting
+        isKeyed = false
 
         let p = Process(), input = Pipe(), output = Pipe()
         p.executableURL = URL(filePath: "/bin/sh")
         p.currentDirectoryURL = c.folder
-        p.arguments = ["-c", Self.supervisor, "dwarfshell", binary.path] + Self.arguments(c, port: port)
+        p.arguments = ["-c", Self.supervisor, "dwarfshell", binary.path] + Self.arguments(c, port: port, keyFile: key?.file)
         p.standardInput = input
         p.standardOutput = output
         p.standardError = output
@@ -115,8 +130,14 @@ public final class ServerController {
             process = p
             lifeline = input
         } catch {
+            forgetKeyFile()
             state = .failed(error.localizedDescription)
         }
+    }
+
+    /// ds4 reads the key once, before it listens: after that the file has no reason to stay.
+    private func forgetKeyFile() {
+        if let f = key?.file { try? FileManager.default.removeItem(at: f) }
     }
 
     public func stop() async {
@@ -136,11 +157,15 @@ public final class ServerController {
             if let f = Self.prefillFraction(l) { prefill = f }
             if l.contains(" prompt done ") || l.contains(" finish=") { prefill = nil }
             if l.contains("listening on http://"), state == .starting {
-                let c = ChatClient(port: port)
+                let c = ChatClient(port: port, key: key?.text)
+                forgetKeyFile()
                 Task {
                     do {
                         let (name, ctx) = try await c.model()
+                        // Said only of a server that was seen to turn away a request without the key.
+                        let keyed = c.hasKey ? await c.refusesOthers() : false
                         guard run == self.generation, self.state == .starting else { return }
+                        self.isKeyed = keyed
                         self.model = name
                         self.client = c
                         self.state = .ready(context: ctx)
@@ -162,6 +187,9 @@ public final class ServerController {
         lifeline = nil
         client = nil
         prefill = nil
+        forgetKeyFile()
+        key = nil
+        isKeyed = false
         if expected { state = .stopped; return }
         if log.contains(where: { $0.contains("another ds4 process is already running") }) {
             state = .failed(String(localized: "Another ds4 is already running. Quit it (/quit in the terminal), then restart the model."))
@@ -191,6 +219,36 @@ public final class ServerController {
             }
         }
         return ok ? Int(UInt16(bigEndian: a.sin_port)) : nil
+    }
+}
+
+/// The key that a ds4-server with `--api-key-file` asks of every request, so that the model serves this app only.
+/// Without it any program of the Mac, and a page open in a browser, reaches the port of the server.
+enum ServerKey {
+    static let option = "--api-key-file"
+
+    /// Whether this ds4-server knows the option: its name is among the bytes of the program. Nothing is run to find out.
+    static func isKnown(to binary: URL) -> Bool {
+        guard let data = try? Data(contentsOf: binary, options: .mappedIfSafe) else { return false }
+        return data.range(of: Data(option.utf8)) != nil
+    }
+
+    /// A new key, in a file that only this user can read. Not among the arguments, which every user of the Mac can list.
+    static func make() throws -> (text: String, file: URL) {
+        var random = SystemRandomNumberGenerator()
+        let text = (0..<32).map { _ in String(format: "%02x", UInt8.random(in: .min ... .max, using: &random)) }.joined()
+        let file = FileManager.default.temporaryDirectory.appending(path: "ds4-key-\(UUID().uuidString)")
+        // Made with its permissions, and never over a file that is already there.
+        let fd = open(file.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
+        guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        defer { close(fd) }
+        let bytes = Array(text.utf8)
+        guard write(fd, bytes, bytes.count) == bytes.count else {
+            let e = POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            unlink(file.path)
+            throw e
+        }
+        return (text, file)
     }
 }
 
