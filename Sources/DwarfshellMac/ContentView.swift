@@ -26,11 +26,9 @@ struct ContentView: View {
     private var main: some View {
         let page = model.settingsPage
         let panel = model.showsPanel && page == nil ? model.current?.project : nil
-        // The settings are chosen there, even when the user keeps it hidden.
-        let sidebar = showsSidebar || page != nil
-        let range = WindowLayout.panel(beside: sidebar ? sidebarWidth : 0), width = min(max(panelWidth, range.lowerBound), range.upperBound)
+        let range = WindowLayout.panel(beside: showsSidebar ? sidebarWidth : 0), width = min(max(panelWidth, range.lowerBound), range.upperBound)
         return HStack(spacing: 0) {
-            if sidebar {
+            if showsSidebar {
                 Group { if page == nil { Sidebar() } else { SettingsSidebar() } }.frame(width: sidebarWidth).transition(.move(edge: .leading).combined(with: .opacity))
                 WidthHandle(width: $sidebarWidth, range: 200...380)
             } else { Color.clear.frame(width: WindowLayout.gap) }
@@ -42,7 +40,7 @@ struct ContentView: View {
                     Composer()
                 }
                 .opacity(page == nil ? 1 : 0).disabled(page != nil).allowsHitTesting(page == nil).accessibilityHidden(page != nil)
-                if let page { SettingsView(page: page) }
+                if let page { SettingsView(page: page, peeks: $peeks) }
             }
             .frame(minWidth: 400, maxWidth: .infinity, maxHeight: .infinity)
             .card()
@@ -61,10 +59,10 @@ struct ContentView: View {
             }
             Color.clear.frame(width: WindowLayout.gap)
         }
-        .modifier(SidebarPeek(isAllowed: !sidebar, width: sidebarWidth, isOpen: $peeks))
-        .animation(.snappy(duration: 0.25), value: sidebar)
+        .modifier(SidebarPeek(isAllowed: !showsSidebar, width: sidebarWidth, isOpen: $peeks))
+        .animation(.snappy(duration: 0.25), value: showsSidebar)
         .animation(.snappy(duration: 0.25), value: panel)
-        .frame(minWidth: (sidebar ? sidebarWidth : 0) + (panel == nil ? 0 : width) + 430, minHeight: 420)
+        .frame(minWidth: (showsSidebar ? sidebarWidth : 0) + (panel == nil ? 0 : width) + 430, minHeight: 420)
     }
 }
 

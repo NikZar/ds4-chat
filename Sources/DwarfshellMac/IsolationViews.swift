@@ -92,6 +92,8 @@ struct IsolationLine: View {
 @MainActor @Observable final class Pictured {
     static let shared = Pictured()
     var piece: IsolationDrawing.Piece?
+    /// The same, in "Memory and disk".
+    var space: SpaceDrawing.Piece?
     /// Set to open the window of the section in front, as "Open in a window" does.
     var opens = false
 }
@@ -204,108 +206,6 @@ private struct Counter: View {
 }
 
 // MARK: The drawing
-
-private typealias Spot = (x: Double, y: Double, z: Double)
-
-/// Turns the places of the scene, measured on the ground and in height, into points of the drawing.
-private struct Iso {
-    /// The drawing is made for this size, and grows with the panel.
-    static let size = CGSize(width: 300, height: 205)
-    let k: Double
-
-    func point(_ s: Spot) -> CGPoint { CGPoint(x: (150 + (s.x - s.y) * 0.866) * k, y: (30 + (s.x + s.y) * 0.5 - s.z) * k) }
-    /// A point of the flat page, where the words are.
-    func flat(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * k, y: y * k) }
-    func shape(_ spots: [Spot]) -> Path { var p = Path(); p.addLines(spots.map(point)); p.closeSubpath(); return p }
-    /// The three sides one sees of a box: left, right, top.
-    func sides(_ a: Spot, _ b: Spot) -> [Path] {
-        [shape([(a.x, b.y, b.z), (b.x, b.y, b.z), (b.x, b.y, a.z), (a.x, b.y, a.z)]),
-         shape([(b.x, a.y, b.z), (b.x, b.y, b.z), (b.x, b.y, a.z), (b.x, a.y, a.z)]),
-         shape([(a.x, a.y, b.z), (b.x, a.y, b.z), (b.x, b.y, b.z), (a.x, b.y, b.z)])]
-    }
-    func outline(_ a: Spot, _ b: Spot) -> Path { var p = Path(); for s in sides(a, b) { p.addPath(s) }; return p }
-    /// Only the edge of a box against what is behind it, in one line: a dash that runs around it meets no side twice.
-    func rim(_ a: Spot, _ b: Spot) -> Path {
-        shape([(a.x, a.y, b.z), (b.x, a.y, b.z), (b.x, a.y, a.z), (b.x, b.y, a.z), (a.x, b.y, a.z), (a.x, b.y, b.z)])
-    }
-    func line(_ from: CGPoint, _ to: CGPoint) -> Path { var p = Path(); p.move(to: from); p.addLine(to: to); return p }
-}
-
-/// One side of something. Solid when it is there; a dashed outline when it is off, missing or not known yet.
-private struct Side: View {
-    let path: Path
-    var tint = Color.primary.opacity(0.05)
-    var shade = 0.0
-    var edge = Color.primary.opacity(0.3)
-    var isThere = true
-
-    var body: some View {
-        ZStack {
-            ZStack {
-                // What is behind must not show through.
-                path.fill(Color(nsColor: .textBackgroundColor))
-                path.fill(tint)
-                path.fill(Color.black.opacity(shade))
-            }
-            .opacity(isThere ? 1 : 0)
-            path.stroke(edge, style: StrokeStyle(lineWidth: 0.75, lineJoin: .round, dash: isThere ? [] : [3, 3]))
-        }
-    }
-}
-
-private struct Block: View {
-    let iso: Iso
-    let a: Spot
-    let b: Spot
-    var tint = Color.primary.opacity(0.05)
-    var edge = Color.primary.opacity(0.3)
-    var isThere = true
-
-    var body: some View {
-        let s = iso.sides(a, b)
-        ZStack {
-            Side(path: s[0], tint: tint, shade: 0.06, edge: edge, isThere: isThere)
-            Side(path: s[1], tint: tint, shade: 0.12, edge: edge, isThere: isThere)
-            Side(path: s[2], tint: tint, edge: edge, isThere: isThere)
-        }
-    }
-}
-
-/// The name of a part, and what is known about it. A click opens its section, where it has one.
-private struct PartLabel: View {
-    let title: Text
-    var detail: Text?
-    var detailStyle = AnyShapeStyle(.secondary)
-    var alignment = HorizontalAlignment.leading
-    var width: Double?
-    var lines = 2
-    /// The note of this part is showing.
-    var isShown = false
-    /// For who does not point: what the note says.
-    var hint: Text?
-    var over: (Bool) -> Void = { _ in }
-    var action: (() -> Void)?
-
-    var body: some View {
-        let words = VStack(alignment: alignment, spacing: 0) {
-            title.font(.subheadline).foregroundStyle(isShown ? HierarchicalShapeStyle.primary : .secondary)
-                .multilineTextAlignment(alignment == .leading ? .leading : .trailing).lineLimit(lines).truncationMode(.middle)
-            if let detail { detail.font(.caption.monospacedDigit()).foregroundStyle(detailStyle).lineLimit(1) }
-        }
-        .frame(width: width.map { CGFloat($0) }, alignment: alignment == .leading ? .leading : .trailing)
-        Group {
-            if let action { Button(action: action) { words.contentShape(.rect) }.buttonStyle(.plain) } else { words.contentShape(.rect) }
-        }
-        .onHover(perform: over).accessibilityHint(hint ?? Text(verbatim: ""))
-    }
-}
-
-private extension View {
-    /// The top left corner at a point of the drawing. Nothing moves the other parts.
-    func leading(at p: CGPoint) -> some View { fixedSize().offset(x: p.x, y: p.y) }
-    /// The top right corner at a point of the drawing.
-    func trailing(at p: CGPoint) -> some View { fixedSize().frame(width: p.x, alignment: .trailing).offset(y: p.y) }
-}
 
 /// The place of a project, drawn: what is inside the wall, what is outside, and the one way to the Internet.
 /// It takes only the status and what happens now, so every part is a state the app already holds. At rest nothing moves;
@@ -657,23 +557,23 @@ struct IsolationDrawing: View {
     @ViewBuilder private func isolatedScene(_ iso: Iso) -> some View {
         let up = status.isUp
         // The Mac, and the app on it.
-        Block(iso: iso, a: (0, 0, -6), b: (150, 150, 0), tint: .clear)
-        Block(iso: iso, a: (10, 12, 0), b: (40, 36, 10), tint: fill(.app) ?? Color.iconModel.opacity(0.3), edge: ink(.app) ?? line)
+        IsoBlock(iso: iso, a: (0, 0, -6), b: (150, 150, 0), tint: .clear)
+        IsoBlock(iso: iso, a: (10, 12, 0), b: (40, 36, 10), tint: fill(.app) ?? Color.iconModel.opacity(0.3), edge: ink(.app) ?? line)
         // The virtual machine, one for all the projects.
-        Block(iso: iso, a: (30, 50, 0), b: (140, 142, 8), tint: .primary.opacity(0.06), edge: placeEdge, isThere: up)
+        IsoBlock(iso: iso, a: (30, 50, 0), b: (140, 142, 8), tint: .primary.opacity(0.06), edge: placeEdge, isThere: up)
         // The copies of the files, out of the agent's reach.
-        Block(iso: iso, a: (36, 100, 8), b: (56, 124, 18), tint: fill(.versions) ?? .primary.opacity(0.08), edge: ink(.versions) ?? line, isThere: up)
+        IsoBlock(iso: iso, a: (36, 100, 8), b: (56, 124, 18), tint: fill(.versions) ?? .primary.opacity(0.08), edge: ink(.versions) ?? line, isThere: up)
         // The only way out, with the keys: in the wall, not in the workshop.
-        Block(iso: iso, a: (108, 54, 8), b: (128, 70, 46), tint: wayFill, edge: up ? wayEdge : line, isThere: up)
+        IsoBlock(iso: iso, a: (108, 54, 8), b: (128, 70, 46), tint: wayFill, edge: up ? wayEdge : line, isThere: up)
         // The workshop of this project: two walls at the back, open towards who looks.
-        Side(path: iso.shape([(62, 74, 36), (62, 132, 36), (62, 132, 8), (62, 74, 8)]), tint: wall, shade: 0.04, edge: ink(.place) ?? line, isThere: up)
-        Side(path: iso.shape([(62, 74, 36), (128, 74, 36), (128, 74, 8), (62, 74, 8)]), tint: wall, shade: 0.1, edge: ink(.place) ?? line, isThere: up)
-        Side(path: iso.shape([(62, 74, 8), (128, 74, 8), (128, 132, 8), (62, 132, 8)]), tint: wall, edge: ink(.place) ?? line, isThere: up)
-        Block(iso: iso, a: (72, 90, 8), b: (88, 106, 18), tint: .primary.opacity(0.1)).opacity(up ? 1 : 0)
-        Block(iso: iso, a: (100, 104, 8), b: (116, 120, 24), tint: fill(.program) ?? .primary.opacity(0.16), edge: ink(.program) ?? .green)
+        IsoSide(path: iso.shape([(62, 74, 36), (62, 132, 36), (62, 132, 8), (62, 74, 8)]), tint: wall, shade: 0.04, edge: ink(.place) ?? line, isThere: up)
+        IsoSide(path: iso.shape([(62, 74, 36), (128, 74, 36), (128, 74, 8), (62, 74, 8)]), tint: wall, shade: 0.1, edge: ink(.place) ?? line, isThere: up)
+        IsoSide(path: iso.shape([(62, 74, 8), (128, 74, 8), (128, 132, 8), (62, 132, 8)]), tint: wall, edge: ink(.place) ?? line, isThere: up)
+        IsoBlock(iso: iso, a: (72, 90, 8), b: (88, 106, 18), tint: .primary.opacity(0.1)).opacity(up ? 1 : 0)
+        IsoBlock(iso: iso, a: (100, 104, 8), b: (116, 120, 24), tint: fill(.program) ?? .primary.opacity(0.16), edge: ink(.program) ?? .green)
             .opacity(status.hasSomethingOn ? 1 : 0)
         // The other projects have a workshop each, in the same virtual machine.
-        if status.others > 0 { Block(iso: iso, a: (36, 128, 8), b: (52, 140, 18), isThere: false) }
+        if status.others > 0 { IsoBlock(iso: iso, a: (36, 128, 8), b: (52, 140, 18), isThere: false) }
         ways(iso, from: (118, 62, 46))
         // What ties a name to its part.
         iso.line(iso.flat(60, 146), iso.flat(96, 137)).stroke(line, lineWidth: 0.5)
@@ -703,20 +603,20 @@ struct IsolationDrawing: View {
 
     @ViewBuilder private func lightScene(_ iso: Iso) -> some View {
         let up = status.isUp, fence = up ? ink(.place) ?? Color.primary.opacity(0.5) : placeEdge
-        Block(iso: iso, a: (0, 0, -6), b: (150, 150, 0), tint: .clear)
-        Block(iso: iso, a: (10, 12, 0), b: (40, 36, 10), tint: fill(.app) ?? Color.iconModel.opacity(0.3), edge: ink(.app) ?? line)
-        Block(iso: iso, a: (16, 96, 0), b: (36, 120, 10), tint: fill(.versions) ?? .primary.opacity(0.08), edge: ink(.versions) ?? line, isThere: up)
+        IsoBlock(iso: iso, a: (0, 0, -6), b: (150, 150, 0), tint: .clear)
+        IsoBlock(iso: iso, a: (10, 12, 0), b: (40, 36, 10), tint: fill(.app) ?? Color.iconModel.opacity(0.3), edge: ink(.app) ?? line)
+        IsoBlock(iso: iso, a: (16, 96, 0), b: (36, 120, 10), tint: fill(.versions) ?? .primary.opacity(0.08), edge: ink(.versions) ?? line, isThere: up)
         // The filter of the app: lower than a wall.
-        Block(iso: iso, a: (110, 34, 0), b: (126, 48, 22), tint: wayFill, edge: up ? wayEdge : line, isThere: up)
+        IsoBlock(iso: iso, a: (110, 34, 0), b: (126, 48, 22), tint: wayFill, edge: up ? wayEdge : line, isThere: up)
         // The folder, on the Mac itself, and the fence of macOS around it: a line, not a wall.
-        Side(path: iso.shape([(52, 62, 0), (130, 62, 0), (130, 132, 0), (52, 132, 0)]), tint: wall, edge: .clear, isThere: up)
-        Side(path: iso.shape([(52, 62, 12), (52, 132, 12), (52, 132, 0), (52, 62, 0)]), edge: fence, isThere: false)
-        Side(path: iso.shape([(52, 62, 12), (130, 62, 12), (130, 62, 0), (52, 62, 0)]), edge: fence, isThere: false)
-        Block(iso: iso, a: (66, 80, 0), b: (82, 96, 10), tint: .primary.opacity(0.1)).opacity(up ? 1 : 0)
-        Block(iso: iso, a: (100, 102, 0), b: (116, 118, 16), tint: fill(.program) ?? .primary.opacity(0.16), edge: ink(.program) ?? .green)
+        IsoSide(path: iso.shape([(52, 62, 0), (130, 62, 0), (130, 132, 0), (52, 132, 0)]), tint: wall, edge: .clear, isThere: up)
+        IsoSide(path: iso.shape([(52, 62, 12), (52, 132, 12), (52, 132, 0), (52, 62, 0)]), edge: fence, isThere: false)
+        IsoSide(path: iso.shape([(52, 62, 12), (130, 62, 12), (130, 62, 0), (52, 62, 0)]), edge: fence, isThere: false)
+        IsoBlock(iso: iso, a: (66, 80, 0), b: (82, 96, 10), tint: .primary.opacity(0.1)).opacity(up ? 1 : 0)
+        IsoBlock(iso: iso, a: (100, 102, 0), b: (116, 118, 16), tint: fill(.program) ?? .primary.opacity(0.16), edge: ink(.program) ?? .green)
             .opacity(status.hasSomethingOn ? 1 : 0)
-        Side(path: iso.shape([(52, 132, 12), (130, 132, 12), (130, 132, 0), (52, 132, 0)]), edge: fence, isThere: false)
-        Side(path: iso.shape([(130, 62, 12), (130, 132, 12), (130, 132, 0), (130, 62, 0)]), edge: fence, isThere: false)
+        IsoSide(path: iso.shape([(52, 132, 12), (130, 132, 12), (130, 132, 0), (52, 132, 0)]), edge: fence, isThere: false)
+        IsoSide(path: iso.shape([(130, 62, 12), (130, 132, 12), (130, 132, 0), (130, 62, 0)]), edge: fence, isThere: false)
         ways(iso, from: (118, 41, 22))
         iso.line(iso.flat(222, 164), iso.flat(168, 146)).stroke(line, lineWidth: 0.5)
         iso.line(iso.flat(50, 80), iso.flat(70, 88)).stroke(line, lineWidth: 0.5)
@@ -767,6 +667,7 @@ struct PartNote: View {
     /// The room for a title and four lines: the longest note, in the narrowest panel.
     static let height = 70.0
     let note: Note?
+    var height = Self.height
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -783,7 +684,7 @@ struct PartNote: View {
                 Text("Point at a part of the drawing to see what it is.").font(.caption).foregroundStyle(.tertiary)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .topLeading)
         .accessibilityHidden(note == nil)
     }
 }

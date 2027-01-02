@@ -2,12 +2,13 @@ import AppKit
 import SwiftUI
 
 /// With the sidebar hidden, the pointer at the left edge of the window or on the button
-/// that shows it brings the sidebar over the chat, which does not move. It goes when the pointer leaves.
+/// that shows it brings the sidebar over the card, which does not move: the chats, or the pages of the settings. It goes when the pointer leaves.
 struct SidebarPeek: ViewModifier {
     /// False while the sidebar has its own place.
     let isAllowed: Bool
     let width: Double
     @Binding var isOpen: Bool
+    @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var still
 
     func body(content: Content) -> some View {
@@ -21,7 +22,7 @@ struct SidebarPeek: ViewModifier {
                 if isAllowed, isOpen {
                     let shape = RoundedRectangle(cornerRadius: WindowLayout.radius, style: .continuous).inset(by: 4)
                     // As wide as when it stays, with everything at the same points: the button too.
-                    Sidebar().frame(width: width).padding(.trailing, WindowLayout.gap + 4)
+                    Group { if model.settingsPage == nil { Sidebar() } else { SettingsSidebar() } }.frame(width: width).padding(.trailing, WindowLayout.gap + 4)
                         .background { shape.fill(Color(nsColor: .windowBackgroundColor)).shadow(color: .black.opacity(0.28), radius: 14, x: 2, y: 3) }
                         .overlay { shape.strokeBorder(.separator, lineWidth: 0.5).allowsHitTesting(false) }
                         .background(PeekWatch { isOpen = false })

@@ -11,15 +11,19 @@ struct EngineSteps: View {
     /// The status page also says what is not wrong but is good to know, such as who else can use the model.
     /// The first steps do not: there is nothing to do about it there.
     var tellsLimits = false
+    @Environment(\.isSettingsRow) private var isRow
 
     var body: some View {
+        // In the settings each is a row of its group.
+        if isRow { steps } else { VStack(alignment: .leading, spacing: 22) { steps } }
+    }
+
+    @ViewBuilder private var steps: some View {
         let s = model.setupStatus, version = chosen ?? unfinished ?? .suggested(memory: s.memory)
-        VStack(alignment: .leading, spacing: 22) {
-            mac(s, version)
-            ds4(s)
-            weights(s, version)
-            if s.canChat { state }
-        }
+        mac(s, version)
+        ds4(s)
+        weights(s, version)
+        if s.canChat { state }
     }
 
     private func mac(_ s: SetupStatus, _ v: ModelVersion) -> some View {
@@ -75,8 +79,7 @@ struct EngineSteps: View {
         } else if d.isBusy {
             Step(.working, "The model", "Downloading. You can use other apps, but keep Dwarfshell open.") {
                 DownloadProgress()
-                Button("Pause") { Task { await d.stop() } }
-            }
+            } action: { Button("Pause") { Task { await d.stop() } } }
         } else {
             let part = ModelDownloader.partial(v.file, in: model.modelFolder)
             Step(.todo, "The model", "A large file: the download can take hours. You can pause it, and it continues from where it stopped.") {
@@ -115,12 +118,11 @@ struct EngineSteps: View {
             }
         case .starting: Step(.working, "Loading the model…", "You can continue meanwhile.") {}
         case .stopping: Step(.working, "Closing the model…", nil) {}
-        case .stopped: Step(.later, model.isResting ? "The model is resting" : "The model is off", nil) { Button("Start") { model.start() } }
+        case .stopped: Step(.later, model.isResting ? "The model is resting" : "The model is off", nil) {} action: { Button("Start") { model.start() } }
         case .failed(let why):
             Step(.attention, "The model did not start", nil) {
-                Text(verbatim: why).font(.callout).foregroundStyle(.secondary).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-                Button("Try again") { model.start() }
-            }
+                Text(verbatim: why).font(isRow ? .subheadline : .callout).foregroundStyle(.secondary).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            } action: { Button("Try again") { model.start() } }
         }
     }
 }
@@ -150,8 +152,7 @@ struct LimaStep: View {
         else if LimaInstaller.isSupported {
             Step(.todo, "Lima", "Runs the virtual machine. The app downloads the official version, about 50 MB, and keeps it with its own data.") {
                 if case .failed(let why) = model.lima.state { Label(why, jelly: .warning).font(.callout) }
-                LimaButton()
-            }
+            } action: { LimaButton() }
         } else {
             Step(.todo, "Lima", "Runs the virtual machine.") {
                 CopyCommand("brew install lima")
@@ -167,49 +168,64 @@ struct LimaButton: View {
 }
 
 struct Note: View {
+    @Environment(\.isSettingsRow) private var isRow
     let text: LocalizedStringResource
     init(_ text: LocalizedStringResource) { self.text = text }
-    var body: some View { Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+    var body: some View { Text(text).font(isRow ? .subheadline : .callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
 }
 
 /// One thing to have: whether it is there, and otherwise how to get it.
-struct Step<Content: View>: View {
+struct Step<Content: View, Action: View>: View {
+    @Environment(\.isSettingsRow) private var isRow
     enum State { case done, todo, later, working, attention }
     let state: State, title: LocalizedStringResource, text: LocalizedStringResource?
     @ViewBuilder let content: Content
+    /// The one thing to do about it: in the settings it is on the right, like the command of every row.
+    @ViewBuilder let action: Action
 
-    init(_ state: State, _ title: LocalizedStringResource, _ text: LocalizedStringResource?, @ViewBuilder content: () -> Content) {
-        self.state = state; self.title = title; self.text = text; self.content = content()
+    init(_ state: State, _ title: LocalizedStringResource, _ text: LocalizedStringResource?, @ViewBuilder content: () -> Content, @ViewBuilder action: () -> Action) {
+        self.state = state; self.title = title; self.text = text; self.content = content(); self.action = action()
     }
 
+    private var mark: Double { isRow ? 18 : 22 }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: isRow ? 10 : 14) {
             Group {
                 switch state {
-                case .done: EnteringIcon(jelly: .check, size: 22).accessibilityLabel("Done")
-                case .attention: EnteringIcon(jelly: .warning, size: 22).accessibilityLabel("Needs attention")
+                case .done: EnteringIcon(jelly: .check, size: mark).accessibilityLabel("Done")
+                case .attention: EnteringIcon(jelly: .warning, size: mark).accessibilityLabel("Needs attention")
                 case .working: ProgressView().controlSize(.small)
-                case .todo: Circle().strokeBorder(Color.iconModel, lineWidth: 2).frame(width: 20, height: 20).accessibilityLabel("To do")
-                case .later: Circle().strokeBorder(.quaternary, lineWidth: 2).frame(width: 20, height: 20).accessibilityLabel("Later")
+                case .todo: Circle().strokeBorder(Color.iconModel, lineWidth: 2).frame(width: mark - 2, height: mark - 2).accessibilityLabel("To do")
+                case .later: Circle().strokeBorder(.quaternary, lineWidth: 2).frame(width: mark - 2, height: mark - 2).accessibilityLabel("Later")
                 }
             }
-            .frame(width: 28, height: 22)
-            VStack(alignment: .leading, spacing: 8) {
+            .frame(width: isRow ? 20 : 28, height: mark)
+            VStack(alignment: .leading, spacing: isRow ? 6 : 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.headline)
-                    if let text { Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                    Text(title).font(isRow ? .body : .headline)
+                    if let text { if isRow { RowDetail(text) } else { Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) } }
                 }
                 content
+                if !isRow { action }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            if isRow { action.fixedSize() }
         }
     }
 }
 
+extension Step where Action == EmptyView {
+    init(_ state: State, _ title: LocalizedStringResource, _ text: LocalizedStringResource?, @ViewBuilder content: () -> Content) {
+        self.init(state, title, text, content: content) { EmptyView() }
+    }
+}
+
 private struct PathText: View {
+    @Environment(\.isSettingsRow) private var isRow
     let path: String
     init(_ path: String) { self.path = path }
-    var body: some View { Text(verbatim: path).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).textSelection(.enabled) }
+    var body: some View { Text(verbatim: path).font(isRow ? .subheadline : .callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).textSelection(.enabled) }
 }
 
 /// Commands for the Terminal of the Mac. The user runs them: the app never does.

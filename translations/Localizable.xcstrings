@@ -1715,34 +1715,6 @@
         }
       }
     },
-    "A larger context uses more memory." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un contesto più grande usa più memoria."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un contexto más grande usa más memoria."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un contexte plus grand utilise plus de mémoire."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein größerer Kontext braucht mehr Speicher."
-          }
-        }
-      }
-    },
     "A long command: scroll to read all of it" : {
       "localizations" : {
         "it" : {
@@ -2139,34 +2111,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aktiv. Für ds4 ist die Stärke %@."
-          }
-        }
-      }
-    },
-    "Active: %lld%% of the power." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attiva: %lld%% della potenza."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa: %lld%% de la potencia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active : %lld%% de la puissance."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktiv: %lld%% der Leistung."
           }
         }
       }
@@ -6029,34 +5973,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Experiment"
-          }
-        }
-      }
-    },
-    "Faster" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Più veloce"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más rápido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus rapide"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneller"
           }
         }
       }
@@ -10615,34 +10531,6 @@
         }
       }
     },
-    "Quieter" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Più silenzioso"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más silencioso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus silencieux"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leiser"
-          }
-        }
-      }
-    },
     "Read by the agent while it worked" : {
       "localizations" : {
         "it" : {
@@ -10729,34 +10617,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bereit, sobald du anwendest. Für ds4 ist die Stärke %@."
-          }
-        }
-      }
-    },
-    "Ready: %lld%% of the power, when you apply." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pronta: %lld%% della potenza, quando applichi."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lista: %lld%% de la potencia, cuando apliques."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prête : %lld%% de la puissance, quand vous appliquez."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bereit: %lld%% der Leistung, sobald du anwendest."
           }
         }
       }
@@ -14441,34 +14301,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il browser dell'agente non risponde"
-          }
-        }
-      }
-    },
-    "The changes on this page hold when the model restarts, for every chat." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le modifiche di questa pagina valgono quando il modello riparte, per tutte le chat."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los cambios de esta página valen cuando el modelo se reinicia, para todos los chats."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les changements de cette page s’appliquent au redémarrage du modèle, pour toutes les discussions."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Änderungen auf dieser Seite gelten, sobald das Modell neu startet, für alle Chats."
           }
         }
       }
@@ -18377,34 +18209,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Was hat sich geändert?"
-          }
-        }
-      }
-    },
-    "What is on this page holds for every chat, from when the model starts." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quello che c’è in questa pagina vale per tutte le chat, da quando il modello parte."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que hay en esta página vale para todos los chats, desde que el modelo arranca."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce qui figure sur cette page vaut pour toutes les discussions, dès le démarrage du modèle."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was auf dieser Seite steht, gilt für alle Chats, sobald das Modell startet."
           }
         }
       }
@@ -27503,40 +27307,6 @@
         }
       }
     },
-    "In use now" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In use now"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In uso adesso"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En uso ahora"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilisé actuellement"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Derzeit belegt"
-          }
-        }
-      }
-    },
     "Installed programs, on the same disk" : {
       "localizations" : {
         "en" : {
@@ -27567,40 +27337,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installierte Programme, gleiche Festplatte"
-          }
-        }
-      }
-    },
-    "It takes room on the Mac only as it fills up. It can grow, never shrink." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It takes room on the Mac only as it fills up. It can grow, never shrink."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Occupa posto sul Mac solo man mano che si riempie. Può crescere, mai ridursi."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ocupa sitio en el Mac solo a medida que se llena. Puede crecer, nunca reducirse."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il n'occupe de la place sur le Mac qu'au fur et à mesure qu'il se remplit. Il peut grandir, jamais rétrécir."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sie belegt auf dem Mac nur so viel, wie sie sich füllt. Sie kann wachsen, aber nie schrumpfen."
           }
         }
       }
@@ -27871,40 +27607,6 @@
         }
       }
     },
-    "Shared by the commands of all projects. The model has its own." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shared by the commands of all projects. The model has its own."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La condividono i comandi di tutti i progetti. Il modello ha la sua."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La comparten los comandos de todos los proyectos. El modelo tiene la suya."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partagée par les commandes de tous les projets. Le modèle a la sienne."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilen sich die Befehle aller Projekte. Das Modell hat seinen eigenen."
-          }
-        }
-      }
-    },
     "Space for all projects" : {
       "localizations" : {
         "en" : {
@@ -27935,40 +27637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Platz für alle Projekte"
-          }
-        }
-      }
-    },
-    "Space for installed programs" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Platz für installierte Programme"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Espacio para programas instalados"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Espace pour les programmes installés"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spazio per i programmi installati"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Space for installed programs"
           }
         }
       }
@@ -31079,40 +30747,6 @@
         }
       }
     },
-    "Copy the Summary" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy the Summary"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia il riepilogo"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copiar el resumen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copier le résumé"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Übersicht kopieren"
-          }
-        }
-      }
-    },
     "Downloaded: it still has to be built." : {
       "localizations" : {
         "en" : {
@@ -33651,36 +33285,36 @@
         }
       }
     },
-    "To ask for help: it has no chats, keys, names of projects or folders" : {
+    "To ask for help: it has no chats, keys, names of projects or folders." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To ask for help: it has no chats, keys, names of projects or folders"
+            "value" : "To ask for help: it has no chats, keys, names of projects or folders."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per chiedere aiuto: non contiene chat, chiavi, nomi di progetti o cartelle"
+            "value" : "Per chiedere aiuto: non contiene chat, chiavi, nomi di progetti o cartelle."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para pedir ayuda: no contiene chats, claves ni nombres de proyectos o carpetas"
+            "value" : "Para pedir ayuda: no contiene chats, claves ni nombres de proyectos o carpetas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour demander de l'aide : il ne contient ni chats, ni clés, ni noms de projets ou de dossiers"
+            "value" : "Pour demander de l'aide : il ne contient ni chats, ni clés, ni noms de projets ou de dossiers."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um Hilfe zu bitten: ohne Chats, Schlüssel, Projekt- oder Ordnernamen"
+            "value" : "Um Hilfe zu bitten: ohne Chats, Schlüssel, Projekt- oder Ordnernamen."
           }
         }
       }
@@ -35465,40 +35099,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alles, was die App von der Ausgabe noch aufbewahrt, als Textdatei"
-          }
-        }
-      }
-    },
-    "What the projects can use on this Mac. The memory of the model is in “AI model”." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was die Projekte auf diesem Mac nutzen können. Der Speicher des Modells steht unter „KI-Modell“."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What the projects can use on this Mac. The memory of the model is in “AI model”."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que los proyectos pueden usar en este Mac. La memoria del modelo está en «Modelo de IA»."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que les projets peuvent utiliser sur ce Mac. La mémoire du modèle est dans « Modèle d'IA »."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quanto possono usare i progetti su questo Mac. La memoria del modello è in “Modello AI”."
           }
         }
       }
@@ -43931,6 +43531,628 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "das PDF hat keinen Text, nur Bilder: %lld seiner %lld Seiten sind angehängt, ab der ersten"
+          }
+        }
+      }
+    },
+    "Another iPhone" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un altro iPhone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre iPhone"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein weiteres iPhone"
+          }
+        }
+      }
+    },
+    "Connection" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegamento"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conexión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung"
+          }
+        }
+      }
+    },
+    "How much the model keeps in mind in one chat. A larger one uses more memory." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto il modello tiene a mente in una chat. Uno più grande usa più memoria."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto tiene presente el modelo en un chat. Uno más grande usa más memoria."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que le modèle garde en tête dans un chat. Un contexte plus grand utilise plus de mémoire."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viel das Modell in einem Chat im Kopf behält. Ein größerer Kontext braucht mehr Speicher."
+          }
+        }
+      }
+    },
+    "No iPhone is paired yet" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun iPhone ancora abbinato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay ningún iPhone enlazado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun iPhone jumelé pour l’instant"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein iPhone gekoppelt"
+          }
+        }
+      }
+    },
+    "Performance" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prestazioni"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendimiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performances"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leistung"
+          }
+        }
+      }
+    },
+    "Summary of the status" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riepilogo dello stato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumen del estado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résumé de l’état"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statusübersicht"
+          }
+        }
+      }
+    },
+    "The model guesses a few words ahead and then checks them." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello prova a indovinare qualche parola in anticipo, poi la controlla."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo intenta adivinar algunas palabras por adelantado y luego las comprueba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle devine quelques mots à l’avance, puis les vérifie."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell rät einige Wörter voraus und prüft sie dann."
+          }
+        }
+      }
+    },
+    "These changes need the model to restart, and hold for every chat." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per queste modifiche il modello deve ripartire. Valgono per tutte le chat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para estos cambios el modelo tiene que reiniciarse. Valen para todos los chats."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour ces modifications, le modèle doit redémarrer. Elles valent pour tous les chats."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Änderungen muss das Modell neu starten. Sie gelten für alle Chats."
+          }
+        }
+      }
+    },
+    "These sizes are not in use yet." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queste dimensioni non sono ancora in uso."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos tamaños aún no están en uso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces tailles ne sont pas encore utilisées."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Größen sind noch nicht in Gebrauch."
+          }
+        }
+      }
+    },
+    "These sizes need the virtual machine to restart." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per queste dimensioni la macchina virtuale deve riavviarsi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para estos tamaños la máquina virtual tiene que reiniciarse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour ces tailles, la machine virtuelle doit redémarrer."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Größen muss die virtuelle Maschine neu starten."
+          }
+        }
+      }
+    },
+    "%@ of %@ GB in use" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@ GB in use"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ di %@ GB in uso"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de %@ GB en uso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sur %@ Go utilisés"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ von %@ GB belegt"
+          }
+        }
+      }
+    },
+    "A closed room inside the Mac, called a virtual machine, where the agent works without touching the rest. Here you choose how large it is." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una stanza chiusa dentro il Mac, detta macchina virtuale, dove l'agente lavora senza toccare il resto. Qui scegli quanto è grande."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una habitación cerrada dentro del Mac, llamada máquina virtual, donde el agente trabaja sin tocar el resto. Aquí eliges su tamaño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une pièce fermée dans le Mac, appelée machine virtuelle, où l'agent travaille sans toucher au reste. Ici, vous choisissez sa taille."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein geschlossener Raum im Mac, virtuelle Maschine genannt, in dem der Agent arbeitet, ohne den Rest zu berühren. Hier wählst du, wie groß er ist."
+          }
+        }
+      }
+    },
+    "A light project works in a folder of the Mac, and does not use this space." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un progetto leggero lavora in una cartella del Mac e non usa questo spazio."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un proyecto ligero trabaja en una carpeta del Mac y no usa este espacio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un projet léger travaille dans un dossier du Mac et n'utilise pas cet espace."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein leichtes Projekt arbeitet in einem Ordner des Macs und nutzt diesen Platz nicht."
+          }
+        }
+      }
+    },
+    "A shelf of the cupboard, for what the agent installs." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno scaffale dell'armadio, per ciò che l'agente installa."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un estante del armario, para lo que instala el agente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une étagère de l'armoire, pour ce que l'agent installe."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Fach im Schrank für das, was der Agent installiert."
+          }
+        }
+      }
+    },
+    "Installed programs" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmi installati"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programas instalados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmes installés"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installierte Programme"
+          }
+        }
+      }
+    },
+    "It reads your messages and writes the replies. It has its own memory, which you set in “AI model”." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge i tuoi messaggi e scrive le risposte. Ha la sua memoria, che si regola in “Modello AI”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee tus mensajes y escribe las respuestas. Tiene su propia memoria, que se ajusta en «Modelo de IA»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il lit vos messages et écrit les réponses. Il a sa propre mémoire, qui se règle dans « Modèle d'IA »."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es liest deine Nachrichten und schreibt die Antworten. Es hat seinen eigenen Speicher, den du unter „KI-Modell“ einstellst."
+          }
+        }
+      }
+    },
+    "It serves while the commands work, and is free again when they end." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serve mentre i comandi lavorano, e si libera quando finiscono."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa mientras trabajan los comandos y se libera cuando terminan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle sert pendant que les commandes travaillent, et se libère quand elles finissent."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er wird gebraucht, während die Befehle arbeiten, und ist danach wieder frei."
+          }
+        }
+      }
+    },
+    "Saved versions" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versioni salvate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versiones guardadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versions enregistrées"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesicherte Versionen"
+          }
+        }
+      }
+    },
+    "The cupboard: files, versions and programs stay here, also when the Mac is off. It takes room on the Mac only as it fills up." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'armadio: qui restano file, versioni e programmi, anche a Mac spento. Occupa spazio sul Mac solo man mano che si riempie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El armario: aquí se quedan archivos, versiones y programas, también con el Mac apagado. Ocupa espacio en el Mac solo a medida que se llena."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'armoire : fichiers, versions et programmes y restent, même quand le Mac est éteint. Elle ne prend de la place sur le Mac qu'en se remplissant."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schrank: Dateien, Versionen und Programme bleiben hier, auch wenn der Mac aus ist. Er belegt auf dem Mac nur so viel Platz, wie gefüllt ist."
+          }
+        }
+      }
+    },
+    "The files of the projects and their saved versions stay here. It can grow, never shrink." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui restano i file dei progetti e le loro versioni salvate. Può crescere, mai ridursi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí se quedan los archivos de los proyectos y sus versiones guardadas. Puede crecer, nunca reducirse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers des projets et leurs versions enregistrées restent ici. Il peut grandir, jamais rétrécir."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier bleiben die Dateien der Projekte und ihre gesicherten Versionen. Sie kann wachsen, aber nie schrumpfen."
+          }
+        }
+      }
+    },
+    "The model and the projects share its memory and its disk." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello e i progetti si dividono la sua memoria e il suo disco."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo y los proyectos comparten su memoria y su disco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle et les projets se partagent sa mémoire et son disque."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell und die Projekte teilen sich seinen Speicher und seine Festplatte."
+          }
+        }
+      }
+    },
+    "The workbench: it serves while the commands work, then it is free again." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il piano di lavoro: serve mentre i comandi lavorano, poi si libera."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mesa de trabajo: se usa mientras trabajan los comandos y luego queda libre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le plan de travail : il sert pendant que les commandes travaillent, puis se libère."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Werkbank: Sie wird gebraucht, während die Befehle arbeiten, und ist danach wieder frei."
           }
         }
       }

@@ -1,5 +1,6 @@
 #if SHOTS
 import AppKit
+import SwiftUI
 import DwarfshellCore
 
 /// Makes the pictures of the documentation. Built only by `docs/shots/shots.sh`, never in the app
@@ -37,6 +38,8 @@ enum Shots {
         try await until(60, "the window") { window != nil }
         window?.setFrame(NSRect(origin: NSPoint(x: 60, y: 60), size: size), display: true)
         NSApp.activate()
+
+        if env["DWARFSHELL_SHOTS_CHECKS"] == "settings" { return try await settingsChecks(m) }
 
         // The first steps, as a new user sees them.
         m.openWelcome(.why)
@@ -126,6 +129,91 @@ enum Shots {
         m.addsModel = false
         try await pause(0.6)
         m.closeSettings()
+    }
+
+    /// Every page of the settings, and what shows only at times: the bar of what waits for a restart, a file of directions, the dark look.
+    private static func settingsChecks(_ m: AppModel) async throws {
+        m.endWelcome()
+        try await until(60, "the model") { if case .ready = m.engine.server.state { true } else { false } }
+        // A project is open: "Memory and disk" has a row about it, which must count this version.
+        m.createProject(ProjectLook(title: "Portfolio", icon: "jelly:palette", color: .purple), folder: try m.checkFolder(folder), opens: true)
+        try await until(120, "the light project") { m.setup.state("portfolio") == .ready }
+        _ = try await m.places.snapshot("portfolio")
+        for (page, name) in [(SettingsPage.look, "look"), (.notifications, "notifications"), (.phone, "phone"), (.model, "model"), (.work, "work"), (.space, "space"), (.health, "status"), (.info, "info")] {
+            m.openSettings(page)
+            if page == .health { await m.checkHealth() }
+            if page == .space { await m.space.measure() }
+            try await check("check-settings-\(name)")
+        }
+        // Hidden with the settings, it stays hidden with the chats, and the other way round.
+        m.openSettings(.look)
+        UserDefaults.standard.set(false, forKey: "showsSidebar")
+        try await check("check-settings-look-no-sidebar")
+        m.closeSettings()
+        try await check("check-settings-chats-no-sidebar")
+        m.openSettings(.look)
+        try await check("check-settings-look-again-no-sidebar")
+        UserDefaults.standard.set(true, forKey: "showsSidebar")
+        m.appearance = .dark
+        try await check("check-settings-look-dark")
+        m.appearance = .light
+        if let w = window {
+            let frame = w.frame
+            w.setContentSize(CGSize(width: 680, height: 760))
+            try await check("check-settings-look-narrow")
+            w.setFrame(frame, display: true)
+        }
+        try await spaceChecks(m)
+        m.openSettings(.model)
+        m.context = 65_536
+        m.tuning.power = 60
+        m.tuning.steering = 0.5
+        m.tuning.steeringFile = "/Users/Shared/Dwarfshell Demo/terse.f32"
+        try await check("check-settings-model-waits")
+        m.appearance = .dark
+        try await check("check-settings-model-dark")
+        guard m.canUndoModel else { throw Failure("the model page cannot go back") }
+        m.undoModel()
+        guard !m.needsApply, m.context == 32_768, m.tuning == ModelTuning() else { throw Failure("the model page did not go back") }
+        try await check("check-settings-model-undone")
+        m.openSettings(.health)
+        try await check("check-settings-status-dark")
+    }
+
+    /// The drawing of the memory and the disk in the states that the virtual machine of this Mac may not be in, and the narrowest window.
+    private static func spaceChecks(_ m: AppModel) async throws {
+        m.openSettings(.space)
+        if let w = window {
+            let frame = w.frame
+            w.setContentSize(CGSize(width: 680, height: 760))
+            try await check("check-settings-space-narrow")
+            w.setFrame(frame, display: true)
+        }
+        Pictured.shared.space = .disk
+        m.appearance = .dark
+        try await check("check-settings-space-dark")
+        m.appearance = .light
+        Pictured.shared.space = nil
+        let gib = 1 << 30
+        let off = Space(size: SpaceSize(memory: 4, disk: 30, programs: nil), isOn: false, occupied: 8 * gib, macFree: 41_000_000_000, macMemory: 48 * gib)
+        var full = Space(size: SpaceSize(memory: 4, disk: 30, programs: 12), isOn: true, occupied: 28 * gib, macFree: 41_000_000_000, macMemory: 48 * gib)
+        full.memory = .init(free: 2 * gib, total: 4 * gib); full.disk = .init(free: 2 * gib, total: 30 * gib); full.programs = .init(free: 12 * gib, total: 12 * gib)
+        let size: LocalizedStringResource = "\(34) GB, all in memory"
+        let w = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 1240, height: 860), styleMask: [.borderless], backing: .buffered, defer: false)
+        w.isReleasedWhenClosed = false
+        w.contentView = NSHostingView(rootView: Grid(horizontalSpacing: 30, verticalSpacing: 20) {
+            GridRow {
+                SpaceDrawing(space: off, modelSize: size, shown: nil, over: { _ in }, openModel: {})
+                SpaceDrawing(space: nil, modelSize: nil, shown: .model, over: { _ in }, openModel: {})
+            }
+            GridRow {
+                SpaceDrawing(space: full, modelSize: size, shown: .disk, over: { _ in }, openModel: {})
+                SpaceDrawing(space: full, modelSize: size, shown: .programs, over: { _ in }, openModel: {}).environment(\.locale, Locale(identifier: "de"))
+            }
+        }.padding(20).background(.background))
+        w.orderBack(nil)
+        try await check("check-space-drawing", of: w)
+        w.close()
     }
 
     /// An isolated project, in the real virtual machine. It is deleted at the end.

@@ -1,6 +1,16 @@
 import DwarfshellCore
 import SwiftUI
 
+extension AppModel {
+    /// How large a model is, and how much of it has to be in memory.
+    func size(bytes: Int, inMemory: Int) -> LocalizedStringResource {
+        func gb(_ n: Int) -> Int { (n + SetupStatus.gib - 1) / SetupStatus.gib }
+        return if diskReading.isOn(bytes: inMemory, memory: setupStatus.memory) { "\(gb(bytes)) GB, read from the disk" }
+        else if gb(inMemory) < gb(bytes) { "\(gb(bytes)) GB, of which \(gb(inMemory)) in memory" }
+        else { "\(gb(bytes)) GB, all in memory" }
+    }
+}
+
 /// The models on this Mac: which one answers, those that wait, those that are arriving.
 struct ModelsSections: View {
     @Environment(AppModel.self) private var model
@@ -17,11 +27,11 @@ struct ModelsSections: View {
         Section {
             // One of the user's own, that the app does not know.
             if let u = library.current, !installed.contains(where: { library.isCurrent($0.file) }) {
-                ModelRow(name: Text(verbatim: u.lastPathComponent), isTested: false, isCurrent: true, detail: detail(bytes: ModelTuning.bytes(u.path) ?? 0, inMemory: library.currentInMemory)) { EmptyView() }
+                ModelRow(name: Text(verbatim: u.lastPathComponent), isTested: false, isCurrent: true, detail: model.size(bytes: ModelTuning.bytes(u.path) ?? 0, inMemory: library.currentInMemory)) { EmptyView() }
             }
             ForEach(installed, id: \.self) { v in
                 let isCurrent = library.isCurrent(v.file)
-                ModelRow(name: Text(verbatim: v.fullName), isTested: v.isTested, isCurrent: isCurrent, detail: detail(bytes: v.file.bytes, inMemory: v.inMemory)) {
+                ModelRow(name: Text(verbatim: v.fullName), isTested: v.isTested, isCurrent: isCurrent, detail: model.size(bytes: v.file.bytes, inMemory: v.inMemory)) {
                     if !isCurrent {
                         Button("Use This") { model.use(v) }
                         if library.isOwn { Button("Delete…") { deletes = v } }
@@ -29,75 +39,55 @@ struct ModelsSections: View {
                 }
             }
             if installed.isEmpty, library.current == nil { Text("No model yet").foregroundStyle(.secondary) }
-            HStack {
-                if !library.isOwn { Note("In a ds4 folder of your own the app adds models, and deletes none.") }
-                Spacer()
-                Button("Add a Model…") { model.addsModel = true }
+            LabeledContent { Button("Add a Model…") { model.addsModel = true } } label: {
+                Text("Other models")
+                if !library.isOwn { Text("In a ds4 folder of your own the app adds models, and deletes none.") }
             }
         } header: { Text("Models on this Mac") }
-        if !started.isEmpty {
-            Section("Arriving") { ForEach(started, id: \.self) { arriving($0, library) } }
-        }
-        Section {
-            Picker(selection: $model.diskReading) {
-                Text("Automatic").tag(DiskReading.automatic)
-                Text("Always").tag(DiskReading.always)
-                Text("Never").tag(DiskReading.never)
-            } label: {
-                Text("Read the model from the disk")
-                Text("For models larger than the memory: part of the model stays on the disk, and replies are slower. Automatic does it only when it is needed.")
-            }
-        }
         .sheet(isPresented: $model.addsModel) { AddModel() }
         .confirmationDialog("Delete “\(deletes?.fullName ?? "")”?", isPresented: Binding { deletes != nil } set: { if !$0 { deletes = nil } }, presenting: deletes) { v in
             Button("Delete", role: .destructive) { model.delete(v); looks += 1 }
         } message: { v in Text("It frees up to \(v.size) GB. To use this model again you will have to download it again.") }
-    }
-
-    private func detail(bytes: Int, inMemory: Int) -> LocalizedStringResource {
-        func gb(_ n: Int) -> Int { (n + SetupStatus.gib - 1) / SetupStatus.gib }
-        return if model.diskReading.isOn(bytes: inMemory, memory: model.setupStatus.memory) { "\(gb(bytes)) GB, read from the disk" }
-        else if gb(inMemory) < gb(bytes) { "\(gb(bytes)) GB, of which \(gb(inMemory)) in memory" }
-        else { "\(gb(bytes)) GB, all in memory" }
+        if !started.isEmpty {
+            Section("Arriving") { ForEach(started, id: \.self) { arriving($0, library) } }
+        }
     }
 
     private func arriving(_ v: ModelVersion, _ library: ModelLibrary) -> some View {
         let d = model.downloader, isThis = d.file == v.file, isActive = isThis && d.isBusy
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(verbatim: v.fullName)
-                Spacer()
-                if isActive { Button("Pause") { Task { await d.stop() } } }
-                else {
-                    Button("Continue") { d.start(v.file, in: library.folder) }.disabled(d.isBusy)
-                    if library.isOwn { Button("Delete…") { deletes = v } }
+        return VStack(alignment: .leading, spacing: 6) {
+            LabeledContent {
+                HStack {
+                    if isActive { Button("Pause") { Task { await d.stop() } } }
+                    else {
+                        Button("Continue") { d.start(v.file, in: library.folder) }.disabled(d.isBusy)
+                        if library.isOwn { Button("Delete…") { deletes = v } }
+                    }
                 }
+            } label: {
+                Text(verbatim: v.fullName)
+                if isActive, d.state == .checking { Text("Checking that the file is intact…") }
+                else if !isActive { Text("\(ModelDownloader.partial(v.file, in: library.folder) / SetupStatus.gib) of \(v.size) GB are already here.") }
+                if isThis, case .failed(let why) = d.state { RowWarning(verbatim: why) }
             }
-            if isActive, d.state == .checking { Note("Checking that the file is intact…") }
-            else if isActive { DownloadProgress() }
-            else { Note("\(ModelDownloader.partial(v.file, in: library.folder) / SetupStatus.gib) of \(v.size) GB are already here.") }
-            if isThis, case .failed(let why) = d.state { Label(why, jelly: .warning).font(.callout) }
+            if isActive, d.state != .checking { DownloadProgress() }
         }
     }
 }
 
-/// A model with its marks: whether it was tried, and whether it is the one that answers.
+/// A model, whether it was tried, and the mark of the one that answers.
 private struct ModelRow<Actions: View>: View {
     let name: Text, isTested: Bool, isCurrent: Bool, detail: LocalizedStringResource
     @ViewBuilder let actions: Actions
 
     var body: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
-                    name.lineLimit(1).truncationMode(.middle)
-                    if isCurrent { ModelMark("In use", .blue) }
-                    TestedMark(isTested: isTested)
-                }
-                Text(detail).font(.callout).foregroundStyle(.secondary)
+        LabeledContent { HStack { actions } } label: {
+            HStack(spacing: 8) {
+                name.lineLimit(1).truncationMode(.middle)
+                if isCurrent { ModelMark("In use", .blue) }
             }
-            Spacer(minLength: 8)
-            actions
+            Text(verbatim: [detail, isTested ? "Tested" : "Not tested yet"].map { String(localized: $0) }.joined(separator: " · "))
+                .help(isTested ? Text(verbatim: "") : Text("Nobody has tried Dwarfshell with this model yet. Tell us how it goes."))
         }
     }
 }

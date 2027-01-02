@@ -72,30 +72,32 @@ struct InfoSettings: View {
     var groups = CreditGroup.groups(CreditLine.all)
 
     var body: some View {
+        // The words with no heading are notes, all under the name of the app. In a `ForEach` where only the last section
+        // had a note under it, the form gave the rows and the notes to the wrong sections.
+        let titled = groups.filter { $0.heading != nil }, notes = groups.filter { $0.heading == nil }.flatMap(\.items)
         Form {
             Section {
-                HStack(spacing: 14) {
-                    Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "Dwarfshell").font(.title3.bold())
-                        HStack(spacing: 4) { Text("Version"); Text(verbatim: About.version) }
-                            .foregroundStyle(.secondary).textSelection(.enabled).accessibilityElement(children: .combine)
-                    }
-                    Spacer(minLength: 8)
+                PageSummary(title: Text(verbatim: "Dwarfshell")) {
+                    Image(nsImage: NSApp.applicationIconImage).resizable()
+                } detail: {
+                    HStack(spacing: 4) { Text("Version"); Text(verbatim: About.version) }
+                        .font(.subheadline).foregroundStyle(.secondary).textSelection(.enabled).accessibilityElement(children: .combine)
+                } action: {
                     Link("Dwarfshell on GitHub", destination: URL(string: "https://github.com/NikZar/dwarfshell")!)
                 }
-                .padding(.vertical, 6)
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) { ForEach(notes.indices, id: \.self) { GroupNote(Text(notes[$0])) } }
             }
-            ForEach(groups.indices, id: \.self) { i in
-                Section {
-                    ForEach(groups[i].items.indices, id: \.self) { j in
-                        Text(groups[i].items[j]).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
-                    }
-                } header: {
-                    if let heading = groups[i].heading { Text(heading) }
-                }
+            ForEach(titled.indices, id: \.self) { i in
+                Section { rows(titled[i]) } header: { heading(titled[i]) }
             }
         }
         .settingsForm()
+    }
+
+    private func heading(_ group: CreditGroup) -> Text { group.heading.map { Text($0) } ?? Text(verbatim: "") }
+
+    private func rows(_ group: CreditGroup) -> some View {
+        ForEach(group.items.indices, id: \.self) { Text(group.items[$0]).fixedSize(horizontal: false, vertical: true).textSelection(.enabled) }
     }
 }

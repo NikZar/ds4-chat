@@ -10,6 +10,8 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellMac/IsolationPulses.swift` | What moves in that drawing while the agent works, on layers that the system animates by itself |
 | `Sources/DwarfshellMac/BrowserView.swift` | What the agent sees in its browser, in the panel or in a window |
 | `Sources/DwarfshellMac/SettingsSidebar.swift`, `Sources/DwarfshellMac/SettingsView.swift` | The settings, page by page |
+| `Sources/DwarfshellMac/ThemeChoice.swift` | The three small windows that choose the theme |
+| `Sources/DwarfshellMac/SettingsRows.swift` | What all those pages are made of: the row, its warnings, the note under a group, and the bar of what waits for a restart |
 | `Sources/DwarfshellCore/ChatParts.swift`, `Sources/DwarfshellMac/StepsView.swift` | The steps before a reply, gathered in one line |
 | `Sources/DwarfshellCore/Recap.swift`, `Sources/DwarfshellMac/RecapView.swift` | The recap of a request: what the model reads, what it answers, and the drawing |
 | `Sources/DwarfshellCore/SetupStatus.swift`, `Sources/DwarfshellMac/WelcomeView.swift`, `Sources/DwarfshellMac/SetupSteps.swift` | The first steps, and the rows they share with the status page |
@@ -65,7 +67,8 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/ProjectFiles.swift` | Copies between Mac and project |
 | `Sources/DwarfshellCore/Sites.swift` | Talks to the guardian |
 | `Sources/DwarfshellCore/SitePacks.swift` | The packs of sites by theme |
-| `Sources/DwarfshellCore/Space.swift`, `Sources/DwarfshellMac/SpaceViews.swift`, `workshop/usage.py` | How full the VM is, and how it grows |
+| `Sources/DwarfshellCore/Space.swift`, `Sources/DwarfshellMac/SpaceViews.swift`, `Sources/DwarfshellMac/SpaceDrawing.swift`, `workshop/usage.py` | How full the VM is, its drawing, and how it grows |
+| `Sources/DwarfshellMac/IsoDrawing.swift` | The pieces of the drawings seen from a corner: of a project, and of the memory and the disk |
 | `Sources/DwarfshellCore/Snapshots.swift`, `workshop/copies.py` | Copies and restoring |
 | `Sources/DwarfshellCore/Repository.swift` | Clone, changes and sending |
 | `Sources/DwarfshellCore/Keys.swift` | Keys and Keychain |

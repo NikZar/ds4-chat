@@ -96,8 +96,8 @@ What one version of a model has read is not reused by another: the server starts
 
 ## Advanced settings of the model
 
-"Advanced", in the settings of the model, has what ds4 can change in how it runs a model. It holds for
-every chat, because the server is one.
+The settings of the model have what ds4 can change in how it runs a model: the power under "Performance", the steering
+under "Advanced". It holds for every chat, because the server is one.
 
 - **Steering.** ds4 calls it [directional steering](https://github.com/antirez/ds4/blob/main/dir-steering/README.md):
   a file of directions, made for one model with the tools of ds4, and a strength, to tone down or
@@ -131,7 +131,8 @@ flowchart LR
 ```
 
 "Apply" never stops the agent: the model restarts when nothing is under way. The context and MTP change
-the same way. In a chat that goes on after the steering changed, a line says where: what the model had
+the same way, and so does another ds4 folder while the model answers. Until then "Undo Changes" goes back to what the model
+runs with: `ModelLife` keeps the choices of its last start, and the model it was started with. In a chat that goes on after the steering changed, a line says where: what the model had
 already read of it stays as it was, also in the cache on disk. Nothing that asks for a yes or sets a
 limit reads these settings.
 

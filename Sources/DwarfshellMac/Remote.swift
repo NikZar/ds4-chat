@@ -122,10 +122,11 @@ struct PhoneSettings: View {
         @Bindable var model = model
         let remote = model.remote
         Form {
-            Section {
+            Section("Connection") {
                 Toggle(isOn: $model.allowsPhones) {
                     Text("Allow control from an iPhone")
                     Text("Only from the iPhones you pair, on the same network as this Mac or through your VPN. The two talk directly, without a server.")
+                    if case .failed(let why) = remote.status { RowWarning(verbatim: why) }
                 }
                 if model.allowsPhones {
                     Toggle(isOn: $model.staysAwake) {
@@ -137,16 +138,21 @@ struct PhoneSettings: View {
                     Toggle(isOn: $model.notifiesPhones) {
                         Text("Notify the iPhone also when its app is closed")
                         Text("Through your private iCloud, with the same Apple Account on both. It says only that the agent is waiting or has finished: no messages, commands or names.")
-                    }
-                    if model.notifiesPhones {
-                        switch cloud.status {
-                        case .noAccount: Text("This Mac is not signed in to iCloud.").font(.callout).foregroundStyle(.orange)
-                        case .failed: Text("iCloud does not answer. The app tries again at the next notice.").font(.callout).foregroundStyle(.orange)
-                        case .checking, .on: EmptyView()
+                        if model.notifiesPhones {
+                            switch cloud.status {
+                            case .noAccount: RowWarning("This Mac is not signed in to iCloud.")
+                            case .failed: RowWarning("iCloud does not answer. The app tries again at the next notice.")
+                            case .checking, .on: EmptyView()
+                            }
                         }
                     }
                 }
-                if case .failed(let why) = remote.status { Text(verbatim: why).font(.callout).foregroundStyle(.orange) }
+                if model.allowsPhones, let port = remote.openPort {
+                    LabeledContent { Text(verbatim: "\(port)").textSelection(.enabled) } label: {
+                        Text("Port")
+                        Text("With a VPN, write the Mac's address in the settings of the iPhone app.")
+                    }
+                }
             }
             if model.allowsPhones {
                 Section {
@@ -160,18 +166,11 @@ struct PhoneSettings: View {
                             else { Text("Never connected") }
                         }
                     }
-                    Button("Pair an iPhone…") { showsCode = true }.disabled(remote.status == .starting)
-                } header: { Text("Paired iPhones") } footer: {
-                    Text("An iPhone can read the chats, write, stop, and allow or decline what the agent asks, one thing at a time. It can also change the confirmations, the web and the sites of a project. To allow or change, it asks for Face ID or the passcode. It cannot see the keys, open the whole web, let a site receive data, delete, or send code.")
-                        .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if let port = remote.openPort {
-                    Section {
-                        LabeledContent("Port") { Text(verbatim: "\(port)").textSelection(.enabled) }
-                    } footer: {
-                        Text("With a VPN, write the Mac's address in the settings of the iPhone app.")
-                            .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                    LabeledContent { Button("Pair an iPhone…") { showsCode = true }.disabled(remote.status == .starting) } label: {
+                        remote.phones.isEmpty ? Text("No iPhone is paired yet") : Text("Another iPhone")
                     }
+                } header: { Text("Paired iPhones") } footer: {
+                    GroupNote("An iPhone can read the chats, write, stop, and allow or decline what the agent asks, one thing at a time. It can also change the confirmations, the web and the sites of a project. To allow or change, it asks for Face ID or the passcode. It cannot see the keys, open the whole web, let a site receive data, delete, or send code.")
                 }
                 if !remote.events.isEmpty {
                     Section("Latest activity") {

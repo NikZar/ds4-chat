@@ -15,15 +15,7 @@ struct Sidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 2) {
-                // Over the chat, the same button makes it stay.
-                BarButton(title: showsSidebar ? "Hide Sidebar" : "Show Sidebar", icon: .sidebar) { showsSidebar.toggle() }
-                Spacer()
-            }
-            // At the same point as in the bar of the chat.
-            .padding(.leading, WindowLayout.buttons - 10)
-            .frame(height: WindowLayout.bar)
-            .titleArea()
+            SidebarBar(stays: $showsSidebar)
             PinnedProjects(drag: drag).padding(.top, 4).padding(.bottom, 6)
             if let p = model.openProject { ProjectHeader(project: p) }
             ScrollView {
@@ -72,6 +64,23 @@ struct Sidebar: View {
     }
 }
 
+/// The button that hides the sidebar, next to those of the window: with the chats and with the settings.
+struct SidebarBar: View {
+    @Binding var stays: Bool
+
+    var body: some View {
+        HStack(spacing: 2) {
+            // Over the card, the same button makes it stay.
+            BarButton(title: stays ? "Hide Sidebar" : "Show Sidebar", icon: .sidebar) { stays.toggle() }
+            Spacer()
+        }
+        // At the same point as in the bar of the card.
+        .padding(.leading, WindowLayout.buttons - 10)
+        .frame(height: WindowLayout.bar)
+        .titleArea()
+    }
+}
+
 /// Always in reach, however long the list is.
 private struct SidebarFooter: View {
     @Environment(AppModel.self) private var model
@@ -103,7 +112,7 @@ private struct SidebarFooter: View {
                 Spacer(minLength: 0)
                 SpaceGauge()
                 Button { model.openSettings() } label: {
-                    MovingIcon(jelly: .settings, plain: true, size: 18, plays: settingsPlays).frame(width: 34, height: 34)
+                    MovingIcon(jelly: .settings, plain: !overSettings, size: 18, plays: settingsPlays).frame(width: 34, height: 34)
                         .background(.primary.opacity(overSettings ? 0.08 : 0), in: .rect(cornerRadius: 9))
                         .contentShape(.rect)
                 }
@@ -178,18 +187,18 @@ private struct SelectedShape: View {
     }
 }
 
-/// One line of the sidebar. The open one looks like a piece of the card, and only its icon has colours.
-/// The label receives a number for its icon, which grows when the pointer arrives.
+/// One line of the sidebar. The open one looks like a piece of the card. Its icon has colours, and so has the one under the pointer.
+/// The label receives two things for its icon: a number, which grows when the pointer arrives, and whether the pointer is there.
 struct SidebarRow<Label: View>: View {
     let isSelected: Bool
     let action: () -> Void
-    @ViewBuilder let label: (Int) -> Label
+    @ViewBuilder let label: (Int, Bool) -> Label
     @State private var hovering = false
     @State private var plays = 0
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) { label(plays) }
+            HStack(spacing: 8) { label(plays, hovering) }
                 .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
                 .background {
                     if isSelected { SelectedShape(radius: 9) }
@@ -209,8 +218,8 @@ private struct ProjectRow: View {
     @State private var hovering = false
 
     var body: some View {
-        SidebarRow(isSelected: false) { model.open(project) } label: { plays in
-            ProjectIcon(project: project, size: 15, plays: plays, muted: true).frame(width: 20)
+        SidebarRow(isSelected: false) { model.open(project) } label: { plays, isOver in
+            ProjectIcon(project: project, size: 15, plays: plays, muted: !isOver).frame(width: 20)
             Text(verbatim: model.title(project)).fontWeight(.medium).lineLimit(1)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
             // Room for the options that come with the pointer.
@@ -263,10 +272,10 @@ private struct ChatRow: View {
         let title = chat.title.isEmpty ? String(localized: "New chat") : chat.title
         let canDelete = hovering && !chat.messages.isEmpty
         let isSelected = model.selection == chat.id
-        SidebarRow(isSelected: isSelected) { model.selection = chat.id } label: { plays in
+        SidebarRow(isSelected: isSelected) { model.selection = chat.id } label: { plays, isOver in
             Group {
-                if showsProject, let p = chat.project { ProjectIcon(project: p, size: 15, plays: plays, muted: !isSelected) }
-                else { MovingIcon(jelly: .thread, plain: !isSelected, plays: plays).foregroundStyle(.secondary) }
+                if showsProject, let p = chat.project { ProjectIcon(project: p, size: 15, plays: plays, muted: !isSelected && !isOver) }
+                else { MovingIcon(jelly: .thread, plain: !isSelected && !isOver, plays: plays).foregroundStyle(.secondary) }
             }
             .frame(width: 20)
             Text(verbatim: title).lineLimit(1)
@@ -327,18 +336,19 @@ struct ProjectTile: View {
     @Environment(AppModel.self) private var model
     let project: String
     @State private var plays = 0
+    @State private var isOver = false
 
     var body: some View {
         let isOpen = model.openProject == project
         Button { model.open(project) } label: {
-            ProjectIcon(project: project, size: 22, plays: plays, muted: !isOpen)
+            ProjectIcon(project: project, size: 22, plays: plays, muted: !isOpen && !isOver)
                 .frame(maxWidth: .infinity, minHeight: PinnedLayout.height)
                 .background { if isOpen { SelectedShape(radius: 11) } else { RoundedRectangle(cornerRadius: 11).fill(.primary.opacity(0.06)) } }
                 .overlay(alignment: .topTrailing) { Waiting(project: project).padding(4) }
                 .contentShape(.rect(cornerRadius: 11))
         }
         .buttonStyle(.jelly)
-        .onHover { if $0 { plays += 1 } }
+        .onHover { isOver = $0; if $0 { plays += 1 } }
         .help(model.title(project))
         .accessibilityLabel("Project \(model.title(project))")
         .accessibilityAddTraits(isOpen ? .isSelected : [])
@@ -354,7 +364,7 @@ private struct ProjectHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             // Like the way back from the settings, with its words above those of the rows.
-            SidebarRow(isSelected: false) { model.openProject = nil } label: { _ in
+            SidebarRow(isSelected: false) { model.openProject = nil } label: { _, _ in
                 Image(systemName: "chevron.left").font(.caption.weight(.semibold)).frame(width: 20)
                 Text("All chats").lineLimit(1)
             }

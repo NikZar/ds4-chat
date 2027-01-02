@@ -1,7 +1,7 @@
 import DwarfshellCore
 import SwiftUI
 
-private extension Int {
+extension Int {
     /// Sizes of the VM, in the units in which they are chosen.
     var inGB: String { (Double(self) / Double(1 << 30)).formatted(.number.precision(.fractionLength(0...1))) }
 }
@@ -75,10 +75,12 @@ private struct SpaceMissing: View {
     }
 }
 
-/// How full each part is, with what it means when it is nearly full.
+/// How full each part is, with what it means when it is nearly full. In the panel of the ring.
 struct SpaceUse: View {
     @Environment(AppModel.self) private var model
     let space: Space
+    /// The versions of a light project are on the Mac, and not in what is measured of the virtual machine.
+    @State private var light: (project: String, versions: Int)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -93,8 +95,14 @@ struct SpaceUse: View {
             if let u = space.programs { row("Installed programs, on the same disk", u) }
             if space.savesNoVersions { notice("Little disk is left: the versions of the projects are no longer saved.") }
             Divider()
-            if let p = model.current?.project, space.isOn {
-                line("Saved versions of \(model.title(p))", Text("\(space.versions[p] ?? 0) of \(Space.versionsKept)"))
+            if let p = model.current?.project {
+                if model.isLight(p) {
+                    line("Saved versions of \(model.title(p))", light?.project == p ? Text("\(light?.versions ?? 0) of \(Space.versionsKept)") : Text(verbatim: "…"))
+                        // Again when a request ends: each one may save a version.
+                        .task(id: "\(p) \(model.engine.isAtRest)") { light = (p, await model.light.versions(of: p)) }
+                } else if space.isOn {
+                    line("Saved versions of \(model.title(p))", Text("\(space.versions[p] ?? 0) of \(Space.versionsKept)"))
+                }
             }
             line("Free on the Mac", Text("\(space.macFree / 1_000_000_000) GB"))
             if space.macIsLow { notice("The Mac's disk is almost full: the projects may stop working before their space ends.") }
@@ -108,10 +116,7 @@ struct SpaceUse: View {
                 Spacer(minLength: 10)
                 Text("\(u.used.inGB) of \(u.total.inGB) GB").foregroundStyle(.secondary).monospacedDigit()
             }
-            GeometryReader { g in
-                Capsule().fill(u.share > Space.high ? Color.iconWaiting : .iconModel).frame(width: max(6, g.size.width * u.share))
-            }
-            .frame(height: 6).background(.primary.opacity(0.1), in: .capsule).accessibilityHidden(true)
+            UseBar(use: u)
         }
         .accessibilityElement(children: .combine)
     }
@@ -123,6 +128,18 @@ struct SpaceUse: View {
 
     private func notice(_ text: LocalizedStringKey) -> some View {
         Label { Text(text).fixedSize(horizontal: false, vertical: true) } icon: { Image(jelly: .warning) }
+    }
+}
+
+/// How full one part is.
+private struct UseBar: View {
+    let use: Space.Use
+
+    var body: some View {
+        GeometryReader { g in
+            Capsule().fill(use.share > Space.high ? Color.iconWaiting : .iconModel).frame(width: max(6, g.size.width * use.share))
+        }
+        .frame(height: 6).background(.primary.opacity(0.1), in: .capsule).accessibilityHidden(true)
     }
 }
 
@@ -144,18 +161,50 @@ struct SpaceSettings: View {
     @State private var programs = 0
     @State private var confirming = false
     @State private var problem: String?
+    /// What the pointer is on, in the drawing or in the rows: both show it.
+    @State private var inDrawing: SpaceDrawing.Piece?
+    @State private var inRows: SpaceDrawing.Piece?
+    private var shown: SpaceDrawing.Piece? {
+        #if SHOTS
+        inDrawing ?? inRows ?? Pictured.shared.space
+        #else
+        inDrawing ?? inRows
+        #endif
+    }
 
     var body: some View {
+        let s = model.space.space, step = model.space.step
+        let new = s.map { SpaceSize(memory: memory, disk: disk, programs: $0.size.programs == nil ? nil : programs) }
         Form {
             Section {
-                Text("What the projects can use on this Mac. The memory of the model is in “AI model”.").font(.callout).foregroundStyle(.secondary)
+                SpaceDrawing(space: s, modelSize: model.library.current.map { model.size(bytes: ModelTuning.bytes($0.path) ?? 0, inMemory: model.modelBytes) },
+                             shown: shown, over: { inDrawing = $0 }) { model.openSettings(.model) }
+                if let s { choices(s) } else { SpaceMissing() }
+            } header: { Text("Space for all projects") } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let s, !s.isOn, step == nil { GroupNote("The virtual machine is off: how much is used is known only when it is on.") }
+                    if s != nil { GroupNote("Only sizes that fit on this Mac are offered.") }
+                    GroupNote("A light project works in a folder of the Mac, and does not use this space.")
+                }
             }
-            if let s = model.space.space {
-                Section("In use now") { SpaceUse(space: s).padding(.vertical, 4) }
-                choices(s)
-            } else { Section { SpaceMissing() } }
         }
         .settingsForm()
+        // Before the first measure is read, the sizes here are still zero.
+        .settingsBar(isShown: step != nil || (memory > 0 && new != s?.size)) {
+            if let s, let new {
+                let restarts = s.isOn && (new.memory != s.size.memory || new.disk != s.size.disk)
+                let grows = new.disk != s.size.disk || new.programs != s.size.programs
+                PendingBar(text: step?.label ?? (restarts ? "These sizes need the virtual machine to restart." : "These sizes are not in use yet."), isWorking: step != nil) {
+                    if step == nil {
+                        Button("Undo Changes") { reset(); problem = nil }
+                        Button("Apply…") { confirming = true }.buttonStyle(.borderedProminent).disabled(!s.allows(new))
+                            .confirmationDialog("Change the space for the projects?", isPresented: $confirming) {
+                                Button(restarts ? "Change and Restart" : "Change") { apply(new) }
+                            } message: { Text(message(restarts: restarts, grows: grows)) }
+                    }
+                }
+            }
+        }
         .task { await model.space.measure() }
         .onChange(of: model.space.space?.size, initial: true) { reset() }
     }
@@ -165,42 +214,52 @@ struct SpaceSettings: View {
         memory = s.memory; disk = s.disk; programs = s.programs ?? 0
     }
 
-    private func choices(_ s: Space) -> some View {
-        let new = SpaceSize(memory: memory, disk: disk, programs: s.size.programs == nil ? nil : programs)
-        let restarts = s.isOn && (new.memory != s.size.memory || new.disk != s.size.disk)
-        let grows = new.disk != s.size.disk || new.programs != s.size.programs
-        let working = model.space.step != nil
-        return Section {
+    @ViewBuilder private func choices(_ s: Space) -> some View {
+        Group {
             Picker(selection: $memory) { sizes(s.memoryChoices, memory) } label: {
                 Text("Memory")
-                Text(s.leavesLittle(memory: memory, model: model.modelBytes) ? "With this much, little is left for the model: replies may become very slow." : "Shared by the commands of all projects. The model has its own.")
+                Text("It serves while the commands work, and is free again when they end.")
+                use(s.memory)
+                if s.leavesLittle(memory: memory, model: model.modelBytes) { RowWarning("With this much, little is left for the model: replies may become very slow.") }
             }
+            .modifier(row(.memory))
             Picker(selection: $disk) { sizes(s.diskChoices, disk) } label: {
                 Text("Disk")
-                Text("It takes room on the Mac only as it fills up. It can grow, never shrink.")
+                Text("The files of the projects and their saved versions stay here. It can grow, never shrink.")
+                use(s.disk)
+                if s.savesNoVersions { RowWarning("Little disk is left: the versions of the projects are no longer saved.") }
+                if s.macIsLow { RowWarning("The Mac's disk is almost full: the projects may stop working before their space ends.") }
             }
+            .modifier(row(.disk))
             .onChange(of: disk) { if !s.programChoices(disk: disk).contains(programs) { programs = s.size.programs ?? 0 } }
             if s.size.programs != nil {
                 Picker(selection: $programs) { sizes(s.programChoices(disk: disk), programs) } label: {
-                    Text("Space for installed programs")
+                    Text("Installed programs")
                     Text("The part of the disk for what the agent installs. It can grow, never shrink.")
+                    use(s.programs)
                 }
+                .modifier(row(.programs))
             }
-            if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
-            HStack {
-                if let step = model.space.step { ProgressView().controlSize(.small); Text(step.label).foregroundStyle(.secondary) }
-                Spacer()
-                Button("Undo Changes") { reset(); problem = nil }.disabled(working || new == s.size)
-                Button("Apply…") { confirming = true }.disabled(working || new == s.size || !s.allows(new))
-                    .confirmationDialog("Change the space for the projects?", isPresented: $confirming) {
-                        Button(restarts ? "Change and Restart" : "Change") { apply(new) }
-                    } message: { Text(message(restarts: restarts, grows: grows)) }
-            }
-        } header: { Text("Space for all projects") } footer: {
-            Text("Only sizes that fit on this Mac are offered.")
-                .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+            if let problem { RowWarning(verbatim: problem) }
         }
-        .disabled(working)
+        .disabled(model.space.step != nil)
+    }
+
+    /// How much of it is taken. Nothing while the virtual machine is off: only it knows.
+    @ViewBuilder private func use(_ u: Space.Use?) -> some View {
+        if let u {
+            VStack(alignment: .leading, spacing: 4) {
+                UseBar(use: u)
+                RowDetail("\(u.used.inGB) of \(u.total.inGB) GB in use").monospacedDigit()
+            }
+            .padding(.top, 5)
+        }
+    }
+
+    private func row(_ piece: SpaceDrawing.Piece) -> PointedRow {
+        PointedRow(isShown: shown == piece) { over in
+            if over { inRows = piece } else if inRows == piece { inRows = nil }
+        }
     }
 
     private func sizes(_ all: [Int], _ chosen: Int) -> some View {
@@ -219,5 +278,15 @@ struct SpaceSettings: View {
             // The user may have gone back to the chats meanwhile.
             if model.settingsPage == .space { problem = error.localizedDescription } else { model.alert = error.localizedDescription }
         } }
+    }
+}
+
+/// A row that is also a part of the drawing: lit when the pointer is on either.
+private struct PointedRow: ViewModifier {
+    let isShown: Bool
+    let over: (Bool) -> Void
+
+    func body(content: Content) -> some View {
+        content.contentShape(.rect).onHover(perform: over).listRowBackground(isShown ? Color.iconModel.opacity(0.1) : nil)
     }
 }

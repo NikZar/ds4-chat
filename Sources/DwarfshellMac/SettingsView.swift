@@ -4,13 +4,30 @@ import SwiftUI
 /// One page of the settings, in the place of the chat.
 struct SettingsView: View {
     let page: SettingsPage
+    /// The sidebar over the card, while it is hidden.
+    @Binding var peeks: Bool
+    @Environment(AppModel.self) private var model
+    @AppStorage("showsSidebar") private var showsSidebar = true
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack { Text(page.title).font(.headline).lineLimit(1).allowsHitTesting(false); Spacer() }
-                .padding(.horizontal, 16)
-                .cardBar()
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 8) {
+                if !showsSidebar {
+                    BarButton(title: "Show Sidebar", icon: .sidebar) { showsSidebar = true }
+                        .modifier(PeekTrigger(isOpen: $peeks))
+                        .padding(.leading, WindowLayout.buttons - WindowLayout.gap)
+                    // The row that goes back is hidden with the pages.
+                    Button { model.closeSettings() } label: {
+                        Image(systemName: "chevron.left").font(.callout.weight(.semibold)).frame(width: 22, height: 26).contentShape(.rect)
+                    }
+                    .buttonStyle(.jelly).foregroundStyle(.secondary).keyboardShortcut(.cancelAction)
+                    .help("Back to the chats (Esc)").accessibilityLabel("Back to the chats")
+                }
+                Text(page.title).font(.headline).lineLimit(1).allowsHitTesting(false).accessibilityAddTraits(.isHeader)
+                Spacer()
+            }
+            .padding(.leading, showsSidebar ? 16 : 0).padding(.trailing, 16)
+            .cardBar()
             switch page {
             case .look: LookSettings()
             case .notifications: NotificationSettings()
@@ -26,13 +43,6 @@ struct SettingsView: View {
     }
 }
 
-extension View {
-    /// As wide as it reads well, in the middle of the card.
-    func settingsForm() -> some View {
-        formStyle(.grouped).scrollContentBackground(.hidden).frame(maxWidth: 680).frame(maxWidth: .infinity)
-    }
-}
-
 private struct LookSettings: View {
     @Environment(AppModel.self) private var model
     @State private var language = AppLanguage.chosen
@@ -42,10 +52,7 @@ private struct LookSettings: View {
         @Bindable var dictation = model.dictation
         Form {
             Section("Appearance") {
-                Picker("Theme", selection: $model.appearance) {
-                    ForEach(Appearance.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.segmented)
+                ThemeChoice(theme: $model.appearance)
             }
             Section("Language") {
                 Picker(selection: $language) {
@@ -57,13 +64,6 @@ private struct LookSettings: View {
                     Text("Dates and numbers follow the Mac's region.")
                 }
                 .onChange(of: language) { _, l in AppLanguage.chosen = l }
-                if (language ?? AppLanguage.ofTheMac) != AppLanguage.running {
-                    HStack {
-                        Text("The language changes the next time the app opens.").font(.callout).foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Reopen Now") { AppLanguage.restart() }.disabled(model.engine.activity != .idle)
-                    }
-                }
                 Picker(selection: $dictation.language) {
                     ForEach(Dictation.languages, id: \.0) { Text(verbatim: $0.1).tag($0.0) }
                 } label: {
@@ -73,6 +73,11 @@ private struct LookSettings: View {
             }
         }
         .settingsForm()
+        .settingsBar(isShown: (language ?? AppLanguage.ofTheMac) != AppLanguage.running) {
+            PendingBar(text: "The language changes the next time the app opens.") {
+                Button("Reopen Now") { AppLanguage.restart() }.buttonStyle(.borderedProminent).disabled(model.engine.activity != .idle)
+            }
+        }
     }
 }
 
@@ -87,11 +92,7 @@ private struct NotificationSettings: View {
                 Toggle("When the agent waits for your answer", isOn: $model.notifiesQuestions)
                 Toggle("When the agent has finished", isOn: $model.notifiesEnd)
                 if isDenied, model.notifiesQuestions || model.notifiesEnd {
-                    HStack {
-                        Text("Notifications of Dwarfshell are off in the Mac's settings.").font(.callout).foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Open Settings…") { Notifier.openSystemSettings() }
-                    }
+                    LabeledContent { Button("Open Settings…") { Notifier.openSystemSettings() } } label: { RowWarning("Notifications of Dwarfshell are off in the Mac's settings.") }
                 }
             }
         }
@@ -113,41 +114,46 @@ private struct ModelSettings: View {
         @Bindable var model = model
         Form {
             ModelsSections()
-            Section {
-                LabeledContent("ds4 folder") {
-                    HStack {
-                        (model.usesIncluded ? Text("Included in the app") : model.folder.isEmpty ? Text("Not chosen") : Text(verbatim: model.folder)).lineLimit(1).truncationMode(.middle)
-                        if AppModel.included != nil, !model.usesIncluded { Button("Use the Included One") { model.useIncluded() } }
-                        Button("Choose…") { model.chooseFolder() }
-                    }
-                }
-            }
-            Section {
-                Picker("Context", selection: $model.context) {
+            Section("Performance") {
+                Picker(selection: $model.context) {
                     ForEach([8192, 16_384, 32_768, 65_536], id: \.self) { Text("\($0) tokens").tag($0) }
+                } label: {
+                    Text("Context")
+                    Text("How much the model keeps in mind in one chat. A larger one uses more memory.")
                 }
-                if model.guessesAhead || model.library.current == nil { Toggle("Faster generation (MTP)", isOn: $model.mtp) }
-                else {
+                if model.guessesAhead || model.library.current == nil {
+                    Toggle(isOn: $model.mtp) {
+                        Text("Faster generation (MTP)")
+                        Text("The model guesses a few words ahead and then checks them.")
+                    }
+                } else {
                     Toggle(isOn: .constant(false)) {
                         Text("Faster generation (MTP)")
                         Text("The model in use does not have it.")
                     }
                     .disabled(true)
                 }
-                Text("A larger context uses more memory.").font(.callout).foregroundStyle(.secondary)
-            }
-            AdvancedModelSettings()
-            Section {
-                HStack {
-                    // Never in the middle of the agent's work: the model restarts when nothing is under way.
-                    Text(model.appliesAtRest ? "It will apply as soon as the agent has finished." : model.needsApply ? "The changes on this page hold when the model restarts, for every chat." : "What is on this page holds for every chat, from when the model starts.")
-                        .font(.callout).foregroundStyle(.secondary)
-                    Spacer()
-                    if model.appliesAtRest { Button("Cancel") { model.cancelApply() } }
-                    else { Button("Apply") { model.apply() }.buttonStyle(.borderedProminent).disabled(!model.needsApply) }
+                Picker(selection: $model.diskReading) {
+                    Text("Automatic").tag(DiskReading.automatic)
+                    Text("Always").tag(DiskReading.always)
+                    Text("Never").tag(DiskReading.never)
+                } label: {
+                    Text("Read the model from the disk")
+                    Text("For models larger than the memory: part of the model stays on the disk, and replies are slower. Automatic does it only when it is needed.")
+                }
+                Picker(selection: $model.tuning.power) {
+                    ForEach(powers, id: \.self) { Text(verbatim: (Double($0) / 100).formatted(.percent.precision(.fractionLength(0)))).tag($0) }
+                } label: {
+                    Text("Power")
+                    Text("Less keeps the Mac cooler and quieter, and the replies slower.")
+                    switch model.tuning.power(for: model.modelName) {
+                    case .full, .ready: EmptyView()
+                    case .unknownModel: RowDetail(unknownModel)
+                    case .unsupported(let m): RowWarning("ds4 does not support this for \(m) yet: nothing changes. It will work when ds4 does.")
+                    }
                 }
             }
-            Section {
+            Section("Memory") {
                 Picker(selection: $model.unloadAfter) {
                     ForEach([5.0, 15, 30, 60], id: \.self) { Text("\(Int($0)) minutes").tag($0) }
                     Divider()
@@ -157,68 +163,77 @@ private struct ModelSettings: View {
                     Text("When nobody uses the app, the model leaves the memory. It comes back when you return to the window.")
                 }
             }
+            AdvancedModelSettings()
         }
         .settingsForm()
+        .settingsBar(isShown: model.appliesAtRest || model.needsApply) {
+            // Never in the middle of the agent's work: the model restarts when nothing is under way.
+            PendingBar(text: model.appliesAtRest ? "It will apply as soon as the agent has finished." : "These changes need the model to restart, and hold for every chat.") {
+                if model.appliesAtRest { Button("Cancel") { model.cancelApply() } } else {
+                    if model.canUndoModel { Button("Undo Changes") { model.undoModel() } }
+                    Button("Apply") { model.apply() }.buttonStyle(.borderedProminent)
+                }
+            }
+        }
         .task { model.lookAtSetup() }
     }
+
+    /// From the most, and with the one in use even if it was chosen on a slider with other steps.
+    private var powers: [Int] { Set(stride(from: ModelTuning.powerRange.lowerBound, through: ModelTuning.powerRange.upperBound, by: 10)).union([model.tuning.power]).sorted(by: >) }
 }
 
-/// What ds4 changes in how it runs the model. It shows as active only what ds4 really does for
+private let unknownModel: LocalizedStringResource = "The model has not been loaded yet. Load it once: then the app knows whether ds4 can do this for it."
+
+/// Where ds4 is, and what it changes in how the model writes. It shows as active only what ds4 really does for
 /// the model that is loaded: for the others ds4 would take the option and do nothing.
 private struct AdvancedModelSettings: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         @Bindable var model = model
-        let name = model.modelName, server = model.engine.server
+        let name = model.modelName, server = model.engine.server, file = model.tuning.steeringFile
         let running = server.state == .stopped ? [] : server.config?.tuning ?? []
         Section("Advanced") {
             LabeledContent("Model loaded") { name.map { Text(verbatim: $0) } ?? Text("Not loaded yet") }
             LabeledContent {
                 HStack {
-                    if let f = model.tuning.steeringFile {
-                        Text(verbatim: URL(filePath: f).lastPathComponent).lineLimit(1).truncationMode(.middle).help(f)
-                        Button("Remove") { model.tuning.steeringFile = nil }
-                    }
+                    if AppModel.included != nil, !model.usesIncluded { Button("Use the Included One") { model.useIncluded() } }
+                    Button("Choose…") { model.chooseFolder() }
+                }
+            } label: {
+                Text("ds4 folder")
+                (model.usesIncluded ? Text("Included in the app") : model.folder.isEmpty ? Text("Not chosen") : Text(verbatim: model.folder)).lineLimit(1).truncationMode(.middle).help(model.folder)
+            }
+            LabeledContent {
+                HStack {
+                    if file != nil { Button("Remove") { model.tuning.steeringFile = nil } }
                     Button("Choose…") { model.chooseSteeringFile() }
                 }
             } label: {
                 Text("Steering")
                 Text("A file of directions tones down or accentuates a trait of the model, such as how much it writes. Each file is made for one model.")
+                Link("How steering works and how to make a file, in the guide of ds4", destination: ModelTuning.guide).font(.subheadline)
             }
-            if model.tuning.steeringFile != nil {
-                Slider(value: $model.tuning.steering, in: ModelTuning.steeringRange, step: 0.25) { Text("Strength") } minimumValueLabel: { Text("Tone down") } maximumValueLabel: { Text("Accentuate") }
-            }
-            let steering = model.tuning.steering(for: name)
-            if steering != .off || model.tuning.steeringFile != nil { status(steering, isOn: !ModelTuning.steeringMark(running).isEmpty) }
-            Link("How steering works and how to make a file, in the guide of ds4", destination: ModelTuning.guide).font(.callout)
-            Slider(value: Binding { Double(model.tuning.power) } set: { model.tuning.power = Int($0) }, in: Double(ModelTuning.powerRange.lowerBound)...Double(ModelTuning.powerRange.upperBound), step: 10) {
-                Text("Power")
-                Text("Less keeps the Mac cooler and quieter, and the replies slower.")
-            } minimumValueLabel: { Text("Quieter") } maximumValueLabel: { Text("Faster") }
-            switch model.tuning.power(for: name) {
-            case .full: EmptyView()
-            case .unknownModel: note("The model has not been loaded yet. Load it once: then the app knows whether ds4 can do this for it.", warns: false)
-            case .unsupported(let m): note("ds4 does not support this for \(m) yet: nothing changes. It will work when ds4 does.", warns: true)
-            case .ready(let p): note(running.contains("--power") ? "Active: \(p)% of the power." : "Ready: \(p)% of the power, when you apply.", warns: false)
+            if let file {
+                Slider(value: $model.tuning.steering, in: ModelTuning.steeringRange, step: 0.25) {
+                    Text("Strength")
+                    Text(verbatim: URL(filePath: file).lastPathComponent).lineLimit(1).truncationMode(.middle).help(file)
+                    status(model.tuning.steering(for: name), isOn: !ModelTuning.steeringMark(running).isEmpty)
+                } minimumValueLabel: { Text("Tone down") } maximumValueLabel: { Text("Accentuate") }
             }
         }
     }
 
     @ViewBuilder private func status(_ s: ModelTuning.Steering, isOn: Bool) -> some View {
         switch s {
-        case .off: note("Not active: the strength is at zero.", warns: false)
-        case .unknownModel: note("The model has not been loaded yet. Load it once: then the app knows whether ds4 can do this for it.", warns: false)
-        case .unsupported(let m): note("ds4 does not support this for \(m) yet: nothing changes. It will work when ds4 does.", warns: true)
-        case .missingFile: note("The file is not there any more.", warns: true)
-        case .wrongFile(let m): note("This file is not for \(m): it has another size. Nothing changes.", warns: true)
+        case .off: RowDetail("Not active: the strength is at zero.")
+        case .unknownModel: RowDetail(unknownModel)
+        case .unsupported(let m): RowWarning("ds4 does not support this for \(m) yet: nothing changes. It will work when ds4 does.")
+        case .missingFile: RowWarning("The file is not there any more.")
+        case .wrongFile(let m): RowWarning("This file is not for \(m): it has another size. Nothing changes.")
         // The number of ds4, for who follows its guide: there a positive one takes the direction away.
-        case .ready(_, let ffn): note(isOn ? "Active. For ds4 the strength is \(ffn.formatted(.number.precision(.fractionLength(2))))." : "Ready, when you apply. For ds4 the strength is \(ffn.formatted(.number.precision(.fractionLength(2)))).", warns: false)
+        case .ready(_, let ffn): RowDetail(isOn ? "Active. For ds4 the strength is \(ffn.formatted(.number.precision(.fractionLength(2))))." : "Ready, when you apply. For ds4 the strength is \(ffn.formatted(.number.precision(.fractionLength(2)))).")
         }
-    }
-
-    private func note(_ text: LocalizedStringResource, warns: Bool) -> some View {
-        Group { if warns { Label(text, jelly: .warning).foregroundStyle(.orange) } else { Text(text).foregroundStyle(.secondary) } }.font(.callout)
     }
 }
 
@@ -239,7 +254,7 @@ private struct WorkSettings: View {
                     Text("How much it reasons before answering. It stays the same for the whole chat.")
                 }
             } header: { Text("Every new chat") } footer: {
-                note("Under the message you can change it for one chat, before you write.")
+                GroupNote("Under the message you can change it for one chat, before you write.")
             }
             Section {
                 Picker(selection: $model.newProject.confirmsEverything) {
@@ -273,7 +288,7 @@ private struct WorkSettings: View {
                     Text("Keeps the project at the top of the sidebar.")
                 }
             } header: { Text("Every new project") } footer: {
-                note("Projects you already have do not change: choose confirmations under the message, sites in the project's window.")
+                GroupNote("Projects you already have do not change: choose confirmations under the message, sites in the project's window.")
             }
             Section("All projects") {
                 Picker(selection: $model.commandsPerRequest) {
@@ -286,10 +301,6 @@ private struct WorkSettings: View {
         }
         .settingsForm()
         .sheet(isPresented: $choosesPacks) { StartingPacks() }
-    }
-
-    private func note(_ t: LocalizedStringKey) -> some View {
-        Text(t).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

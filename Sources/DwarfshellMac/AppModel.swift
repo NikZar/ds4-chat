@@ -210,7 +210,10 @@ final class AppModel {
         readSetup()
     }
 
-    func useIncluded() { folder = ""; readSetup(); restart() }
+    func useIncluded() { folder = ""; readSetup(); changedFolder() }
+
+    /// A model that answers is left to finish. One that does not start gives way at once.
+    private func changedFolder() { if case .ready = engine.server.state { apply() } else { restart() } }
 
     /// The chat on screen is read, if the app is in front.
     func markSeen() {
@@ -329,6 +332,9 @@ final class AppModel {
     /// Never stops the agent: the model restarts with the new settings as soon as nothing is under way.
     func apply() { modelLife.apply() }
     func cancelApply() { modelLife.cancelApply() }
+    /// Whether what waits for a restart can go back to what the model runs with.
+    var canUndoModel: Bool { modelLife.canUndo }
+    func undoModel() { do { try modelLife.undo(); readSetup() } catch { alert = error.localizedDescription } }
     /// At once, stopping what is under way: for when the model does not answer.
     func restart() { modelLife.restart() }
 
@@ -363,7 +369,7 @@ final class AppModel {
         guard p.runModal() == .OK, let u = p.url else { return }
         folder = u.path
         readSetup()
-        if welcomePage == nil || setupStatus.canChat { restart() }
+        if welcomePage == nil || setupStatus.canChat { changedFolder() }
     }
 
     // MARK: Chats

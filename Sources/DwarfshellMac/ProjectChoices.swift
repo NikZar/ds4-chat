@@ -111,6 +111,10 @@ struct VersionsView: View {
             Text(model.isLight(project) ? "A copy of the folder before each of your requests that uses commands. The last 20 are kept. On the same disk, only what changes takes room."
                  : "A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB, and a project over 1 GB is not copied. They do not include programs installed in the system.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if let all, !all.isEmpty {
+                HStack { Text("Saved versions"); Spacer(minLength: 8); Text("\(all.count) of \(Space.versionsKept)").foregroundStyle(.secondary).monospacedDigit() }
+                    .font(.callout).accessibilityElement(children: .combine)
+            }
             List(all ?? []) { s in
                 HStack {
                     VStack(alignment: .leading) {

@@ -41,6 +41,9 @@ actor LightCopies {
         return id
     }
 
+    /// How many there are, without reading what they hold.
+    func count(_ project: String) -> Int { list(project).count }
+
     func snapshots(_ project: String) -> [Snapshot] {
         list(project).reversed().map { id in Snapshot(id: id, bytes: Int(entries(project, id)?.values.reduce(0) { $0 + ($1.isFolder ? 0 : $1.size) } ?? 0)) }
     }

@@ -5,6 +5,20 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Changed
+- In the sidebar an icon takes its colours under the pointer too, not only when what it stands for is open: the chats, the projects, the pinned ones, the pages of the settings, and the button of the settings.
+- The pages of the settings are made of one kind of row: a title, a line that says what it does, one command on the right. Every group has a title, notes and warnings have one form each, and "App status" has the same rows as the others.
+- In the settings what you change holds at once. Only what needs a restart waits, and then a bar at the bottom of the page says so, with "Undo Changes" and "Apply": for the model, for the space of the virtual machine and, with "Reopen Now", for the language.
+- "Memory and disk" begins with a drawing of the Mac, in the style of the one of a project: the model, the room of the projects, and its memory, disk and installed programs as glass boxes that fill up. Point at a part, or at its row, to read what it is in common words. Each part has one row, with how much is used and the menu of its size, where before it was in two groups.
+- "Versions" says how many of the 20 copies there are. The settings no longer say it for the open project.
+- The theme is chosen from three small windows of the app, one light, one dark and one half and half, which follows the Mac.
+- The button that hides the sidebar (⌃⌘S) is there in the settings too, and the choice is one: a hidden sidebar stays hidden going from the chats to the settings and back. With the pages hidden, the pointer at the left edge brings them over the card, as with the chats, and an arrow next to the title goes back to the chats.
+- "AI model" is in four groups: the models, performance, memory and advanced. The power is chosen from a list instead of a slider.
+- Choosing another ds4 folder, or going back to the included one, no longer stops a model that is answering: it changes when the agent has finished.
+
+### Fixed
+- The panel of the ring always said that a light project had no saved versions. It counts them now, also while the virtual machine is off.
+
 ## [0.22.0] - 2027-01-02
 
 ### Security

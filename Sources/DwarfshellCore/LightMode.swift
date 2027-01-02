@@ -189,6 +189,7 @@ public final class LightMode: ProjectPlace, @unchecked Sendable {
     public func restore(_ id: String, in project: String) async throws -> String { try await copies.restore(project, still(project), id) }
     public func changes(since id: String, in project: String) async throws -> FileChanges { try await copies.changes(project, place(project), since: id) }
     public func snapshots(of project: String) async throws -> [Snapshot] { await copies.snapshots(project) }
+    public func versions(of project: String) async -> Int { await copies.count(project) }
 
     // MARK: Sites
 

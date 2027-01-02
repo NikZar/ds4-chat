@@ -159,7 +159,7 @@ private struct NewProjectTile: View {
 
     var body: some View {
         Button(action: action) {
-            MovingIcon(jelly: .plus, plain: true, size: 15, plays: plays).foregroundStyle(.secondary)
+            MovingIcon(jelly: .plus, plain: !hovering, size: 15, plays: plays).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, minHeight: PinnedLayout.height)
                 .background(.primary.opacity(hovering ? 0.05 : 0), in: .rect(cornerRadius: 11))
                 .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(.primary.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [4, 3])) }

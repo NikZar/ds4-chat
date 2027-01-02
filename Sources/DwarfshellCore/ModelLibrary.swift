@@ -35,7 +35,10 @@ public struct ModelLibrary: Sendable {
     }
 
     /// Bytes of the model in use that must be in memory, when nothing more is left on the disk. 0 without a model.
-    public var currentInMemory: Int { current.map { ModelDownloader.size($0) - ModelFacts.of($0).onDisk } ?? 0 }
+    public var currentInMemory: Int { Self.inMemory(current) }
+
+    /// The size of any file in the folder that must be in memory, as above.
+    static func inMemory(_ f: URL?) -> Int { f.map { ModelDownloader.size($0) - ModelFacts.of($0).onDisk } ?? 0 }
 
     public func isInstalled(_ f: ModelFile) -> Bool { ModelDownloader.size(place(f)) == f.bytes }
     public func isCurrent(_ f: ModelFile) -> Bool { current.map { $0 == place(f).resolvingSymlinksInPath() } ?? false }

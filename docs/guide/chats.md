@@ -55,7 +55,7 @@ the request in your own words, with what you added while it worked; of a very lo
 Pinned projects are at the top of the sidebar (⌘1…⌘9): a click opens the latest chat and shows only
 those of the project. "All chats" (⌘0) goes back to the list. The other projects are under "Other projects",
 closed until you open it. Drag one of the others onto the pinned projects to pin it, or drag a pinned one
-away. At the bottom are "New chat" and the settings. When the sidebar is hidden (⌃⌘S), the pointer at the left edge of the window
+away. At the bottom are "New chat" and the settings. The icons are gray, except that of what is open and the one under the pointer. When the sidebar is hidden (⌃⌘S), the pointer at the left edge of the window
 or on the sidebar button brings it over the chat, until the pointer leaves.
 
 A double click on the top of the window makes it fill the usable screen; the next one puts it back as it was.

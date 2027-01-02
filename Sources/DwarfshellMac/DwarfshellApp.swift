@@ -23,8 +23,6 @@ struct DwarfshellApp: App {
             CommandGroup(replacing: .sidebar) {
                 Button(showsSidebar ? "Hide Sidebar" : "Show Sidebar") { showsSidebar.toggle() }
                     .keyboardShortcut("s", modifiers: [.command, .control])
-                    // The settings need it.
-                    .disabled(delegate.model.settingsPage != nil)
                 Divider()
                 Button("Previous Chat") { delegate.model.step(-1) }.keyboardShortcut(.upArrow, modifiers: [.command, .option])
                 Button("Next Chat") { delegate.model.step(1) }.keyboardShortcut(.downArrow, modifiers: [.command, .option])

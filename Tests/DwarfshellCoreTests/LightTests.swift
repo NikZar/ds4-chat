@@ -337,6 +337,8 @@ final class Asked: @unchecked Sendable {
         _ = try await m.restore(before, in: "test")
         #expect(read("a") == "ONE" && read("n/new") == "1\n")
         #expect(try await m.snapshots(of: "test").count >= 2)
+        let listed = try await m.snapshots(of: "test").count, counted = await m.versions(of: "test"), none = await m.versions(of: "other")
+        #expect(counted == listed && none == 0)
         for i in 0..<25 { try write("a", "\(i)"); _ = try await m.snapshot("test") }
         #expect(try await m.snapshots(of: "test").count == LightCopies.keep)
         await #expect(throws: Problem.self) { try await m.restore(first, in: "test") }

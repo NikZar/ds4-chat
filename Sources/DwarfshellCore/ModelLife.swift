@@ -32,26 +32,40 @@ public final class ModelLife {
         idle.used()
         guard let config else { onMissing?(); return }
         engine.server.start(config)
+        // A model that already runs does not start again: the way back stays where it was.
+        if engine.server.config == config { started = Choices(preferences) }
     }
 
+    /// What the user chooses that only a new start of the model puts in use.
+    private struct Choices: Equatable {
+        var folder: String, context: Int, mtp: Bool, diskReading: DiskReading, tuning: ModelTuning
+        @MainActor init(_ p: Preferences) { folder = p.folder; context = p.context; mtp = p.mtp; diskReading = p.diskReading; tuning = p.tuning }
+    }
+    /// Those of the last start, to go back to them.
+    private var started: Choices?
+
     /// What the model would start with now.
-    private var config: ServerConfig? {
-        let folder = preferences.folder
-        guard let engineFolder = folders.engine(folder), !folders.lacksModel(folder) else { return nil }
-        let library = ModelLibrary(folder: folders.model(folder), isOwn: false), weights = library.current
-        let readsDisk = preferences.diskReading.isOn(bytes: library.currentInMemory, memory: Int(ProcessInfo.processInfo.physicalMemory))
-        return ServerConfig(folder: folders.model(folder), engine: engineFolder, context: preferences.context, mtp: preferences.mtp && guessesAhead,
-                            cache: cache, tuning: preferences.tuning.arguments(for: modelName), weights: weights?.path, readsDisk: readsDisk)
+    private var config: ServerConfig? { config(Choices(preferences), weights: library(preferences.folder).current) }
+
+    private func library(_ folder: String) -> ModelLibrary { ModelLibrary(folder: folders.model(folder), isOwn: false) }
+
+    private func config(_ c: Choices, weights: URL?) -> ServerConfig? {
+        guard let engineFolder = folders.engine(c.folder), !folders.lacksModel(c.folder) else { return nil }
+        let readsDisk = c.diskReading.isOn(bytes: ModelLibrary.inMemory(weights), memory: Int(ProcessInfo.processInfo.physicalMemory))
+        let guesses = weights.map { ModelFacts.of($0).guessesAhead } ?? false
+        return ServerConfig(folder: folders.model(c.folder), engine: engineFolder, context: c.context, mtp: c.mtp && guesses,
+                            cache: cache, tuning: c.tuning.arguments(for: preferences.knownModels[modelKey(c.folder, weights)]), weights: weights?.path, readsDisk: readsDisk)
     }
 
     /// The model in the folder can guess the next words, which makes it faster.
-    public var guessesAhead: Bool { ModelLibrary(folder: folders.model(preferences.folder), isOwn: false).current.map { ModelFacts.of($0).guessesAhead } ?? false }
+    public var guessesAhead: Bool { library(preferences.folder).current.map { ModelFacts.of($0).guessesAhead } ?? false }
 
     /// The file of the model, to remember which model it is.
-    private var modelKey: String {
-        let f = folders.model(preferences.folder).appending(path: "ds4flash.gguf").resolvingSymlinksInPath()
+    private func modelKey(_ folder: String, _ weights: URL?) -> String {
+        let f = weights ?? library(folder).link.resolvingSymlinksInPath()
         return "\(f.path) \(ModelTuning.bytes(f.path) ?? 0)"
     }
+    private var modelKey: String { modelKey(preferences.folder, library(preferences.folder).current) }
 
     /// As ds4 names it. Nil until it has been loaded once.
     public var modelName: String? { preferences.knownModels[modelKey] }
@@ -66,6 +80,27 @@ public final class ModelLife {
     public var needsApply: Bool {
         guard let now = engine.server.config, engine.server.state != .stopped || isResting else { return false }
         return config.map { $0 != now } ?? false
+    }
+
+    /// The way back to what the model runs with: the choices of its start and, if another model was chosen since, that model.
+    /// Nil when going back would not be enough, for example because the file is no longer there.
+    private var wayBack: (choices: Choices, model: ModelFile?)? {
+        guard needsApply, let started, let now = engine.server.config else { return nil }
+        let weights = now.weights.map { URL(filePath: $0) }, library = library(started.folder)
+        guard config(started, weights: weights) == now else { return nil }
+        if library.current == weights { return (started, nil) }
+        guard let f = ModelVersion.allCases.map(\.file).first(where: { library.isInstalled($0) && library.place($0).resolvingSymlinksInPath() == weights }) else { return nil }
+        return (started, f)
+    }
+    public var canUndo: Bool { wayBack != nil }
+
+    /// The choices that wait for a restart are as they were when the model started.
+    public func undo() throws {
+        guard let (c, model) = wayBack else { return }
+        cancelApply()
+        if let model { try library(c.folder).use(model) }
+        preferences.folder = c.folder; preferences.context = c.context; preferences.mtp = c.mtp
+        preferences.diskReading = c.diskReading; preferences.tuning = c.tuning
     }
 
     /// Never stops the agent: the model restarts with the new settings as soon as nothing is under way.

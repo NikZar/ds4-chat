@@ -11,9 +11,12 @@ opens, when the agent or a preparation ends, and when you look at it. Measuring 
 | Space for installed programs, a part of the same disk | 12 GB | The agent cannot install more |
 
 The panel also shows how many of the 20 versions of the open project are saved, and the free disk of the
-Mac. That one does not move the ring: the disk of the VM takes room on the Mac only as it fills up.
+Mac. The versions of a light project are on the Mac, so they are counted there and not in the VM. The free
+disk does not move the ring: the disk of the VM takes room on the Mac only as it fills up.
 
-"Manage" opens "Memory and disk" in the settings, where each part can grow. The app offers only what the
+"Manage" opens "Memory and disk" in the settings, where each part can grow. A drawing shows the Mac, the model and the
+VM with its three parts, filled as far as they are used: `SpaceDrawing` draws it with the pieces of the drawing of a
+project, in `IsoDrawing`. While the VM is off the parts are only outlines, because only the VM knows how full they are. The app offers only what the
 Mac could hold with 5 GB to spare, and warns when the memory left for the model is little. Disk and
 programs can never shrink. Memory and disk need the VM to restart: the app asks first, waits until no
 project is at work, never forces the VM to stop, and prepares again the projects that were ready. A

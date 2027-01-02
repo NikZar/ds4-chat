@@ -14,6 +14,7 @@ docs/shots/shots.sh vm     # also an isolated project, in the virtual machine
 `DWARFSHELL_SHOTS_CHECKS=1` before the command makes, in place of the pictures of the guide, a few in `.build/shots/checks`:
 the panel of the project in lower windows, to look at after a change of its layout. The app draws them itself, so they come out
 also with the screen locked, which the pictures of the guide do not: those need the Mac unlocked and its screen on.
+With `DWARFSHELL_SHOTS_CHECKS=settings` they are the pages of the settings, with the bar of what waits for a restart.
 
 The script builds the app once more with `Shots.swift` in it, opens it for a few minutes and writes the
 pictures in `docs/images/mac`. `Shots.swift` is compiled only here (`-DSHOTS`): the app that people download

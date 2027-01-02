@@ -54,11 +54,13 @@ enum SettingsPage: CaseIterable {
 /// Takes the place of the chats while the settings are open.
 struct SettingsSidebar: View {
     @Environment(AppModel.self) private var model
+    /// The same choice as with the chats: going from one to the other changes only what the sidebar lists.
+    @AppStorage("showsSidebar") private var showsSidebar = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Color.clear.frame(height: WindowLayout.bar).titleArea()
-            SidebarRow(isSelected: false) { model.closeSettings() } label: { _ in
+            SidebarBar(stays: $showsSidebar)
+            SidebarRow(isSelected: false) { model.closeSettings() } label: { _, _ in
                 Image(systemName: "chevron.left").font(.callout.weight(.semibold)).foregroundStyle(.secondary).frame(width: 20)
                 Text("Back to the chats").lineLimit(1)
                 Spacer(minLength: 0)
@@ -88,8 +90,8 @@ struct SettingsSidebar: View {
 
     private func row(_ p: SettingsPage) -> some View {
         let isSelected = model.settingsPage == p
-        return SidebarRow(isSelected: isSelected) { model.openSettings(p) } label: { plays in
-            MovingIcon(jelly: p.jelly, plain: !isSelected, plays: plays).foregroundStyle(.secondary).frame(width: 20)
+        return SidebarRow(isSelected: isSelected) { model.openSettings(p) } label: { plays, isOver in
+            MovingIcon(jelly: p.jelly, plain: !isSelected && !isOver, plays: plays).foregroundStyle(.secondary).frame(width: 20)
             Text(p.title).lineLimit(1)
             Spacer(minLength: 0)
             if p == .health, model.faults > 0 { Image(jelly: .circleAlert).help("Something needs fixing").accessibilityLabel("Something needs fixing") }
