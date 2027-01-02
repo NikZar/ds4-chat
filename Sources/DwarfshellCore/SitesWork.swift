@@ -134,7 +134,7 @@ public final class VisitedSites {
     /// Refused by the user's own answer or list, or a part of a page from another site: nothing to tell them.
     static let expected: Set<String> = ["blocked by the user", "denied", "part of a page"]
 
-    /// The user has the accesses in front of them: "Activity" or "Sites" is open.
+    /// The user has the accesses in front of them: "Activity" or "Firewall" is open.
     public func looked() {
         if let latest = web.map(\.t).max() { lookedTo = max(lookedTo ?? 0, latest) }
         if refusedUnseen != 0 { refusedUnseen = 0 }

@@ -78,6 +78,7 @@ struct PartLabel: View {
     var alignment = HorizontalAlignment.leading
     var width: Double?
     var lines = 2
+    var detailLines = 1
     /// The note of this part is showing.
     var isShown = false
     /// For who does not point: what the note says.
@@ -89,7 +90,7 @@ struct PartLabel: View {
         let words = VStack(alignment: alignment, spacing: 0) {
             title.font(.subheadline).foregroundStyle(isShown ? HierarchicalShapeStyle.primary : .secondary)
                 .multilineTextAlignment(alignment == .leading ? .leading : .trailing).lineLimit(lines).truncationMode(.middle)
-            if let detail { detail.font(.caption.monospacedDigit()).foregroundStyle(detailStyle).lineLimit(1) }
+            if let detail { detail.font(.caption.monospacedDigit()).foregroundStyle(detailStyle).lineLimit(detailLines).multilineTextAlignment(alignment == .leading ? .leading : .trailing) }
         }
         .frame(width: width.map { CGFloat($0) }, alignment: alignment == .leading ? .leading : .trailing)
         Group {

@@ -9,7 +9,7 @@ that is open has its colours, and the panel never changes section by itself.
 | --- | --- |
 | What happens now | Activity, Programs, Browser |
 | What the project is made of | Files, Versions, Repository |
-| What it may do | Sites, Keys, Doors |
+| What it may do | Firewall, Keys, Doors |
 
 Each section has its own colour (`ProjectSection.tint`), none of them orange, which says that something needs a look. Its icon takes it when
 the section is open or under the pointer. A green dot means that something is on, an orange one that something needs a look. A light project has no Browser, Repository or Keys.
@@ -19,10 +19,10 @@ Two orange dots are news, not states: they tell what happened since the user las
 | Dot on | What lights it | Where it is counted |
 | --- | --- | --- |
 | Activity | A command that the app stopped for its time | `ActivityEntry.stoppedForTime`, from the chats, since "Activity" was last open. Counted when the engine passes from one step to the next, not at every word the model writes |
-| Sites | A site refused, but not by the user's own no or list, and not a part of a page from another site | `VisitedSites.refusedUnseen`, by the clock of the guardian's log, since "Activity" or "Sites" was last open |
+| Firewall | A site refused, but not by the user's own no or list, and not a part of a page from another site | `VisitedSites.refusedUnseen`, by the clock of the guardian's log, since "Activity" or "Firewall" was last open |
 
 A command that ends with an error lights nothing: an agent meets many and tries again, and a dot that is almost always on says nothing.
-The dot on "Sites" comes from the list the panel already reads for "Activity" and for the drawing, and no more often than that: with the
+The dot on "Firewall" comes from the list the panel already reads for "Activity" and for the drawing, and no more often than that: with the
 drawing closed and another section open, a site refused shows when the list is next read. Both are kept in memory: a new start of the app begins without news.
 The name of the project under the message opens the panel on "Files". What you start there, like a copy, a sign-in or a message for the repository,
 goes on while you look at another section.
@@ -46,12 +46,12 @@ once for the state of the environment and, with the agent at rest, for the space
 | --- | --- |
 | The state of the place | `WorkshopSetup`, the same that the card of the environment reads |
 | "Ready" | Only when the environment is ready and the virtual machine was not found off at the last measure |
-| The web | The choice read from the guardian; until it has answered, the tower says only "Sites" |
+| The web | The choice read from the guardian; until it has answered, the tower says only its name, "Firewall" |
 | Programs and browser | The running sessions of the project |
 | Keys and doors | The settings of the project; a door that needs access has an orange dot |
 | Versions, and how full the virtual machine is | The last measure of the space, so only with the virtual machine on |
 
-The number of allowed sites is not shown: the app does not hold it outside "Sites". The line has no button to prepare the
+The number of allowed sites is not shown: the app does not hold it outside "Firewall". The line has no button to prepare the
 environment: the card of the environment is below it, once, in the sections that do not show it themselves.
 A state that is not known is grey, never green.
 
@@ -105,6 +105,7 @@ One layer above the drawing knows which part is under the pointer: the parts are
 same list serves the note and the click. `note(of:)` writes the note of a part from the status alone: what the part is, in a sentence taken
 from these pages, and what the app knows of it. A place that is not ready says why in the words of the place itself. A part is grey at
 rest and takes the colour of its section under the pointer or while that section is open; the open web is orange whatever is lit.
+The files are a part of their own inside the place, in front of it for the pointer. They show only when the place is ready: until then "Files" lights the place instead.
 The names above the drawing carry the same note as a hint for VoiceOver, since pointing needs a pointer.
 
 The drawing follows the architecture and not the other way round: one virtual machine for all the projects, one workshop for each,
@@ -118,7 +119,7 @@ drawn without a virtual machine, with a dashed fence, because its separation is 
 | Row | A click | What it must not do |
 | --- | --- | --- |
 | A command | Opens its details: the command, how it ended, the sites it reached or tried, and the result as the model read it, which is the text of its message in the chat (`ActivityEntry.result`, not a new field of what is saved) | |
-| A site | Opens "Sites". A site that was blocked is handed over through `AppModel.siteToAdd` and written in the field there | Allow anything: the user presses "Allow", and the alert for a dangerous site is there |
+| A site | Opens "Firewall". A site that was blocked is handed over through `AppModel.siteToAdd` and written in the field there | Allow anything: the user presses "Allow", and the alert for a dangerous site is there |
 | A changed file | Chooses it in "Files" with its folders open, as a file card of the chat does (`AppModel.reveal`) | Anything for a deleted file, which has nowhere to go |
 
 A command that the app stopped for its time says so in its details, here and in the chat: a command has two minutes in a workshop and in a light project alike, and longer work belongs in a program that stays on.

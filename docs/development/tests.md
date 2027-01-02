@@ -26,7 +26,7 @@ The checks on a light project (`light`, `sessions`, `correct`, `show`, `doors`) 
 The tests that need preferences of their own take them from `TestDefaults.swift`, which keeps them in a temporary folder: nothing is left among the preferences of the Mac.
 
 `PreferencesTests.swift` reads the preferences as a new Mac has them, as the user leaves them and as older versions wrote them. `ProjectLifeTests.swift` creates and deletes projects without a VM: a stand-in takes the place of the guardian for the values a project starts with, and a light project is deleted for real, in a temporary folder.
-`SitesWorkTests.swift` allows, blocks and removes sites as the "Sites" tab does, on a light project.
+`SitesWorkTests.swift` allows, blocks and removes sites as the "Firewall" tab does, on a light project.
 `GuardianTests.swift` puts a small script in place of `limactl` and keeps in `Tests/Pinned/guardian` every line the app sends to `control.py`; it also reads the answers as the guardian writes them, with what an older one leaves out. `AgentScriptsTests.swift` keeps in `Tests/Pinned/scripts` the text of the shell programs the app runs inside a workshop. Both change only on purpose, and a change is tried in a real VM with `dwarfshell-check`, because a VM prepared by another version of the app must go on working.
 
 `EngineResultTests.swift` goes through every way a command can end in the engine, against a stand-in model that calls what the message lists: the result the model reads, the question and its warning, the notice for the user. With the transcripts of the tests on the services and on the browser, they are kept in `Tests/Pinned/engine`.

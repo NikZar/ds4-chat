@@ -20,7 +20,7 @@ enum ProjectSection: String, CaseIterable, Identifiable {
         case .files: "Files"
         case .versions: "Versions"
         case .repository: "Repository"
-        case .sites: "Sites"
+        case .sites: "Firewall"
         case .doors: "Doors"
         case .keys: "Keys"
         }

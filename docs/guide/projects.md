@@ -47,12 +47,12 @@ The name of the project under the message opens it on "Files". The panel never c
 | --- | --- |
 | What happens now | Activity, Programs, Browser |
 | What the project is made of | Files, Versions, Repository |
-| What it may do | Sites, Keys, Doors |
+| What it may do | Firewall, Keys, Doors |
 
 Each section has a colour of its own: its icon takes it when the section is open, or under the pointer.
 A green dot means that something is on, an orange one that something needs a look. Two orange dots tell what
 happened since you last looked, and go out when you look: on "Activity", a command that the app stopped after
-its two minutes; on "Sites", a site that was refused without your saying so, such as a question that nobody
+its two minutes; on "Firewall", a site that was refused without your saying so, such as a question that nobody
 answered in time. A command that ends with an error lights nothing: an agent meets many, and tries again.
 A light project has no Browser, Repository or Keys.
 
@@ -81,7 +81,7 @@ Under the line is a drawing of the place. A click on the line closes it, and ope
 
 For an isolated project it shows your Mac with the app on it, the virtual machine, and in it the workshop of
 the project with its files and what is on. The copies of the files stand outside the workshop, where the agent
-cannot reach them. The tower in the wall is the only way to the Internet, and the keys stay there; it is green,
+cannot reach them. The tower in the wall is the firewall, the only way to the Internet, and the keys stay there; it is green,
 or orange when the web is open. The doors start from the app, not from the workshop. What is off or missing is
 a dashed outline.
 
@@ -93,7 +93,9 @@ dashed line around it and the filter of the app beside it. It is a weaker separa
 Point at a part, or at its name: under the drawing a note says what it is and what the app knows of it, such
 as how the project reaches the web or how full the virtual machine is. A click opens its section. The parts
 are grey; a part takes the colour of its section under the pointer, and keeps it while that section is open,
-so the drawing also says where you are. The open web stays orange whatever you point at.
+so the drawing also says where you are. The small block inside the workshop, or inside the folder of a light
+project, is its files: with "Files" open it is the block that has the colour, not the place
+around it. The open web stays orange whatever you point at.
 
 While the agent works in the project, the drawing also shows where the work is. A dashed line runs around the
 part that is busy: Dwarfshell while the model reads, reasons or writes, the workshop while a command runs, a
@@ -120,7 +122,7 @@ files that changed. Each row leads somewhere:
 - **A command** opens on its details: the whole command, how it ended, the sites it reached and what it answered,
   as the model read it. One that the app stopped says why: a command has two minutes, and longer work goes in a
   [program that stays on](programs-and-browser.md).
-- **A site** opens "Sites". A site that was blocked is written in the field there, and you choose whether to
+- **A site** opens "Firewall". A site that was blocked is written in the field there, and you choose whether to
   allow it: nothing is allowed by the click.
 - **A file** is chosen in "Files", with its folders open. A deleted one has nowhere to go.
 

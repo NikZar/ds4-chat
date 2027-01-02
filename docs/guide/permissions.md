@@ -46,7 +46,8 @@ A project reaches only the sites you allow. When a command wants a new one, the 
 | No | The command goes on without it |
 | Always block | In every project, also in the future |
 
-The "Sites" section of the panel shows the list and changes it.
+The firewall is the one place where a project and the Internet meet: the requests start from the project, and the
+answers come back the same way. The "Firewall" section of the panel shows its list of sites, allowed and blocked, and changes it.
 
 ![The sites of a project](../images/mac/isolated-sites.png)
 

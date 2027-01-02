@@ -28,7 +28,7 @@ flowchart TD
 
 A read you allow from the question must also be within 4 KB, unless sending to that site is allowed.
 
-At first a project can only read from the package sites of Ubuntu, Python and JavaScript. The "Sites"
+At first a project can only read from the package sites of Ubuntu, Python and JavaScript. The "Firewall"
 tab of the project shows and changes the list. An allowed site covers its subsites too, only to read:
 `example.org` also opens `www.example.org`. "Subsites too" turns this off, site by site. It never applies to
 services where anybody can open a subsite, like `github.io` (from the Public Suffix List). "Allow once" lasts until the end of the command, which can ask
@@ -48,7 +48,7 @@ network, the accesses would not be recorded, and the keys could not be used. So 
 reachable, on the ordinary ports of the web, and websockets are not. With the open web nothing holds
 data back: a page with hidden instructions could make the agent send out the project's files.
 
-"Site packs…", in the "Sites" tab, adds the sites of one theme in one go, only to read. The names are in
+"Site packs…", in the "Firewall" tab, adds the sites of one theme in one go, only to read. The names are in
 sight before the click. The packs are in the app (`SitePacks.swift`): useful sites that answer to
 programs, not a promise that they are safe. Removing a pack leaves the sites that may also receive data.
 
@@ -59,11 +59,11 @@ once, so an insisting agent cannot build a habit. Sending is never suggested; "N
 
 Two lists come before everything else, in every project and with every choice:
 
-- **Sites you block**, from the question ("Always block") or from the "Sites" tab. Their subsites are blocked too.
+- **Sites you block**, from the question ("Always block") or from the "Firewall" tab. Their subsites are blocked too.
 - **Dangerous sites**, about scams and malware, from [HaGeZi](https://gitlab.com/hagezi/mirror) (the
   medium threat list). The guardian downloads it about every 8 hours, from the first that answers of the
   places where its author publishes it, and looks names up on its own, so the sites visited are told to nobody.
-  Without a connection it keeps the last one. The "Sites" tab shows its
+  Without a connection it keeps the last one. The "Firewall" tab shows its
   age, and lets you allow a site in one project although it is on the list. The package sites are never
   blocked by it.
 

@@ -9703,58 +9703,58 @@
         }
       }
     },
-    "Open “Sites”" : {
+    "Open “Firewall”" : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri “Siti”"
+            "value" : "Apri “Firewall”"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir «Sitios»"
+            "value" : "Abrir «Firewall»"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir « Sites »"
+            "value" : "Ouvrir « Pare-feu »"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Websites“ öffnen"
+            "value" : "„Firewall“ öffnen"
           }
         }
       }
     },
-    "Open “Sites” with this site in the field: you choose whether to allow it" : {
+    "Open “Firewall” with this site in the field: you choose whether to allow it" : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri “Siti” con questo sito nel campo: scegli tu se consentirlo"
+            "value" : "Apri “Firewall” con questo sito nel campo: scegli tu se consentirlo"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir «Sitios» con este sitio en el campo: tú decides si permitirlo"
+            "value" : "Abrir «Firewall» con este sitio en el campo: tú decides si permitirlo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir « Sites » avec ce site dans le champ : c'est vous qui choisissez de l'autoriser"
+            "value" : "Ouvrir « Pare-feu » avec ce site dans le champ : c'est vous qui choisissez de l'autoriser"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Websites“ mit dieser Website im Feld öffnen: Du entscheidest, ob du sie erlaubst"
+            "value" : "„Firewall“ mit dieser Website im Feld öffnen: Du entscheidest, ob du sie erlaubst"
           }
         }
       }
@@ -13049,36 +13049,36 @@
         }
       }
     },
-    "Sites" : {
+    "Firewall" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sites"
+            "value" : "Firewall"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siti"
+            "value" : "Firewall"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sitios"
+            "value" : "Firewall"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sites"
+            "value" : "Pare-feu"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Websites"
+            "value" : "Firewall"
           }
         }
       }
@@ -17167,6 +17167,62 @@
         }
       }
     },
+    "What is in the folder, on the Mac itself: the agent works on these files, not on copies." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quello che c'è nella cartella, sul Mac stesso: l'agente lavora su questi file, non su copie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que hay en la carpeta, en el propio Mac: el agente trabaja con estos archivos, no con copias."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est dans le dossier, sur le Mac lui-même : l'agent travaille sur ces fichiers, pas sur des copies."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was im Ordner liegt, auf dem Mac selbst: Der Agent arbeitet an diesen Dateien, nicht an Kopien."
+          }
+        }
+      }
+    },
+    "The files the agent works on, kept in the workshop. What you add from the Mac is a copy, and only you can save one back." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I file su cui lavora l'agente, tenuti nel workshop. Quello che aggiungi dal Mac è una copia, e solo tu puoi salvarne una sul Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los archivos con los que trabaja el agente, guardados en el workshop. Lo que añades desde el Mac es una copia, y solo tú puedes guardar una en el Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers sur lesquels l'agent travaille, gardés dans le workshop. Ce que vous ajoutez depuis le Mac est une copie, et vous seul pouvez en enregistrer une sur le Mac."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Dateien, an denen der Agent arbeitet, im Workshop aufbewahrt. Was du vom Mac hinzufügst, ist eine Kopie, und nur du kannst eine auf dem Mac sichern."
+          }
+        }
+      }
+    },
     "Theme" : {
       "localizations" : {
         "en" : {
@@ -20203,36 +20259,36 @@
         }
       }
     },
-    "“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab." : {
+    "“Always” also lets the project read its subsites. You can change this in the project's “Firewall” tab." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab."
+            "value" : "“Always” also lets the project read its subsites. You can change this in the project's “Firewall” tab."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Sempre” permette al progetto di leggere anche i sottositi. Puoi cambiarlo nella scheda “Siti” del progetto."
+            "value" : "“Sempre” permette al progetto di leggere anche i sottositi. Puoi cambiarlo nella scheda “Firewall” del progetto."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Siempre» también permite al proyecto leer sus subsitios. Puedes cambiarlo en la pestaña «Sitios» del proyecto."
+            "value" : "«Siempre» también permite al proyecto leer sus subsitios. Puedes cambiarlo en la pestaña «Firewall» del proyecto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Toujours » permet aussi au projet de lire ses sous-sites. Vous pouvez le changer dans l’onglet « Sites » du projet."
+            "value" : "« Toujours » permet aussi au projet de lire ses sous-sites. Vous pouvez le changer dans l’onglet « Pare-feu » du projet."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Immer“ erlaubt dem Projekt auch, die Untersites zu lesen. Du kannst das im Tab „Websites“ des Projekts ändern."
+            "value" : "„Immer“ erlaubt dem Projekt auch, die Untersites zu lesen. Du kannst das im Tab „Firewall“ des Projekts ändern."
           }
         }
       }
@@ -26219,36 +26275,36 @@
         }
       }
     },
-    "In every project. You can undo it in the “Sites” tab." : {
+    "In every project. You can undo it in the “Firewall” tab." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In every project. You can undo it in the “Sites” tab."
+            "value" : "In every project. You can undo it in the “Firewall” tab."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In tutti i progetti. Puoi annullarlo nella scheda «Siti»."
+            "value" : "In tutti i progetti. Puoi annullarlo nella scheda «Firewall»."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En todos los proyectos. Puedes deshacerlo en la pestaña «Sitios»."
+            "value" : "En todos los proyectos. Puedes deshacerlo en la pestaña «Firewall»."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans tous les projets. Vous pouvez l'annuler dans l'onglet « Sites »."
+            "value" : "Dans tous les projets. Vous pouvez l'annuler dans l'onglet « Pare-feu »."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In allen Projekten. Du kannst es im Tab „Websites“ rückgängig machen."
+            "value" : "In allen Projekten. Du kannst es im Tab „Firewall“ rückgängig machen."
           }
         }
       }
@@ -36767,30 +36823,30 @@
         }
       }
     },
-    "In every light project. You can undo it in the “Sites” tab." : {
+    "In every light project. You can undo it in the “Firewall” tab." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In ogni progetto leggero. Puoi annullarlo nella scheda “Siti”."
+            "value" : "In ogni progetto leggero. Puoi annullarlo nella scheda “Firewall”."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En todos los proyectos ligeros. Puedes deshacerlo en la pestaña “Sitios”."
+            "value" : "En todos los proyectos ligeros. Puedes deshacerlo en la pestaña “Firewall”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dans tous les projets légers. Vous pouvez l'annuler dans l'onglet “Sites”."
+            "value" : "Dans tous les projets légers. Vous pouvez l'annuler dans l'onglet “Pare-feu”."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In jedem leichten Projekt. Du kannst es im Tab “Websites” rückgängig machen."
+            "value" : "In jedem leichten Projekt. Du kannst es im Tab “Firewall” rückgängig machen."
           }
         }
       }
@@ -37439,30 +37495,30 @@
         }
       }
     },
-    "The permission is only for this exact name. You can take it back in the project's “Sites” tab." : {
+    "The permission is only for this exact name. You can take it back in the project's “Firewall” tab." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il permesso vale solo per questo nome esatto. Puoi toglierlo nella scheda “Siti” del progetto."
+            "value" : "Il permesso vale solo per questo nome esatto. Puoi toglierlo nella scheda “Firewall” del progetto."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El permiso es solo para este nombre exacto. Puedes retirarlo en la pestaña “Sitios” del proyecto."
+            "value" : "El permiso es solo para este nombre exacto. Puedes retirarlo en la pestaña “Firewall” del proyecto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'autorisation ne vaut que pour ce nom exact. Vous pouvez la retirer dans l'onglet “Sites” du projet."
+            "value" : "L'autorisation ne vaut que pour ce nom exact. Vous pouvez la retirer dans l'onglet “Pare-feu” du projet."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Erlaubnis gilt nur für genau diesen Namen. Du kannst sie im Tab “Websites” des Projekts zurücknehmen."
+            "value" : "Die Erlaubnis gilt nur für genau diesen Namen. Du kannst sie im Tab “Firewall” des Projekts zurücknehmen."
           }
         }
       }
@@ -41089,36 +41145,36 @@
         }
       }
     },
-    "This project has the open web: what the agent reads in a service could leave without a question. Choose a safer web in the “Sites” tab first" : {
+    "This project has the open web: what the agent reads in a service could leave without a question. Choose a safer web in the “Firewall” tab first" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This project has the open web: what the agent reads in a service could leave without a question. Choose a safer web in the “Sites” tab first"
+            "value" : "This project has the open web: what the agent reads in a service could leave without a question. Choose a safer web in the “Firewall” tab first"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo progetto ha il web aperto: ciò che l'agente legge in un servizio potrebbe uscire senza una domanda. Prima scegli un web più sicuro nella scheda “Siti”"
+            "value" : "Questo progetto ha il web aperto: ciò che l'agente legge in un servizio potrebbe uscire senza una domanda. Prima scegli un web più sicuro nella scheda “Firewall”"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este proyecto tiene la web abierta: lo que el agente lee en un servicio podría salir sin preguntar. Elige antes una web más segura en la pestaña «Sitios»"
+            "value" : "Este proyecto tiene la web abierta: lo que el agente lee en un servicio podría salir sin preguntar. Elige antes una web más segura en la pestaña «Firewall»"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce projet a le web ouvert : ce que l'agent lit dans un service pourrait sortir sans question. Choisissez d'abord un web plus sûr dans l'onglet « Sites »"
+            "value" : "Ce projet a le web ouvert : ce que l'agent lit dans un service pourrait sortir sans question. Choisissez d'abord un web plus sûr dans l'onglet « Pare-feu »"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Projekt hat das offene Web: Was der Agent in einem Dienst liest, könnte ohne Nachfrage hinausgehen. Wähle zuerst im Tab „Websites“ ein sichereres Web"
+            "value" : "Dieses Projekt hat das offene Web: Was der Agent in einem Dienst liest, könnte ohne Nachfrage hinausgehen. Wähle zuerst im Tab „Firewall“ ein sichereres Web"
           }
         }
       }

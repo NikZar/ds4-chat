@@ -5,6 +5,10 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Changed
+- In the drawing of a project the block of the files is a part of its own: point at it to read what it is, click it to open "Files". While "Files" is open the block has the colour, and no longer the whole workshop or folder. Before, it looked like a part but said nothing.
+- The section "Sites" of a project is now "Firewall", and so is its block in the drawing, with the choice for the web written under the name. The section also holds the sites you block and the list of the dangerous ones, and the block is what decides what passes.
+
 ## [0.23.0] - 2027-01-02
 
 ### Changed

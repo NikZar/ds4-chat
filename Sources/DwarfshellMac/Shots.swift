@@ -104,7 +104,7 @@ enum Shots {
             try await until(20, "the window of the section") { other != nil }
             try await check("check-window-programs", of: other)
             other?.close()
-            // A site that was blocked, handed over from "Activity" to the field of "Sites".
+            // A site that was blocked, handed over from "Activity" to the field of "Firewall".
             m.showSites(adding: "example.org")
             try await check("check-sites-handed")
             return

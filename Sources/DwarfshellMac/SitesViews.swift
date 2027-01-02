@@ -25,12 +25,12 @@ struct SiteCard: View {
                 Label("You have already allowed this site for \(n) of your messages in this project. If you trust it, you can choose “Always allow in the project”.", jelly: .lightbulb)
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
             }
-            Text(opens ? "Until the browser goes off, the permission is for the whole site and for the other commands of the project too." : isLight ? "The permission is only for this exact name. You can take it back in the project's “Sites” tab." : "“Always” also lets the project read its subsites. You can change this in the project's “Sites” tab.")
+            Text(opens ? "Until the browser goes off, the permission is for the whole site and for the other commands of the project too." : isLight ? "The permission is only for this exact name. You can take it back in the project's “Firewall” tab." : "“Always” also lets the project read its subsites. You can change this in the project's “Firewall” tab.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button("No") { model.answer(request, .no) }
                 Button("Always block") { model.answer(request, .block) }
-                    .help(isLight ? "In every light project. You can undo it in the “Sites” tab." : "In every project. You can undo it in the “Sites” tab.")
+                    .help(isLight ? "In every light project. You can undo it in the “Firewall” tab." : "In every project. You can undo it in the “Firewall” tab.")
                 Spacer()
                 Button("Always allow in the project") { model.answer(request, .always) }
                 Button(opens ? "Allow for now" : "Allow once") { model.answer(request, opens ? .page : .once) }.buttonStyle(.borderedProminent).tint(.iconWaitingButton)

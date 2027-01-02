@@ -45,7 +45,7 @@ final class DoorSetup {
     private func checkWeb() async throws {
         guard !model.isLight(project) else { return }
         guard let mode = try? await model.places.web(in: project).mode else { throw Problem("The environment of the project must be ready first") }
-        guard mode != .open else { throw Problem("This project has the open web: what the agent reads in a service could leave without a question. Choose a safer web in the “Sites” tab first") }
+        guard mode != .open else { throw Problem("This project has the open web: what the agent reads in a service could leave without a question. Choose a safer web in the “Firewall” tab first") }
     }
 
     private func connect(_ door: Door) async throws {

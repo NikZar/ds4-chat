@@ -219,7 +219,7 @@ struct IsolationDrawing: View {
         static func section(_ s: ProjectSection) -> Part { Part(section: s) }
     }
     /// What the pointer can be on. Not every piece leads somewhere.
-    enum Piece: Hashable, CaseIterable { case mac, app, machine, others, place, program, versions, way, keys, doors, internet }
+    enum Piece: Hashable, CaseIterable { case mac, app, machine, others, place, files, program, versions, way, keys, doors, internet }
     let status: IsolationStatus
     let name: String
     /// The section that is open in the panel: its part of the drawing has its colour.
@@ -258,6 +258,11 @@ struct IsolationDrawing: View {
                         if let shown, let mark = regions.first(where: { $0.piece == around(shown) })?.shape {
                             mark.stroke(around(shown) == .way && status.isOpenToTheWeb ? .orange : self.section(of: shown)?.color ?? Color.primary.opacity(0.75),
                                         style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+                            // What is on stands in front of the files: their mark must not cross it.
+                            if shown == .files, status.hasSomethingOn {
+                                iso.outline(programBox.a, programBox.b).fill(.background)
+                                programBlock(iso)
+                            }
                         }
                     }
                     .allowsHitTesting(false).accessibilityHidden(true)
@@ -321,12 +326,14 @@ struct IsolationDrawing: View {
     private func regions(_ iso: Iso) -> [(piece: Piece, shape: Path)] {
         var all: [(Piece, Path)] = []
         if status.isLight {
-            if status.hasSomethingOn { all.append((.program, iso.outline((100, 102, 0), (116, 118, 16)))) }
+            if status.hasSomethingOn { all.append((.program, iso.outline(programBox.a, programBox.b))) }
+            if status.isUp { all.append((.files, iso.outline((66, 80, 0), (82, 96, 10)))) }
             all.append((.place, iso.outline((52, 62, 0), (130, 132, 12))))
             all.append((.way, iso.outline((110, 34, 0), (126, 48, 22))))
             all.append((.versions, iso.outline((16, 96, 0), (36, 120, 10))))
         } else {
-            if status.hasSomethingOn { all.append((.program, iso.outline((100, 104, 8), (116, 120, 24)))) }
+            if status.hasSomethingOn { all.append((.program, iso.outline(programBox.a, programBox.b))) }
+            if status.isUp { all.append((.files, iso.outline((72, 90, 8), (88, 106, 18)))) }
             // The workshop is open towards who looks: its two walls at the back, and its floor.
             var workshop = iso.shape([(62, 74, 36), (62, 132, 36), (62, 132, 8), (62, 74, 8)])
             workshop.addPath(iso.shape([(62, 74, 36), (128, 74, 36), (128, 74, 8), (62, 74, 8)]))
@@ -358,7 +365,7 @@ struct IsolationDrawing: View {
     /// The section a piece belongs to, and whose colour it takes.
     private func section(of piece: Piece) -> ProjectSection? {
         switch piece {
-        case .place: .files
+        case .place, .files: .files
         case .program: status.programs > 0 ? .programs : .browser
         case .versions: .versions
         case .way: .sites
@@ -374,7 +381,8 @@ struct IsolationDrawing: View {
         if let shown, around(shown) == part, let s = self.section(of: shown) { return s.color }
         guard let section else { return nil }
         let piece: Piece? = switch section {
-        case .files: .place
+        // The files show only in a place that is ready: until then the place stands for them.
+        case .files: status.isUp ? .files : .place
         case .programs: status.programs > 0 ? .program : nil
         case .browser: status.browserIsOn && status.programs == 0 ? .program : nil
         case .versions: .versions
@@ -425,7 +433,7 @@ struct IsolationDrawing: View {
         let light = status.isLight
         return switch piece {
         case .app: iso.rim((10, 12, 0), (40, 36, 10))
-        case .program: status.hasSomethingOn ? (light ? iso.rim((100, 102, 0), (116, 118, 16)) : iso.rim((100, 104, 8), (116, 120, 24))) : nil
+        case .program: status.hasSomethingOn ? iso.rim(programBox.a, programBox.b) : nil
         case .way: light ? iso.rim((110, 34, 0), (126, 48, 22)) : iso.rim((108, 54, 8), (128, 70, 46))
         case .versions: light ? iso.rim((16, 96, 0), (36, 120, 10)) : iso.rim((36, 100, 8), (56, 124, 18))
         // The workshop is open towards who looks: the top of its two walls, and the front of its floor.
@@ -505,6 +513,10 @@ struct IsolationDrawing: View {
             return .init(title: Text(verbatim: name), text: light
                 ? "The folder you chose, on the Mac. Each command runs in a fence of macOS: it changes only this folder and its caches, and reads only macOS besides."
                 : "The workshop of the project. The agent's commands run only here, and see only the folder of the project.")
+        case .files:
+            return .init(title: Text("Files"), text: light
+                ? "What is in the folder, on the Mac itself: the agent works on these files, not on copies."
+                : "The files the agent works on, kept in the workshop. What you add from the Mac is a copy, and only you can save one back.")
         case .program:
             if status.programs == 0 {
                 return .init(title: Text("Browser"), fact: Text("On"), text: "The agent's browser: a Chromium without a window, in the workshop. It is never your browser.")
@@ -517,11 +529,11 @@ struct IsolationDrawing: View {
                 : "A copy of the files before each request, kept outside the workshop: the agent cannot reach it.")
         case .way:
             if light {
-                return .init(title: Text("Sites"), text: "A filter in the app is the only way out. It asks you for every new site, and a yes covers both reading and sending.")
+                return .init(title: Text("Firewall"), text: "A filter in the app is the only way out. It asks you for every new site, and a yes covers both reading and sending.")
             }
             let only = String(localized: "The only way from the workshop to the Internet.")
-            guard let web = status.web else { return .init(title: Text("Sites"), words: only) }
-            return .init(title: Text(web.title), warns: web == .open, words: only + " " + String(localized: web.detail))
+            guard let web = status.web else { return .init(title: Text("Firewall"), words: only) }
+            return .init(title: Text("Firewall"), fact: Text(web.title), warns: web == .open, words: only + " " + String(localized: web.detail))
         case .keys:
             return .init(title: Text("Keys"), fact: Text(status.keys.formatted()),
                          text: "The keys stay in the keychain of the Mac. Each joins a request only on its way out, towards its site: the agent uses it without seeing it.")
@@ -547,9 +559,16 @@ struct IsolationDrawing: View {
     }
 
     private func label(_ piece: Piece, _ title: Text, detail: Text? = nil, detailStyle: AnyShapeStyle = AnyShapeStyle(.secondary),
-                       alignment: HorizontalAlignment = .leading, width: Double? = nil, lines: Int = 2) -> PartLabel {
-        PartLabel(title: title, detail: detail, detailStyle: detailStyle, alignment: alignment, width: width, lines: lines, isShown: shown == piece,
+                       alignment: HorizontalAlignment = .leading, width: Double? = nil, lines: Int = 2, detailLines: Int = 1) -> PartLabel {
+        PartLabel(title: title, detail: detail, detailStyle: detailStyle, alignment: alignment, width: width, lines: lines, detailLines: detailLines, isShown: shown == piece,
                   hint: note(of: piece).text, over: over(piece), action: part(of: piece).map { part in { open(part) } })
+    }
+
+    /// What is on: a program, or the agent's browser.
+    private var programBox: (a: Spot, b: Spot) { status.isLight ? ((100, 102, 0), (116, 118, 16)) : ((100, 104, 8), (116, 120, 24)) }
+    private func programBlock(_ iso: Iso) -> some View {
+        IsoBlock(iso: iso, a: programBox.a, b: programBox.b, tint: fill(.program) ?? .primary.opacity(0.16), edge: ink(.program) ?? .green)
+            .opacity(status.hasSomethingOn ? 1 : 0)
     }
 
     // MARK: An isolated project
@@ -569,9 +588,8 @@ struct IsolationDrawing: View {
         IsoSide(path: iso.shape([(62, 74, 36), (62, 132, 36), (62, 132, 8), (62, 74, 8)]), tint: wall, shade: 0.04, edge: ink(.place) ?? line, isThere: up)
         IsoSide(path: iso.shape([(62, 74, 36), (128, 74, 36), (128, 74, 8), (62, 74, 8)]), tint: wall, shade: 0.1, edge: ink(.place) ?? line, isThere: up)
         IsoSide(path: iso.shape([(62, 74, 8), (128, 74, 8), (128, 132, 8), (62, 132, 8)]), tint: wall, edge: ink(.place) ?? line, isThere: up)
-        IsoBlock(iso: iso, a: (72, 90, 8), b: (88, 106, 18), tint: .primary.opacity(0.1)).opacity(up ? 1 : 0)
-        IsoBlock(iso: iso, a: (100, 104, 8), b: (116, 120, 24), tint: fill(.program) ?? .primary.opacity(0.16), edge: ink(.program) ?? .green)
-            .opacity(status.hasSomethingOn ? 1 : 0)
+        IsoBlock(iso: iso, a: (72, 90, 8), b: (88, 106, 18), tint: fill(.files) ?? .primary.opacity(0.1), edge: ink(.files) ?? line).opacity(up ? 1 : 0)
+        programBlock(iso)
         // The other projects have a workshop each, in the same virtual machine.
         if status.others > 0 { IsoBlock(iso: iso, a: (36, 128, 8), b: (52, 140, 18), isThere: false) }
         ways(iso, from: (118, 62, 46))
@@ -593,10 +611,15 @@ struct IsolationDrawing: View {
         shared(iso)
         label(.machine, Text("Virtual machine"), detail: status.fullest.map { Text("\($0.formatted(.percent.precision(.fractionLength(0)))) full") },
               detailStyle: status.isNearlyFull ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary)).leading(at: iso.flat(4, 148))
-        label(.way, status.web.map { Text($0.title) } ?? Text("Sites"), width: 80 * iso.k).leading(at: iso.flat(220, 64))
-        if status.keys > 0 {
-            Counter(section: .keys, count: status.keys, small: true, over: over(.keys)) { open(.section(.keys)) }.leading(at: iso.flat(220, 96))
+        // The keys come after the words, which take one more line in a narrow panel.
+        VStack(alignment: .leading, spacing: 5) {
+            label(.way, Text("Firewall"), detail: status.web.map { Text($0.title) },
+                  detailStyle: status.isOpenToTheWeb ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary), width: 80 * iso.k, detailLines: 2)
+            if status.keys > 0 {
+                Counter(section: .keys, count: status.keys, small: true, over: over(.keys)) { open(.section(.keys)) }
+            }
         }
+        .leading(at: iso.flat(220, 64))
     }
 
     // MARK: A light project
@@ -612,9 +635,8 @@ struct IsolationDrawing: View {
         IsoSide(path: iso.shape([(52, 62, 0), (130, 62, 0), (130, 132, 0), (52, 132, 0)]), tint: wall, edge: .clear, isThere: up)
         IsoSide(path: iso.shape([(52, 62, 12), (52, 132, 12), (52, 132, 0), (52, 62, 0)]), edge: fence, isThere: false)
         IsoSide(path: iso.shape([(52, 62, 12), (130, 62, 12), (130, 62, 0), (52, 62, 0)]), edge: fence, isThere: false)
-        IsoBlock(iso: iso, a: (66, 80, 0), b: (82, 96, 10), tint: .primary.opacity(0.1)).opacity(up ? 1 : 0)
-        IsoBlock(iso: iso, a: (100, 102, 0), b: (116, 118, 16), tint: fill(.program) ?? .primary.opacity(0.16), edge: ink(.program) ?? .green)
-            .opacity(status.hasSomethingOn ? 1 : 0)
+        IsoBlock(iso: iso, a: (66, 80, 0), b: (82, 96, 10), tint: fill(.files) ?? .primary.opacity(0.1), edge: ink(.files) ?? line).opacity(up ? 1 : 0)
+        programBlock(iso)
         IsoSide(path: iso.shape([(52, 132, 12), (130, 132, 12), (130, 132, 0), (52, 132, 0)]), edge: fence, isThere: false)
         IsoSide(path: iso.shape([(130, 62, 12), (130, 132, 12), (130, 132, 0), (130, 62, 0)]), edge: fence, isThere: false)
         ways(iso, from: (118, 41, 22))
@@ -624,7 +646,7 @@ struct IsolationDrawing: View {
 
     @ViewBuilder private func lightWords(_ iso: Iso) -> some View {
         shared(iso)
-        label(.way, Text("Sites"), width: 80 * iso.k).leading(at: iso.flat(236, 94))
+        label(.way, Text("Firewall"), width: 80 * iso.k).leading(at: iso.flat(236, 94))
     }
 
     // MARK: The words both have

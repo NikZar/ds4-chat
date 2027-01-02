@@ -122,14 +122,14 @@ private struct PanelSection<Item: Identifiable, Row: View>: View {
     }
 }
 
-/// A site the project went to. A click opens "Sites": a blocked one is written in the field there, for the user to decide.
+/// A site the project went to. A click opens "Firewall": a blocked one is written in the field there, for the user to decide.
 private struct HostRow: View {
     let host: ActivitySummary.Host
     let open: () -> Void
 
     var body: some View {
         Button(action: open) { label.contentShape(.rect) }.buttonStyle(.plain)
-            .help(host.blocked > 0 ? Text("Open “Sites” with this site in the field: you choose whether to allow it") : Text("Open “Sites”"))
+            .help(host.blocked > 0 ? Text("Open “Firewall” with this site in the field: you choose whether to allow it") : Text("Open “Firewall”"))
     }
 
     private var label: some View {

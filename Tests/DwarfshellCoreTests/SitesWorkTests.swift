@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import DwarfshellCore
 
-/// The work behind the "Sites" tab, on a light project: its sites are kept on the Mac, so no VM is needed.
+/// The work behind the "Firewall" tab, on a light project: its sites are kept on the Mac, so no VM is needed.
 @Suite @MainActor struct SitesWorkTests {
     private func web() throws -> ProjectWeb {
         let folder = FileManager.default.temporaryDirectory.appending(path: "sites \(UUID().uuidString)")

@@ -53,7 +53,7 @@ final class AppModel {
     private var panelSection: ProjectSection { didSet { preferences.panelSection = panelSection.rawValue } }
     /// The one to show first among the programs.
     var shownProgram: Sessions.Session.ID?
-    /// A site that "Activity" hands to "Sites": it goes in the field there, and only the user allows it.
+    /// A site that "Activity" hands to "Firewall": it goes in the field there, and only the user allows it.
     var siteToAdd: String?
     /// Projects whose browser is in a window of its own.
     var detachedBrowsers: Set<String> = []
@@ -544,7 +544,7 @@ final class AppModel {
         filesWork(project).reveal(path)
     }
 
-    /// From a row of "Activity": "Sites" opens, and a site that was blocked is written in its field.
+    /// From a row of "Activity": "Firewall" opens, and a site that was blocked is written in its field.
     func showSites(adding host: String?) {
         siteToAdd = host
         show(.sites)

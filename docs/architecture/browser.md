@@ -53,7 +53,7 @@ flowchart LR
 "Allow for now", on a page, covers the whole site, only to read: the question shows `example.org` for a page of `www.example.org`. Meanwhile the other commands of the project can read
 that site too. It ends when the browser goes off, changes side, or is not used for two hours. The app tells the guardian whether the browser is on, and
 the workshop is not believed: with it off, a command that pretends to be the browser gets the ordinary questions. A yes from the iPhone lasts for one command only. "Always allow in the project" is the
-one of the "Sites" tab. A project that "Reads the whole web" opens every page, with all its parts, without asking. The two lists of blocked sites and the 4 KB limit hold here too.
+one of the "Firewall" tab. A project that "Reads the whole web" opens every page, with all its parts, without asking. The two lists of blocked sites and the 4 KB limit hold here too.
 
 What it cannot stop: what the agent writes in a page, or in its address, can reach the owner of a site you allowed, as with every read. Many pages look bare, because their style comes from
 another site, and some sites refuse automatic browsers: the agent is not made to get around that. Every start is without cookies, so no login lasts.
