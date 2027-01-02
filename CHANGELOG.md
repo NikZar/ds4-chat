@@ -5,6 +5,16 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- The rows of "Activity" lead somewhere. A command opens on what it answered, as the model read it. A site opens "Sites", and one that was blocked is written in the field there, for you to allow or not. A changed file is chosen in "Files".
+- "Programs" finds the lines with the words you write, and "Save…" writes what a program wrote in a text file. Under a program of an isolated project it says why your browser cannot open it, with a button that writes the request for the agent.
+- "Programs" and "Repository" open in a window of their own, as large as you like.
+- Two orange dots in the panel tell what happened since you last looked: a command stopped after its two minutes, on "Activity", and a site refused without your saying so, on "Sites".
+
+### Changed
+- The limits are said where they bite. A command stopped for its time says that it had two minutes and where longer work goes. "Versions" says that a project over 1 GB is not copied, "Files" that a copy carries 1 GB at most, "Programs" that a project has three, and "Keys" that a key works in an authentication header and not in an address.
+- The drawing of where the agent works keeps its size in a low window, and the section under it scrolls. In a window too low for both it does not show, and the line says why.
+
 ## [0.20.0] - 2027-01-02
 
 ### Added

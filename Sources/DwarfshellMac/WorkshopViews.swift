@@ -178,6 +178,11 @@ extension CommandRecord {
         case .notRun: (String(localized: "Not run"), .circleX)
         }
     }
+
+    /// Said where the limit bites: a command has two minutes, in a workshop and in a light project alike.
+    var limitNote: LocalizedStringResource? {
+        outcome == .timedOut && door == nil && session == nil ? "A command stops after two minutes. For longer work, ask the agent to start it as a program that stays on." : nil
+    }
 }
 
 /// Fixed by the first message, like the effort.

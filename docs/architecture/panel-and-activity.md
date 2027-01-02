@@ -13,10 +13,26 @@ that is open has its colours, and the panel never changes section by itself.
 
 Each section has its own colour (`ProjectSection.tint`), none of them orange, which says that something needs a look. Its icon takes it when
 the section is open or under the pointer. A green dot means that something is on, an orange one that something needs a look. A light project has no Browser, Repository or Keys.
+
+Two orange dots are news, not states: they tell what happened since the user last had that section in front of them, and go out when they look.
+
+| Dot on | What lights it | Where it is counted |
+| --- | --- | --- |
+| Activity | A command that the app stopped for its time | `ActivityEntry.stoppedForTime`, from the chats, since "Activity" was last open. Counted when the engine passes from one step to the next, not at every word the model writes |
+| Sites | A site refused, but not by the user's own no or list, and not a part of a page from another site | `VisitedSites.refusedUnseen`, by the clock of the guardian's log, since "Activity" or "Sites" was last open |
+
+A command that ends with an error lights nothing: an agent meets many and tries again, and a dot that is almost always on says nothing.
+The dot on "Sites" comes from the list the panel already reads for "Activity" and for the drawing, and no more often than that: with the
+drawing closed and another section open, a site refused shows when the list is next read. Both are kept in memory: a new start of the app begins without news.
 The name of the project under the message opens the panel on "Files". What you start there, like a copy, a sign-in or a message for the repository,
 goes on while you look at another section.
 
 "Open in a window", in "Browser", moves the agent's page to a window of its own, also on another screen. Closing it brings the page back to the panel.
+"Programs" and "Repository" have it too, beside their name (`SectionWindow`): what a program writes and the changes of a repository are wider than the panel.
+Unlike the browser, whose picture is in one place at a time, these show the same thing in the window and in the panel, from the same state in `AppModel`.
+
+The drawing of where the agent works keeps its size, and the section under it gives way and scrolls. Under 680 points of height the panel has no room for both:
+the drawing does not show, and the line does not open and says why under the pointer, without looking switched off. The preference `showsIsolation` is not touched, so a taller window shows the drawing again.
 
 ## Where the agent works
 
@@ -97,8 +113,15 @@ drawn without a virtual machine, with a dashed fence, because its separation is 
 
 ## Activity
 
-"Activity", the first section of the project's panel, sums up what the agent did, in this chat or in the whole project. Click a
-command to see its details and the sites it reached or tried.
+"Activity", the first section of the project's panel, sums up what the agent did, in this chat or in the whole project. Each row leads somewhere.
+
+| Row | A click | What it must not do |
+| --- | --- | --- |
+| A command | Opens its details: the command, how it ended, the sites it reached or tried, and the result as the model read it, which is the text of its message in the chat (`ActivityEntry.result`, not a new field of what is saved) | |
+| A site | Opens "Sites". A site that was blocked is handed over through `AppModel.siteToAdd` and written in the field there | Allow anything: the user presses "Allow", and the alert for a dangerous site is there |
+| A changed file | Chooses it in "Files" with its folders open, as a file card of the chat does (`AppModel.reveal`) | Anything for a deleted file, which has nowhere to go |
+
+A command that the app stopped for its time says so in its details, here and in the chat: a command has two minutes in a workshop and in a light project alike, and longer work belongs in a program that stays on.
 
 | Section | Where the data comes from |
 | --- | --- |

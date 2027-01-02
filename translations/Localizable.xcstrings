@@ -1491,36 +1491,86 @@
         }
       }
     },
-    "A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB. They do not include programs installed in the system." : {
+    "A command stops after two minutes. For longer work, ask the agent to start it as a program that stays on." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB. They do not include programs installed in the system."
-          }
-        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una copia dei file prima di ogni tua richiesta che usa comandi. Restano le ultime 20, al massimo 4 GB. Non comprendono i programmi installati nel sistema."
+            "value" : "Un comando si ferma dopo due minuti. Per un lavoro più lungo, chiedi all'agente di avviarlo come programma che resta acceso."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una copia de los archivos antes de cada petición tuya que usa comandos. Se conservan las últimas 20, con un máximo de 4 GB. No incluyen los programas instalados en el sistema."
+            "value" : "Un comando se detiene a los dos minutos. Para un trabajo más largo, pide al agente que lo inicie como programa que sigue encendido."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une copie des fichiers avant chacune de vos demandes qui utilise des commandes. Les 20 dernières sont conservées, 4 Go au maximum. Elles ne comprennent pas les programmes installés dans le système."
+            "value" : "Une commande s'arrête au bout de deux minutes. Pour un travail plus long, demandez à l'agent de le lancer comme programme qui reste allumé."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Kopie der Dateien vor jeder Anfrage, die Befehle verwendet. Die letzten 20 bleiben erhalten, höchstens 4 GB. Im System installierte Programme sind nicht enthalten."
+            "value" : "Ein Befehl endet nach zwei Minuten. Bitte den Agenten bei längerer Arbeit, sie als Programm zu starten, das anbleibt."
+          }
+        }
+      }
+    },
+    "A command was stopped for its time" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo scaduto per un comando"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo agotado para un comando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Délai dépassé pour une commande"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit abgelaufen bei einem Befehl"
+          }
+        }
+      }
+    },
+    "A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB, and a project over 1 GB is not copied. They do not include programs installed in the system." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia dei file prima di ogni tua richiesta che usa comandi. Restano le ultime 20, al massimo 4 GB, e un progetto oltre 1 GB non viene copiato. Non comprendono i programmi installati nel sistema."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia de los archivos antes de cada petición tuya que usa comandos. Se conservan las últimas 20, con un máximo de 4 GB, y un proyecto de más de 1 GB no se copia. No incluyen los programas instalados en el sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une copie des fichiers avant chacune de vos demandes qui utilise des commandes. Les 20 dernières sont conservées, 4 Go au maximum, et un projet de plus de 1 Go n'est pas copié. Elles ne comprennent pas les programmes installés dans le système."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Kopie der Dateien vor jeder Anfrage, die Befehle verwendet. Die letzten 20 bleiben erhalten, höchstens 4 GB, und ein Projekt über 1 GB wird nicht kopiert. Im System installierte Programme sind nicht enthalten."
           }
         }
       }
@@ -1723,6 +1773,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es gibt schon ein Projekt mit diesem Namen"
+          }
+        }
+      }
+    },
+    "A section of a project" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sezione di un progetto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sección de un proyecto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une section d'un projet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Bereich eines Projekts"
+          }
+        }
+      }
+    },
+    "A site was refused" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un sito è stato rifiutato"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se rechazó un sitio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un site a été refusé"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Website wurde abgelehnt"
           }
         }
       }
@@ -6007,6 +6113,34 @@
         }
       }
     },
+    "Find in what it wrote" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca in quello che ha scritto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en lo que ha escrito"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans ce qu'il a écrit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Ausgabe suchen"
+          }
+        }
+      }
+    },
     "Finished" : {
       "localizations" : {
         "en" : {
@@ -6585,6 +6719,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idee"
+          }
+        }
+      }
+    },
+    "If it shows pages, your browser cannot open them: the program is in the workshop. The agent's browser can, and you see the page in “Browser”." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se mostra pagine, il tuo browser non può aprirle: il programma è nel workshop. Il browser dell'agente sì, e vedi la pagina in “Browser”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si muestra páginas, tu navegador no puede abrirlas: el programa está en el workshop. El navegador del agente sí, y ves la página en «Navegador»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'il affiche des pages, votre navigateur ne peut pas les ouvrir : le programme est dans le workshop. Le navigateur de l'agent le peut, et vous voyez la page dans « Navigateur »."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn es Seiten zeigt, kann dein Browser sie nicht öffnen: Das Programm läuft im Workshop. Der Browser des Agenten kann es, und du siehst die Seite unter „Browser“."
           }
         }
       }
@@ -8769,6 +8931,34 @@
         }
       }
     },
+    "No line has these words." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna riga contiene queste parole."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna línea contiene estas palabras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune ligne ne contient ces mots."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Zeile enthält diese Wörter."
+          }
+        }
+      }
+    },
     "No microphone found" : {
       "localizations" : {
         "en" : {
@@ -9453,6 +9643,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri “%@”"
+          }
+        }
+      }
+    },
+    "Open “Browser”" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri “Browser”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir «Navegador»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir « Navigateur »"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Browser“ öffnen"
+          }
+        }
+      }
+    },
+    "Open “Sites”" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri “Siti”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir «Sitios»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir « Sites »"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Websites“ öffnen"
+          }
+        }
+      }
+    },
+    "Open “Sites” with this site in the field: you choose whether to allow it" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri “Siti” con questo sito nel campo: scegli tu se consentirlo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir «Sitios» con este sitio en el campo: tú decides si permitirlo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir « Sites » avec ce site dans le champ : c'est vous qui choisissez de l'autoriser"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Websites“ mit dieser Website im Feld öffnen: Du entscheidest, ob du sie erlaubst"
           }
         }
       }
@@ -10399,34 +10673,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eingabetaste, um ihn beim nächsten Schritt zu korrigieren, Befehl-Eingabetaste, um zu senden, wenn er fertig ist, Wahl-Eingabetaste für eine neue Zeile"
-          }
-        }
-      }
-    },
-    "Running programs: the agent leaves them on between one request and the next, such as the preview of a site. They end when you stop them, when Dwarfshell closes, or after two hours without activity." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laufende Programme: Der Agent lässt sie zwischen zwei Anfragen an, wie die Vorschau einer Website. Sie enden, wenn du sie stoppst, wenn Dwarfshell schließt oder nach zwei Stunden ohne Aktivität."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programas en ejecución: el agente los deja encendidos entre una petición y otra, como la vista previa de un sitio. Terminan cuando los detienes, cuando cierras Dwarfshell o tras dos horas sin actividad."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programmes en cours d'exécution : l'agent les laisse allumés entre deux demandes, comme l'aperçu d'un site. Ils se terminent quand vous les arrêtez, quand Dwarfshell se ferme ou après deux heures sans activité."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programmi in esecuzione: l'agente li lascia accesi tra una richiesta e l'altra, come l'anteprima di un sito. Finiscono quando li fermi, quando chiudi Dwarfshell o dopo due ore senza attività."
           }
         }
       }
@@ -11881,6 +12127,34 @@
         }
       }
     },
+    "Save…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern …"
+          }
+        }
+      }
+    },
     "Saving a copy of the project…" : {
       "localizations" : {
         "en" : {
@@ -12741,6 +13015,34 @@
         }
       }
     },
+    "Shows it in “Files”" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo mostra in “File”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo muestra en «Archivos»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'affiche dans « Fichiers »"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt sie unter „Dateien“"
+          }
+        }
+      }
+    },
     "Site" : {
       "localizations" : {
         "en" : {
@@ -13549,6 +13851,34 @@
         }
       }
     },
+    "The agent finds an environment variable with a placeholder. The real key is added outside the project, only towards its own site. The agent can still use it for everything the key allows: create one with few permissions. It works where a key goes in an authentication header, as API tokens do: not in an address, nor as the password of a database." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agente trova una variabile d'ambiente con un segnaposto. La chiave vera viene aggiunta fuori dal progetto, solo verso il suo sito. Può comunque usarla per tutto ciò che la chiave permette: creane una con pochi permessi. Funziona dove la chiave va in un'intestazione di autenticazione, come i token delle API: non in un indirizzo, né come password di un database."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agente encuentra una variable de entorno con un marcador. La clave real se añade fuera del proyecto, solo hacia su sitio. Aun así, puede usarla para todo lo que la clave permita: crea una con pocos permisos. Funciona cuando la clave va en una cabecera de autenticación, como los tokens de las API: no en una dirección ni como contraseña de una base de datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'agent trouve une variable d'environnement avec un texte de substitution. La vraie clé est ajoutée hors du projet, uniquement vers son site. Il peut tout de même l'utiliser pour tout ce que la clé permet : créez-en une avec peu d'autorisations. Elle fonctionne là où la clé va dans un en-tête d'authentification, comme les jetons d'API : pas dans une adresse, ni comme mot de passe d'une base de données."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Agent findet eine Umgebungsvariable mit einem Platzhalter. Der echte Schlüssel wird außerhalb des Projekts ergänzt, nur für seine Website. Der Agent kann ihn trotzdem für alles nutzen, was der Schlüssel erlaubt: Erstelle einen mit wenigen Rechten. Das funktioniert, wo der Schlüssel in einem Authentifizierungs-Header steht, wie bei API-Tokens: nicht in einer Adresse und nicht als Passwort einer Datenbank."
+          }
+        }
+      }
+    },
     "The agent has worked since you read these changes. Read them again to send the latest ones." : {
       "localizations" : {
         "de" : {
@@ -14123,40 +14453,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Zugriffsprotokoll ist nicht lesbar"
-          }
-        }
-      }
-    },
-    "The agent finds an environment variable with a placeholder. The real key is added outside the project, only towards its own site. The agent can still use it for everything the key allows: create one with few permissions." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The agent finds an environment variable with a placeholder. The real key is added outside the project, only towards its own site. The agent can still use it for everything the key allows: create one with few permissions."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'agente trova una variabile d'ambiente con un segnaposto. La chiave vera viene aggiunta fuori dal progetto, solo verso il suo sito. Può comunque usarla per tutto ciò che la chiave permette: creane una con pochi permessi."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El agente encuentra una variable de entorno con un marcador. La clave real se añade fuera del proyecto, solo hacia su sitio. Aun así, puede usarla para todo lo que la clave permita: crea una con pocos permisos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'agent trouve une variable d'environnement avec un texte de substitution. La vraie clé est ajoutée hors du projet, uniquement vers son site. Il peut tout de même l'utiliser pour tout ce que la clé permet : créez-en une avec peu d'autorisations."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Agent findet eine Umgebungsvariable mit einem Platzhalter. Der echte Schlüssel wird außerhalb des Projekts ergänzt, nur für seine Website. Der Agent kann ihn trotzdem für alles nutzen, was der Schlüssel erlaubt: Erstelle einen mit wenigen Rechten."
           }
         }
       }
@@ -16259,6 +16555,34 @@
         }
       }
     },
+    "The same thing, as large as you like. The panel keeps it too." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La stessa cosa, grande quanto vuoi. Resta anche nel pannello."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo mismo, tan grande como quieras. También sigue en el panel."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La même chose, aussi grande que vous voulez. Le panneau la garde aussi."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dasselbe, so groß du willst. Es bleibt auch in der Leiste."
+          }
+        }
+      }
+    },
     "The sequence, in reverse" : {
       "localizations" : {
         "en" : {
@@ -17087,40 +17411,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non c'è una porta libera per il programma"
-          }
-        }
-      }
-    },
-    "These are copies: the project cannot see the Mac's folders. The agent can read what you add and use the sites allowed for the project." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "These are copies: the project cannot see the Mac's folders. The agent can read what you add and use the sites allowed for the project."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sono copie: il progetto non vede le cartelle del Mac. L'agente può leggere quello che aggiungi e usare i siti consentiti al progetto."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son copias: el proyecto no ve las carpetas del Mac. El agente puede leer lo que añades y usar los sitios permitidos al proyecto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce sont des copies : le projet ne voit pas les dossiers du Mac. L'agent peut lire ce que vous ajoutez et utiliser les sites autorisés pour le projet."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das sind Kopien: Das Projekt sieht die Ordner des Mac nicht. Der Agent kann lesen, was du hinzufügst, und die für das Projekt erlaubten Websites nutzen."
           }
         }
       }
@@ -18099,6 +18389,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quello che il programma ha scritto"
+          }
+        }
+      }
+    },
+    "What the program has written, as far as the app still keeps it" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quello che il programma ha scritto, per quanto l'app lo conserva ancora"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que ha escrito el programa, hasta donde la app aún lo conserva"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que le programme a écrit, pour ce que l'app en conserve encore"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was das Programm ausgegeben hat, soweit die App es noch aufbewahrt"
           }
         }
       }
@@ -23499,6 +23817,34 @@
         }
       }
     },
+    "The window is too low for the drawing: make it taller to see it" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La finestra è troppo bassa per il disegno: alzala per vederlo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ventana es demasiado baja para el dibujo: hazla más alta para verlo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fenêtre est trop basse pour le dessin : agrandissez-la pour le voir"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Fenster ist zu niedrig für die Zeichnung: Mach es höher, um sie zu sehen"
+          }
+        }
+      }
+    },
     "For now the agent cannot run commands, work on files or use the web." : {
       "localizations" : {
         "en" : {
@@ -24175,6 +24521,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grenzen"
+          }
+        }
+      }
+    },
+    "Lines found: %lld" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Righe trovate: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Líneas encontradas: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lignes trouvées : %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefundene Zeilen: %lld"
           }
         }
       }
@@ -32067,6 +32441,34 @@
         }
       }
     },
+    "Running programs: the agent leaves them on between one request and the next, such as the preview of a site. They end when you stop them, when Dwarfshell closes, or after two hours without activity. A project has three at most." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmi in esecuzione: l'agente li lascia accesi tra una richiesta e l'altra, come l'anteprima di un sito. Finiscono quando li fermi, quando chiudi Dwarfshell o dopo due ore senza attività. Un progetto ne ha al massimo tre."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programas en ejecución: el agente los deja encendidos entre una petición y otra, como la vista previa de un sitio. Terminan cuando los detienes, cuando cierras Dwarfshell o tras dos horas sin actividad. Un proyecto tiene tres como máximo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmes en cours d'exécution : l'agent les laisse allumés entre deux demandes, comme l'aperçu d'un site. Ils se terminent quand vous les arrêtez, quand Dwarfshell se ferme ou après deux heures sans activité. Un projet en a trois au maximum."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufende Programme: Der Agent lässt sie zwischen zwei Anfragen an, wie die Vorschau einer Website. Sie enden, wenn du sie stoppst, wenn Dwarfshell schließt oder nach zwei Stunden ohne Aktivität. Ein Projekt hat höchstens drei."
+          }
+        }
+      }
+    },
     "Runs the model on your Mac." : {
       "localizations" : {
         "en" : {
@@ -34849,6 +35251,34 @@
         }
       }
     },
+    "All that the app still keeps of what it wrote, as a text file" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto ciò che l'app conserva ancora di quello che ha scritto, come file di testo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que la app aún conserva de lo que ha escrito, como archivo de texto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que l'app conserve encore de ce qu'il a écrit, dans un fichier texte"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles, was die App von der Ausgabe noch aufbewahrt, als Textdatei"
+          }
+        }
+      }
+    },
     "What the projects can use on this Mac. The memory of the model is in “AI model”." : {
       "localizations" : {
         "de" : {
@@ -35105,6 +35535,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neu schreiben"
+          }
+        }
+      }
+    },
+    "Write the request to the agent" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi la richiesta all'agente"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir la petición al agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrire la demande à l'agent"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfrage an den Agenten schreiben"
           }
         }
       }
@@ -35581,6 +36039,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zu dieser Anfrage gibt es nichts zu berichten"
+          }
+        }
+      }
+    },
+    "These are copies, 1 GB at a time at most: the project cannot see the Mac's folders. The agent can read what you add and use the sites allowed for the project." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono copie, al massimo 1 GB alla volta: il progetto non vede le cartelle del Mac. L'agente può leggere quello che aggiungi e usare i siti consentiti al progetto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son copias, 1 GB cada vez como máximo: el proyecto no ve las carpetas del Mac. El agente puede leer lo que añades y usar los sitios permitidos al proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce sont des copies, 1 Go à la fois au maximum : le projet ne voit pas les dossiers du Mac. L'agent peut lire ce que vous ajoutez et utiliser les sites autorisés pour le projet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind Kopien, höchstens 1 GB auf einmal: Das Projekt sieht die Ordner des Mac nicht. Der Agent kann lesen, was du hinzufügst, und die für das Projekt erlaubten Websites nutzen."
           }
         }
       }
@@ -38699,6 +39185,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Projekt öffnen"
+          }
+        }
+      }
+    },
+    "Open the program “%@” in your browser and tell me what you see." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri il programma “%@” nel tuo browser e dimmi cosa vedi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el programa «%@» en tu navegador y dime qué ves."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le programme « %@ » dans ton navigateur et dis-moi ce que tu vois."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne das Programm „%@“ in deinem Browser und sag mir, was du siehst."
           }
         }
       }
@@ -42305,6 +42819,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gibt bis zu %lld GB frei. Um dieses Modell wieder zu nutzen, musst du es erneut laden."
+          }
+        }
+      }
+    },
+    "It goes in the message box: you send it" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va nella casella del messaggio: la invii tu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va al cuadro del mensaje: la envías tú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle va dans la zone de message : c'est vous qui l'envoyez"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie kommt in das Nachrichtenfeld: Du sendest sie"
           }
         }
       }

@@ -53,6 +53,8 @@ final class AppModel {
     private var panelSection: ProjectSection { didSet { preferences.panelSection = panelSection.rawValue } }
     /// The one to show first among the programs.
     var shownProgram: Sessions.Session.ID?
+    /// A site that "Activity" hands to "Sites": it goes in the field there, and only the user allows it.
+    var siteToAdd: String?
     /// Projects whose browser is in a window of its own.
     var detachedBrowsers: Set<String> = []
     /// Counts the texts that replies put in the message box, which then takes the keyboard.
@@ -534,6 +536,12 @@ final class AppModel {
     func reveal(_ path: String, in project: String) {
         show(.files)
         filesWork(project).reveal(path)
+    }
+
+    /// From a row of "Activity": "Sites" opens, and a site that was blocked is written in its field.
+    func showSites(adding host: String?) {
+        siteToAdd = host
+        show(.sites)
     }
 
     /// A session named in a reply. Nil if the project never had one of that name.

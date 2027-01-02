@@ -13,7 +13,7 @@ struct KeysView: View {
     var body: some View {
         let keys = model.settings(project).keys
         VStack(alignment: .leading, spacing: 12) {
-            Text("The agent finds an environment variable with a placeholder. The real key is added outside the project, only towards its own site. The agent can still use it for everything the key allows: create one with few permissions.")
+            Text("The agent finds an environment variable with a placeholder. The real key is added outside the project, only towards its own site. The agent can still use it for everything the key allows: create one with few permissions. It works where a key goes in an authentication header, as API tokens do: not in an address, nor as the password of a database.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             List(keys) { k in
                 HStack {

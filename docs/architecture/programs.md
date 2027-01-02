@@ -31,5 +31,6 @@ stateDiagram-v2
 - The program lives as long as a pipe to the app is open, so it ends even when the app has no time to close it.
 - Chats begun before this tool existed do not have it: the instructions of a chat never change. Start a new one.
 
-In an isolated project the commands of the agent reach a running program on `localhost`, while your browser does not. For the port of a
+In an isolated project the commands of the agent reach a running program on `localhost`, while your browser does not. "Programs" says so under a program
+that is on, and offers to write the request for the agent in the message box: a port opened from the workshop to the Mac would be a second way out, so there is none. For the port of a
 light one see [Light projects](light-projects.md).

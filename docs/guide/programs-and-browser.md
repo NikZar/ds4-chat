@@ -10,6 +10,9 @@ between one request and the next.
 
 - "Programs", in the panel on the right (⌥⌘A), shows what each one writes, as plain text. It is a mirror:
   nothing you type there reaches the program.
+- The field above the text finds the lines with the words you write, whatever their capitals and accents, and
+  "Save…" writes a text file with all that the app still keeps: the latest 200,000 characters.
+- "Open in a window", beside the name of the section, shows the same thing as large as you like.
 - "Activity" lists the running programs, with "Stop". With the panel closed, its button has a green dot.
 - Starting one asks like a command, in a project that asks every time. Reading and stopping never ask.
 - A project can have 3 running programs, and the app 8 in all.
@@ -20,7 +23,8 @@ between one request and the next.
 
 **Opening a preview.** In a light project each running program gets one port, which only this Mac can reach:
 open it in your own browser. In an isolated project your browser does not reach the program: the agent looks
-at it with its own browser, and you look at what the agent sees.
+at it with its own browser, and you look at what the agent sees. "Programs" says so under a program that is on,
+with a button that writes the request for the agent in the message box, for you to send.
 
 How they work is in [Running programs](../architecture/programs.md).
 

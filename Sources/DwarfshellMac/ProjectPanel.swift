@@ -75,6 +75,12 @@ struct ProjectPanel: View {
     /// The sites the project went to: one list for "Activity" and for the drawing of the place.
     @State private var visited = VisitedSites()
     @AppStorage("showsIsolation") private var showsDrawing = true
+    /// When "Activity" was last in front of the user, and the commands stopped for their time since then.
+    @State private var looked = Date()
+    @State private var stopped = 0
+    /// Whether the panel is at least `roomy` high. Under that the drawing would leave the section too little room, so it does not show.
+    @State private var isRoomy = true
+    static let roomy = 680.0
 
     var body: some View {
         let section = model.section(of: project)
@@ -90,14 +96,19 @@ struct ProjectPanel: View {
             }
             .padding(.leading, 16).padding(.trailing, 10)
             .cardBar()
-            IsolationLine(project: project, visited: visited)
+            // The drawing keeps its size: what gives way in a low window is the section, which scrolls.
+            IsolationLine(project: project, visited: visited, fits: isRoomy).layoutPriority(1)
             // Once in every section: those that need the environment show the card in place of what they hold.
             if !section.showsEnvironmentCard, ![.ready, .unknown].contains(model.setup.state(project)) {
                 EnvironmentCard(project: project).padding(.horizontal, 12).padding(.top, 10)
             }
-            SectionBar(project: project, selected: section)
-            Text(section.title).font(.title3.weight(.semibold)).padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
-                .accessibilityAddTraits(.isHeader)
+            SectionBar(project: project, selected: section, stopped: stopped > 0, refused: visited.refusedUnseen > 0)
+            HStack(alignment: .firstTextBaseline) {
+                Text(section.title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if SectionWindow.has(section) { SectionWindowButton(section: section, project: project) }
+            }
+            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
             if section == .activity { ActivityView(project: project, chat: chat, visited: visited) } else {
                 GeometryReader { g in
                     // Lists take the room there is. In a low window all of it scrolls.
@@ -110,7 +121,19 @@ struct ProjectPanel: View {
             }
         }
         .environment(\.isNarrow, true)
+        .onGeometryChange(for: Bool.self) { $0.size.height >= Self.roomy } action: { isRoomy = $0 }
         .task { await model.setup.refresh(project) }
+        // What happened since the user last looked lights a dot on its section. Counted when the agent passes from one step to the
+        // next, not at every word it writes.
+        .onChange(of: model.engine.activity) {
+            stopped = section == .activity ? 0 : ActivityEntry.stoppedForTime(in: model.engine.conversations, project: project, since: looked)
+        }
+        .onChange(of: section, initial: true) { old, new in
+            if old == .activity || new == .activity { looked = Date(); stopped = 0 }
+            if [old, new].contains(where: { [.activity, .sites].contains($0) }) { visited.looked() }
+        }
+        .onChange(of: visited.web) { if [.activity, .sites].contains(section) { visited.looked() } }
+        .onChange(of: project) { looked = Date(); stopped = 0 }
         // Read while "Activity" shows it, and while the agent works here under the drawing: otherwise nobody looks and little changes.
         // It starts anew when a command starts and when it ends, so that what a command reached is read then, not a pause later.
         .task(id: [project, "\(ready)", "\(worksHere)", "\(showsDrawing)", "\(section == .activity)", "\(runs)"]) {
@@ -141,6 +164,9 @@ private struct SectionBar: View {
     @Environment(AppModel.self) private var model
     let project: String
     let selected: ProjectSection
+    /// Since the user last looked: a command stopped for its time, a site refused.
+    let stopped: Bool
+    let refused: Bool
 
     var body: some View {
         let groups = ProjectSection.groups(isLight: model.isLight(project))
@@ -159,6 +185,8 @@ private struct SectionBar: View {
     private func mark(_ s: ProjectSection) -> SectionMark? {
         let on = model.engine.sessions.on(project)
         return switch s {
+        case .activity: stopped && selected != .activity ? .news("A command was stopped for its time") : nil
+        case .sites: refused && ![.activity, .sites].contains(selected) ? .news("A site was refused") : nil
         case .programs: on.contains { !$0.isBrowser } ? .on : nil
         case .browser: on.contains(where: \.isBrowser) ? .on : nil
         case .files: model.filesWork(project).problem != nil || model.filesWork(project).conflict != nil ? .problem : nil
@@ -169,10 +197,18 @@ private struct SectionBar: View {
     }
 }
 
-private enum SectionMark {
+private enum SectionMark: Equatable {
     case on, problem
+    /// Something happened there since the user last looked: it goes out when they look.
+    case news(LocalizedStringResource)
     var color: Color { self == .on ? .green : .orange }
-    var words: Text { self == .on ? Text("On") : Text("Needs a look") }
+    var words: Text {
+        switch self {
+        case .on: Text("On")
+        case .problem: Text("Needs a look")
+        case .news(let what): Text(what)
+        }
+    }
 }
 
 private struct SectionButton: View {
@@ -183,6 +219,11 @@ private struct SectionButton: View {
     @Environment(\.colorScheme) private var scheme
     @State private var isOver = false
     @State private var plays = 0
+
+    /// The name, and what is new there if the dot says so.
+    private var help: Text {
+        if case .news(let what) = mark { Text(verbatim: "\(String(localized: section.title)): \(String(localized: what))") } else { Text(section.title) }
+    }
 
     var body: some View {
         Button(action: action) {
@@ -197,7 +238,7 @@ private struct SectionButton: View {
         }
         .buttonStyle(.jelly).foregroundStyle(.secondary)
         .onHover { isOver = $0; if $0 { plays += 1 } }
-        .help(Text(section.title)).accessibilityLabel(Text(section.title))
+        .help(help).accessibilityLabel(Text(section.title))
         .accessibilityValue(mark?.words ?? Text(verbatim: "")).accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

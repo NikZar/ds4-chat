@@ -28,14 +28,16 @@ struct IsolationLine: View {
     @Environment(\.accessibilityReduceMotion) private var still
     let project: String
     let visited: VisitedSites
+    /// False in a window so low that the drawing would leave no room for the section under it. The choice of the user stays as it is.
+    var fits = true
     /// Open until the user closes it: it is what tells an isolated project from a folder.
     @AppStorage("showsIsolation") private var isOpen = true
 
     var body: some View {
         let s = model.isolation(of: project), live = model.live(of: project)
         VStack(alignment: .leading, spacing: 0) {
-            IsolationBar(status: s, isOpen: isOpen) { withAnimation(still ? nil : .snappy(duration: 0.25)) { isOpen.toggle() } } show: { model.show($0) }
-            if isOpen {
+            IsolationBar(status: s, isOpen: isOpen && fits, fits: fits) { withAnimation(still ? nil : .snappy(duration: 0.25)) { isOpen.toggle() } } show: { model.show($0) }
+            if isOpen, fits {
                 IsolationDrawing(status: s, name: name, section: model.section(of: project), shows: pictured, live: live, liveWords: live.work == nil ? nil : words,
                                  reached: visited.fresh.map { .init(t: $0.t, allowed: $0.allowed) }, phase: frozen) { part in
                     if let section = part.section { model.show(section) } else { model.openSettings(.space) }
@@ -90,6 +92,8 @@ struct IsolationLine: View {
 @MainActor @Observable final class Pictured {
     static let shared = Pictured()
     var piece: IsolationDrawing.Piece?
+    /// Set to open the window of the section in front, as "Open in a window" does.
+    var opens = false
 }
 #endif
 
@@ -97,6 +101,8 @@ struct IsolationLine: View {
 struct IsolationBar: View {
     let status: IsolationStatus
     let isOpen: Bool
+    /// False when the window has no room for the drawing: then the line does not open, and says why.
+    var fits = true
     let toggle: () -> Void
     let show: (ProjectSection) -> Void
 
@@ -113,18 +119,19 @@ struct IsolationBar: View {
     private func row(keys: Bool, doors: Bool) -> some View {
         let s = status
         return HStack(spacing: 6) {
-            Button(action: toggle) {
+            // Not disabled when the drawing has no room: a dimmed line would read as a project that is off.
+            Button { if fits { toggle() } } label: {
                 HStack(spacing: 7) {
                     mark(s.tone).frame(width: 10)
                     Text(s.isLight ? "Light project" : "Isolated project").lineLimit(1)
                     Text(verbatim: "·").foregroundStyle(.tertiary)
                     Text(s.place.words).foregroundStyle(s.tone == .attention ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary)).lineLimit(1).layoutPriority(1)
-                    Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(.tertiary).rotationEffect(.degrees(isOpen ? 90 : 0))
+                    Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(.tertiary).rotationEffect(.degrees(isOpen ? 90 : 0)).opacity(fits ? 1 : 0)
                 }
                 .contentShape(.rect)
             }
             .buttonStyle(.plain).foregroundStyle(.secondary)
-            .help(s.place.why.map { Text(verbatim: $0) } ?? (isOpen ? Text("Hide the drawing") : Text("Show the drawing")))
+            .help(s.place.why.map { Text(verbatim: $0) } ?? (!fits ? Text("The window is too low for the drawing: make it taller to see it") : isOpen ? Text("Hide the drawing") : Text("Show the drawing")))
             .accessibilityValue(isOpen ? "Open" : "Closed")
             Spacer(minLength: 4)
             if s.programs > 0 { Counter(section: .programs, count: s.programs, isOn: true) { show(.programs) } }

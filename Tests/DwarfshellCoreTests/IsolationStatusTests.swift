@@ -113,6 +113,23 @@ import Testing
         #expect(v.fresh?.allowed == false)
     }
 
+    @Test func whatWasRefusedSinceTheLastLookIsCounted() {
+        let v = VisitedSites()
+        // What the first reading finds is the past, refused or not.
+        v.take([access(10, "a.org", "no answer")])
+        #expect(v.refusedUnseen == 0)
+        v.take([access(10, "a.org", "no answer"), access(12, "b.org", "no answer"), access(13, "c.org"), access(14, "d.org", "on the list of dangerous sites")])
+        #expect(v.refusedUnseen == 2)
+        // The user's own no, their list, and the parts of a page from elsewhere are not news to them.
+        v.take([access(10, "a.org", "no answer"), access(12, "b.org", "no answer"), access(13, "c.org"), access(14, "d.org", "on the list of dangerous sites"),
+                access(15, "e.org", "denied"), access(16, "f.org", "blocked by the user"), access(17, "g.org", "part of a page")])
+        #expect(v.refusedUnseen == 2)
+        v.looked()
+        #expect(v.refusedUnseen == 0)
+        v.take(v.web + [access(20, "h.org", "too many questions")])
+        #expect(v.refusedUnseen == 1)
+    }
+
     @Test func anEmptyListThenAnAccessIsNews() {
         let v = VisitedSites()
         v.take([])

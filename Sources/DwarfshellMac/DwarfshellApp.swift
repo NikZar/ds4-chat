@@ -51,6 +51,11 @@ struct DwarfshellApp: App {
         }
         .defaultSize(width: 900, height: 720)
         .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled)
+        WindowGroup("A section of a project", id: SectionWindow.id, for: SectionWindow.Place.self) { $place in
+            if let place { SectionWindow(place: place).environment(delegate.model) }
+        }
+        .defaultSize(width: 900, height: 720)
+        .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled)
         Window("The Dwarfshell Icon", id: IconGuide.window) {
             IconGuide()
         }

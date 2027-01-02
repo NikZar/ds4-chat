@@ -127,12 +127,24 @@ public final class VisitedSites {
     @ObservationIgnored private var seen: Double?
     /// Nobody asked for the list for a while: what it holds at the next reading is the past again.
     @ObservationIgnored private var rested = false
+    /// Accesses that were refused after the user last looked, and not by a choice of the user: news for the panel.
+    public private(set) var refusedUnseen = 0
+    /// Up to when the user has looked, by the clock of the log. Nil until the first reading, whose accesses are the past.
+    @ObservationIgnored private var lookedTo: Double?
+    /// Refused by the user's own answer or list, or a part of a page from another site: nothing to tell them.
+    static let expected: Set<String> = ["blocked by the user", "denied", "part of a page"]
+
+    /// The user has the accesses in front of them: "Activity" or "Sites" is open.
+    public func looked() {
+        if let latest = web.map(\.t).max() { lookedTo = max(lookedTo ?? 0, latest) }
+        if refusedUnseen != 0 { refusedUnseen = 0 }
+    }
 
     /// Until the task ends. `pause` is asked each time: the list changes faster while the agent works.
     /// `wanted` too: while nobody looks at the list and nothing can change it, it is not read.
     public func watch(_ project: String, in places: Places, wanted: @MainActor () -> Bool = { true }, pause: @MainActor () -> Duration) async {
         // The same project again keeps its list: the watch only starts anew.
-        if project != self.project { web = []; problem = nil; fresh = nil; seen = nil; self.project = project }
+        if project != self.project { web = []; problem = nil; fresh = nil; seen = nil; lookedTo = nil; refusedUnseen = 0; self.project = project }
         while !Task.isCancelled {
             if wanted() {
                 if rested { seen = nil; rested = false }
@@ -159,5 +171,9 @@ public final class VisitedSites {
         let latest = new.max { $0.t < $1.t }
         if let seen, let latest, latest.t > seen { fresh = latest }
         seen = max(seen ?? 0, latest?.t ?? 0)
+        let from = lookedTo ?? latest?.t ?? 0
+        if lookedTo == nil { lookedTo = from }
+        let unseen = new.count { !$0.allowed && $0.t > from && !Self.expected.contains($0.outcome) }
+        if unseen != refusedUnseen { refusedUnseen = unseen }
     }
 }

@@ -10,7 +10,7 @@ struct SessionsView: View {
     var body: some View {
         let newest = model.engine.sessions.of(project).filter { !$0.isBrowser || !$0.isOn }.reversed(), all = newest.filter(\.isOn) + newest.filter { !$0.isOn }, shown = all.first { $0.id == model.shownProgram } ?? all.first { $0.isOn } ?? all.first
         VStack(alignment: .leading, spacing: 12) {
-            Text("Running programs: the agent leaves them on between one request and the next, such as the preview of a site. They end when you stop them, when Dwarfshell closes, or after two hours without activity.")
+            Text("Running programs: the agent leaves them on between one request and the next, such as the preview of a site. They end when you stop them, when Dwarfshell closes, or after two hours without activity. A project has three at most.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if let shown {
                 if all.count > 1 {
@@ -61,6 +61,9 @@ private struct SessionMirror: View {
     @State private var seen = -1
     @State private var isStopping = false
     @State private var failed = false
+    @State private var words = ""
+    @State private var found: (text: String, count: Int)?
+    @State private var problem: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -76,10 +79,17 @@ private struct SessionMirror: View {
                 }
             }
             if session.isOn, let u = address { Button("Open in the browser") { NSWorkspace.shared.open(u) }.help(Text(verbatim: u.absoluteString)) }
+            else if session.isOn, !model.isLight(session.project) { Unreachable(session: session) }
+            HStack(spacing: 8) {
+                TextField("Find in what it wrote", text: $words).textFieldStyle(.roundedBorder)
+                if let found { Text("Lines found: \(found.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary).fixedSize() }
+                Button("Save…") { save() }.help("All that the app still keeps of what it wrote, as a text file")
+            }
+            if let problem { Label(problem, jelly: .warning).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
             if failed { Label("There is no confirmation that it stopped: try again.", jelly: .warning).font(.callout).foregroundStyle(.orange) }
             ScrollView {
-                Text(verbatim: text.isEmpty ? String(localized: "It has not written anything yet.") : text)
-                    .font(.system(.caption, design: .monospaced)).foregroundStyle(text.isEmpty ? .secondary : .primary)
+                Text(verbatim: shown.isEmpty ? (found == nil ? String(localized: "It has not written anything yet.") : String(localized: "No line has these words.")) : shown)
+                    .font(.system(.caption, design: .monospaced)).foregroundStyle(shown.isEmpty ? .secondary : .primary)
                     .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(10)
             }
             // The latest lines, but a short text begins at the top.
@@ -89,13 +99,30 @@ private struct SessionMirror: View {
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
             .accessibilityLabel(Text("What the program has written"))
         }
-        .task {
+        // Again when the words change, and as the program writes.
+        .task(id: words) {
+            seen = -1
             while !Task.isCancelled {
                 let sessions = model.engine.sessions, n = sessions.written(session.id)
-                if n != seen { seen = n; text = VisibleText.of(String(sessions.output(session.id).suffix(20_000))) }
+                if n != seen {
+                    seen = n; text = VisibleText.of(String(sessions.output(session.id).suffix(20_000)))
+                    let f = Sessions.lines(of: sessions.kept(session.id), with: words)
+                    found = words.trimmingCharacters(in: .whitespaces).isEmpty ? nil : (VisibleText.of(f.lines.joined(separator: "\n")), f.found)
+                }
                 try? await Task.sleep(for: .milliseconds(500))
             }
         }
+    }
+
+    /// The latest part, or only the lines with the words looked for.
+    private var shown: String { found?.text ?? text }
+
+    private func save() {
+        let p = NSSavePanel()
+        p.nameFieldStringValue = "\(session.name).log"
+        p.message = String(localized: "What the program has written, as far as the app still keeps it")
+        guard p.runModal() == .OK, let url = p.url else { return }
+        do { try Data(model.engine.sessions.kept(session.id).utf8).write(to: url); problem = nil } catch { problem = error.localizedDescription }
     }
 
     private var address: URL? { session.port.flatMap { URL(string: "http://127.0.0.1:\($0)") } }
@@ -114,6 +141,24 @@ private struct SessionMirror: View {
     private func stop() {
         isStopping = true
         Task { failed = await !model.engine.sessions.stop(session.id); isStopping = false }
+    }
+}
+
+/// A program in a workshop listens where the Mac does not reach. The agent's browser does, and it is the agent that opens a page in it.
+private struct Unreachable: View {
+    @Environment(AppModel.self) private var model
+    let session: Sessions.Session
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("If it shows pages, your browser cannot open them: the program is in the workshop. The agent's browser can, and you see the page in “Browser”.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button("Write the request to the agent") { model.propose(String(localized: "Open the program “\(session.name)” in your browser and tell me what you see.")) }
+                    .help("It goes in the message box: you send it")
+                Button("Open “Browser”") { model.show(.browser) }.buttonStyle(.link)
+            }
+        }
     }
 }
 

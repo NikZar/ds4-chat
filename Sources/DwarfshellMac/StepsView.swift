@@ -154,6 +154,7 @@ private struct StepRow: View {
                     if let command {
                         Text(record?.label.0 ?? String(localized: "Command")).font(.caption)
                         CommandText(command: command)
+                        if let note = record?.limitNote { Text(note).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
                     }
                     if let text = step.result?.text {
                         Text("Result read by the model").font(.caption)

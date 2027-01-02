@@ -11,7 +11,7 @@ struct ProjectFilesView: View {
     var body: some View {
         @Bindable var work = work
         VStack(alignment: .leading, spacing: 12) {
-            Text("These are copies: the project cannot see the Mac's folders. The agent can read what you add and use the sites allowed for the project.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("These are copies, 1 GB at a time at most: the project cannot see the Mac's folders. The agent can read what you add and use the sites allowed for the project.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             FileTree(work: work) { ids in
                 Button("Copy to Downloads and show in the Finder") { work.save(ids, to: .downloadsDirectory) }
                 Button("Save to the Mac…") { save(ids) }

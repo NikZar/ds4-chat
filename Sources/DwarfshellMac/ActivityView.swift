@@ -35,10 +35,10 @@ struct ActivityView: View {
                                  items: s.entries, empty: "No commands") { ActivityRow(entry: $0) }
                     Divider()
                     PanelSection(title: "Network", jelly: .globe, summary: network(s), alarming: s.blocked > 0, key: "network", goes: .sites,
-                                 items: s.hosts, empty: ready ? "No access" : "The web comes when the environment is ready") { HostRow(host: $0) }
+                                 items: s.hosts, empty: ready ? "No access" : "The web comes when the environment is ready") { h in HostRow(host: h) { model.showSites(adding: h.blocked > 0 ? h.host : nil) } }
                     Divider()
                     PanelSection(title: "Changed files", jelly: .files, summary: files(s), key: "files", goes: .files,
-                                 items: s.files.listed, empty: "No changed files") { FileRow(file: $0) }
+                                 items: s.files.listed, empty: "No changed files") { f in FileRow(file: f) { model.reveal(f.path, in: project) } }
                     if s.files.others > 0 {
                         Text("Plus \(s.files.others) in installed packages, caches and the like").font(.caption).foregroundStyle(.secondary)
                     }
@@ -122,10 +122,17 @@ private struct PanelSection<Item: Identifiable, Row: View>: View {
     }
 }
 
+/// A site the project went to. A click opens "Sites": a blocked one is written in the field there, for the user to decide.
 private struct HostRow: View {
     let host: ActivitySummary.Host
+    let open: () -> Void
 
     var body: some View {
+        Button(action: open) { label.contentShape(.rect) }.buttonStyle(.plain)
+            .help(host.blocked > 0 ? Text("Open “Sites” with this site in the field: you choose whether to allow it") : Text("Open “Sites”"))
+    }
+
+    private var label: some View {
         HStack(spacing: 8) {
             Image(jelly: host.blocked > 0 ? .block : host.sends > 0 ? .upload : .download, size: 14)
             Text(verbatim: VisibleText.of(host.host)).font(.callout).lineLimit(1).truncationMode(.middle)
@@ -137,8 +144,10 @@ private struct HostRow: View {
     }
 }
 
+/// A file the agent changed. Where the files can be shown, a click chooses it in "Files"; one that was deleted has nowhere to go.
 struct FileRow: View {
     let file: FileChange
+    var open: (() -> Void)?
 
     private var kind: (sign: String, color: Color, word: String) {
         switch file.kind {
@@ -149,6 +158,12 @@ struct FileRow: View {
     }
 
     var body: some View {
+        if let open, file.kind != .removed {
+            Button(action: open) { label.contentShape(.rect) }.buttonStyle(.plain).accessibilityHint(Text("Shows it in “Files”"))
+        } else { label }
+    }
+
+    private var label: some View {
         HStack(spacing: 8) {
             Text(kind.sign).font(.system(.callout, design: .monospaced).bold()).foregroundStyle(kind.color).frame(width: 14).accessibilityLabel(kind.word)
             Text(verbatim: file.name).font(.callout).lineLimit(1).truncationMode(.middle).strikethrough(file.kind == .removed)
@@ -190,6 +205,16 @@ private struct ActivityRow: View {
             if let r = entry.record {
                 Text(verbatim: VisibleText.of(r.command)).font(.system(.caption, design: .monospaced)).lineLimit(12).textSelection(.enabled)
                 Text((r.seconds ?? 0) >= 1 ? String(localized: "\(r.label.0) in \(Int(r.seconds ?? 0)) s") : r.label.0).font(.caption).foregroundStyle(.secondary)
+                if let note = r.limitNote { Text(note).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+                if let text = entry.result, !text.isEmpty {
+                    Text("Result read by the model").font(.caption).foregroundStyle(.secondary)
+                    ScrollView {
+                        Text(verbatim: VisibleText.of(text)).font(.system(.caption, design: .monospaced))
+                            .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(8)
+                    }
+                    .frame(maxHeight: 180)
+                    .background(.background.secondary, in: .rect(cornerRadius: 6))
+                }
             }
             let shown = entry.web.prefix(20)
             ForEach(Array(shown.enumerated()), id: \.offset) { _, a in WebRow(access: a) }

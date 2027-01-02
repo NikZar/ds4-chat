@@ -6,6 +6,7 @@ Where each part of Dwarfshell is in the code.
 | --- | --- |
 | `Sources/DwarfshellMac/ProjectPanel.swift`, `Sources/DwarfshellMac/ActivityView.swift`, `Sources/DwarfshellMac/ProjectWork.swift` | The panel of a project: its sections, the activity, and the work that goes on when another section is open |
 | `Sources/DwarfshellCore/IsolationStatus.swift`, `Sources/DwarfshellMac/IsolationViews.swift` | Where the agent works: the line under the name of the project, the drawing of its place, and what happens in it now |
+| `Sources/DwarfshellMac/SectionWindow.swift` | "Programs" and "Repository" in a window of their own, as large as the user likes |
 | `Sources/DwarfshellMac/IsolationPulses.swift` | What moves in that drawing while the agent works, on layers that the system animates by itself |
 | `Sources/DwarfshellMac/BrowserView.swift` | What the agent sees in its browser, in the panel or in a window |
 | `Sources/DwarfshellMac/SettingsSidebar.swift`, `Sources/DwarfshellMac/SettingsView.swift` | The settings, page by page |

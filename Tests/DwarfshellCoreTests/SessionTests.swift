@@ -46,6 +46,17 @@ private final class SessionRunner: CommandRunner, @unchecked Sendable {
 }
 
 @Suite struct SessionCallTests {
+    @Test func theLinesWithTheWordsAreFound() {
+        let text = "ready on 4871\nGET /index.html 200\nErrore: caffè finito\nget /style.css 200\n"
+        #expect(Sessions.lines(of: text, with: "get").lines == ["GET /index.html 200", "get /style.css 200"])
+        // Capitals and accents do not count, and spaces around the words neither.
+        #expect(Sessions.lines(of: text, with: " CAFFE ").lines == ["Errore: caffè finito"])
+        #expect(Sessions.lines(of: text, with: "  ").found == 0 && Sessions.lines(of: text, with: "nothing").lines.isEmpty)
+        // Too many to show: the latest ones, and how many there are in all.
+        let many = Sessions.lines(of: (1...50).map { "line \($0)" }.joined(separator: "\n"), with: "line", most: 3)
+        #expect(many.lines == ["line 48", "line 49", "line 50"] && many.found == 50)
+    }
+
     private func call(_ a: String, _ n: String = "session") -> SessionUse? { ToolCall(id: "1", name: n, arguments: a).session }
 
     @Test func readsOnlyWholeCalls() {

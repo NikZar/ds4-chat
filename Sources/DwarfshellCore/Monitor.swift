@@ -21,6 +21,8 @@ public struct ActivityEntry: Identifiable, Sendable, Equatable {
     public var date: Date?
     public var chat: String?
     public var record: CommandRecord?
+    /// What the command answered, as the model read it. Not kept here: it is the text of the message in the chat.
+    public var result: String?
     public var web: [WebAccess]
     public var blocked: Bool { web.contains { !$0.allowed } || record?.outcome == .refused }
 
@@ -30,7 +32,7 @@ public struct ActivityEntry: Identifiable, Sendable, Equatable {
         for c in conversations where c.project == project {
             for m in c.messages {
                 guard let r = m.record else { continue }
-                out.append(ActivityEntry(id: m.id.uuidString, date: r.startedAt ?? c.updatedAt, chat: c.title, record: r,
+                out.append(ActivityEntry(id: m.id.uuidString, date: r.startedAt ?? c.updatedAt, chat: c.title, record: r, result: m.text,
                                          web: r.runID.flatMap { byCommand.removeValue(forKey: $0) } ?? []))
             }
         }
@@ -39,6 +41,20 @@ public struct ActivityEntry: Identifiable, Sendable, Equatable {
             out.append(ActivityEntry(id: "web \(i) \(a.t)", date: a.date, web: [a]))
         }
         return out.sorted { ($0.date ?? .distantPast, $0.id) > ($1.date ?? .distantPast, $1.id) }
+    }
+
+    /// How many commands of a project the app stopped for their time after a moment: news for the panel, unlike a command
+    /// that ends with an error, which is the agent's daily bread. The latest messages are read first, and no further back than needed.
+    public static func stoppedForTime(in conversations: [Conversation], project: String, since: Date) -> Int {
+        var n = 0
+        for c in conversations where c.project == project && c.updatedAt >= since {
+            for m in c.messages.reversed() {
+                guard let r = m.record, let start = r.startedAt else { continue }
+                if start.addingTimeInterval(r.seconds ?? 0) < since { break }
+                if r.outcome == .timedOut { n += 1 }
+            }
+        }
+        return n
     }
 }
 

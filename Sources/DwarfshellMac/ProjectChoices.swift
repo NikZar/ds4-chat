@@ -109,7 +109,7 @@ struct VersionsView: View {
         let busy = model.engine.activity != .idle
         VStack(alignment: .leading, spacing: 12) {
             Text(model.isLight(project) ? "A copy of the folder before each of your requests that uses commands. The last 20 are kept. On the same disk, only what changes takes room."
-                 : "A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB. They do not include programs installed in the system.")
+                 : "A copy of the files before each of your requests that uses commands. The last 20 are kept, up to 4 GB, and a project over 1 GB is not copied. They do not include programs installed in the system.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             List(all ?? []) { s in
                 HStack {

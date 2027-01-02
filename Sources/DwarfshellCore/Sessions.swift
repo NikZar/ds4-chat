@@ -100,6 +100,17 @@ public final class Sessions {
     public func output(_ id: String) -> String { logs[id]?.latest(60_000) ?? "" }
     /// Grows with the output.
     public func written(_ id: String) -> Int { logs[id]?.bytes ?? 0 }
+    /// All that is still kept of it, to look for a line or to save it: more than the window shows.
+    public func kept(_ id: String) -> String { logs[id]?.latest(SessionLog.kept) ?? "" }
+
+    /// The lines of what a program wrote that hold the words looked for, whatever their capitals and accents.
+    /// The latest ones, when they are too many to show.
+    nonisolated public static func lines(of text: String, with words: String, most: Int = 2000) -> (lines: [Substring], found: Int) {
+        let words = words.trimmingCharacters(in: .whitespaces)
+        guard !words.isEmpty else { return ([], 0) }
+        let all = text.split(separator: "\n", omittingEmptySubsequences: false).filter { $0.range(of: words, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+        return (Array(all.suffix(most)), all.count)
+    }
 
     // MARK: For the agent
 

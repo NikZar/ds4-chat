@@ -47,6 +47,7 @@ struct SitesView: View {
     let project: String
     @State private var work = SitesWork()
     @State private var showsPacks = false
+    @FocusState private var writes: Bool
 
     var body: some View {
         @Bindable var work = work
@@ -80,7 +81,7 @@ struct SitesView: View {
             .disabled(busy)
             .overlay { if rules == nil, problem == nil { ProgressView() } }
             if let problem { Label(problem, jelly: .warning).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true) }
-            TextField("example.com", text: $work.new).onSubmit(add)
+            TextField("example.com", text: $work.new).onSubmit(add).focused($writes)
             HStack {
                 Spacer()
                 Button("Block", action: block).disabled(busy || work.new.isEmpty).help(isLight ? "In every light project" : "In every project, whatever the choice for the web")
@@ -90,6 +91,11 @@ struct SitesView: View {
         }
         // Again when an answer in the chat, or the agent's work, may have changed them.
         .task(id: [model.engine.siteRequests.isEmpty, model.engine.activity == .idle]) { if !busy { await work.reload(web) } }
+        // A site that was blocked, from "Activity": written in the field, and the user presses "Allow" or not.
+        .onChange(of: model.siteToAdd, initial: true) { _, host in
+            guard let host else { return }
+            work.new = host; writes = true; model.siteToAdd = nil
+        }
         .sheet(isPresented: $showsPacks) { SitePacksView(project: project, kept: work) }
         .alert("This site is on the list of dangerous sites", isPresented: Binding { work.doubtful != nil } set: { if !$0 { work.doubtful = nil } }, presenting: work.doubtful) { h in
             Button("Allow it anyway", role: .destructive) { work.addAnyway(h, web) }

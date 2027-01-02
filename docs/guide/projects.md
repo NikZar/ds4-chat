@@ -15,10 +15,12 @@ The app always shows the exact command.
 | The web | Through the site guardian, which tells reading from sending | Through a filter in the app: a yes covers both |
 | It starts with | "Works on its own" | "Asks every time" |
 | It also has | The agent's browser, repositories, keys, site packs | The tools already on your Mac |
+| A command has | Two minutes, then the app stops it | The same |
 
 ![An isolated project, after a request](../images/mac/isolated.png)
 
-A project never changes from one kind to the other. The details are in
+An isolated project has no graphics card: the virtual machine does not see the one of the Mac, so what runs
+there computes on the processor. A project never changes from one kind to the other. The details are in
 [Isolated projects](../architecture/isolated-projects.md) and [Light projects](../architecture/light-projects.md).
 
 ## Making one
@@ -48,8 +50,14 @@ The name of the project under the message opens it on "Files". The panel never c
 | What it may do | Sites, Keys, Doors |
 
 Each section has a colour of its own: its icon takes it when the section is open, or under the pointer.
-A green dot means that something is on, an orange one that something needs a look. A light project has no
-Browser, Repository or Keys.
+A green dot means that something is on, an orange one that something needs a look. Two orange dots tell what
+happened since you last looked, and go out when you look: on "Activity", a command that the app stopped after
+its two minutes; on "Sites", a site that was refused without your saying so, such as a question that nobody
+answered in time. A command that ends with an error lights nothing: an agent meets many, and tries again.
+A light project has no Browser, Repository or Keys.
+
+"Programs" and "Repository" have "Open in a window" beside their name: the same thing in a window as large as
+you like, for what a program writes and for the changes of a repository, which are wider than the panel.
 
 ### Where the agent works
 
@@ -101,10 +109,20 @@ again and again: a site that a command reaches shows within two seconds, and one
 reaches while the model thinks, within ten. All of them stay in "Activity". With "Reduce motion" on in the
 settings of the Mac nothing runs: the lines stand still.
 
+The drawing keeps its size. In a window too low to hold it and the section under it, it does not show, and the
+line says so when you point at it: make the window taller to see it again. Your choice to keep it open stays.
+
 ### Activity
 
 What the agent did, in this chat or in the whole project: the commands, the sites it reached or tried, and the
-files that changed. Click a command to see its details.
+files that changed. Each row leads somewhere:
+
+- **A command** opens on its details: the whole command, how it ended, the sites it reached and what it answered,
+  as the model read it. One that the app stopped says why: a command has two minutes, and longer work goes in a
+  [program that stays on](programs-and-browser.md).
+- **A site** opens "Sites". A site that was blocked is written in the field there, and you choose whether to
+  allow it: nothing is allowed by the click.
+- **A file** is chosen in "Files", with its folders open. A deleted one has nowhere to go.
 
 At the top of "Activity", or from the light bulb under a reply, you can ask for a recap of a request: the
 result, a drawing of how its parts fit together, the choices the agent made and what is worth a look.
