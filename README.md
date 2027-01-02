@@ -118,7 +118,8 @@ The map of the whole system, and every other part, is in the [architecture overv
 
 **Its limits.** Dwarfshell is a first attempt: it is made with care, but it has not been reviewed by security
 experts. The engine itself is not in the box: `ds4-server` runs on the Mac as a normal program, reachable only
-from the Mac itself; it runs no commands, it only reads and writes text. A site you allow must be considered a
+from the Mac itself, and there by any program unless the ds4 in use can ask for a key (see
+[Who can use the model](docs/architecture/engine.md#who-can-use-the-model)); it runs no commands, it only reads and writes text. A site you allow must be considered a
 possible way out for the files of that project. Each page of the architecture says what that part cannot stop.
 
 ## The name

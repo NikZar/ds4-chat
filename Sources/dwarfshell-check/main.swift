@@ -234,6 +234,9 @@ import Foundation
     e.send("My project is called Aurora. Answer only: received.", to: id)
     check("message waits for the model", e.queue.count == 1)
     check("server ready", await ready(e), "\(e.server.state)")
+    // With a ds4 that has the option, the model serves this app only. An older one starts as before: said, not a failure.
+    if e.server.isKeyed { check("a request without the key is refused", await e.server.client?.refusesOthers() == true) }
+    else { print("     this ds4 has no --api-key-file: any program of this Mac can use the model") }
     check("first turn", await idle() && !last().text.isEmpty && last().error == nil, last().text)
     check("reasoning kept apart", !last().reasoning.isEmpty && !last().text.contains("THINK]"))
 

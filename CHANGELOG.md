@@ -13,6 +13,7 @@ one for new features, the first for changes that break something you rely on. Th
 - A workshop that was turned off starts again only with the definition the app wrote. Before, this was checked only for a new one.
 - The card that asks to run a command always shows its scroll bar, and warns when a command of few lines is a long one.
 - An address that only starts with `127.` is no longer taken for this Mac.
+- With a ds4 that can ask for a key, the model answers this app only. The app writes a new key at each start of the model, in a file only you can read, and sends it with its requests; other programs of the Mac and pages open in a browser are refused. The option is one proposed to ds4 (`--api-key-file`): with a ds4 that does not have it, the one inside the app included, the model starts as before and the status page says that other programs on the Mac can use it.
 
 ## [0.21.0] - 2027-01-02
 

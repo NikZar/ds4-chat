@@ -36,7 +36,7 @@ flowchart TB
     phone <-->|"same network or your VPN, encrypted:<br/>chats, messages, one yes at a time"| app
     app -.->|"only: it waits, or has finished"| icloud
     icloud -.->|"Apple's notification"| phone
-    app <-->|"text"| model
+    app <-->|"text, with a key<br/>if ds4 can ask for one"| model
     app <-->|"what the agent asks to do,<br/>your yes, the answer"| doors
     doors <-->|"only the addresses you add,<br/>with your token"| internet
     files <-->|"only copies, started by you"| app

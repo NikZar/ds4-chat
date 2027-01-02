@@ -39,21 +39,43 @@ public enum ChatEvent: Sendable, Equatable {
 public struct ChatClient: Sendable {
     let base: URL
     private let session: URLSession
+    /// The key the server was started with, or none with a ds4 that cannot ask for one.
+    private let key: String?
+    public var hasKey: Bool { key != nil }
 
-    public init(port: Int) {
+    public init(port: Int, key: String? = nil) {
         base = URL(string: "http://127.0.0.1:\(port)")!
         let c = URLSessionConfiguration.ephemeral
         c.timeoutIntervalForRequest = 600
         c.timeoutIntervalForResource = 86_400
         c.connectionProxyDictionary = [:]
         session = URLSession(configuration: c)
+        self.key = key
+    }
+
+    /// A request with the key, in the two headers that clients of ds4-server use: the option is a proposal to ds4,
+    /// and the one that arrives may read only one of them.
+    private func request(_ path: String) -> URLRequest {
+        var r = URLRequest(url: base.appending(path: path))
+        if let key {
+            r.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+            r.setValue(key, forHTTPHeaderField: "x-api-key")
+        }
+        return r
+    }
+
+    /// Whether the server turns away a request without the key: what any other program of the Mac would send.
+    public func refusesOthers() async -> Bool {
+        let answer = try? await session.data(from: base.appending(path: "v1/models")).1
+        return (answer as? HTTPURLResponse)?.statusCode == 401
     }
 
     public func contextLength() async throws -> Int { try await model().context }
 
     /// The model that is loaded, as ds4 names it, and how much it can read.
     public func model() async throws -> (name: String?, context: Int) {
-        let (data, _) = try await session.data(from: base.appending(path: "v1/models"))
+        let (data, answer) = try await session.data(for: request("v1/models"))
+        if (answer as? HTTPURLResponse)?.statusCode == 401 { throw Problem("ds4-server refused the key it was started with") }
         let root = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         guard let models = root?["data"] as? [[String: Any]],
               let ctx = models.first?["context_length"] as? Int
@@ -69,7 +91,7 @@ public struct ChatClient: Sendable {
         AsyncThrowingStream { out in
             let task = Task {
                 do {
-                    var r = URLRequest(url: base.appending(path: "v1/chat/completions"))
+                    var r = request("v1/chat/completions")
                     r.httpMethod = "POST"
                     r.setValue("application/json", forHTTPHeaderField: "Content-Type")
                     var body: [String: Any] = [
