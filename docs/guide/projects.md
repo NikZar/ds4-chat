@@ -97,13 +97,19 @@ so the drawing also says where you are. The small block inside the workshop, or 
 project, is its files: with "Files" open it is the block that has the colour, not the place
 around it. The open web stays orange whatever you point at.
 
+Drag the drawing to the side to turn it, all the way around if you like. The names go while it turns, and find
+their place when you let go. It stays as you leave it, for every project, until you close the app. The arrow at
+the top left takes it back to the first view.
+
 While the agent works in the project, the drawing also shows where the work is. A dashed line runs around the
 part that is busy: Dwarfshell while the model reads, reasons or writes, the workshop while a command runs, a
 program while the agent starts or reads it, the copies while the files are copied or put back. A short stretch
 runs from Dwarfshell to the Internet while a door is used, and from the way out to the Internet when a site is
 reached; a site that is refused lights the way out in orange for a moment. A dashed line that stands still, in
 orange, waits for you: around Dwarfshell for a command, around the way out for a site. With nothing under the
-pointer, the note under the drawing says what is happening, in the words of the chat. The work of another
+pointer, the card under the drawing says what is happening, in the words of the chat, with an icon for each kind
+of work: its edge is blue while the model works, yellow for a command, a program, a door or the copies, and orange
+when it waits for you. The work of another
 project does not move this drawing.
 
 What the app does itself shows at once. The sites reached show a little late, because their list is read

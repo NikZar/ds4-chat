@@ -80,7 +80,7 @@ struct ProjectPanel: View {
     @State private var stopped = 0
     /// Whether the panel is at least `roomy` high. Under that the drawing would leave the section too little room, so it does not show.
     @State private var isRoomy = true
-    static let roomy = 680.0
+    static let roomy = 700.0
 
     var body: some View {
         let section = model.section(of: project)

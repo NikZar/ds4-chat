@@ -31,7 +31,7 @@ goes on while you look at another section.
 "Programs" and "Repository" have it too, beside their name (`SectionWindow`): what a program writes and the changes of a repository are wider than the panel.
 Unlike the browser, whose picture is in one place at a time, these show the same thing in the window and in the panel, from the same state in `AppModel`.
 
-The drawing of where the agent works keeps its size, and the section under it gives way and scrolls. Under 680 points of height the panel has no room for both:
+The drawing of where the agent works keeps its size, and the section under it gives way and scrolls. Under 700 points of height the panel has no room for both:
 the drawing does not show, and the line does not open and says why under the pointer, without looking switched off. The preference `showsIsolation` is not touched, so a taller window shows the drawing again.
 
 ## Where the agent works
@@ -86,6 +86,11 @@ along a line stands halfway. A dash runs around the edge of a part in one line, 
 The colour of a part still means the pointer or the open section, so the work is told by a dashed line and
 not by a colour: the line has the colours of the app's icon for the model, a command and a question.
 
+The note under the drawing is a card. While the agent works its edge has the colour of the line that runs, and a large icon says what is
+being done: reading, reasoning, writing, summing up, a yes to give, a command, a program, a door, the copies, a site (`IsolationLive.icon`).
+For a part under the pointer the card has the icon and the colour of the section it opens, paler, and orange when the web is open.
+Nothing in the card moves. It changes colour only when one thing gives way to another.
+
 Two things were learned the hard way, with a model at work on the same Mac. While the model holds the graphics memory, a picture
 of the window that the system has to put together again can come out broken: the whole panel in magenta, or in stripes, for one frame.
 
@@ -106,6 +111,20 @@ same list serves the note and the click. `note(of:)` writes the note of a part f
 from these pages, and what the app knows of it. A place that is not ready says why in the words of the place itself. A part is grey at
 rest and takes the colour of its section under the pointer or while that section is open; the open web is orange whatever is lit.
 The files are a part of their own inside the place, in front of it for the pointer. They show only when the place is ready: until then "Files" lights the place instead.
+A drag to the side turns the scene around the middle of its plate, as far as the hand goes, and it stays as it is left:
+`AppModel.drawingTurn` holds the turn for all the projects until the app is closed, and nothing of it is saved. Let go within 6 degrees of the
+first view it goes back to it, and so it does, the short way, with the arrow at the top left.
+It is no 3D engine: `Iso.point` turns each spot before it lays it on the page, `Iso.sides` takes the sides of a box that look at the
+user, and `Iso.backToFront` says what to draw first, from where each box stands. The last one needs boxes that do not cut into each
+other: a new part of the scene must stand clear of the others, or hold them as the workshop does. `IsoTurnTests` tries every degree.
+The workshop is a box of glass, drawn in two halves with what is in it between them, so its files and programs are in sight from
+every side; a light project keeps its dashed fence. The names go while the
+scene moves; "Internet" and "Your Mac" are at the corners and stay. Up to 16 degrees the other names have the places chosen by hand for the
+first view. Past that `IsoNames` finds them one, at the left or the right edge: never over another name, near their part, and off the
+blocks where it can. It measures the words, because every language has its own, and it works only when the scene stands still. `Turning` draws the scene at each step of the way back; with
+reduced motion it goes back at once. While the hand moves, and for about half a second after, the drawing is made again at each step: the
+one exception to what was learned above, and only for as long as the user pulls. What runs keeps its layer and its pace, and takes the
+turned path.
 The names above the drawing carry the same note as a hint for VoiceOver, since pointing needs a pointer.
 
 The drawing follows the architecture and not the other way round: one virtual machine for all the projects, one workshop for each,

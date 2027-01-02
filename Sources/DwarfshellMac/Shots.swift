@@ -18,6 +18,8 @@ enum Shots {
     /// Also an isolated project, made in the virtual machine and deleted at the end.
     private static let isolated = env["DWARFSHELL_SHOTS_VM"] != nil
     private static let size = NSSize(width: 1320, height: 860)
+    /// In the pictures of the guide, on whatever screen they are made: all of them have to agree. It is the room there is on a MacBook Pro of 16 inches.
+    private static let pictured = NSSize(width: 1728, height: 1018)
 
     static func run(_ model: AppModel) async {
         setvbuf(stdout, nil, _IONBF, 0)
@@ -43,7 +45,7 @@ enum Shots {
 
         // The first steps, as a new user sees them.
         m.openWelcome(.why)
-        try await shot("welcome")
+        try await shot("welcome", resizes: false)
         // The choice of the model, as on a Mac that has none yet.
         try await until(60, "the model") { if case .ready = m.engine.server.state { true } else { false } }
         let link = m.modelFolder.appending(path: "ds4flash.gguf"), aside = m.modelFolder.appending(path: "aside.gguf")
@@ -51,12 +53,12 @@ enum Shots {
         m.lookAtSetup()
         m.openWelcome(.engine)
         m.showsOtherModels = true
-        try await shot("welcome-models")
+        try await shot("welcome-models", resizes: false)
         m.showsOtherModels = false
         try FileManager.default.moveItem(at: aside, to: link)
         m.lookAtSetup()
         m.openWelcome(.projects)
-        try await shot("welcome-projects")
+        try await shot("welcome-projects", resizes: false)
         m.endWelcome()
         try await until(60, "the model") { if case .ready = m.engine.server.state { true } else { false } }
 
@@ -297,12 +299,29 @@ enum Shots {
         print("SHOTS \(name) \(rep.pixelsWide)x\(rep.pixelsHigh)")
     }
 
-    /// Saves the window as it is now, with a sheet over it if there is one.
-    private static func shot(_ name: String) async throws {
-        // A window that is not in front may not have been drawn yet.
+    /// Puts the window in front, at its size. The system refuses that to an app while another one is in use, unless `open` asks.
+    /// A window behind has grey buttons and unread marks.
+    private static func toFront(resizes: Bool) async throws {
         NSApp.activate()
+        try await pause(0.2)
+        if !NSApp.isActive {
+            _ = try? Process.run(URL(filePath: "/usr/bin/open"), arguments: [Bundle.main.bundlePath])
+            for _ in 0..<30 where !NSApp.isActive { try await pause(0.1) }
+        }
         window?.makeKeyAndOrderFront(nil)
+        // Someone at the Mac, or the system, may have given it another size.
+        if resizes, let w = window, w.frame.size != pictured { w.setFrame(NSRect(origin: w.screen?.visibleFrame.origin ?? .zero, size: pictured), display: true) }
+        // It may not have been drawn yet.
         try await pause(1.2)
+    }
+
+    /// Saves the window as it is now, with a sheet over it if there is one.
+    /// The first steps have a window as large as what is in it.
+    private static func shot(_ name: String, resizes: Bool = true) async throws {
+        for _ in 0..<4 {
+            try await toFront(resizes: resizes)
+            if NSApp.isActive { break }
+        }
         guard let w = window, let whole = image(of: w, shadow: true), let bare = image(of: w, shadow: false) else { throw Failure("no picture for \(name)") }
         var result = whole
         if let sheet = w.attachedSheet, let over = image(of: sheet, shadow: false) {
@@ -318,7 +337,7 @@ enum Shots {
         }
         guard let png = NSBitmapImageRep(cgImage: result).representation(using: .png, properties: [:]) else { throw Failure("no file for \(name)") }
         try png.write(to: out.appending(path: "\(name).png"))
-        print("SHOTS \(name) \(result.width)x\(result.height)")
+        print("SHOTS \(name) \(result.width)x\(result.height)\(NSApp.isActive ? "" : " NOT IN FRONT")")
     }
 
     private struct Failure: Error, CustomStringConvertible { let description: String; init(_ s: String) { description = s } }

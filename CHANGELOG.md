@@ -5,7 +5,11 @@ one for new features, the first for changes that break something you rely on. Th
 
 ## [Unreleased]
 
+### Added
+- Drag the drawing of a project to the side to turn it, all the way around. It stays as you leave it, the names find their place, and an arrow takes it back to the first view. The workshop is now a box of glass, so what is in it shows from every side.
+
 ### Changed
+- The note under the drawing of a project is a card. While the agent works its edge has the colour of what is happening, blue for the model, yellow for a command, orange when it waits for you, and a large icon says what it is. For a part under the pointer it has the icon and the colour of its section.
 - In the drawing of a project the block of the files is a part of its own: point at it to read what it is, click it to open "Files". While "Files" is open the block has the colour, and no longer the whole workshop or folder. Before, it looked like a part but said nothing.
 - The section "Sites" of a project is now "Firewall", and so is its block in the drawing, with the choice for the web written under the name. The section also holds the sites you block and the list of the dangerous ones, and the block is what decides what passes.
 

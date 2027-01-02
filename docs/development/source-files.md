@@ -69,6 +69,7 @@ Where each part of Dwarfshell is in the code.
 | `Sources/DwarfshellCore/SitePacks.swift` | The packs of sites by theme |
 | `Sources/DwarfshellCore/Space.swift`, `Sources/DwarfshellMac/SpaceViews.swift`, `Sources/DwarfshellMac/SpaceDrawing.swift`, `workshop/usage.py` | How full the VM is, its drawing, and how it grows |
 | `Sources/DwarfshellMac/IsoDrawing.swift` | The pieces of the drawings seen from a corner: of a project, and of the memory and the disk |
+| `Sources/DwarfshellMac/IsoNames.swift` | Finds room for the names of a drawing that was turned |
 | `Sources/DwarfshellCore/Snapshots.swift`, `workshop/copies.py` | Copies and restoring |
 | `Sources/DwarfshellCore/Repository.swift` | Clone, changes and sending |
 | `Sources/DwarfshellCore/Keys.swift` | Keys and Keychain |

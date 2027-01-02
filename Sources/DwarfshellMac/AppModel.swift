@@ -55,6 +55,8 @@ final class AppModel {
     var shownProgram: Sessions.Session.ID?
     /// A site that "Activity" hands to "Firewall": it goes in the field there, and only the user allows it.
     var siteToAdd: String?
+    /// How far the user has turned the drawing of the project, in radians. For every project, until the app is closed.
+    var drawingTurn = 0.0
     /// Projects whose browser is in a window of its own.
     var detachedBrowsers: Set<String> = []
     /// Counts the texts that replies put in the message box, which then takes the keyboard.

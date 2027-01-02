@@ -54,13 +54,20 @@ final class PulseView: NSView {
 
     /// Only what changed is made again: a line that goes on keeps its pace.
     func show(_ pulses: [Pulse]) {
-        for old in shown where !pulses.contains(old.pulse) { old.layer.removeFromSuperlayer() }
+        var left = shown.filter { !pulses.contains($0.pulse) }
         shown = pulses.map { p in
             if let kept = shown.first(where: { $0.pulse == p }) { return kept }
+            // The same line on another path: the scene was turned. It goes on from where it was.
+            if let i = left.firstIndex(where: { $0.pulse.kind == p.kind && $0.pulse.color == p.color }) {
+                let l = left.remove(at: i).layer
+                l.path = p.path.cgPath
+                return (p, l)
+            }
             let l = Self.layer(for: p, scale: Double(window?.backingScaleFactor ?? 2))
             layer?.addSublayer(l)
             return (p, l)
         }
+        for old in left { old.layer.removeFromSuperlayer() }
     }
 
     /// A window that comes back has lost what moved in it.
